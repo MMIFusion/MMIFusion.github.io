@@ -1,0 +1,86 @@
+{
+  "id": "vermilion",
+  "name": "朱红 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FBECE9",
+    "#F2B7AB",
+    "#E57660",
+    "#C53B20",
+    "#762413"
+  ],
+  "family": "朱红",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FBECE9",
+      "rgb": [
+        251,
+        236,
+        233
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.28
+    },
+    {
+      "hex": "#F2B7AB",
+      "rgb": [
+        242,
+        183,
+        171
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.14
+    },
+    {
+      "hex": "#E57660",
+      "rgb": [
+        229,
+        118,
+        96
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.09
+    },
+    {
+      "hex": "#C53B20",
+      "rgb": [
+        197,
+        59,
+        32
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.22
+    },
+    {
+      "hex": "#762413",
+      "rgb": [
+        118,
+        36,
+        19
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.33
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

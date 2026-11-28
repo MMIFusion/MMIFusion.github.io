@@ -1,0 +1,86 @@
+{
+  "id": "jade-muted",
+  "name": "翡翠 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#EAF0EE",
+    "#C1D1CC",
+    "#92AFA5",
+    "#608477",
+    "#394E47"
+  ],
+  "family": "翡翠",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EAF0EE",
+      "rgb": [
+        234,
+        240,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.2
+    },
+    {
+      "hex": "#C1D1CC",
+      "rgb": [
+        193,
+        209,
+        204
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.26
+    },
+    {
+      "hex": "#92AFA5",
+      "rgb": [
+        146,
+        175,
+        165
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.9
+    },
+    {
+      "hex": "#608477",
+      "rgb": [
+        96,
+        132,
+        119
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#394E47",
+      "rgb": [
+        57,
+        78,
+        71
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.92
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

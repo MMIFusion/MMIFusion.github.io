@@ -221,7 +221,7 @@ for c in portal['conferences']:
         assert venue_by_id[identity]['ccf']=='A'
     else:
         # Additional calendar venues are checked against the supplied formal PDF.
-        assert c['ccfPage']=={'kdd':35,'sigir':35,'www':70}[identity]
+        assert c['ccfPage']=={'kdd':35,'sigir':35,'www':70,'chi':64,'uist':64}[identity]
         assert c['ccfArea']
     assert '#'+c['id'] in pages['calendar.html'].links, 'Conference shortcut missing'
 for note in portal.get('calendarNotes',[]):
@@ -229,10 +229,27 @@ for note in portal.get('calendarNotes',[]):
     assert note['id'] in pages['calendar.html'].ids and '#'+note['id'] in pages['calendar.html'].links
     assert note['ccf']==venue_by_id[note['id']]['ccf']
     assert note['id']+'2027@mmifusion.github.io' not in combined
-assert 'DTSTART;VALUE=DATE:20270122' in (OUT/'downloads/icml2027-paper.ics').read_text(), 'Do not infer an exact ICML cutoff'
+assert 'DTSTART:20270123T115900Z' in (OUT/'downloads/icml2027-paper.ics').read_text()
+assert 'DTSTART:20270128T220000Z' in (OUT/'downloads/siggraph2027-paper.ics').read_text()
+assert 'DTSTART:20270101T115959Z' in (OUT/'downloads/ieee-vr2027-revision.ics').read_text()
+assert 'DTSTART;VALUE=DATE:20270407' in (OUT/'downloads/uist2027-paper.ics').read_text()
 assert 'DTSTART:20270122T115900Z' in (OUT/'downloads/sigir2027-paper.ics').read_text()
 assert 'DTSTART:20270105T115900Z' in (OUT/'downloads/acl2027-arr.ics').read_text()
-assert 'DTEND;VALUE=DATE:20270626' in (OUT/'downloads/cvpr2027-main.ics').read_text()
+assert 'DTEND;VALUE=DATE:20270625' in (OUT/'downloads/cvpr2027-main.ics').read_text()
+# Generated search links may point to deferred cards or native detail elements.
+# Their target IDs must exist in the complete, server-rendered page.
+library = json.loads((OUT/'data/resource-index.json').read_text())
+assert len({row[2] for row in library}) == len(library), 'Duplicate search destination'
+for category, title, href, keywords in library:
+    assert category and title
+    url = urlsplit(href)
+    if category == '论文阅读':
+        assert url.scheme == 'https' and url.hostname == 'mp.weixin.qq.com'
+    else:
+        assert url.path in pages and (not url.fragment or unquote(url.fragment) in pages[url.path].ids), href
+assert sum(row[0]=='数据资源' for row in library)==len(datasets)
+assert sum(row[0]=='论文阅读' for row in library)==len(articles)
+print(f'PASS: {len(library)} searchable resources and destinations.')
 assert not errors, '\n'.join(errors)
 print(f'PASS: {len(pages)} pages, {len(articles)} unique WeChat articles, all local links and anchors.')
 print(f'PASS: {len(event_ids)} calendar events, UTC/all-day dates, resource identities and official source links.')

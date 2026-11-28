@@ -1,0 +1,86 @@
+{
+  "id": "porcelain-deep",
+  "name": "素白 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#FFFFFF",
+    "#DBDBDB",
+    "#BFBFBF",
+    "#9A9A9A",
+    "#6F6F6F"
+  ],
+  "family": "素白",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 21.0
+    },
+    {
+      "hex": "#DBDBDB",
+      "rgb": [
+        219,
+        219,
+        219
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.17
+    },
+    {
+      "hex": "#BFBFBF",
+      "rgb": [
+        191,
+        191,
+        191
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.42
+    },
+    {
+      "hex": "#9A9A9A",
+      "rgb": [
+        154,
+        154,
+        154
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.46
+    },
+    {
+      "hex": "#6F6F6F",
+      "rgb": [
+        111,
+        111,
+        111
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

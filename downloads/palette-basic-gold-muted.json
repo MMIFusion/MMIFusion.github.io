@@ -1,0 +1,86 @@
+{
+  "id": "gold-muted",
+  "name": "金色 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F2F0EC",
+    "#D7D3C7",
+    "#B9B19D",
+    "#948869",
+    "#5E5643"
+  ],
+  "family": "金色",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2F0EC",
+      "rgb": [
+        242,
+        240,
+        236
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.45
+    },
+    {
+      "hex": "#D7D3C7",
+      "rgb": [
+        215,
+        211,
+        199
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.03
+    },
+    {
+      "hex": "#B9B19D",
+      "rgb": [
+        185,
+        177,
+        157
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.84
+    },
+    {
+      "hex": "#948869",
+      "rgb": [
+        148,
+        136,
+        105
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.98
+    },
+    {
+      "hex": "#5E5643",
+      "rgb": [
+        94,
+        86,
+        67
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.27
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

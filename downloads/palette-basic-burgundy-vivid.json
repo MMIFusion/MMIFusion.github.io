@@ -1,0 +1,86 @@
+{
+  "id": "burgundy-vivid",
+  "name": "酒红 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#FBE4E8",
+    "#F1A6B3",
+    "#E34B66",
+    "#B11B36",
+    "#67101F"
+  ],
+  "family": "酒红",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FBE4E8",
+      "rgb": [
+        251,
+        228,
+        232
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.36
+    },
+    {
+      "hex": "#F1A6B3",
+      "rgb": [
+        241,
+        166,
+        179
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.85
+    },
+    {
+      "hex": "#E34B66",
+      "rgb": [
+        227,
+        75,
+        102
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.46
+    },
+    {
+      "hex": "#B11B36",
+      "rgb": [
+        177,
+        27,
+        54
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.82
+    },
+    {
+      "hex": "#67101F",
+      "rgb": [
+        103,
+        16,
+        31
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.57
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

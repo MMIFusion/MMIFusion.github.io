@@ -1,0 +1,86 @@
+{
+  "id": "cornflower-deep",
+  "name": "矢车菊蓝 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#DDE2F5",
+    "#A6B1E5",
+    "#6679D2",
+    "#3146A8",
+    "#1C2961"
+  ],
+  "family": "矢车菊蓝",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#DDE2F5",
+      "rgb": [
+        221,
+        226,
+        245
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.27
+    },
+    {
+      "hex": "#A6B1E5",
+      "rgb": [
+        166,
+        177,
+        229
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.04
+    },
+    {
+      "hex": "#6679D2",
+      "rgb": [
+        102,
+        121,
+        210
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.23
+    },
+    {
+      "hex": "#3146A8",
+      "rgb": [
+        49,
+        70,
+        168
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.16
+    },
+    {
+      "hex": "#1C2961",
+      "rgb": [
+        28,
+        41,
+        97
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.64
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:icml2027-account@mmifusion.github.io
+DTSTAMP:20261128T000000Z
+SUMMARY:ICML 2027 · 建议完成 OpenReview 新账号注册
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+DESCRIPTION:2026-12-31 · 官方建议日期（AoE），具体时刻未列
+ 明\n官方来源：https://icml.cc/Conferences/2027/CallForPapers\n核对
+ 日期：2026-11-28
+URL:https://icml.cc/Conferences/2027/CallForPapers
+END:VEVENT
+END:VCALENDAR

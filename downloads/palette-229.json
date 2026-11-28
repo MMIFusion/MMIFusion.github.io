@@ -1,0 +1,86 @@
+{
+  "id": "cobalt-1",
+  "name": "钴蓝 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#263554",
+    "#315DB7",
+    "#B5C1D8",
+    "#DBC4A3",
+    "#BF8735"
+  ],
+  "family": "钴蓝",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#263554",
+      "rgb": [
+        38,
+        53,
+        84
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.21
+    },
+    {
+      "hex": "#315DB7",
+      "rgb": [
+        49,
+        93,
+        183
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.21
+    },
+    {
+      "hex": "#B5C1D8",
+      "rgb": [
+        181,
+        193,
+        216
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.58
+    },
+    {
+      "hex": "#DBC4A3",
+      "rgb": [
+        219,
+        196,
+        163
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 12.44
+    },
+    {
+      "hex": "#BF8735",
+      "rgb": [
+        191,
+        135,
+        53
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 6.73
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

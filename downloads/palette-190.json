@@ -1,0 +1,86 @@
+{
+  "id": "grass-4",
+  "name": "草绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#7CA348",
+    "#4CB381",
+    "#3D5484",
+    "#B45EBB",
+    "#AB4A40"
+  ],
+  "family": "草绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#7CA348",
+      "rgb": [
+        124,
+        163,
+        72
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 7.19
+    },
+    {
+      "hex": "#4CB381",
+      "rgb": [
+        76,
+        179,
+        129
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 8.07
+    },
+    {
+      "hex": "#3D5484",
+      "rgb": [
+        61,
+        84,
+        132
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.5
+    },
+    {
+      "hex": "#B45EBB",
+      "rgb": [
+        180,
+        94,
+        187
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 5.26
+    },
+    {
+      "hex": "#AB4A40",
+      "rgb": [
+        171,
+        74,
+        64
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.55
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

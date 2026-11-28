@@ -1,0 +1,86 @@
+{
+  "id": "plum-4",
+  "name": "梅紫 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#834D78",
+    "#AA6E55",
+    "#647E44",
+    "#66B29C",
+    "#4A55A1"
+  ],
+  "family": "梅紫",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#834D78",
+      "rgb": [
+        131,
+        77,
+        120
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.37
+    },
+    {
+      "hex": "#AA6E55",
+      "rgb": [
+        170,
+        110,
+        85
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 5.07
+    },
+    {
+      "hex": "#647E44",
+      "rgb": [
+        100,
+        126,
+        68
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 4.61
+    },
+    {
+      "hex": "#66B29C",
+      "rgb": [
+        102,
+        178,
+        156
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.41
+    },
+    {
+      "hex": "#4A55A1",
+      "rgb": [
+        74,
+        85,
+        161
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.76
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "forest-4",
+  "name": "森林绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#30674C",
+    "#4D76B2",
+    "#733F83",
+    "#B9605F",
+    "#97A942"
+  ],
+  "family": "森林绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#30674C",
+      "rgb": [
+        48,
+        103,
+        76
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.62
+    },
+    {
+      "hex": "#4D76B2",
+      "rgb": [
+        77,
+        118,
+        178
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.62
+    },
+    {
+      "hex": "#733F83",
+      "rgb": [
+        115,
+        63,
+        131
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.59
+    },
+    {
+      "hex": "#B9605F",
+      "rgb": [
+        185,
+        96,
+        95
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 4.9
+    },
+    {
+      "hex": "#97A942",
+      "rgb": [
+        151,
+        169,
+        66
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 8.07
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

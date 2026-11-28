@@ -1,0 +1,86 @@
+{
+  "id": "grass-1",
+  "name": "草绿 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#404F2B",
+    "#7CA348",
+    "#C9D5B9",
+    "#B8A9D5",
+    "#6A45B0"
+  ],
+  "family": "草绿",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#404F2B",
+      "rgb": [
+        64,
+        79,
+        43
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.86
+    },
+    {
+      "hex": "#7CA348",
+      "rgb": [
+        124,
+        163,
+        72
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 7.19
+    },
+    {
+      "hex": "#C9D5B9",
+      "rgb": [
+        201,
+        213,
+        185
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.7
+    },
+    {
+      "hex": "#B8A9D5",
+      "rgb": [
+        184,
+        169,
+        213
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 9.67
+    },
+    {
+      "hex": "#6A45B0",
+      "rgb": [
+        106,
+        69,
+        176
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.79
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

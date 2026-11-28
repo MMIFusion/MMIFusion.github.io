@@ -1,0 +1,86 @@
+{
+  "id": "tangerine-2",
+  "name": "橘色 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#E97925",
+    "#BF9C82",
+    "#E1DCC1",
+    "#ACDDD5",
+    "#5294B7"
+  ],
+  "family": "橘色",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#E97925",
+      "rgb": [
+        233,
+        121,
+        37
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 7.23
+    },
+    {
+      "hex": "#BF9C82",
+      "rgb": [
+        191,
+        156,
+        130
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 8.29
+    },
+    {
+      "hex": "#E1DCC1",
+      "rgb": [
+        225,
+        220,
+        193
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 15.21
+    },
+    {
+      "hex": "#ACDDD5",
+      "rgb": [
+        172,
+        221,
+        213
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 14.06
+    },
+    {
+      "hex": "#5294B7",
+      "rgb": [
+        82,
+        148,
+        183
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 6.28
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

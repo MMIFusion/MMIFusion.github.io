@@ -1,0 +1,86 @@
+{
+  "id": "blush-vintage",
+  "name": "浅粉 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F6EBF0",
+    "#E5C4D2",
+    "#D094AC",
+    "#B85C81",
+    "#843957"
+  ],
+  "family": "浅粉",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F6EBF0",
+      "rgb": [
+        246,
+        235,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.06
+    },
+    {
+      "hex": "#E5C4D2",
+      "rgb": [
+        229,
+        196,
+        210
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.16
+    },
+    {
+      "hex": "#D094AC",
+      "rgb": [
+        208,
+        148,
+        172
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.51
+    },
+    {
+      "hex": "#B85C81",
+      "rgb": [
+        184,
+        92,
+        129
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.89
+    },
+    {
+      "hex": "#843957",
+      "rgb": [
+        132,
+        57,
+        87
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

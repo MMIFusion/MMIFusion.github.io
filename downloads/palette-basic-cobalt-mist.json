@@ -1,0 +1,86 @@
+{
+  "id": "cobalt-mist",
+  "name": "钴蓝 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F2F5F9",
+    "#D0DAE7",
+    "#A5B7D2",
+    "#6F8DB7",
+    "#435F86"
+  ],
+  "family": "钴蓝",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2F5F9",
+      "rgb": [
+        242,
+        245,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.2
+    },
+    {
+      "hex": "#D0DAE7",
+      "rgb": [
+        208,
+        218,
+        231
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.86
+    },
+    {
+      "hex": "#A5B7D2",
+      "rgb": [
+        165,
+        183,
+        210
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.3
+    },
+    {
+      "hex": "#6F8DB7",
+      "rgb": [
+        111,
+        141,
+        183
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.17
+    },
+    {
+      "hex": "#435F86",
+      "rgb": [
+        67,
+        95,
+        134
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.52
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

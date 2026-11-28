@@ -1,0 +1,86 @@
+{
+  "id": "ochre-6",
+  "name": "赭石 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#D1A17A",
+    "#C9DD9C",
+    "#8BD0B0",
+    "#A5B8E4",
+    "#E18EDE"
+  ],
+  "family": "赭石",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#D1A17A",
+      "rgb": [
+        209,
+        161,
+        122
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 9.09
+    },
+    {
+      "hex": "#C9DD9C",
+      "rgb": [
+        201,
+        221,
+        156
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 14.31
+    },
+    {
+      "hex": "#8BD0B0",
+      "rgb": [
+        139,
+        208,
+        176
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 11.75
+    },
+    {
+      "hex": "#A5B8E4",
+      "rgb": [
+        165,
+        184,
+        228
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 10.58
+    },
+    {
+      "hex": "#E18EDE",
+      "rgb": [
+        225,
+        142,
+        222
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 9.13
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "jade",
+  "name": "翡翠 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#E7F8F2",
+    "#A7E6CE",
+    "#5BD0A4",
+    "#2C986F",
+    "#18533C"
+  ],
+  "family": "翡翠",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E7F8F2",
+      "rgb": [
+        231,
+        248,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.11
+    },
+    {
+      "hex": "#A7E6CE",
+      "rgb": [
+        167,
+        230,
+        206
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.85
+    },
+    {
+      "hex": "#5BD0A4",
+      "rgb": [
+        91,
+        208,
+        164
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.0
+    },
+    {
+      "hex": "#2C986F",
+      "rgb": [
+        44,
+        152,
+        111
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.83
+    },
+    {
+      "hex": "#18533C",
+      "rgb": [
+        24,
+        83,
+        60
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.97
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

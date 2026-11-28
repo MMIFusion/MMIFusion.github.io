@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vr2027-initial@mmifusion.github.io
+DTSTAMP:20261128T000000Z
+SUMMARY:IEEE VR 2027 · 初审结果通知
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+DESCRIPTION:2026-11-30 · 官方日期，具体时刻未列明\n官方来
+ 源：https://ieeevr.org/2027/contribute/papers/\n核对日期：2026-11-2
+ 8
+URL:https://ieeevr.org/2027/contribute/papers/
+END:VEVENT
+END:VCALENDAR

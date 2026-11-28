@@ -1,0 +1,86 @@
+{
+  "id": "burgundy-deep",
+  "name": "酒红 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F0D1D5",
+    "#D98993",
+    "#BF3D4E",
+    "#72242E",
+    "#341015"
+  ],
+  "family": "酒红",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F0D1D5",
+      "rgb": [
+        240,
+        209,
+        213
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 14.79
+    },
+    {
+      "hex": "#D98993",
+      "rgb": [
+        217,
+        137,
+        147
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 7.95
+    },
+    {
+      "hex": "#BF3D4E",
+      "rgb": [
+        191,
+        61,
+        78
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.26
+    },
+    {
+      "hex": "#72242E",
+      "rgb": [
+        114,
+        36,
+        46
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.46
+    },
+    {
+      "hex": "#341015",
+      "rgb": [
+        52,
+        16,
+        21
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 17.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

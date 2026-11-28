@@ -1,0 +1,86 @@
+{
+  "id": "navy-6",
+  "name": "海军蓝 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#7DA0CF",
+    "#B99EDC",
+    "#CE8CA3",
+    "#E2D8A6",
+    "#90DF9C"
+  ],
+  "family": "海军蓝",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#7DA0CF",
+      "rgb": [
+        125,
+        160,
+        207
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 7.8
+    },
+    {
+      "hex": "#B99EDC",
+      "rgb": [
+        185,
+        158,
+        220
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 8.99
+    },
+    {
+      "hex": "#CE8CA3",
+      "rgb": [
+        206,
+        140,
+        163
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 7.9
+    },
+    {
+      "hex": "#E2D8A6",
+      "rgb": [
+        226,
+        216,
+        166
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 14.61
+    },
+    {
+      "hex": "#90DF9C",
+      "rgb": [
+        144,
+        223,
+        156
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 13.22
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

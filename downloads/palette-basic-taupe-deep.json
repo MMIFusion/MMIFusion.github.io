@@ -1,0 +1,86 @@
+{
+  "id": "taupe-deep",
+  "name": "灰褐 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E9E7E2",
+    "#C5C0B5",
+    "#9C9481",
+    "#686152",
+    "#36332B"
+  ],
+  "family": "灰褐",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E9E7E2",
+      "rgb": [
+        233,
+        231,
+        226
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.99
+    },
+    {
+      "hex": "#C5C0B5",
+      "rgb": [
+        197,
+        192,
+        181
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.58
+    },
+    {
+      "hex": "#9C9481",
+      "rgb": [
+        156,
+        148,
+        129
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.97
+    },
+    {
+      "hex": "#686152",
+      "rgb": [
+        104,
+        97,
+        82
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.14
+    },
+    {
+      "hex": "#36332B",
+      "rgb": [
+        54,
+        51,
+        43
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.61
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

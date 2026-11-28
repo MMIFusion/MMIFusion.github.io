@@ -1,0 +1,86 @@
+{
+  "id": "blush",
+  "name": "浅粉 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FBF1F3",
+    "#EFC7D1",
+    "#DF92A5",
+    "#CC5270",
+    "#982D48"
+  ],
+  "family": "浅粉",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FBF1F3",
+      "rgb": [
+        251,
+        241,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.98
+    },
+    {
+      "hex": "#EFC7D1",
+      "rgb": [
+        239,
+        199,
+        209
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.76
+    },
+    {
+      "hex": "#DF92A5",
+      "rgb": [
+        223,
+        146,
+        165
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.79
+    },
+    {
+      "hex": "#CC5270",
+      "rgb": [
+        204,
+        82,
+        112
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.01
+    },
+    {
+      "hex": "#982D48",
+      "rgb": [
+        152,
+        45,
+        72
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.49
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

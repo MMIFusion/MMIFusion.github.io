@@ -1,0 +1,86 @@
+{
+  "id": "gold-5",
+  "name": "金色 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#C59832",
+    "#BD9F5B",
+    "#ACDAA4",
+    "#7EBECE",
+    "#3D329A"
+  ],
+  "family": "金色",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#C59832",
+      "rgb": [
+        197,
+        152,
+        50
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 7.91
+    },
+    {
+      "hex": "#BD9F5B",
+      "rgb": [
+        189,
+        159,
+        91
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 8.27
+    },
+    {
+      "hex": "#ACDAA4",
+      "rgb": [
+        172,
+        218,
+        164
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 13.32
+    },
+    {
+      "hex": "#7EBECE",
+      "rgb": [
+        126,
+        190,
+        206
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 10.14
+    },
+    {
+      "hex": "#3D329A",
+      "rgb": [
+        61,
+        50,
+        154
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.9
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "lavender",
+  "name": "薰衣草 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#F4F1F8",
+    "#D3C9E4",
+    "#AA97CB",
+    "#795CAE",
+    "#4F3A75"
+  ],
+  "family": "薰衣草",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F4F1F8",
+      "rgb": [
+        244,
+        241,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.78
+    },
+    {
+      "hex": "#D3C9E4",
+      "rgb": [
+        211,
+        201,
+        228
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.24
+    },
+    {
+      "hex": "#AA97CB",
+      "rgb": [
+        170,
+        151,
+        203
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.0
+    },
+    {
+      "hex": "#795CAE",
+      "rgb": [
+        121,
+        92,
+        174
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.31
+    },
+    {
+      "hex": "#4F3A75",
+      "rgb": [
+        79,
+        58,
+        117
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.57
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

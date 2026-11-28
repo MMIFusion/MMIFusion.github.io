@@ -1,0 +1,86 @@
+{
+  "id": "ivory-deep",
+  "name": "象牙白 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F8F7E7",
+    "#EBE8BF",
+    "#DBD78D",
+    "#C8C14F",
+    "#908A2D"
+  ],
+  "family": "象牙白",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F7E7",
+      "rgb": [
+        248,
+        247,
+        231
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.45
+    },
+    {
+      "hex": "#EBE8BF",
+      "rgb": [
+        235,
+        232,
+        191
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.83
+    },
+    {
+      "hex": "#DBD78D",
+      "rgb": [
+        219,
+        215,
+        141
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 14.12
+    },
+    {
+      "hex": "#C8C14F",
+      "rgb": [
+        200,
+        193,
+        79
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 11.2
+    },
+    {
+      "hex": "#908A2D",
+      "rgb": [
+        144,
+        138,
+        45
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.86
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

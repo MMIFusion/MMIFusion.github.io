@@ -1,0 +1,86 @@
+{
+  "id": "plum-5",
+  "name": "梅紫 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#834D78",
+    "#AB6E9E",
+    "#D0BBAE",
+    "#9CBF8D",
+    "#46866E"
+  ],
+  "family": "梅紫",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#834D78",
+      "rgb": [
+        131,
+        77,
+        120
+      ],
+      "role": "输入分支",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.37
+    },
+    {
+      "hex": "#AB6E9E",
+      "rgb": [
+        171,
+        110,
+        158
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 5.46
+    },
+    {
+      "hex": "#D0BBAE",
+      "rgb": [
+        208,
+        187,
+        174
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 11.4
+    },
+    {
+      "hex": "#9CBF8D",
+      "rgb": [
+        156,
+        191,
+        141
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 10.25
+    },
+    {
+      "hex": "#46866E",
+      "rgb": [
+        70,
+        134,
+        110
+      ],
+      "role": "输出结果",
+      "textColor": "#000000",
+      "textContrast": 4.9
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

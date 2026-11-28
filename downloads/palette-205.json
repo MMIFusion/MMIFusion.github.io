@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-1",
+  "name": "海沫绿 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#2B4F41",
+    "#8FCDB5",
+    "#B9D5CA",
+    "#D5AABE",
+    "#B04577"
+  ],
+  "family": "海沫绿",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#2B4F41",
+      "rgb": [
+        43,
+        79,
+        65
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.14
+    },
+    {
+      "hex": "#8FCDB5",
+      "rgb": [
+        143,
+        205,
+        181
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 11.57
+    },
+    {
+      "hex": "#B9D5CA",
+      "rgb": [
+        185,
+        213,
+        202
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.43
+    },
+    {
+      "hex": "#D5AABE",
+      "rgb": [
+        213,
+        170,
+        190
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 10.32
+    },
+    {
+      "hex": "#B04577",
+      "rgb": [
+        176,
+        69,
+        119
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.3
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

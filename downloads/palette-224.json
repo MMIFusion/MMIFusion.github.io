@@ -1,0 +1,86 @@
+{
+  "id": "navy-2",
+  "name": "海军蓝 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#213959",
+    "#899DB8",
+    "#C5C5DE",
+    "#D7B1B2",
+    "#AC845D"
+  ],
+  "family": "海军蓝",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#213959",
+      "rgb": [
+        33,
+        57,
+        89
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.7
+    },
+    {
+      "hex": "#899DB8",
+      "rgb": [
+        137,
+        157,
+        184
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.58
+    },
+    {
+      "hex": "#C5C5DE",
+      "rgb": [
+        197,
+        197,
+        222
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 12.42
+    },
+    {
+      "hex": "#D7B1B2",
+      "rgb": [
+        215,
+        177,
+        178
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 10.82
+    },
+    {
+      "hex": "#AC845D",
+      "rgb": [
+        172,
+        132,
+        93
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 6.21
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

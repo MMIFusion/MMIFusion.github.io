@@ -1,0 +1,86 @@
+{
+  "id": "burgundy-5",
+  "name": "酒红 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#81233A",
+    "#BC5D74",
+    "#DAD6A5",
+    "#7FCD93",
+    "#338799"
+  ],
+  "family": "酒红",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#81233A",
+      "rgb": [
+        129,
+        35,
+        58
+      ],
+      "role": "输入分支",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.4
+    },
+    {
+      "hex": "#BC5D74",
+      "rgb": [
+        188,
+        93,
+        116
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 4.96
+    },
+    {
+      "hex": "#DAD6A5",
+      "rgb": [
+        218,
+        214,
+        165
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 14.14
+    },
+    {
+      "hex": "#7FCD93",
+      "rgb": [
+        127,
+        205,
+        147
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 11.06
+    },
+    {
+      "hex": "#338799",
+      "rgb": [
+        51,
+        135,
+        153
+      ],
+      "role": "输出结果",
+      "textColor": "#000000",
+      "textContrast": 5.07
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

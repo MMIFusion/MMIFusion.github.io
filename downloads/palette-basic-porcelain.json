@@ -1,0 +1,86 @@
+{
+  "id": "porcelain",
+  "name": "素白 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FFFFFF",
+    "#E6E6E6",
+    "#CCCCCC",
+    "#ABABAB",
+    "#858585"
+  ],
+  "family": "素白",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 21.0
+    },
+    {
+      "hex": "#E6E6E6",
+      "rgb": [
+        230,
+        230,
+        230
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.83
+    },
+    {
+      "hex": "#CCCCCC",
+      "rgb": [
+        204,
+        204,
+        204
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 13.08
+    },
+    {
+      "hex": "#ABABAB",
+      "rgb": [
+        171,
+        171,
+        171
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 9.14
+    },
+    {
+      "hex": "#858585",
+      "rgb": [
+        133,
+        133,
+        133
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.69
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

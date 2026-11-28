@@ -1,0 +1,86 @@
+{
+  "id": "peach-2",
+  "name": "蜜桃 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#F3AF91",
+    "#BF9582",
+    "#E1D8C1",
+    "#ACDDCF",
+    "#52A1B7"
+  ],
+  "family": "蜜桃",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F3AF91",
+      "rgb": [
+        243,
+        175,
+        145
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 11.35
+    },
+    {
+      "hex": "#BF9582",
+      "rgb": [
+        191,
+        149,
+        130
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.84
+    },
+    {
+      "hex": "#E1D8C1",
+      "rgb": [
+        225,
+        216,
+        193
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.79
+    },
+    {
+      "hex": "#ACDDCF",
+      "rgb": [
+        172,
+        221,
+        207
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 14.0
+    },
+    {
+      "hex": "#52A1B7",
+      "rgb": [
+        82,
+        161,
+        183
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 7.14
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

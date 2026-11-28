@@ -1,0 +1,86 @@
+{
+  "id": "petrol-deep",
+  "name": "石油蓝 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#D1E5ED",
+    "#8BBCD1",
+    "#4690AF",
+    "#295466",
+    "#12252D"
+  ],
+  "family": "石油蓝",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#D1E5ED",
+      "rgb": [
+        209,
+        229,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.14
+    },
+    {
+      "hex": "#8BBCD1",
+      "rgb": [
+        139,
+        188,
+        209
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.21
+    },
+    {
+      "hex": "#4690AF",
+      "rgb": [
+        70,
+        144,
+        175
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.87
+    },
+    {
+      "hex": "#295466",
+      "rgb": [
+        41,
+        84,
+        102
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.22
+    },
+    {
+      "hex": "#12252D",
+      "rgb": [
+        18,
+        37,
+        45
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.81
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

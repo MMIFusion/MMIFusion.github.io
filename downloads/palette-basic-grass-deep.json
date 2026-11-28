@@ -1,0 +1,86 @@
+{
+  "id": "grass-deep",
+  "name": "草绿 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E3EDDA",
+    "#B7D1A1",
+    "#86B260",
+    "#547539",
+    "#2A3B1C"
+  ],
+  "family": "草绿",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E3EDDA",
+      "rgb": [
+        227,
+        237,
+        218
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.39
+    },
+    {
+      "hex": "#B7D1A1",
+      "rgb": [
+        183,
+        209,
+        161
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.65
+    },
+    {
+      "hex": "#86B260",
+      "rgb": [
+        134,
+        178,
+        96
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.55
+    },
+    {
+      "hex": "#547539",
+      "rgb": [
+        84,
+        117,
+        57
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.28
+    },
+    {
+      "hex": "#2A3B1C",
+      "rgb": [
+        42,
+        59,
+        28
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

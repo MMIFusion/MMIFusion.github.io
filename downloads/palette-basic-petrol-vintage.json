@@ -1,0 +1,86 @@
+{
+  "id": "petrol-vintage",
+  "name": "石油蓝 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#DFEFEF",
+    "#A2D0D2",
+    "#60AFB1",
+    "#397476",
+    "#1E3C3D"
+  ],
+  "family": "石油蓝",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#DFEFEF",
+      "rgb": [
+        223,
+        239,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.73
+    },
+    {
+      "hex": "#A2D0D2",
+      "rgb": [
+        162,
+        208,
+        210
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.49
+    },
+    {
+      "hex": "#60AFB1",
+      "rgb": [
+        96,
+        175,
+        177
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.26
+    },
+    {
+      "hex": "#397476",
+      "rgb": [
+        57,
+        116,
+        118
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.34
+    },
+    {
+      "hex": "#1E3C3D",
+      "rgb": [
+        30,
+        60,
+        61
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.87
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

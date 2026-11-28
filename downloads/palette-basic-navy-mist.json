@@ -1,0 +1,86 @@
+{
+  "id": "navy-mist",
+  "name": "海军蓝 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F0F4F7",
+    "#CAD5E0",
+    "#9AB0C5",
+    "#6284A4",
+    "#3D5369"
+  ],
+  "family": "海军蓝",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F0F4F7",
+      "rgb": [
+        240,
+        244,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.99
+    },
+    {
+      "hex": "#CAD5E0",
+      "rgb": [
+        202,
+        213,
+        224
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.11
+    },
+    {
+      "hex": "#9AB0C5",
+      "rgb": [
+        154,
+        176,
+        197
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.39
+    },
+    {
+      "hex": "#6284A4",
+      "rgb": [
+        98,
+        132,
+        164
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.36
+    },
+    {
+      "hex": "#3D5369",
+      "rgb": [
+        61,
+        83,
+        105
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.96
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

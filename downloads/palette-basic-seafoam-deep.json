@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-deep",
+  "name": "海沫绿 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E2F1ED",
+    "#B3DACF",
+    "#7CBFAD",
+    "#48947F",
+    "#2A564A"
+  ],
+  "family": "海沫绿",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E2F1ED",
+      "rgb": [
+        226,
+        241,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.04
+    },
+    {
+      "hex": "#B3DACF",
+      "rgb": [
+        179,
+        218,
+        207
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.85
+    },
+    {
+      "hex": "#7CBFAD",
+      "rgb": [
+        124,
+        191,
+        173
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.91
+    },
+    {
+      "hex": "#48947F",
+      "rgb": [
+        72,
+        148,
+        127
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.82
+    },
+    {
+      "hex": "#2A564A",
+      "rgb": [
+        42,
+        86,
+        74
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.31
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

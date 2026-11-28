@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-5",
+  "name": "海沫绿 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#8FCDB5",
+    "#67B195",
+    "#ABB4D4",
+    "#C487BD",
+    "#8E413E"
+  ],
+  "family": "海沫绿",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#8FCDB5",
+      "rgb": [
+        143,
+        205,
+        181
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 11.57
+    },
+    {
+      "hex": "#67B195",
+      "rgb": [
+        103,
+        177,
+        149
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 8.3
+    },
+    {
+      "hex": "#ABB4D4",
+      "rgb": [
+        171,
+        180,
+        212
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 10.21
+    },
+    {
+      "hex": "#C487BD",
+      "rgb": [
+        196,
+        135,
+        189
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 7.55
+    },
+    {
+      "hex": "#8E413E",
+      "rgb": [
+        142,
+        65,
+        62
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

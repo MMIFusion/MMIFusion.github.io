@@ -1,0 +1,86 @@
+{
+  "id": "burgundy-3",
+  "name": "酒红 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4C4345",
+    "#89767B",
+    "#CCC2C5",
+    "#D86473",
+    "#81233A"
+  ],
+  "family": "酒红",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4C4345",
+      "rgb": [
+        76,
+        67,
+        69
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.56
+    },
+    {
+      "hex": "#89767B",
+      "rgb": [
+        137,
+        118,
+        123
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 4.94
+    },
+    {
+      "hex": "#CCC2C5",
+      "rgb": [
+        204,
+        194,
+        197
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.09
+    },
+    {
+      "hex": "#D86473",
+      "rgb": [
+        216,
+        100,
+        115
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 5.99
+    },
+    {
+      "hex": "#81233A",
+      "rgb": [
+        129,
+        35,
+        58
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.4
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

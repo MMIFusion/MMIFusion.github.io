@@ -1,0 +1,86 @@
+{
+  "id": "petrol-mist",
+  "name": "石油蓝 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F1F6F7",
+    "#CADFE1",
+    "#9CC3C7",
+    "#64A1A7",
+    "#3D686D"
+  ],
+  "family": "石油蓝",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F1F6F7",
+      "rgb": [
+        241,
+        246,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.27
+    },
+    {
+      "hex": "#CADFE1",
+      "rgb": [
+        202,
+        223,
+        225
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.15
+    },
+    {
+      "hex": "#9CC3C7",
+      "rgb": [
+        156,
+        195,
+        199
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.04
+    },
+    {
+      "hex": "#64A1A7",
+      "rgb": [
+        100,
+        161,
+        167
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.2
+    },
+    {
+      "hex": "#3D686D",
+      "rgb": [
+        61,
+        104,
+        109
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.18
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

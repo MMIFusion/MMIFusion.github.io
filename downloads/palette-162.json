@@ -1,0 +1,86 @@
+{
+  "id": "tangerine-6",
+  "name": "橘色 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#EF9B5D",
+    "#CDE495",
+    "#83D8AE",
+    "#9EB7EB",
+    "#EB85E9"
+  ],
+  "family": "橘色",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#EF9B5D",
+      "rgb": [
+        239,
+        155,
+        93
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 9.52
+    },
+    {
+      "hex": "#CDE495",
+      "rgb": [
+        205,
+        228,
+        149
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 15.13
+    },
+    {
+      "hex": "#83D8AE",
+      "rgb": [
+        131,
+        216,
+        174
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 12.4
+    },
+    {
+      "hex": "#9EB7EB",
+      "rgb": [
+        158,
+        183,
+        235
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 10.43
+    },
+    {
+      "hex": "#EB85E9",
+      "rgb": [
+        235,
+        133,
+        233
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 9.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

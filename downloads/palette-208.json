@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-4",
+  "name": "海沫绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#8FCDB5",
+    "#4C6BB3",
+    "#7B3E84",
+    "#BB685E",
+    "#8DAA40"
+  ],
+  "family": "海沫绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#8FCDB5",
+      "rgb": [
+        143,
+        205,
+        181
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 11.57
+    },
+    {
+      "hex": "#4C6BB3",
+      "rgb": [
+        76,
+        107,
+        179
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    },
+    {
+      "hex": "#7B3E84",
+      "rgb": [
+        123,
+        62,
+        132
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.33
+    },
+    {
+      "hex": "#BB685E",
+      "rgb": [
+        187,
+        104,
+        94
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 5.25
+    },
+    {
+      "hex": "#8DAA40",
+      "rgb": [
+        141,
+        170,
+        64
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 7.96
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

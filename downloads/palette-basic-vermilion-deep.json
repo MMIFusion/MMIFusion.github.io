@@ -1,0 +1,86 @@
+{
+  "id": "vermilion-deep",
+  "name": "朱红 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F6DED5",
+    "#E8AA91",
+    "#D86F45",
+    "#994320",
+    "#4F2311"
+  ],
+  "family": "朱红",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F6DED5",
+      "rgb": [
+        246,
+        222,
+        213
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.33
+    },
+    {
+      "hex": "#E8AA91",
+      "rgb": [
+        232,
+        170,
+        145
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.59
+    },
+    {
+      "hex": "#D86F45",
+      "rgb": [
+        216,
+        111,
+        69
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.28
+    },
+    {
+      "hex": "#994320",
+      "rgb": [
+        153,
+        67,
+        32
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.61
+    },
+    {
+      "hex": "#4F2311",
+      "rgb": [
+        79,
+        35,
+        17
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.28
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

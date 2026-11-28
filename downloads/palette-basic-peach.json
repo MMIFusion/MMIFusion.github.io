@@ -1,0 +1,86 @@
+{
+  "id": "peach",
+  "name": "蜜桃 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FDF2EE",
+    "#F8CEBC",
+    "#F1A07C",
+    "#E86830",
+    "#AC4213"
+  ],
+  "family": "蜜桃",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FDF2EE",
+      "rgb": [
+        253,
+        242,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.11
+    },
+    {
+      "hex": "#F8CEBC",
+      "rgb": [
+        248,
+        206,
+        188
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.55
+    },
+    {
+      "hex": "#F1A07C",
+      "rgb": [
+        241,
+        160,
+        124
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.06
+    },
+    {
+      "hex": "#E86830",
+      "rgb": [
+        232,
+        104,
+        48
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.45
+    },
+    {
+      "hex": "#AC4213",
+      "rgb": [
+        172,
+        66,
+        19
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.93
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

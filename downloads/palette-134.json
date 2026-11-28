@@ -1,0 +1,86 @@
+{
+  "id": "burgundy-2",
+  "name": "酒红 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#81233A",
+    "#BC8593",
+    "#DFC8C3",
+    "#AEDAB6",
+    "#57B294"
+  ],
+  "family": "酒红",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#81233A",
+      "rgb": [
+        129,
+        35,
+        58
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.4
+    },
+    {
+      "hex": "#BC8593",
+      "rgb": [
+        188,
+        133,
+        147
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 6.91
+    },
+    {
+      "hex": "#DFC8C3",
+      "rgb": [
+        223,
+        200,
+        195
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.19
+    },
+    {
+      "hex": "#AEDAB6",
+      "rgb": [
+        174,
+        218,
+        182
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.5
+    },
+    {
+      "hex": "#57B294",
+      "rgb": [
+        87,
+        178,
+        148
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 8.2
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

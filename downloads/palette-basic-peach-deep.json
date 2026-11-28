@@ -1,0 +1,86 @@
+{
+  "id": "peach-deep",
+  "name": "蜜桃 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#FAE9DE",
+    "#F1C6A6",
+    "#E69B64",
+    "#CE6A21",
+    "#7E4114"
+  ],
+  "family": "蜜桃",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FAE9DE",
+      "rgb": [
+        250,
+        233,
+        222
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.78
+    },
+    {
+      "hex": "#F1C6A6",
+      "rgb": [
+        241,
+        198,
+        166
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.37
+    },
+    {
+      "hex": "#E69B64",
+      "rgb": [
+        230,
+        155,
+        100
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.24
+    },
+    {
+      "hex": "#CE6A21",
+      "rgb": [
+        206,
+        106,
+        33
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.71
+    },
+    {
+      "hex": "#7E4114",
+      "rgb": [
+        126,
+        65,
+        20
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.91
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

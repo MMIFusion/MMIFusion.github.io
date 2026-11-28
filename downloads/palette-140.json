@@ -1,0 +1,86 @@
+{
+  "id": "vermilion-2",
+  "name": "朱红 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#DD492B",
+    "#BF8D82",
+    "#E1D4C1",
+    "#ACDDC8",
+    "#52AFB7"
+  ],
+  "family": "朱红",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#DD492B",
+      "rgb": [
+        221,
+        73,
+        43
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#BF8D82",
+      "rgb": [
+        191,
+        141,
+        130
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.35
+    },
+    {
+      "hex": "#E1D4C1",
+      "rgb": [
+        225,
+        212,
+        193
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.39
+    },
+    {
+      "hex": "#ACDDC8",
+      "rgb": [
+        172,
+        221,
+        200
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.93
+    },
+    {
+      "hex": "#52AFB7",
+      "rgb": [
+        82,
+        175,
+        183
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 8.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

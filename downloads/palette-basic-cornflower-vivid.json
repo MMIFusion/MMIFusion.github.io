@@ -1,0 +1,86 @@
+{
+  "id": "cornflower-vivid",
+  "name": "矢车菊蓝 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#ECF0FD",
+    "#BDCAF7",
+    "#7590EE",
+    "#2954E4",
+    "#1535A4"
+  ],
+  "family": "矢车菊蓝",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#ECF0FD",
+      "rgb": [
+        236,
+        240,
+        253
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.45
+    },
+    {
+      "hex": "#BDCAF7",
+      "rgb": [
+        189,
+        202,
+        247
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.96
+    },
+    {
+      "hex": "#7590EE",
+      "rgb": [
+        117,
+        144,
+        238
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.98
+    },
+    {
+      "hex": "#2954E4",
+      "rgb": [
+        41,
+        84,
+        228
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.03
+    },
+    {
+      "hex": "#1535A4",
+      "rgb": [
+        21,
+        53,
+        164
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.11
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "gold-vintage",
+  "name": "金色 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F4ECE3",
+    "#DEC7AC",
+    "#C49C6C",
+    "#976E3D",
+    "#584023"
+  ],
+  "family": "金色",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F4ECE3",
+      "rgb": [
+        244,
+        236,
+        227
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.95
+    },
+    {
+      "hex": "#DEC7AC",
+      "rgb": [
+        222,
+        199,
+        172
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.87
+    },
+    {
+      "hex": "#C49C6C",
+      "rgb": [
+        196,
+        156,
+        108
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.32
+    },
+    {
+      "hex": "#976E3D",
+      "rgb": [
+        151,
+        110,
+        61
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.61
+    },
+    {
+      "hex": "#584023",
+      "rgb": [
+        88,
+        64,
+        35
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.67
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

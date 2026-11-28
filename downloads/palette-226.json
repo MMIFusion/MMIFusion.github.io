@@ -1,0 +1,86 @@
+{
+  "id": "navy-4",
+  "name": "海军蓝 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#213959",
+    "#9146B9",
+    "#883A48",
+    "#B9C059",
+    "#3AB056"
+  ],
+  "family": "海军蓝",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#213959",
+      "rgb": [
+        33,
+        57,
+        89
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.7
+    },
+    {
+      "hex": "#9146B9",
+      "rgb": [
+        145,
+        70,
+        185
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.55
+    },
+    {
+      "hex": "#883A48",
+      "rgb": [
+        136,
+        58,
+        72
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.65
+    },
+    {
+      "hex": "#B9C059",
+      "rgb": [
+        185,
+        192,
+        89
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 10.75
+    },
+    {
+      "hex": "#3AB056",
+      "rgb": [
+        58,
+        176,
+        86
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 7.52
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

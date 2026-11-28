@@ -1,0 +1,86 @@
+{
+  "id": "ivory-4",
+  "name": "象牙白 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#CAAF35",
+    "#49C23D",
+    "#33888F",
+    "#7750C8",
+    "#BA3077"
+  ],
+  "family": "象牙白",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#CAAF35",
+      "rgb": [
+        202,
+        175,
+        53
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 9.69
+    },
+    {
+      "hex": "#49C23D",
+      "rgb": [
+        73,
+        194,
+        61
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.07
+    },
+    {
+      "hex": "#33888F",
+      "rgb": [
+        51,
+        136,
+        143
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#7750C8",
+      "rgb": [
+        119,
+        80,
+        200
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.58
+    },
+    {
+      "hex": "#BA3077",
+      "rgb": [
+        186,
+        48,
+        119
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.56
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

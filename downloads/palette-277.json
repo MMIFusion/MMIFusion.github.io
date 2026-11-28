@@ -1,0 +1,86 @@
+{
+  "id": "porcelain-1",
+  "name": "素白 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#453E35",
+    "#867C6E",
+    "#FFFFFF",
+    "#B6BFC9",
+    "#637A92"
+  ],
+  "family": "素白",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#453E35",
+      "rgb": [
+        69,
+        62,
+        53
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.53
+    },
+    {
+      "hex": "#867C6E",
+      "rgb": [
+        134,
+        124,
+        110
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 5.12
+    },
+    {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 21.0
+    },
+    {
+      "hex": "#B6BFC9",
+      "rgb": [
+        182,
+        191,
+        201
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 11.28
+    },
+    {
+      "hex": "#637A92",
+      "rgb": [
+        99,
+        122,
+        146
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 4.73
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "cobalt-3",
+  "name": "钴蓝 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#43464C",
+    "#767C89",
+    "#C2C5CC",
+    "#647CD8",
+    "#315DB7"
+  ],
+  "family": "钴蓝",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#43464C",
+      "rgb": [
+        67,
+        70,
+        76
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.46
+    },
+    {
+      "hex": "#767C89",
+      "rgb": [
+        118,
+        124,
+        137
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.01
+    },
+    {
+      "hex": "#C2C5CC",
+      "rgb": [
+        194,
+        197,
+        204
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.15
+    },
+    {
+      "hex": "#647CD8",
+      "rgb": [
+        100,
+        124,
+        216
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 5.42
+    },
+    {
+      "hex": "#315DB7",
+      "rgb": [
+        49,
+        93,
+        183
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.21
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

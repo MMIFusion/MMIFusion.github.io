@@ -1,0 +1,86 @@
+{
+  "id": "turquoise-3",
+  "name": "绿松石 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#434C4B",
+    "#778888",
+    "#C2CBCB",
+    "#6ACBD3",
+    "#37B9B3"
+  ],
+  "family": "绿松石",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#434C4B",
+      "rgb": [
+        67,
+        76,
+        75
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.85
+    },
+    {
+      "hex": "#778888",
+      "rgb": [
+        119,
+        136,
+        136
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.66
+    },
+    {
+      "hex": "#C2CBCB",
+      "rgb": [
+        194,
+        203,
+        203
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.7
+    },
+    {
+      "hex": "#6ACBD3",
+      "rgb": [
+        106,
+        203,
+        211
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 11.1
+    },
+    {
+      "hex": "#37B9B3",
+      "rgb": [
+        55,
+        185,
+        179
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 8.75
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

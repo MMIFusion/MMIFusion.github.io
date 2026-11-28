@@ -1,0 +1,86 @@
+{
+  "id": "ink-6",
+  "name": "墨黑 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#A6A6A6",
+    "#C0B1C9",
+    "#BAA1A4",
+    "#CFD0B9",
+    "#A8C7B3"
+  ],
+  "family": "墨黑",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#A6A6A6",
+      "rgb": [
+        166,
+        166,
+        166
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 8.63
+    },
+    {
+      "hex": "#C0B1C9",
+      "rgb": [
+        192,
+        177,
+        201
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 10.37
+    },
+    {
+      "hex": "#BAA1A4",
+      "rgb": [
+        186,
+        161,
+        164
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 8.72
+    },
+    {
+      "hex": "#CFD0B9",
+      "rgb": [
+        207,
+        208,
+        185
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 13.38
+    },
+    {
+      "hex": "#A8C7B3",
+      "rgb": [
+        168,
+        199,
+        179
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 11.49
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

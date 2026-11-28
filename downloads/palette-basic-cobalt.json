@@ -1,0 +1,86 @@
+{
+  "id": "cobalt",
+  "name": "钴蓝 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#E9EFF9",
+    "#AEC1E9",
+    "#668BD6",
+    "#2E57AB",
+    "#1A3263"
+  ],
+  "family": "钴蓝",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E9EFF9",
+      "rgb": [
+        233,
+        239,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.18
+    },
+    {
+      "hex": "#AEC1E9",
+      "rgb": [
+        174,
+        193,
+        233
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.6
+    },
+    {
+      "hex": "#668BD6",
+      "rgb": [
+        102,
+        139,
+        214
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.23
+    },
+    {
+      "hex": "#2E57AB",
+      "rgb": [
+        46,
+        87,
+        171
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.85
+    },
+    {
+      "hex": "#1A3263",
+      "rgb": [
+        26,
+        50,
+        99
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.5
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

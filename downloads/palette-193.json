@@ -1,0 +1,86 @@
+{
+  "id": "forest-1",
+  "name": "森林绿 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#2C4F3E",
+    "#30674C",
+    "#BAD4C7",
+    "#D4AAC2",
+    "#AE4682"
+  ],
+  "family": "森林绿",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#2C4F3E",
+      "rgb": [
+        44,
+        79,
+        62
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.15
+    },
+    {
+      "hex": "#30674C",
+      "rgb": [
+        48,
+        103,
+        76
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.62
+    },
+    {
+      "hex": "#BAD4C7",
+      "rgb": [
+        186,
+        212,
+        199
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.33
+    },
+    {
+      "hex": "#D4AAC2",
+      "rgb": [
+        212,
+        170,
+        194
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 10.33
+    },
+    {
+      "hex": "#AE4682",
+      "rgb": [
+        174,
+        70,
+        130
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.25
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-reviews@mmifusion.github.io
+DTSTAMP:20261128T000000Z
+SUMMARY:CHI 2027 · 评审公布、修订开始
+DTSTART;VALUE=DATE:20261105
+DTEND;VALUE=DATE:20261106
+DESCRIPTION:2026-11-05 · 官方日期，具体时刻未列明\n官方来
+ 源：https://chi2027.acm.org/authors/papers/\n核对日期：2026-11-28
+URL:https://chi2027.acm.org/authors/papers/
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,86 @@
+{
+  "id": "raspberry-deep",
+  "name": "覆盆子 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F0D9E0",
+    "#D89EAF",
+    "#BD5B78",
+    "#80344A",
+    "#411A26"
+  ],
+  "family": "覆盆子",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F0D9E0",
+      "rgb": [
+        240,
+        217,
+        224
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.71
+    },
+    {
+      "hex": "#D89EAF",
+      "rgb": [
+        216,
+        158,
+        175
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.43
+    },
+    {
+      "hex": "#BD5B78",
+      "rgb": [
+        189,
+        91,
+        120
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 4.93
+    },
+    {
+      "hex": "#80344A",
+      "rgb": [
+        128,
+        52,
+        74
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.37
+    },
+    {
+      "hex": "#411A26",
+      "rgb": [
+        65,
+        26,
+        38
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 14.99
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

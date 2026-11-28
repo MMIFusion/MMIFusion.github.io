@@ -1,0 +1,86 @@
+{
+  "id": "lavender-1",
+  "name": "薰衣草 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#382D4E",
+    "#AB99CC",
+    "#C3BAD4",
+    "#C9D3AB",
+    "#91AC49"
+  ],
+  "family": "薰衣草",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#382D4E",
+      "rgb": [
+        56,
+        45,
+        78
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.7
+    },
+    {
+      "hex": "#AB99CC",
+      "rgb": [
+        171,
+        153,
+        204
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 8.16
+    },
+    {
+      "hex": "#C3BAD4",
+      "rgb": [
+        195,
+        186,
+        212
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.29
+    },
+    {
+      "hex": "#C9D3AB",
+      "rgb": [
+        201,
+        211,
+        171
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 13.39
+    },
+    {
+      "hex": "#91AC49",
+      "rgb": [
+        145,
+        172,
+        73
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 8.2
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

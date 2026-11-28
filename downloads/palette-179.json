@@ -1,0 +1,86 @@
+{
+  "id": "lemon-5",
+  "name": "柠檬黄 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#E4D04B",
+    "#C1B357",
+    "#A2DDA4",
+    "#7BB1D1",
+    "#4E2E9E"
+  ],
+  "family": "柠檬黄",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#E4D04B",
+      "rgb": [
+        228,
+        208,
+        75
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 13.42
+    },
+    {
+      "hex": "#C1B357",
+      "rgb": [
+        193,
+        179,
+        87
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 9.85
+    },
+    {
+      "hex": "#A2DDA4",
+      "rgb": [
+        162,
+        221,
+        164
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 13.41
+    },
+    {
+      "hex": "#7BB1D1",
+      "rgb": [
+        123,
+        177,
+        209
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 9.05
+    },
+    {
+      "hex": "#4E2E9E",
+      "rgb": [
+        78,
+        46,
+        158
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.51
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

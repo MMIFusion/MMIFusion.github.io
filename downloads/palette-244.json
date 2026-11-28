@@ -1,0 +1,86 @@
+{
+  "id": "lavender-4",
+  "name": "薰衣草 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#AB99CC",
+    "#AF5086",
+    "#826840",
+    "#6EB761",
+    "#44A5A7"
+  ],
+  "family": "薰衣草",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#AB99CC",
+      "rgb": [
+        171,
+        153,
+        204
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 8.16
+    },
+    {
+      "hex": "#AF5086",
+      "rgb": [
+        175,
+        80,
+        134
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.87
+    },
+    {
+      "hex": "#826840",
+      "rgb": [
+        130,
+        104,
+        64
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.25
+    },
+    {
+      "hex": "#6EB761",
+      "rgb": [
+        110,
+        183,
+        97
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.61
+    },
+    {
+      "hex": "#44A5A7",
+      "rgb": [
+        68,
+        165,
+        167
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 7.19
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

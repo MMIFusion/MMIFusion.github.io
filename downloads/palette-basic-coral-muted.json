@@ -1,0 +1,86 @@
+{
+  "id": "coral-muted",
+  "name": "珊瑚 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F5F0EF",
+    "#DFD2CF",
+    "#C6ADA8",
+    "#A68078",
+    "#77554E"
+  ],
+  "family": "珊瑚",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5F0EF",
+      "rgb": [
+        245,
+        240,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.59
+    },
+    {
+      "hex": "#DFD2CF",
+      "rgb": [
+        223,
+        210,
+        207
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.26
+    },
+    {
+      "hex": "#C6ADA8",
+      "rgb": [
+        198,
+        173,
+        168
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.94
+    },
+    {
+      "hex": "#A68078",
+      "rgb": [
+        166,
+        128,
+        120
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.98
+    },
+    {
+      "hex": "#77554E",
+      "rgb": [
+        119,
+        85,
+        78
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.58
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

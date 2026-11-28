@@ -1,0 +1,86 @@
+{
+  "id": "porcelain-3",
+  "name": "素白 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#494846",
+    "#83807C",
+    "#FFFFFF",
+    "#A8A295",
+    "#7C725B"
+  ],
+  "family": "素白",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#494846",
+      "rgb": [
+        73,
+        72,
+        70
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.14
+    },
+    {
+      "hex": "#83807C",
+      "rgb": [
+        131,
+        128,
+        124
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.34
+    },
+    {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 21.0
+    },
+    {
+      "hex": "#A8A295",
+      "rgb": [
+        168,
+        162,
+        149
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 8.27
+    },
+    {
+      "hex": "#7C725B",
+      "rgb": [
+        124,
+        114,
+        91
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.76
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

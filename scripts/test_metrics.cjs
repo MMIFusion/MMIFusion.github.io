@@ -15,3 +15,23 @@ r = evaluate(rgba([42]),1,1);
 for (const v of Object.values(r)) near(v,0);
 assert.throws(()=>evaluate(new Uint8Array(3),1,1));
 console.log('PASS: EN / population SD / valid-neighbour SF; flat, checker, ramp, transparency, 1px, invalid dimensions.');
+
+// A nonconstant image compared with itself preserves structure and information.
+const {measure} = require('../assets/metrics-core.js');
+const side = 64;
+const ramp = Uint8Array.from({length:side**2},(_,i)=>i%side);
+const identity = measure([ramp,ramp,ramp],side,side);
+near(identity.mi,12); near(identity.nmi,2); near(identity.cc,1);
+near(identity.ssim,1);near(identity.uiqi,1);near(identity.qw,1);
+assert.ok(Math.abs(identity.vifp-1)<1e-8);
+assert.equal(identity.mse,0);assert.equal(identity.psnr,Infinity);
+assert.equal(identity.scd,null); // Both difference images are constant.
+const tiny = Uint8Array.of(0);
+const unequal = measure([tiny,Uint8Array.of(4),Uint8Array.of(1)],1,1);
+near(unequal.mse,5);near(unequal.rmse,Math.sqrt(5));near(unequal.mae,2);near(unequal.psnr,10*Math.log10(255**2/5));
+for(const id of ['cc','scd','vifp','qabf','ssim','qw','uiqi','nmi']) assert.equal(unequal[id],null,id);
+const allBlack=measure([tiny],1,1);
+assert.equal(allBlack.clip,100);assert.equal(allBlack.dr,0);
+assert.equal(allBlack.ei,null);assert.equal(allBlack.ag,null);
+assert.throws(()=>measure([tiny,ramp,tiny],1,1));
+console.log('PASS: eight single and thirteen comparative metrics, analytical identical and unequal sources, constant windows, undefined and infinite scores.');

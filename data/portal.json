@@ -69,8 +69,8 @@
           "label": "主会举办",
           "kind": "date",
           "start": "2027-06-22",
-          "endExclusive": "2027-06-26",
-          "original": "2027-06-22 至 2027-06-25 · 官方日期，具体时刻未列明",
+          "endExclusive": "2027-06-25",
+          "original": "2027-06-22 至 2027-06-24 · 官方日期，具体时刻未列明",
           "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
         }
       ],
@@ -108,12 +108,21 @@
       "id": "acmmm2027",
       "name": "ACM MM 2027",
       "field": "多媒体",
-      "description": "适合多媒体、多模态表示与融合研究。系列官网已确认 2027 年举办地为香港。",
-      "source": "https://www.acmmm.org/index.html",
+      "description": "面向多模态融合、多媒体表示、检索与生成。2027 年大会定于香港举行。",
+      "source": "https://2027.acmmm.org/",
       "location": "中国 · 香港",
       "ccf": "A",
-      "events": [],
-      "pending": "会期和投稿节点待官方公布；不沿用上一届日期。"
+      "events": [
+        {
+          "id": "acmmm2027-main",
+          "label": "大会举办",
+          "kind": "date",
+          "start": "2027-11-08",
+          "endExclusive": "2027-11-13",
+          "original": "2027-11-08 至 2027-11-12 · 官方日期，具体时刻未列明"
+        }
+      ],
+      "pending": "主会论文摘要、全文截止及评审安排待当届征稿公布。"
     },
     {
       "id": "iclr2027",
@@ -198,14 +207,23 @@
       "id": "icml2027",
       "name": "ICML 2027",
       "field": "机器学习",
-      "description": "适合通用机器学习方法、表示学习与多模态学习研究。Dates 页已公布投稿与评审节点；只列日期的节点按全天展示。",
+      "description": "面向通用学习方法、表示学习与多模态学习。2027 年采用两阶段评审。",
       "source": "https://icml.cc/Conferences/2027/Dates",
       "location": "巴西 · 里约热内卢",
       "ccf": "A",
       "events": [
         {
+          "id": "icml2027-account",
+          "label": "建议完成 OpenReview 新账号注册",
+          "kind": "date",
+          "start": "2026-12-31",
+          "endExclusive": "2027-01-01",
+          "original": "2026-12-31 · 官方建议日期（AoE），具体时刻未列明",
+          "source": "https://icml.cc/Conferences/2027/CallForPapers"
+        },
+        {
           "id": "icml2027-open",
-          "label": "主会投稿开放 / 建议完成 OpenReview 账号注册",
+          "label": "主会投稿开放",
           "kind": "date",
           "start": "2027-01-08",
           "endExclusive": "2027-01-09",
@@ -214,18 +232,18 @@
         {
           "id": "icml2027-abstract",
           "label": "摘要提交截止",
-          "kind": "date",
-          "start": "2027-01-14",
-          "endExclusive": "2027-01-15",
-          "original": "2027-01-14 · AoE 日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2027-01-14T23:59:00-12:00",
+          "original": "2027-01-14 23:59 AoE (UTC−12)",
+          "source": "https://icml.cc/Conferences/2027/CallForPapers"
         },
         {
           "id": "icml2027-paper",
           "label": "全文提交截止",
-          "kind": "date",
-          "start": "2027-01-22",
-          "endExclusive": "2027-01-23",
-          "original": "2027-01-22 · AoE 日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2027-01-22T23:59:00-12:00",
+          "original": "2027-01-22 23:59 AoE (UTC−12)",
+          "source": "https://icml.cc/Conferences/2027/CallForPapers"
         },
         {
           "id": "icml2027-phase1",
@@ -276,7 +294,7 @@
           "original": "2027-08-05 至 2027-08-06 · 官方日期，具体时刻未列明"
         }
       ],
-      "pending": "征稿正文、作者回复与终稿安排待官方进一步公布。",
+      "pending": "作者回复和终稿安排尚待进一步确认。",
       "locationSource": "https://icml.cc/Conferences/2027"
     },
     {
@@ -635,6 +653,329 @@
       "pending": null,
       "ccfPage": 70,
       "ccfArea": "交叉/综合/新兴"
+    },
+    {
+      "id": "siggraph2027",
+      "name": "SIGGRAPH 2027",
+      "field": "计算机图形学",
+      "ccf": "A",
+      "ccfArea": "计算机图形学与多媒体",
+      "ccfPage": 47,
+      "location": "美国 · 阿纳海姆",
+      "source": "https://s2027.siggraph.org/program/technical-papers/",
+      "description": "适合计算成像、神经渲染与多视角重建等有图形学贡献的工作。Technical Papers 使用统一投稿入口。",
+      "events": [
+        {
+          "id": "siggraph2027-form",
+          "label": "技术论文登记截止",
+          "kind": "deadline",
+          "at": "2027-01-21T22:00:00+00:00",
+          "original": "2027-01-21 22:00 UTC"
+        },
+        {
+          "id": "siggraph2027-paper",
+          "label": "技术论文全文及附材截止",
+          "kind": "deadline",
+          "at": "2027-01-28T22:00:00+00:00",
+          "original": "2027-01-28 22:00 UTC"
+        },
+        {
+          "id": "siggraph2027-upload",
+          "label": "校验文件上传与作者信息确认截止",
+          "kind": "deadline",
+          "at": "2027-01-29T22:00:00+00:00",
+          "original": "2027-01-29 22:00 UTC"
+        },
+        {
+          "id": "siggraph2027-reviews",
+          "label": "评审公布、作者回复开始",
+          "kind": "date",
+          "start": "2027-03-08",
+          "endExclusive": "2027-03-09",
+          "original": "2027-03-08 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "siggraph2027-rebuttal",
+          "label": "作者回复截止",
+          "kind": "deadline",
+          "at": "2027-03-15T22:00:00+00:00",
+          "original": "2027-03-15 22:00 UTC"
+        },
+        {
+          "id": "siggraph2027-decision",
+          "label": "评审结果通知",
+          "kind": "date",
+          "start": "2027-04-05",
+          "endExclusive": "2027-04-06",
+          "original": "2027-04-05 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "siggraph2027-revision",
+          "label": "修订稿提交截止",
+          "kind": "deadline",
+          "at": "2027-05-04T22:00:00+00:00",
+          "original": "2027-05-04 22:00 UTC"
+        },
+        {
+          "id": "siggraph2027-camera",
+          "label": "最终版本截止",
+          "kind": "deadline",
+          "at": "2027-05-11T22:00:00+00:00",
+          "original": "2027-05-11 22:00 UTC"
+        },
+        {
+          "id": "siggraph2027-main",
+          "label": "大会举办",
+          "kind": "date",
+          "start": "2027-08-08",
+          "endExclusive": "2027-08-13",
+          "original": "2027-08-08 至 2027-08-12 · 官方日期，具体时刻未列明"
+        }
+      ],
+      "aliases": [
+        "ACM SIGGRAPH",
+        "技术论文",
+        "计算成像",
+        "渲染",
+        "三维重建"
+      ],
+      "pending": null
+    },
+    {
+      "id": "ieee-vr2027",
+      "name": "IEEE VR 2027",
+      "field": "虚拟现实与三维交互",
+      "ccf": "A",
+      "ccfArea": "计算机图形学与多媒体",
+      "ccfPage": 47,
+      "location": "澳大利亚 · 墨尔本",
+      "source": "https://ieeevr.org/2027/contribute/papers/",
+      "description": "适合沉浸式显示、空间跟踪与多传感器交互，论文需说明对 VR、AR 或三维用户界面的贡献。",
+      "events": [
+        {
+          "id": "ieee-vr2027-abstract",
+          "label": "摘要提交截止",
+          "kind": "deadline",
+          "at": "2026-08-24T23:59:59-12:00",
+          "original": "2026-08-24 23:59:59 AoE (UTC−12)"
+        },
+        {
+          "id": "ieee-vr2027-paper",
+          "label": "全文提交截止",
+          "kind": "deadline",
+          "at": "2026-08-31T23:59:59-12:00",
+          "original": "2026-08-31 23:59:59 AoE (UTC−12)"
+        },
+        {
+          "id": "ieee-vr2027-initial",
+          "label": "初审结果通知",
+          "kind": "date",
+          "start": "2026-11-30",
+          "endExclusive": "2026-12-01",
+          "original": "2026-11-30 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "ieee-vr2027-revision",
+          "label": "修订稿提交截止",
+          "kind": "deadline",
+          "at": "2026-12-31T23:59:59-12:00",
+          "original": "2026-12-31 23:59:59 AoE (UTC−12)"
+        },
+        {
+          "id": "ieee-vr2027-decision",
+          "label": "最终结果通知",
+          "kind": "date",
+          "start": "2027-01-07",
+          "endExclusive": "2027-01-08",
+          "original": "2027-01-07 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "ieee-vr2027-camera",
+          "label": "终稿材料截止",
+          "kind": "deadline",
+          "at": "2027-01-12T23:59:59-12:00",
+          "original": "2027-01-12 23:59:59 AoE (UTC−12)"
+        },
+        {
+          "id": "ieee-vr2027-main",
+          "label": "大会举办",
+          "kind": "date",
+          "start": "2027-02-27",
+          "endExclusive": "2027-03-04",
+          "original": "2027-02-27 至 2027-03-03 · 官方日期，具体时刻未列明",
+          "source": "https://ieeevr.org/2027/"
+        }
+      ],
+      "aliases": [
+        "VR",
+        "AR",
+        "XR",
+        "跟踪",
+        "三维用户界面"
+      ],
+      "pending": null,
+      "locationSource": "https://ieeevr.org/2027/"
+    },
+    {
+      "id": "ieee-vis2027",
+      "name": "IEEE VIS 2027",
+      "field": "可视化与视觉分析",
+      "ccf": "A",
+      "ccfArea": "计算机图形学与多媒体",
+      "ccfPage": 47,
+      "location": "美国 · 芝加哥",
+      "source": "https://ieeevis.org/year/2026/program/session/conf-conference9/",
+      "description": "适合通过交互可视化研究多源数据、科学图像和模型行为。2027 届组委会已在上届大会召开启动会议。",
+      "events": [],
+      "aliases": [
+        "VIS",
+        "科学可视化",
+        "多源数据",
+        "Visual Analytics"
+      ],
+      "pending": "官方项目列表与大会主席公开页面列出的会期不一致；具体会期及主会论文截止待当届日程确认。",
+      "locationSource": "https://www.evl.uic.edu/news/2026/2026-11-06-3035/"
+    },
+    {
+      "id": "chi2027",
+      "name": "CHI 2027",
+      "field": "人机交互与视觉感知",
+      "ccf": "A",
+      "ccfArea": "人机交互与普适计算",
+      "ccfPage": 64,
+      "location": "美国 · 匹兹堡",
+      "source": "https://chi2027.acm.org/authors/papers/",
+      "description": "适合围绕视觉界面、无障碍感知或 XR 体验提出研究问题，并通过用户研究验证的工作。以下为 Papers 赛道。",
+      "events": [
+        {
+          "id": "chi2027-paper",
+          "label": "全文提交截止",
+          "kind": "deadline",
+          "at": "2026-09-10T23:59:00-12:00",
+          "original": "2026-09-10 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-reviews",
+          "label": "评审公布、修订开始",
+          "kind": "date",
+          "start": "2026-11-05",
+          "endExclusive": "2026-11-06",
+          "original": "2026-11-05 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "chi2027-revision",
+          "label": "修订稿提交截止",
+          "kind": "deadline",
+          "at": "2026-12-03T23:59:00-12:00",
+          "original": "2026-12-03 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-decision",
+          "label": "最终结果通知",
+          "kind": "date",
+          "start": "2026-12-17",
+          "endExclusive": "2026-12-18",
+          "original": "2026-12-17 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "chi2027-rights",
+          "label": "出版权利确认截止",
+          "kind": "deadline",
+          "at": "2027-01-07T23:59:00-12:00",
+          "original": "2027-01-07 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-taps",
+          "label": "TAPS 源文件提交截止",
+          "kind": "deadline",
+          "at": "2027-01-14T23:59:00-12:00",
+          "original": "2027-01-14 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-camera",
+          "label": "可出版版本提交截止",
+          "kind": "deadline",
+          "at": "2027-02-18T23:59:00-12:00",
+          "original": "2027-02-18 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-main",
+          "label": "大会举办",
+          "kind": "date",
+          "start": "2027-05-10",
+          "endExclusive": "2027-05-15",
+          "original": "2027-05-10 至 2027-05-14 · 官方日期，具体时刻未列明",
+          "source": "https://chi2027.acm.org/2026/09/24/chi-2027-workshops-whats-new/"
+        }
+      ],
+      "aliases": [
+        "ACM CHI",
+        "HCI",
+        "视觉交互",
+        "XR"
+      ],
+      "pending": null,
+      "locationSource": "https://chi2027.acm.org/"
+    },
+    {
+      "id": "uist2027",
+      "name": "UIST 2027",
+      "field": "视觉交互与界面技术",
+      "ccf": "A",
+      "ccfArea": "人机交互与普适计算",
+      "ccfPage": 64,
+      "location": "奥地利 · 维也纳",
+      "source": "https://uist.acm.org/2027/",
+      "description": "适合基于视觉跟踪、感知融合或增强现实的交互原型，重点是可验证的界面技术贡献。",
+      "events": [
+        {
+          "id": "uist2027-abstract",
+          "label": "摘要提交截止",
+          "kind": "date",
+          "start": "2027-03-31",
+          "endExclusive": "2027-04-01",
+          "original": "2027-03-31 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "uist2027-paper",
+          "label": "全文提交截止",
+          "kind": "date",
+          "start": "2027-04-07",
+          "endExclusive": "2027-04-08",
+          "original": "2027-04-07 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "uist2027-supp",
+          "label": "补充材料截止",
+          "kind": "date",
+          "start": "2027-04-09",
+          "endExclusive": "2027-04-10",
+          "original": "2027-04-09 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "uist2027-workshops",
+          "label": "研讨会与博士生论坛",
+          "kind": "date",
+          "start": "2027-10-26",
+          "endExclusive": "2027-10-27",
+          "original": "2027-10-26 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "uist2027-main",
+          "label": "主会举办",
+          "kind": "date",
+          "start": "2027-10-27",
+          "endExclusive": "2027-10-30",
+          "original": "2027-10-27 至 2027-10-29 · 官方日期，具体时刻未列明"
+        }
+      ],
+      "aliases": [
+        "ACM UIST",
+        "AR",
+        "交互原型",
+        "视觉交互"
+      ],
+      "pending": "官网已公布论文节点日期，具体截止时刻、时区和评审日期待确认。"
     }
   ],
   "teams": [
@@ -1927,7 +2268,7 @@
       ],
       "scope": "多媒体系统、内容理解、用户体验与多媒体应用，覆盖不同媒体形式之间的联系。",
       "fit": "适合突出多模态表示、互补信息利用和多媒体应用价值的研究；主会与各专题要求需分别核对。",
-      "source": "https://www.acmmm.org/index.html",
+      "source": "https://2027.acmmm.org/",
       "guide": null,
       "calendar": "acmmm2027",
       "articleVenue": "ACM MM",
@@ -1939,7 +2280,8 @@
       "relatedQuery": "ACM MM",
       "focus": [
         "多媒体融合"
-      ]
+      ],
+      "verifiedAt": "2026-11-28"
     },
     {
       "id": "neurips",
@@ -1980,15 +2322,14 @@
         "多模态学习",
         "表征学习"
       ],
-      "scope": "机器学习方法与应用；2027 年官方日程已公布摘要、全文与录用日期，征稿正文尚待公布。",
+      "scope": "涵盖机器学习理论、方法和应用，2027 届主会论文采取两阶段评审。",
       "fit": "适合具有通用学习方法贡献的融合研究，建议用跨任务验证说明方法不局限于图像拼合。",
       "source": "https://icml.cc/Conferences/2027",
-      "guide": null,
+      "guide": "https://icml.cc/Conferences/2027/CallForPapers",
       "calendar": "icml2027",
       "articleVenue": "ICML",
-      "guideNote": "2027 征稿细则待公布",
       "relatedQuery": "ICML",
-      "verifiedAt": "2026-11-12",
+      "verifiedAt": "2026-11-28",
       "focus": [
         "学习与推理"
       ]
@@ -2340,15 +2681,15 @@
       ],
       "scope": "计算机图形学与交互技术。",
       "fit": "适合计算摄影、多视角融合与神经渲染，需突出的图形学或成像贡献。",
-      "source": "https://s2026.siggraph.org/program/technical-papers/",
-      "guide": "https://s2026.siggraph.org/program/technical-papers/",
-      "calendar": null,
+      "source": "https://s2027.siggraph.org/program/technical-papers/",
+      "guide": "https://s2027.siggraph.org/program/technical-papers/",
+      "calendar": "siggraph2027",
       "articleVenue": null,
       "relatedQuery": "SIGGRAPH",
-      "verifiedAt": "2026-11-12",
-      "sourceLabel": "2026 技术论文",
-      "guideLabel": "2026 技术论文",
-      "guideNote": "范围参考 2026 技术论文；会议论文与 TOG 期刊论文属于不同发表轨道，请核对当届安排。"
+      "verifiedAt": "2026-11-28",
+      "sourceLabel": "当届征稿",
+      "guideLabel": "技术论文指南",
+      "guideNote": "2027 技术论文采用统一投稿，录用形式由评审决定。"
     },
     {
       "id": "ieee-vr",
@@ -2367,14 +2708,15 @@
       ],
       "scope": "虚拟现实与三维用户界面的技术和应用。",
       "fit": "适合融合跟踪、沉浸感知和重建，需对 VR 系统或体验有直接贡献。",
-      "source": "https://ieeevr.org/",
-      "guide": null,
-      "calendar": null,
+      "source": "https://ieeevr.org/2027/",
+      "guide": "https://ieeevr.org/2027/contribute/papers/",
+      "calendar": "ieee-vr2027",
       "articleVenue": null,
       "relatedQuery": "IEEE VR",
-      "verifiedAt": "2026-11-12",
-      "guideNote": "此处用于了解会议方向；投稿届次、轨道与要求请查看会议官网。",
-      "sourceLabel": "会议官网"
+      "verifiedAt": "2026-11-28",
+      "guideNote": "当届 Papers 赛道统一接收 TVCG 与会议论文的投稿。",
+      "sourceLabel": "会议官网",
+      "guideLabel": "论文征稿"
     },
     {
       "id": "ieee-vis",
@@ -2395,7 +2737,7 @@
       "fit": "适合多源信息融合的可视分析；需可视化方法或分析流程贡献。",
       "source": "https://ieeevis.org/year/2026/welcome/",
       "guide": null,
-      "calendar": null,
+      "calendar": "ieee-vis2027",
       "articleVenue": null,
       "relatedQuery": "IEEE VIS",
       "verifiedAt": "2026-11-12",
@@ -6418,23 +6760,191 @@
     {
       "id": "EN",
       "name": "信息熵",
-      "formula": "EN = − Σ p(k) log₂ p(k)",
-      "description": "衡量灰度分布的信息量；本工具使用 256 个灰度级的直方图。",
-      "caution": "噪声也可能提高熵，不能单凭 EN 判断融合质量。"
+      "unit": "bit",
+      "formula": "−Σ p(k) log₂ p(k)",
+      "description": "灰度直方图携带的信息量，采用 256 个灰度级。",
+      "caution": "噪声也会提高熵。",
+      "group": "single"
     },
     {
       "id": "SD",
-      "name": "标准差",
-      "formula": "SD = √[Σ (I − μ)² / N]",
-      "description": "衡量灰度的离散程度；采用总体标准差，分母为像素数 N。",
-      "caution": "对比度变化会影响 SD，不代表保留了正确的信息。"
+      "name": "灰度标准差",
+      "unit": "灰度",
+      "formula": "√mean[(F − μ)²]",
+      "description": "观察整幅图像的亮暗离散程度，采用总体标准差。",
+      "caution": "较高值可来自较强对比度或少量异常亮点。",
+      "group": "single"
     },
     {
       "id": "SF",
       "name": "空间频率",
-      "formula": "SF = √{mean[(Δx I)²] + mean[(Δy I)²]}",
-      "description": "横纵相邻像素差分各按有效像素对求均值，再合并。",
-      "caution": "锐化和噪声也会增大 SF。不同实现的边界归一化可能不同。"
+      "unit": "灰度",
+      "formula": "√(mean(Δx²) + mean(Δy²))",
+      "description": "衡量相邻像素在水平、垂直方向的变化强度。",
+      "caution": "各方向按有效像素对归一化；没有邻点的方向记 0。",
+      "group": "single"
+    },
+    {
+      "id": "AG",
+      "name": "平均梯度",
+      "unit": "灰度",
+      "formula": "mean √[(Δx² + Δy²)/2]",
+      "description": "在同时具有左、上邻点的像素处计算差分，描述局部细节。",
+      "caution": "最小尺寸 2 × 2。",
+      "group": "single"
+    },
+    {
+      "id": "EI",
+      "name": "边缘强度",
+      "unit": "Sobel 幅值",
+      "formula": "mean √(Gx² + Gy²)",
+      "description": "对内部像素求未归一化的 3 × 3 Sobel 梯度幅值均值。",
+      "caution": "最小尺寸 3 × 3。锐化会影响结果。",
+      "group": "single"
+    },
+    {
+      "id": "MEAN",
+      "name": "平均亮度",
+      "unit": "灰度",
+      "formula": "Σ F / N",
+      "description": "衡量全图整体亮度。",
+      "caution": "亮暗偏好随传感器和场景而异。",
+      "group": "single"
+    },
+    {
+      "id": "DR",
+      "name": "灰度动态范围",
+      "unit": "灰度",
+      "formula": "max(F) − min(F)",
+      "description": "测量本图实际使用的最大与最小灰度之差。",
+      "caution": "单个极端像素即可决定取值。",
+      "group": "single"
+    },
+    {
+      "id": "CLIP",
+      "name": "端点像素比例",
+      "unit": "%",
+      "formula": "100 × [n(0) + n(255)] / N",
+      "description": "统计落在黑白端点上的像素，辅助检查裁剪与过曝。",
+      "caution": "本身为纯黑或纯白的背景也会计入。",
+      "group": "single"
+    },
+    {
+      "id": "MI",
+      "name": "互信息",
+      "unit": "bit",
+      "formula": "MI(A,F) + MI(B,F)",
+      "description": "累加融合图与两源图的共享信息，使用 256 × 256 联合直方图。",
+      "caution": "纹理与亮度依赖都可能贡献互信息。",
+      "group": "fusion"
+    },
+    {
+      "id": "NMI",
+      "name": "归一化互信息",
+      "unit": "比值",
+      "formula": "avg [(H(S) + H(F)) / H(S,F)]",
+      "description": "使用 Studholme 定义，对 S = IR、VIS 的结果取均值。",
+      "caution": "联合熵为零时无定义。部分工具采用另一种归一化。",
+      "group": "fusion"
+    },
+    {
+      "id": "CC",
+      "name": "相关系数",
+      "unit": "相关系数",
+      "formula": "[corr(A,F) + corr(B,F)] / 2",
+      "description": "衡量融合图与两幅输入之间的全图线性相关。",
+      "caution": "任一参与相关计算的图像为常量时无定义。",
+      "group": "fusion"
+    },
+    {
+      "id": "SCD",
+      "name": "差分相关系数和",
+      "unit": "相关系数和",
+      "formula": "corr(A,F−B) + corr(B,F−A)",
+      "description": "衡量减去一种模态后剩余信号与另一种模态的相关性。",
+      "caution": "差分保留负值；常量图或常量差分使相应相关系数无定义。",
+      "group": "fusion"
+    },
+    {
+      "id": "Qabf",
+      "name": "边缘保留度",
+      "unit": "指数",
+      "formula": "Σ(GₐQₐ + GᵦQᵦ) / Σ(Gₐ + Gᵦ)",
+      "description": "Xydeas–Petrović 边缘强度与方向匹配，按源图 Sobel 幅值加权。",
+      "caution": "只取内部像素，方向按模 π 的最小夹角。两源无边缘时无定义。",
+      "group": "fusion"
+    },
+    {
+      "id": "SSIM",
+      "name": "结构相似性",
+      "unit": "指数",
+      "formula": "avg[SSIM(A,F), SSIM(B,F)]",
+      "description": "在 8 × 8 滑动均匀窗比较亮度、对比度和结构，按窗与两源取均值。",
+      "caution": "总体协方差，L=255，K₁=0.01，K₂=0.03。与高斯窗实现的数值有差异。",
+      "group": "fusion"
+    },
+    {
+      "id": "UIQI",
+      "name": "通用图像质量指数",
+      "unit": "指数",
+      "formula": "mean[Q(A,F) + Q(B,F)] / 2",
+      "description": "8 × 8 局部窗内将亮度项和对比度结构项相乘。",
+      "caution": "对应分母为零时，两个同为零的亮度或方差分量视作完全匹配。",
+      "group": "fusion"
+    },
+    {
+      "id": "Qw",
+      "name": "显著性加权融合质量",
+      "unit": "指数",
+      "formula": "Σ c[λ Q(A,F) + (1−λ)Q(B,F)] / Σ c",
+      "description": "Piella 加权指数的方差版本。λ = vₐ/(vₐ+vᵦ)，c = max(vₐ,vᵦ)，使用 8 × 8 滑动窗。",
+      "caution": "仅使用两源存在局部方差的窗口；总权重为零时无定义。",
+      "group": "fusion"
+    },
+    {
+      "id": "VIFp",
+      "name": "像素域视觉信息保真度",
+      "unit": "指数",
+      "formula": "avg[VIFp(A,F), VIFp(B,F)]",
+      "description": "四尺度像素域 VIF，使用 17、9、5、3 像素高斯窗和噪声方差 2。",
+      "caution": "逐源取均值。最短边至少 41 像素，源信号信息量为零时无定义。",
+      "group": "fusion"
+    },
+    {
+      "id": "MAE",
+      "name": "平均绝对误差",
+      "unit": "灰度",
+      "formula": "mean(|F−A| + |F−B|) / 2",
+      "description": "按像素和两源平均绝对误差，便于解释灰度差异。",
+      "caution": "红外与可见光亮度尺度不同，误差难以独立反映融合效果。",
+      "group": "fusion"
+    },
+    {
+      "id": "MSE",
+      "name": "均方误差",
+      "unit": "灰度²",
+      "formula": "mean[(F−A)² + (F−B)²] / 2",
+      "description": "综合两路源图的像素平方误差。",
+      "caution": "大幅度灰度差异的权重更高。",
+      "group": "fusion"
+    },
+    {
+      "id": "RMSE",
+      "name": "均方根误差",
+      "unit": "灰度",
+      "formula": "√MSE",
+      "description": "先对两路均方误差取均值，再开平方。",
+      "caution": "聚合次序会影响跨工具比较。",
+      "group": "fusion"
+    },
+    {
+      "id": "PSNR",
+      "name": "峰值信噪比",
+      "unit": "dB",
+      "formula": "10 log₁₀(255² / MSE)",
+      "description": "用两源平均 MSE 计算 PSNR，8 位图像峰值为 255。",
+      "caution": "三图完全相同时为 +∞。输入模态仅作为比较依据。",
+      "group": "fusion"
     }
   ],
   "metricSource": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion",
@@ -6454,7 +6964,7 @@
     "updatedAt": "2026-11-11",
     "note": "一人一卡；前四位依用户指定，其余按学术资历、研究关联和同校归组形成编辑顺序，不作量化学术排名。"
   },
-  "calendarVerifiedAt": "2026-11-12",
+  "calendarVerifiedAt": "2026-11-28",
   "calendarNotes": [
     {
       "id": "eccv",

@@ -1,0 +1,86 @@
+{
+  "id": "olive-deep",
+  "name": "橄榄 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E5EBD9",
+    "#BCCA9F",
+    "#90A85F",
+    "#596839",
+    "#2A311B"
+  ],
+  "family": "橄榄",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E5EBD9",
+      "rgb": [
+        229,
+        235,
+        217
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.22
+    },
+    {
+      "hex": "#BCCA9F",
+      "rgb": [
+        188,
+        202,
+        159
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.09
+    },
+    {
+      "hex": "#90A85F",
+      "rgb": [
+        144,
+        168,
+        95
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.95
+    },
+    {
+      "hex": "#596839",
+      "rgb": [
+        89,
+        104,
+        57
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.06
+    },
+    {
+      "hex": "#2A311B",
+      "rgb": [
+        42,
+        49,
+        27
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.52
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

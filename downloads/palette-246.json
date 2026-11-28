@@ -1,0 +1,86 @@
+{
+  "id": "lavender-6",
+  "name": "薰衣草 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#AB99CC",
+    "#D7A3CB",
+    "#C9AA92",
+    "#BFDDAB",
+    "#96D9D5"
+  ],
+  "family": "薰衣草",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#AB99CC",
+      "rgb": [
+        171,
+        153,
+        204
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 8.16
+    },
+    {
+      "hex": "#D7A3CB",
+      "rgb": [
+        215,
+        163,
+        203
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 9.99
+    },
+    {
+      "hex": "#C9AA92",
+      "rgb": [
+        201,
+        170,
+        146
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 9.65
+    },
+    {
+      "hex": "#BFDDAB",
+      "rgb": [
+        191,
+        221,
+        171
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 14.15
+    },
+    {
+      "hex": "#96D9D5",
+      "rgb": [
+        150,
+        217,
+        213
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 13.18
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

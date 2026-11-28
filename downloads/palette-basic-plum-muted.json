@@ -1,0 +1,86 @@
+{
+  "id": "plum-muted",
+  "name": "梅紫 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#EFEDEF",
+    "#D0C8CE",
+    "#AC9FA9",
+    "#816F7C",
+    "#4F444C"
+  ],
+  "family": "梅紫",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFEDEF",
+      "rgb": [
+        239,
+        237,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.03
+    },
+    {
+      "hex": "#D0C8CE",
+      "rgb": [
+        208,
+        200,
+        206
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.83
+    },
+    {
+      "hex": "#AC9FA9",
+      "rgb": [
+        172,
+        159,
+        169
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.29
+    },
+    {
+      "hex": "#816F7C",
+      "rgb": [
+        129,
+        111,
+        124
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.67
+    },
+    {
+      "hex": "#4F444C",
+      "rgb": [
+        79,
+        68,
+        76
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.28
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

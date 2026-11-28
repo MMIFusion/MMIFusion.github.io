@@ -1,0 +1,86 @@
+{
+  "id": "lavender-2",
+  "name": "薰衣草 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#AB99CC",
+    "#9B8DB4",
+    "#D7C7DB",
+    "#D4CDB5",
+    "#94A664"
+  ],
+  "family": "薰衣草",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#AB99CC",
+      "rgb": [
+        171,
+        153,
+        204
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 8.16
+    },
+    {
+      "hex": "#9B8DB4",
+      "rgb": [
+        155,
+        141,
+        180
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 6.86
+    },
+    {
+      "hex": "#D7C7DB",
+      "rgb": [
+        215,
+        199,
+        219
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.08
+    },
+    {
+      "hex": "#D4CDB5",
+      "rgb": [
+        212,
+        205,
+        181
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.2
+    },
+    {
+      "hex": "#94A664",
+      "rgb": [
+        148,
+        166,
+        100
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 7.9
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "porcelain-vintage",
+  "name": "素白 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#FFFFFF",
+    "#E1E1E1",
+    "#C7C7C7",
+    "#A7A7A7",
+    "#818181"
+  ],
+  "family": "素白",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 21.0
+    },
+    {
+      "hex": "#E1E1E1",
+      "rgb": [
+        225,
+        225,
+        225
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.06
+    },
+    {
+      "hex": "#C7C7C7",
+      "rgb": [
+        199,
+        199,
+        199
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.42
+    },
+    {
+      "hex": "#A7A7A7",
+      "rgb": [
+        167,
+        167,
+        167
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.73
+    },
+    {
+      "hex": "#818181",
+      "rgb": [
+        129,
+        129,
+        129
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.39
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

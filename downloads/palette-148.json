@@ -1,0 +1,86 @@
+{
+  "id": "coral-4",
+  "name": "珊瑚 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#E87967",
+    "#A8C936",
+    "#2F9356",
+    "#4A7ACE",
+    "#A42AC1"
+  ],
+  "family": "珊瑚",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#E87967",
+      "rgb": [
+        232,
+        121,
+        103
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 7.36
+    },
+    {
+      "hex": "#A8C936",
+      "rgb": [
+        168,
+        201,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 11.07
+    },
+    {
+      "hex": "#2F9356",
+      "rgb": [
+        47,
+        147,
+        86
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.43
+    },
+    {
+      "hex": "#4A7ACE",
+      "rgb": [
+        74,
+        122,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 4.97
+    },
+    {
+      "hex": "#A42AC1",
+      "rgb": [
+        164,
+        42,
+        193
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.71
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

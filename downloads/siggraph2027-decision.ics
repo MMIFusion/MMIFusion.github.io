@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:siggraph2027-decision@mmifusion.github.io
+DTSTAMP:20261128T000000Z
+SUMMARY:SIGGRAPH 2027 · 评审结果通知
+DTSTART;VALUE=DATE:20270405
+DTEND;VALUE=DATE:20270406
+DESCRIPTION:2027-04-05 · 官方日期，具体时刻未列明\n官方来
+ 源：https://s2027.siggraph.org/program/technical-papers/\n核对日期
+ ：2026-11-28
+URL:https://s2027.siggraph.org/program/technical-papers/
+END:VEVENT
+END:VCALENDAR

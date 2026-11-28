@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:siggraph2027-main@mmifusion.github.io
+DTSTAMP:20261128T000000Z
+SUMMARY:SIGGRAPH 2027 · 大会举办
+DTSTART;VALUE=DATE:20270808
+DTEND;VALUE=DATE:20270813
+DESCRIPTION:2027-08-08 至 2027-08-12 · 官方日期，具体时刻未列
+ 明\n官方来源：https://s2027.siggraph.org/program/technical-papers/\n
+ 核对日期：2026-11-28
+URL:https://s2027.siggraph.org/program/technical-papers/
+END:VEVENT
+END:VCALENDAR

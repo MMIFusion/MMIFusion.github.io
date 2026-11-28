@@ -1,0 +1,86 @@
+{
+  "id": "burgundy-4",
+  "name": "酒红 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#81233A",
+    "#C2AC3D",
+    "#348E34",
+    "#51A9C8",
+    "#6B31B9"
+  ],
+  "family": "酒红",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#81233A",
+      "rgb": [
+        129,
+        35,
+        58
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.4
+    },
+    {
+      "hex": "#C2AC3D",
+      "rgb": [
+        194,
+        172,
+        61
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.26
+    },
+    {
+      "hex": "#348E34",
+      "rgb": [
+        52,
+        142,
+        52
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#51A9C8",
+      "rgb": [
+        81,
+        169,
+        200
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 7.86
+    },
+    {
+      "hex": "#6B31B9",
+      "rgb": [
+        107,
+        49,
+        185
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.59
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

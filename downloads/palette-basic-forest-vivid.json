@@ -1,0 +1,86 @@
+{
+  "id": "forest-vivid",
+  "name": "森林绿 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E8F7F0",
+    "#B2E3CE",
+    "#64C79D",
+    "#35936B",
+    "#1F543D"
+  ],
+  "family": "森林绿",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E8F7F0",
+      "rgb": [
+        232,
+        247,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.99
+    },
+    {
+      "hex": "#B2E3CE",
+      "rgb": [
+        178,
+        227,
+        206
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.77
+    },
+    {
+      "hex": "#64C79D",
+      "rgb": [
+        100,
+        199,
+        157
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.2
+    },
+    {
+      "hex": "#35936B",
+      "rgb": [
+        53,
+        147,
+        107
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.54
+    },
+    {
+      "hex": "#1F543D",
+      "rgb": [
+        31,
+        84,
+        61
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

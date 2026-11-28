@@ -1,0 +1,86 @@
+{
+  "id": "vermilion-3",
+  "name": "朱红 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4C4442",
+    "#8A7975",
+    "#CCC3C2",
+    "#E1815B",
+    "#DD492B"
+  ],
+  "family": "朱红",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4C4442",
+      "rgb": [
+        76,
+        68,
+        66
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.49
+    },
+    {
+      "hex": "#8A7975",
+      "rgb": [
+        138,
+        121,
+        117
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.07
+    },
+    {
+      "hex": "#CCC3C2",
+      "rgb": [
+        204,
+        195,
+        194
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.15
+    },
+    {
+      "hex": "#E1815B",
+      "rgb": [
+        225,
+        129,
+        91
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 7.49
+    },
+    {
+      "hex": "#DD492B",
+      "rgb": [
+        221,
+        73,
+        43
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

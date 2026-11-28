@@ -1,0 +1,86 @@
+{
+  "id": "navy-deep",
+  "name": "海军蓝 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#D1D9EC",
+    "#8AA0CF",
+    "#4665AA",
+    "#283A61",
+    "#11192A"
+  ],
+  "family": "海军蓝",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#D1D9EC",
+      "rgb": [
+        209,
+        217,
+        236
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 14.85
+    },
+    {
+      "hex": "#8AA0CF",
+      "rgb": [
+        138,
+        160,
+        207
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 8.01
+    },
+    {
+      "hex": "#4665AA",
+      "rgb": [
+        70,
+        101,
+        170
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.67
+    },
+    {
+      "hex": "#283A61",
+      "rgb": [
+        40,
+        58,
+        97
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.24
+    },
+    {
+      "hex": "#11192A",
+      "rgb": [
+        17,
+        25,
+        42
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 17.55
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -122,6 +122,80 @@ def initialize():
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('Initialized 132 basic + 132 meeting palettes')
 
+# Anchors are design choices in sRGB. Existing family IDs and numbered downloads are stable.
+ADDITIONAL_FAMILIES = [
+    ('burgundy', '酒红', '#81233A'), ('vermilion', '朱红', '#DD492B'),
+    ('coral', '珊瑚', '#E87967'), ('peach', '蜜桃', '#F3AF91'),
+    ('tangerine', '橘色', '#E97925'), ('ochre', '赭石', '#A66A39'),
+    ('gold', '金色', '#C59832'), ('lemon', '柠檬黄', '#E4D04B'),
+    ('olive', '橄榄', '#758242'), ('grass', '草绿', '#7CA348'),
+    ('forest', '森林绿', '#30674C'), ('jade', '翡翠', '#268561'),
+    ('seafoam', '海沫绿', '#8FCDB5'), ('turquoise', '绿松石', '#37B9B3'),
+    ('petrol', '石油蓝', '#245A66'), ('navy', '海军蓝', '#213959'),
+    ('cobalt', '钴蓝', '#315DB7'), ('cornflower', '矢车菊蓝', '#7896DE'),
+    ('lavender', '薰衣草', '#AB99CC'), ('plum', '梅紫', '#834D78'),
+    ('raspberry', '覆盆子', '#B84273'), ('blush', '浅粉', '#E6AAB9'),
+    ('taupe', '灰褐', '#968875'), ('ivory', '象牙白', '#F5F0D9'),
+    ('porcelain', '素白', '#FFFFFF'), ('ink', '墨黑', '#000000'),
+]
+
+def expand_families():
+    path = ROOT / 'data/community.json'
+    data = json.loads(path.read_text())
+    library = data['paletteLibrary']
+    known = set(library['families'])
+    for key, name, anchor in ADDITIONAL_FAMILIES:
+        if name in known:
+            continue
+        rgb = [int(anchor[i:i+2], 16) / 255 for i in (1, 3, 5)]
+        hue, light, saturation = colorsys.rgb_to_hls(*rgb)
+        hue *= 360
+        if not saturation:
+            hue = 227 if key == 'ink' else 35
+        for style_id, style, shift, scale, levels in BASIC_STYLES:
+            # Bias lightness toward the anchor, preserving strict visible order.
+            exponent = 1.55 - 1.05 * light
+            colors = [hex_color(hue + shift, saturation * scale, level ** exponent) for level in levels]
+            if key == 'ink':
+                colors[-1] = anchor
+            elif key == 'porcelain':
+                colors[0] = anchor
+            uses, tips = BASIC_USAGE[style]
+            data['basicPalettes'].append(dict(
+                id=key if style_id == 'classic' else key + '-' + style_id,
+                name=name + ' · ' + style, note='浅 → 深 · ' + style + '渐阶',
+                colors=colors, family=name, style=style, uses=uses, tips=tips,
+                background='浅色背景', roles=['极浅底色','浅色填充','中间主色','深色强调','极深轮廓']))
+        for number, style in enumerate(MEETING_STYLES, 1):
+            uses, roles, tips, background = MEETING_USAGE[style]
+            colors = meeting_colors(hue, saturation, style)
+            # Keep a visible anchor, lifting dark anchors for a dark slide.
+            anchor_slot = {'冷暖对照':1, '柔和分组':0, '重点强调':4, '多组对比':0, '模块流程':0, '深色演示':0}[style]
+            accent = anchor
+            if style == '深色演示':
+                accent = hex_color(hue, saturation, max(light, .65))
+            elif luminance(anchor) > .70:
+                if style == '多组对比':
+                    accent = hex_color(hue, saturation, .50)
+                else:
+                    anchor_slot = 2  # A pale anchor works as a panel or transition on a white canvas.
+            colors[anchor_slot] = accent
+            if style == '冷暖对照':
+                roles = ['主端深色','主端主色','过渡浅色','对照浅色','对照强调']
+            data['palettes'].append(dict(
+                id=f'{key}-{number}', name=name + ' · ' + style, note=' · '.join(uses),
+                colors=colors, family=name, style=style, uses=uses, roles=roles,
+                tips=tips, background=background))
+        library['families'].append(name)
+    for records in (data['basicPalettes'], data['palettes']):
+        assert len(records) == len(library['families']) * 6
+        assert len({tuple(p['colors']) for p in records}) == len(records)
+        assert all(len(set(p['colors'])) == 5 for p in records)
+    for record in data['basicPalettes']:
+        assert all(luminance(a) > luminance(b) for a, b in zip(record['colors'], record['colors'][1:]))
+    library.update(version=2, updatedAt='2026-11-28')
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
 def write_archives(target,entries):
     groups={'basic':[],'meeting':[]}
     for stem,record in entries:
@@ -152,3 +226,4 @@ def write_archives(target,entries):
 if __name__=='__main__':
     import sys
     if '--initialize' in sys.argv:initialize()
+    if '--expand' in sys.argv:expand_families()

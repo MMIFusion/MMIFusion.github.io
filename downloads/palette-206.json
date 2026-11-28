@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-2",
+  "name": "海沫绿 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#8FCDB5",
+    "#8BB6A5",
+    "#C6DCDC",
+    "#D5B3D4",
+    "#A86182"
+  ],
+  "family": "海沫绿",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#8FCDB5",
+      "rgb": [
+        143,
+        205,
+        181
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 11.57
+    },
+    {
+      "hex": "#8BB6A5",
+      "rgb": [
+        139,
+        182,
+        165
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 9.33
+    },
+    {
+      "hex": "#C6DCDC",
+      "rgb": [
+        198,
+        220,
+        220
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.67
+    },
+    {
+      "hex": "#D5B3D4",
+      "rgb": [
+        213,
+        179,
+        212
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 11.23
+    },
+    {
+      "hex": "#A86182",
+      "rgb": [
+        168,
+        97,
+        130
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 4.7
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

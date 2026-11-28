@@ -1,0 +1,86 @@
+{
+  "id": "taupe-vintage",
+  "name": "灰褐 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#EEECEA",
+    "#CCC6C1",
+    "#A59A92",
+    "#786C63",
+    "#47403B"
+  ],
+  "family": "灰褐",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EEECEA",
+      "rgb": [
+        238,
+        236,
+        234
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.82
+    },
+    {
+      "hex": "#CCC6C1",
+      "rgb": [
+        204,
+        198,
+        193
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.42
+    },
+    {
+      "hex": "#A59A92",
+      "rgb": [
+        165,
+        154,
+        146
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.64
+    },
+    {
+      "hex": "#786C63",
+      "rgb": [
+        120,
+        108,
+        99
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.09
+    },
+    {
+      "hex": "#47403B",
+      "rgb": [
+        71,
+        64,
+        59
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

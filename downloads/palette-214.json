@@ -1,0 +1,86 @@
+{
+  "id": "turquoise-4",
+  "name": "绿松石 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#37B9B3",
+    "#4440BF",
+    "#8D357B",
+    "#C68753",
+    "#65B734"
+  ],
+  "family": "绿松石",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#37B9B3",
+      "rgb": [
+        55,
+        185,
+        179
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 8.75
+    },
+    {
+      "hex": "#4440BF",
+      "rgb": [
+        68,
+        64,
+        191
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.69
+    },
+    {
+      "hex": "#8D357B",
+      "rgb": [
+        141,
+        53,
+        123
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.17
+    },
+    {
+      "hex": "#C68753",
+      "rgb": [
+        198,
+        135,
+        83
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 6.99
+    },
+    {
+      "hex": "#65B734",
+      "rgb": [
+        101,
+        183,
+        52
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 8.38
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

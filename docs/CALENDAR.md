@@ -1,32 +1,34 @@
 # 2027 会议日历核对记录
 
-核对日期：2026-11-12（北京时间）。11 场 A 类会议，61 个已公布节点；ECCV 为独立的届次说明，不计入会议数或 ICS。
+2026 年 11 月 28 日（北京时间）复核。日历覆盖 16 场 CCF A 类会议，共 92 个已公布的投稿、评审和会期节点。ECCV 单列为届次说明。
 
-分类沿用用户提供的第七版 CCF 正式版 PDF，文件信息见 [投稿目录核对说明](VENUES.md)。人工智能类 A 会位于 PDF 第 57 页；KDD / SIGIR 位于第 35 页，WWW 位于第 70 页。ECCV 在第 58 页 B 类。以上相关页已进行文字和页面图像核对。分类不等同于同领域声誉排名。
+分类沿用用户提供的第七版 CCF 正式版 PDF。人工智能类 A 会见 PDF 第 57 页，计算机图形学与多媒体见第 47 页，人机交互与普适计算见第 64 页。KDD 与 SIGIR 位于第 35 页，WWW 位于第 70 页，ECCV 位于第 58 页 B 类。见[投稿目录核对说明](VENUES.md)。
 
-## 会议来源与本轮变化
+## 逐会核对
 
-| 会议 | 事实与来源 | 本轮处理 |
+| 会议 | 已确认的日程及待定事项 | 主办方来源 |
 |---|---|---|
-| CVPR | [征稿](https://cvpr.thecvf.com/Conferences/2027/CallForPapers)、[日程](https://cvpr.thecvf.com/Conferences/2027/Dates) | 原有 8 个节点与官方一致，保留；精确投稿时间为 23:59 AoE。 |
-| ICCV | [日程](https://iccv.thecvf.com/Conferences/2027/Dates) | 教程 / 研讨会 10 月 3–4 日，主会 10 月 5–7 日；投稿时间仍待公布。采用分段日程，不混用首页总会期。 |
-| ACM MM | [系列官网](https://www.acmmm.org/index.html) | 2027 香港已确认，日期仍未公布，不使用往届日期。 |
-| ICLR | [征稿](https://iclr.cc/Conferences/2027/CallForPapers)、[首页](https://iclr.cc/Conferences/2027)、[日程](https://iclr.cc/Conferences/2027/Dates) | 新增评审与 AC 讨论阶段 2026-11-19 至 12-16；举办地更新为美国加利福尼亚州。官网未明确城市，不补造具体城市。 |
-| ICML | [日程](https://icml.cc/Conferences/2027/Dates)、[首页](https://icml.cc/Conferences/2027)、[待公布征稿正文](https://icml.cc/Conferences/2027/CallForPapers) | 新增投稿开放 / 建议完成账号注册 1 月 8 日、摘要 1 月 14 日、全文 1 月 22 日、首轮拒稿 2 月 23 日、最终通知 5 月 3 日、Expo 7 月 31 日。地点为巴西里约热内卢。仅写日期的节点继续按全天记录。 |
-| NeurIPS | [Future Meetings](https://neurips.cc/Conferences/FutureMeetings) | 只确认欧洲，具体地点、会期和投稿节点仍待公布。 |
-| AAAI | [主技术赛道](https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/) | 原有 7 个节点保留；终稿条目仍有修订标记，明确列入待确认事项。作者回复采用更新后的 10 月 24–31 日。 |
-| ACL | [主会征稿](https://2027.aclweb.org/calls/main/) | 最晚 ARR 为 1 月 4 日 23:59 AoE，主会 8 月 20–22 日。commitment 与录用时间仍未公布。保留两阶段投稿说明。 |
-| KDD | [研究赛道第一轮](https://kdd2027.kdd.org/research-track-call-for-papers/)、[会期](https://kdd2027.kdd.org/) | 新增 5 个节点。第一轮摘要 2026-07-19、全文 07-26，回复 09-29 至 10-13，通知 11-14；大会 2027-08-01 至 08-05，圣何塞。第二轮只见月份提及，无完整日期表，不推算。 |
-| SIGIR | [投稿总览及时间规则](https://sigir2027.org/pages/submit-tracks.html)、[长文征稿](https://sigir2027.org/pages/submit-full.html)、[分段会期](https://sigir2027.org/) | 新增 8 个长文 / 会期节点。摘要 1 月 14 日、全文 1 月 21 日、录用 4 月 5 日、终稿和作者注册 4 月 30 日；教程 7 月 19 日、主会 20–22 日、研讨会 23 日，圣何塞。投稿总览明确 23:59 AoE。官网总会期有 18–24 / 19–24 差异，采用明确分段，不将 24 日 ICTIR 并作 SIGIR 主会。 |
-| WWW | [时间表](https://www2027.thewebconf.org/important-dates/)、[研究赛道](https://www2027.thewebconf.org/research-track-papers/)、[会期](https://www2027.thewebconf.org/) | 新增 10 个节点，区分长文和短文。录用 2027-01-04、终稿 01-31；研讨会 / 教程 05-10 至 05-11，主会 05-12 至 05-14，都柏林。研究问题需明确与 Web 相关。 |
-| ECCV | [官方双数年办会说明](https://eccv.ecva.net/) | 无 ECCV 2027；只提供届次说明卡和官方入口，不编造截止日期，也不把 B 类归为 A 类。 |
+| CVPR | 2027 年 6 月 20–21 日为教程与研讨会，6 月 22–24 日为主会。投稿、补充材料及评审节点见征稿页。 | [征稿](https://cvpr.thecvf.com/Conferences/2027/CallForPapers)、[分段日程](https://cvpr.thecvf.com/Conferences/2027/Dates) |
+| ICCV | 香港。教程与研讨会为 10 月 3–4 日，主会为 5–7 日。首页的总会期口径不同，日历按官网分段记录。论文截止待公布。 | [分段日程](https://iccv.thecvf.com/Conferences/2027/Dates) |
+| ACM MM | 11 月 8–12 日在香港亚洲国际博览馆举行。主会投稿节点待公布。 | [当届官网](https://2027.acmmm.org/)、[系列官网](https://www.acmmm.org/index.html) |
+| ICLR | 美国加利福尼亚州。主会 4 月 26–28 日，研讨会 29–30 日。作者和评审讨论分别记录，截止时刻按已公开信息展示。 | [征稿](https://iclr.cc/Conferences/2027/CallForPapers)、[日程](https://iclr.cc/Conferences/2027/Dates)、[地点](https://iclr.cc/Conferences/2027) |
+| ICML | 2026 年 12 月 31 日为建议注册 OpenReview 的日期。2027 年 1 月 8 日开放投稿，摘要 1 月 14 日、全文 1 月 22 日，均在 23:59 AoE 截止。2 月 23 日为首轮拒稿通知最晚日期，5 月 3 日为最终通知。7 月 31 日至 8 月 6 日在里约热内卢举行。 | [主会征稿](https://icml.cc/Conferences/2027/CallForPapers)、[分段日程](https://icml.cc/Conferences/2027/Dates) |
+| NeurIPS | 已确认欧洲，城市、会期与论文截止待公布。 | [系列官网](https://neurips.cc/Conferences/FutureMeetings) |
+| AAAI | 主技术赛道的作者反馈为 2026 年 10 月 24–31 日。终稿条目仍有修订标记，保留待确认。 | [主技术赛道](https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/) |
+| ACL | 最晚 ARR 在 1 月 4 日 23:59 AoE 截止。之后须向 ACL 提交 commitment，其截止待公布。京都主会 8 月 20–22 日。 | [主会征稿](https://2027.aclweb.org/calls/main/)、[ARR](https://aclrollingreview.org/dates) |
+| KDD | 研究赛道第一轮分别列出摘要、全文、回复与通知。大会 8 月 1–5 日在圣何塞举行。第二轮的完整时间表待公布。 | [研究赛道](https://kdd2027.kdd.org/research-track-call-for-papers/)、[会期](https://kdd2027.kdd.org/) |
+| SIGIR | 长文摘要 1 月 14 日、全文 1 月 21 日，23:59 AoE 截止。圣何塞教程 7 月 19 日，主会 20–22 日，研讨会 23 日。官网总会期口径有差异，采用明确的分段日程。 | [投稿总览](https://sigir2027.org/pages/submit-tracks.html)、[长文征稿](https://sigir2027.org/pages/submit-full.html)、[会期](https://sigir2027.org/) |
+| WWW | 长文和短文分别记录。都柏林研讨会与教程 5 月 10–11 日，主会 12–14 日。 | [重要日期](https://www2027.thewebconf.org/important-dates/)、[研究赛道](https://www2027.thewebconf.org/research-track-papers/)、[会期](https://www2027.thewebconf.org/) |
+| SIGGRAPH | Technical Papers 登记 1 月 21 日、正文 1 月 28 日、已登记文件上传及作者确认 1 月 29 日，均为 22:00 UTC。另列评审、修订和阿纳海姆大会。 | [技术论文与会期](https://s2027.siggraph.org/program/technical-papers/) |
+| IEEE VR | Papers 截止为 AoE 23:59:59，含 2026 年 12 月 31 日的修订稿。墨尔本大会为 2027 年 2 月 27 日至 3 月 3 日。 | [Papers 赛道](https://ieeevr.org/2027/contribute/papers/)、[大会](https://ieeevr.org/2027/) |
+| IEEE VIS | 已确认芝加哥。VGTC 与大会主席公开日历所列日期有差异，等待当届主办方正式发布后再收录确切会期及截稿时间。 | [会议交接](https://ieeevis.org/year/2026/program/session/conf-conference9/)、[组委会所在实验室](https://www.evl.uic.edu/news/2026/2026-11-06-3035/)、[VGTC](https://www.computer.org/communities/vgtc)、[主席公开日历](https://www.vmateevitsi.com/vis-deadlines/) |
+| CHI | Papers 赛道含一次修订，2026 年 12 月 3 日交修订稿、17 日通知最终结果。2027 年 5 月 10–14 日在匹兹堡举行。 | [Papers 赛道](https://chi2027.acm.org/authors/papers/)、[会期](https://chi2027.acm.org/2026/09/24/chi-2027-workshops-whats-new/) |
+| UIST | 3 月 31 日摘要、4 月 7 日全文、4 月 9 日补充材料，具体时刻和时区待公布。维也纳研讨会与博士生论坛 10 月 26 日，主会 27–29 日。 | [当届官方征稿与日程](https://uist.acm.org/2027/) |
+| ECCV | 官方说明双数年办会。2027 日历仅显示届次说明。 | [ECVA 会议官网](https://eccv.ecva.net/) |
 
-## 数据与交互约定
+## 时间与导出
 
-- 截止时间只在官方明确时刻、时区或当日结束时编码为精确截止；“当日结束”按分钟精度 23:59 AoE 展示。录用通知和日期范围按全天表示，不附加虚构时刻。
-- ICML / ICLR 原文只列日期的投稿节点保留全天，界面、倒计时逻辑和 ICS 一致。
-- 待公布节点不生成 ICS；ECCV 说明也不进入全部日历。会期 `endExclusive` 为最后一天的下一天。
-- 重点维护主研究赛道与会期；其他专项、资源、演示等赛道使用明确说明和官网入口，不将不同赛道混为同一截止。
-- 快捷导航位于筛选栏下方。主导航按用户顺序排列，名称规范为 ACM MM 和 NeurIPS；更多方向补充 ICML、ACL、KDD、SIGIR、WWW。
-- 会议被筛选隐藏时，点击快捷入口会解除阻挡目标的筛选并聚焦详情。支持直接哈希链接、键盘和手机触屏；关闭动效时直接定位。
-- `calendarVerifiedAt` 独立记录会议核对日，不将其他资源一并标为本轮复核。
+- 原文明确时刻及时区的截止在数据中保留偏移量，导出的 ICS 使用 UTC。只给出“当天结束”的条目按分钟精度显示为 23:59。IEEE VR 明确到秒，保留 23:59:59。
+- 原文只给日期时按全天记录，保留大会当地日历日期。多日事件的 ICS 结束日期为最后一天的次日。
+- 投稿、通知和举办时间仅录入当届可核实节点。待公布信息只进入会议详情。日历下载为生成时的快照。
+- 逐个节点可以采用不同官方来源，例如主研究赛道征稿与大会会期分开核对。更新日程时同步修改 `calendarVerifiedAt`，并验证首页、会议详情与下载文件。

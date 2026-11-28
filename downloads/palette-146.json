@@ -1,0 +1,86 @@
+{
+  "id": "coral-2",
+  "name": "珊瑚 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#E87967",
+    "#BF8B82",
+    "#E1D3C1",
+    "#ACDDC7",
+    "#52B2B7"
+  ],
+  "family": "珊瑚",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#E87967",
+      "rgb": [
+        232,
+        121,
+        103
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 7.36
+    },
+    {
+      "hex": "#BF8B82",
+      "rgb": [
+        191,
+        139,
+        130
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.23
+    },
+    {
+      "hex": "#E1D3C1",
+      "rgb": [
+        225,
+        211,
+        193
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.29
+    },
+    {
+      "hex": "#ACDDC7",
+      "rgb": [
+        172,
+        221,
+        199
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.92
+    },
+    {
+      "hex": "#52B2B7",
+      "rgb": [
+        82,
+        178,
+        183
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 8.41
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

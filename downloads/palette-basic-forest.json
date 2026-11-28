@@ -1,0 +1,86 @@
+{
+  "id": "forest",
+  "name": "森林绿 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#EAF5EF",
+    "#AFDAC5",
+    "#6BBA93",
+    "#3C815F",
+    "#204533"
+  ],
+  "family": "森林绿",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EAF5EF",
+      "rgb": [
+        234,
+        245,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.81
+    },
+    {
+      "hex": "#AFDAC5",
+      "rgb": [
+        175,
+        218,
+        197
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.66
+    },
+    {
+      "hex": "#6BBA93",
+      "rgb": [
+        107,
+        186,
+        147
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.07
+    },
+    {
+      "hex": "#3C815F",
+      "rgb": [
+        60,
+        129,
+        95
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.67
+    },
+    {
+      "hex": "#204533",
+      "rgb": [
+        32,
+        69,
+        51
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.71
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

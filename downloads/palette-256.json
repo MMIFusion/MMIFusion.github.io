@@ -1,0 +1,86 @@
+{
+  "id": "raspberry-4",
+  "name": "覆盆子 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#B84273",
+    "#BA9345",
+    "#468939",
+    "#58B8C1",
+    "#5739B1"
+  ],
+  "family": "覆盆子",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#B84273",
+      "rgb": [
+        184,
+        66,
+        115
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    },
+    {
+      "hex": "#BA9345",
+      "rgb": [
+        186,
+        147,
+        69
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 7.35
+    },
+    {
+      "hex": "#468939",
+      "rgb": [
+        70,
+        137,
+        57
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 4.9
+    },
+    {
+      "hex": "#58B8C1",
+      "rgb": [
+        88,
+        184,
+        193
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 9.04
+    },
+    {
+      "hex": "#5739B1",
+      "rgb": [
+        87,
+        57,
+        177
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.0
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

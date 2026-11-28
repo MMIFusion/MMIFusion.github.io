@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-mist",
+  "name": "海沫绿 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F6F9F8",
+    "#DDE9E3",
+    "#BDD5C9",
+    "#93BAA8",
+    "#60977D"
+  ],
+  "family": "海沫绿",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F6F9F8",
+      "rgb": [
+        246,
+        249,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.82
+    },
+    {
+      "hex": "#DDE9E3",
+      "rgb": [
+        221,
+        233,
+        227
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.84
+    },
+    {
+      "hex": "#BDD5C9",
+      "rgb": [
+        189,
+        213,
+        201
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 13.52
+    },
+    {
+      "hex": "#93BAA8",
+      "rgb": [
+        147,
+        186,
+        168
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 9.83
+    },
+    {
+      "hex": "#60977D",
+      "rgb": [
+        96,
+        151,
+        125
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 6.22
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

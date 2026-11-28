@@ -1,0 +1,86 @@
+{
+  "id": "lavender-vivid",
+  "name": "薰衣草 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#F4F0F9",
+    "#D9CCEA",
+    "#AE93D4",
+    "#8258BC",
+    "#593788"
+  ],
+  "family": "薰衣草",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F4F0F9",
+      "rgb": [
+        244,
+        240,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.68
+    },
+    {
+      "hex": "#D9CCEA",
+      "rgb": [
+        217,
+        204,
+        234
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.78
+    },
+    {
+      "hex": "#AE93D4",
+      "rgb": [
+        174,
+        147,
+        212
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.92
+    },
+    {
+      "hex": "#8258BC",
+      "rgb": [
+        130,
+        88,
+        188
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.16
+    },
+    {
+      "hex": "#593788",
+      "rgb": [
+        89,
+        55,
+        136
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

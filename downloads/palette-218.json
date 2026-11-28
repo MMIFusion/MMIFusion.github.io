@@ -1,0 +1,86 @@
+{
+  "id": "petrol-2",
+  "name": "石油蓝 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#245A66",
+    "#88B0B9",
+    "#C4CFDE",
+    "#D8B1C1",
+    "#AD645C"
+  ],
+  "family": "石油蓝",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#245A66",
+      "rgb": [
+        36,
+        90,
+        102
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.69
+    },
+    {
+      "hex": "#88B0B9",
+      "rgb": [
+        136,
+        176,
+        185
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 8.96
+    },
+    {
+      "hex": "#C4CFDE",
+      "rgb": [
+        196,
+        207,
+        222
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.33
+    },
+    {
+      "hex": "#D8B1C1",
+      "rgb": [
+        216,
+        177,
+        193
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 10.98
+    },
+    {
+      "hex": "#AD645C",
+      "rgb": [
+        173,
+        100,
+        92
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 4.75
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

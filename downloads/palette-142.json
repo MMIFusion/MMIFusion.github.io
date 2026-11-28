@@ -1,0 +1,86 @@
+{
+  "id": "vermilion-4",
+  "name": "朱红 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#DD492B",
+    "#A4C936",
+    "#2F9359",
+    "#4A76CE",
+    "#A82AC1"
+  ],
+  "family": "朱红",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#DD492B",
+      "rgb": [
+        221,
+        73,
+        43
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#A4C936",
+      "rgb": [
+        164,
+        201,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 10.99
+    },
+    {
+      "hex": "#2F9359",
+      "rgb": [
+        47,
+        147,
+        89
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.44
+    },
+    {
+      "hex": "#4A76CE",
+      "rgb": [
+        74,
+        118,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 4.77
+    },
+    {
+      "hex": "#A82AC1",
+      "rgb": [
+        168,
+        42,
+        193
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.58
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

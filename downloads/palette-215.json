@@ -1,0 +1,86 @@
+{
+  "id": "turquoise-5",
+  "name": "绿松石 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#37B9B3",
+    "#5EBAB6",
+    "#ACA6D9",
+    "#CB80A9",
+    "#975935"
+  ],
+  "family": "绿松石",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#37B9B3",
+      "rgb": [
+        55,
+        185,
+        179
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 8.75
+    },
+    {
+      "hex": "#5EBAB6",
+      "rgb": [
+        94,
+        186,
+        182
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 9.17
+    },
+    {
+      "hex": "#ACA6D9",
+      "rgb": [
+        172,
+        166,
+        217
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 9.21
+    },
+    {
+      "hex": "#CB80A9",
+      "rgb": [
+        203,
+        128,
+        169
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 7.2
+    },
+    {
+      "hex": "#975935",
+      "rgb": [
+        151,
+        89,
+        53
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.53
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

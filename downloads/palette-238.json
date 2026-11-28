@@ -1,0 +1,86 @@
+{
+  "id": "cornflower-4",
+  "name": "矢车菊蓝 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#7896DE",
+    "#A73BC4",
+    "#903236",
+    "#B1CA4E",
+    "#2EBC63"
+  ],
+  "family": "矢车菊蓝",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#7896DE",
+      "rgb": [
+        120,
+        150,
+        222
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 7.22
+    },
+    {
+      "hex": "#A73BC4",
+      "rgb": [
+        167,
+        59,
+        196
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    },
+    {
+      "hex": "#903236",
+      "rgb": [
+        144,
+        50,
+        54
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.79
+    },
+    {
+      "hex": "#B1CA4E",
+      "rgb": [
+        177,
+        202,
+        78
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 11.43
+    },
+    {
+      "hex": "#2EBC63",
+      "rgb": [
+        46,
+        188,
+        99
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 8.49
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

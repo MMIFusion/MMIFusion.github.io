@@ -102,6 +102,7 @@
         const pending = cards.filter(card => !card.hidden && card.dataset.pending === 'true').length;
         const summary = `显示 ${visible.length} 个已公布节点 · ${visible.filter(r => !r.status.ended).length} 个未结束${pending ? ` · ${pending} 场待补充日程` : ''}`;
         if ($('#calendar-event-summary').textContent !== summary) $('#calendar-event-summary').textContent = summary;
+        directory.dispatchEvent(new Event('calendar-filter-change'));
       }
       if (save) {
         const query = new URLSearchParams();
@@ -156,18 +157,22 @@
           else link.removeAttribute('aria-current');
         });
         cards.forEach(item => item.classList.toggle('conference-current',item === card));
+        const schedule = card.querySelector('.conference-schedule');
+        if (schedule) schedule.open = true;
         if (scroll) {
           target.tabIndex = -1;
           target.focus({preventScroll:true});
           target.scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
         }
       };
-      shortcuts.forEach(link => link.addEventListener('click', event => {
+      directory.addEventListener('click', event => {
+        const link = event.target.closest('[data-conference-jump], .agenda-list a');
+        if (!link) return;
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (location.hash !== link.hash) history.pushState(null,'',location.pathname + location.search + link.hash);
         revealConference(link.hash);
-      }));
+      });
       addEventListener('popstate', () => {
         const restored = new URLSearchParams(location.search);
         search.value = restored.get('q') || '';
@@ -232,117 +237,6 @@
     });
     dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-  }
-
-  const lab = $('#metric-lab');
-  if (lab) {
-    const canvas = $('#metric-canvas'), ctx = canvas.getContext('2d', {willReadFrequently:true});
-    const message = $('#metric-message'), exporter = $('#metric-export');
-    let latest, worker, sequence = 0;
-    const cancelPending = () => {
-      worker?.terminate();
-      worker = null;
-      return ++sequence;
-    };
-    const showResult = (name, width, height, values) => {
-      latest = {name, width, height, ...values};
-      ['en', 'sd', 'sf'].forEach(k => $('#metric-' + k).textContent = latest[k].toFixed(4));
-      $('#metric-image-info').textContent = `${name} · ${width} × ${height} px`;
-      exporter.disabled = false; message.textContent = '已完成 · 结果仅描述本图的统计特性';
-    };
-    const sample = kind => {
-      cancelPending(); canvas.width = 256; canvas.height = 192;
-      const frame = ctx.createImageData(256, 192);
-      for (let y = 0; y < 192; y++) for (let x = 0; x < 256; x++) {
-        const i = (y * 256 + x) * 4;
-        const value = kind === 'flat' ? 128 : kind === 'checker' ? ((Math.floor(x / 16) + Math.floor(y / 16)) % 2) * 255 : x;
-        frame.data[i] = frame.data[i+1] = frame.data[i+2] = value; frame.data[i+3] = 255;
-      }
-      ctx.putImageData(frame, 0, 0);
-      showResult({flat:'纯灰示例', checker:'棋盘示例', gradient:'渐变示例'}[kind],
-        frame.width, frame.height, window.FusionMetrics.evaluate(frame.data, frame.width, frame.height));
-      $$('[data-metric-sample]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.metricSample === kind)));
-      $('#metric-file').value = '';
-    };
-    $$('[data-metric-sample]').forEach(b => b.addEventListener('click', () => sample(b.dataset.metricSample)));
-    $('#metric-file').addEventListener('change', async event => {
-      const file = event.target.files[0]; if (!file) return;
-      const token = cancelPending();
-      exporter.disabled = !latest;
-      if (file.size > 20 * 1024 * 1024 || !/^image\/(png|jpeg|webp|bmp|x-ms-bmp)$/.test(file.type)) { message.textContent = '请选择不超过 20 MB 的 PNG、JPEG、WebP 或 BMP 图片；当前结果未改变。'; return; }
-      const url = URL.createObjectURL(file), img = new Image();
-      exporter.disabled = true;
-      message.textContent = '正在本地读取图片…';
-      const fail = text => {
-        if (token !== sequence) return;
-        exporter.disabled = !latest;
-        message.textContent = text + '；当前结果未改变。';
-      };
-      try {
-        img.src = url;
-        await img.decode();
-        if (token !== sequence) return;
-        const width = img.naturalWidth, height = img.naturalHeight;
-        if (width * height > 16000000) { fail('图片超过 1600 万像素，请裁剪后重试'); return; }
-        const finish = values => {
-          if (token !== sequence) return;
-          const scale = Math.min(1, 960 / Math.max(width, height));
-          canvas.width = Math.max(1, Math.round(width * scale));
-          canvas.height = Math.max(1, Math.round(height * scale));
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          showResult(file.name, width, height, values);
-          $$('[data-metric-sample]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-        };
-        const fallback = () => {
-          if (token !== sequence) return;
-          try {
-            const surface = document.createElement('canvas');
-            surface.width = width;
-            surface.height = height;
-            finish(window.FusionMetrics.evaluateImage(surface, img));
-          } catch { fail('无法处理这张图片，请裁剪后重试'); }
-        };
-        message.textContent = '正在本地计算指标…';
-        if (!window.Worker || !window.createImageBitmap || !window.OffscreenCanvas) { fallback(); return; }
-        let bitmap;
-        try {
-          bitmap = await createImageBitmap(img);
-          if (token !== sequence) { bitmap.close(); return; }
-          worker = new Worker(lab.dataset.workerSrc);
-          worker.onmessage = ({data}) => {
-            if (token !== sequence) return;
-            worker.terminate();
-            worker = null;
-            finish(data);
-          };
-          worker.onerror = event => {
-            event.preventDefault();
-            if (token !== sequence) return;
-            worker.terminate();
-            worker = null;
-            fallback();
-          };
-          worker.postMessage(bitmap, [bitmap]);
-        } catch {
-          if (token !== sequence) return;
-          bitmap?.close();
-          worker?.terminate();
-          worker = null;
-          fallback();
-        }
-      } catch { fail('无法解码这张图片，请换一张图片重试'); }
-      finally { URL.revokeObjectURL(url); }
-    });
-    exporter.addEventListener('click', () => {
-      if (!latest) return;
-      // Guard spreadsheet formula interpretation when a filename begins with an operator.
-      const safeName = /^[=+@\-\t\r\n]/.test(latest.name) ? "'" + latest.name : latest.name;
-      const cell = value => '"' + String(value).replaceAll('"', '""') + '"';
-      const csv = '\uFEFF' + ['image,width,height,EN_bits,SD,SF', [safeName, latest.width, latest.height, latest.en, latest.sd, latest.sf].map(cell).join(',')].join('\r\n');
-      const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
-      const a = document.createElement('a'); a.href = url; a.download = 'mmifusion-metrics.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-    sample('gradient');
   }
 
   const form = $('#contribution-form');

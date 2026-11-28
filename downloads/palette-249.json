@@ -1,0 +1,86 @@
+{
+  "id": "plum-3",
+  "name": "梅紫 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4A4549",
+    "#857A83",
+    "#CAC4C9",
+    "#B08CA5",
+    "#834D78"
+  ],
+  "family": "梅紫",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4A4549",
+      "rgb": [
+        74,
+        69,
+        73
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.38
+    },
+    {
+      "hex": "#857A83",
+      "rgb": [
+        133,
+        122,
+        131
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.11
+    },
+    {
+      "hex": "#CAC4C9",
+      "rgb": [
+        202,
+        196,
+        201
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.25
+    },
+    {
+      "hex": "#B08CA5",
+      "rgb": [
+        176,
+        140,
+        165
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 7.14
+    },
+    {
+      "hex": "#834D78",
+      "rgb": [
+        131,
+        77,
+        120
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.37
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

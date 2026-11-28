@@ -1,0 +1,86 @@
+{
+  "id": "turquoise-vivid",
+  "name": "绿松石 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E8FAFB",
+    "#B2F0F1",
+    "#61E0E2",
+    "#23BFC3",
+    "#167779"
+  ],
+  "family": "绿松石",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E8FAFB",
+      "rgb": [
+        232,
+        250,
+        251
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.5
+    },
+    {
+      "hex": "#B2F0F1",
+      "rgb": [
+        178,
+        240,
+        241
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.63
+    },
+    {
+      "hex": "#61E0E2",
+      "rgb": [
+        97,
+        224,
+        226
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 13.27
+    },
+    {
+      "hex": "#23BFC3",
+      "rgb": [
+        35,
+        191,
+        195
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 9.31
+    },
+    {
+      "hex": "#167779",
+      "rgb": [
+        22,
+        119,
+        121
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.32
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

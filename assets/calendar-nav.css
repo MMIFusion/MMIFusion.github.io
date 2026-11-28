@@ -39,3 +39,26 @@
  .conference-nav-more a{padding:8px 11px;font-size:14px;min-height:42px}
 }
 @media(max-width:359px){.conference-nav-primary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Date-first conference planner. Event types have both color and text labels. */
+.calendar-mast{display:flex;justify-content:space-between;align-items:center;gap:2rem;padding:clamp(1.3rem,4vw,3rem);border-radius:16px;color:#fff;background:linear-gradient(112deg,#25203f,#45306c 72%,#56447c);margin-bottom:1.4rem}
+.calendar-mast p{font:600 1rem var(--display);color:#dfd1ff;letter-spacing:.04em}.calendar-mast h2{color:#fff;font-size:clamp(1.65rem,3vw,2.65rem);margin:.45rem 0}.calendar-mast small{color:#e2dcef;font-size:.94rem}
+.calendar-mast dl{display:flex;gap:2rem;margin:0}.calendar-mast dl div{border-left:1px solid #ffffff39;padding-left:1.4rem}.calendar-mast dt{color:#e4def0;white-space:nowrap}.calendar-mast dd{margin:0;font:600 clamp(2rem,4vw,3.3rem) var(--display);font-variant-numeric:tabular-nums}
+.page-calendar .calendar-tools{justify-content:space-between;margin:1.4rem 0}.page-calendar .calendar-tools label{font-size:1rem}.page-calendar .calendar-tools select,.agenda-heading select{min-height:42px;font:inherit;padding:.35rem .65rem;border:1px solid #d9d5e8;border-radius:7px;background:white;color:var(--ink)}
+.agenda-panel{border:1px solid #ded8eb;background:#fff;border-radius:16px;overflow:hidden;margin:1.4rem 0 2.6rem;box-shadow:0 12px 34px #36285a08}
+.agenda-heading,.agenda-filters,.agenda-count,.agenda-list{padding-inline:clamp(1rem,3.5vw,2.25rem)}
+.agenda-heading,.schedule-directory-title{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.agenda-heading{padding-top:1.45rem}.agenda-heading h2,.schedule-directory-title h2{font-size:clamp(1.4rem,2.8vw,2rem);line-height:1.35;margin:0}
+.agenda-heading label{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.94rem}
+.agenda-filters{display:flex;gap:.45rem;flex-wrap:wrap;margin:1.1rem 0 .65rem}.agenda-filters button{font:inherit;border:1px solid #dfdae7;border-radius:999px;color:#594d74;background:white;padding:.45rem .9rem;min-height:40px;cursor:pointer}
+.agenda-filters button[aria-pressed=true]{background:#523494;border-color:#523494;color:white}.agenda-count{margin:.6rem 0;color:var(--muted);font-size:.9rem}
+.agenda-list{list-style:none;margin:.5rem 0 1.25rem}.agenda-list li{--agenda-accent:#625093;--agenda-tint:#f2eff8;border-top:1px solid #e8e5ee}
+.agenda-list .agenda-submission{--agenda-accent:#973f34;--agenda-tint:#fcf1ee}.agenda-list .agenda-meeting{--agenda-accent:#286761;--agenda-tint:#eaf5f2}
+.agenda-list a{display:grid;grid-template-columns:4.4rem minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.8rem .3rem;border-radius:5px;color:var(--ink)}
+.agenda-list a:hover,.agenda-list a:focus-visible{background:#f7f6fb}.agenda-list time{background:var(--agenda-tint);color:var(--agenda-accent);border-left:3px solid var(--agenda-accent);border-radius:5px;text-align:center;padding:.35rem .25rem;line-height:1.2;font-family:var(--display)}
+.agenda-list time strong{display:block;font-size:1.5rem}.agenda-list time small{font-size:.78rem}.agenda-list a>div>strong{display:block;font:650 1.12rem var(--display)}.agenda-list a>div>span{display:block;font-size:1rem;margin-top:.18rem}
+.agenda-list a>small{color:var(--agenda-accent);font-weight:600;font-variant-numeric:tabular-nums}.agenda-more{margin:0 0 1.3rem clamp(1rem,3.5vw,2.25rem)}
+.schedule-directory-title{margin-bottom:1.2rem}.schedule-directory-title a{color:var(--red);font-weight:600}
+.conference-schedule{margin-top:.7rem}.conference-schedule summary{padding:.8rem 0;color:#543686;font-weight:600;cursor:pointer}.page-calendar .conference-card{background:white;border-radius:14px}
+.page-calendar .conference-grid{gap:1rem}.page-calendar .conference-navigation{padding:1.1rem 1.3rem;margin-bottom:1rem}.page-calendar .conference-nav-primary a{min-height:56px;padding:12px}.page-calendar .conference-nav-primary a>b{font-size:14px;bottom:8px;right:8px}
+@media(max-width:640px){.calendar-mast{align-items:flex-start;flex-direction:column;gap:1rem}.calendar-mast dl{gap:1.4rem}.calendar-mast dl div{display:flex;flex-direction:row-reverse;gap:.45rem;align-items:baseline;border:0;padding:0}.calendar-mast dt{font-size:.85rem}.calendar-mast dd{font-size:1.65rem}.page-calendar .calendar-tools{gap:.65rem}.agenda-heading{align-items:flex-start}.agenda-filters{gap:.4rem}.agenda-filters button{font-size:.91rem;padding:.38rem .7rem}.agenda-list a{grid-template-columns:3.65rem minmax(0,1fr) auto;gap:.55rem}.agenda-list a>div>strong{font-size:1rem}.agenda-list a>div>span{font-size:.94rem}.agenda-list a>small{font-size:.78rem}.agenda-heading select{font-size:16px}.page-calendar .conference-nav-more a{min-height:40px}}

@@ -1,0 +1,86 @@
+{
+  "id": "petrol-6",
+  "name": "石油蓝 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#7BC1D0",
+    "#A09DDD",
+    "#CF8BBD",
+    "#E3C0A5",
+    "#A2E08F"
+  ],
+  "family": "石油蓝",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#7BC1D0",
+      "rgb": [
+        123,
+        193,
+        208
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 10.38
+    },
+    {
+      "hex": "#A09DDD",
+      "rgb": [
+        160,
+        157,
+        221
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 8.36
+    },
+    {
+      "hex": "#CF8BBD",
+      "rgb": [
+        207,
+        139,
+        189
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 8.08
+    },
+    {
+      "hex": "#E3C0A5",
+      "rgb": [
+        227,
+        192,
+        165
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 12.35
+    },
+    {
+      "hex": "#A2E08F",
+      "rgb": [
+        162,
+        224,
+        143
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 13.6
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

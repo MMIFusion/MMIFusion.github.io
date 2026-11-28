@@ -1,0 +1,86 @@
+{
+  "id": "ochre-mist",
+  "name": "赭石 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F8F5F3",
+    "#E5D8D1",
+    "#CEB5A7",
+    "#B18A73",
+    "#7F5B47"
+  ],
+  "family": "赭石",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F5F3",
+      "rgb": [
+        248,
+        245,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.35
+    },
+    {
+      "hex": "#E5D8D1",
+      "rgb": [
+        229,
+        216,
+        209
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.07
+    },
+    {
+      "hex": "#CEB5A7",
+      "rgb": [
+        206,
+        181,
+        167
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.79
+    },
+    {
+      "hex": "#B18A73",
+      "rgb": [
+        177,
+        138,
+        115
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.75
+    },
+    {
+      "hex": "#7F5B47",
+      "rgb": [
+        127,
+        91,
+        71
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

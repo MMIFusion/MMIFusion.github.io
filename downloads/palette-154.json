@@ -1,0 +1,86 @@
+{
+  "id": "peach-4",
+  "name": "蜜桃 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#F3AF91",
+    "#90C936",
+    "#2F9367",
+    "#4A64CE",
+    "#BD2AC1"
+  ],
+  "family": "蜜桃",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F3AF91",
+      "rgb": [
+        243,
+        175,
+        145
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 11.35
+    },
+    {
+      "hex": "#90C936",
+      "rgb": [
+        144,
+        201,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 10.59
+    },
+    {
+      "hex": "#2F9367",
+      "rgb": [
+        47,
+        147,
+        103
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.49
+    },
+    {
+      "hex": "#4A64CE",
+      "rgb": [
+        74,
+        100,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.24
+    },
+    {
+      "hex": "#BD2AC1",
+      "rgb": [
+        189,
+        42,
+        193
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.92
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

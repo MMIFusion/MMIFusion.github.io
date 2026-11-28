@@ -1,0 +1,86 @@
+{
+  "id": "lavender-5",
+  "name": "薰衣草 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#AB99CC",
+    "#826AAF",
+    "#D2ACBE",
+    "#C2BA8A",
+    "#528B41"
+  ],
+  "family": "薰衣草",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#AB99CC",
+      "rgb": [
+        171,
+        153,
+        204
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 8.16
+    },
+    {
+      "hex": "#826AAF",
+      "rgb": [
+        130,
+        106,
+        175
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 4.63
+    },
+    {
+      "hex": "#D2ACBE",
+      "rgb": [
+        210,
+        172,
+        190
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 10.38
+    },
+    {
+      "hex": "#C2BA8A",
+      "rgb": [
+        194,
+        186,
+        138
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 10.68
+    },
+    {
+      "hex": "#528B41",
+      "rgb": [
+        82,
+        139,
+        65
+      ],
+      "role": "输出结果",
+      "textColor": "#000000",
+      "textContrast": 5.13
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

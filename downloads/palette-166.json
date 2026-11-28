@@ -1,0 +1,86 @@
+{
+  "id": "ochre-4",
+  "name": "赭石 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#A66A39",
+    "#7CBB44",
+    "#388A71",
+    "#575CC2",
+    "#B338A5"
+  ],
+  "family": "赭石",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#A66A39",
+      "rgb": [
+        166,
+        106,
+        57
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 4.74
+    },
+    {
+      "hex": "#7CBB44",
+      "rgb": [
+        124,
+        187,
+        68
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.05
+    },
+    {
+      "hex": "#388A71",
+      "rgb": [
+        56,
+        138,
+        113
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.04
+    },
+    {
+      "hex": "#575CC2",
+      "rgb": [
+        87,
+        92,
+        194
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.65
+    },
+    {
+      "hex": "#B338A5",
+      "rgb": [
+        179,
+        56,
+        165
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.22
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

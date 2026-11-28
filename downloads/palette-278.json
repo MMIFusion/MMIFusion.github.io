@@ -1,0 +1,86 @@
+{
+  "id": "porcelain-2",
+  "name": "素白 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#7A6461",
+    "#AAA297",
+    "#FFFFFF",
+    "#BDCCCC",
+    "#758594"
+  ],
+  "family": "素白",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#7A6461",
+      "rgb": [
+        122,
+        100,
+        97
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.49
+    },
+    {
+      "hex": "#AAA297",
+      "rgb": [
+        170,
+        162,
+        151
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 8.32
+    },
+    {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 21.0
+    },
+    {
+      "hex": "#BDCCCC",
+      "rgb": [
+        189,
+        204,
+        204
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 12.67
+    },
+    {
+      "hex": "#758594",
+      "rgb": [
+        117,
+        133,
+        148
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 5.54
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

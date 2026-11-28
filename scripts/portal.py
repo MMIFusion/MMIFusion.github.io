@@ -52,7 +52,8 @@ def calendar():
     cards=[]
     entries=P['conferences']+P.get('calendarNotes',[])
     primary=[('CVPR','cvpr2027'),('ICCV','iccv2027'),('ECCV','eccv'),('AAAI','aaai2027'),('ACM MM','acmmm2027'),('ICLR','iclr2027'),('NeurIPS','neurips2027')]
-    more=[('ICML','icml2027'),('ACL','acl2027'),('KDD','kdd2027'),('SIGIR','sigir2027'),('WWW','www2027')]
+    pinned = {identity for _, identity in primary}
+    more = [(c['name'].removesuffix(' 2027'), c['id']) for c in entries if c['id'] not in pinned]
     def navlinks(items):
         return ''.join(f'<a href="#{identity}" data-conference-jump><span>{label}</span><small>{"届次说明" if identity=="eccv" else "2027"}</small><b aria-hidden="true">↓</b></a>' for label,identity in items)
     navigation=f'<nav class="conference-navigation" aria-label="会议快捷导航"><div class="conference-nav-heading"><strong>会议直达</strong><span>选择会议，查看投稿与举办日程</span></div><div class="conference-nav-primary">{navlinks(primary)}</div><div class="conference-nav-more"><span>更多方向</span>{navlinks(more)}</div></nav>'
@@ -71,10 +72,37 @@ def calendar():
         pending=f'<div class="conference-pending"><strong>待官方更新</strong><p>{E(c["pending"])}</p></div>' if c.get('pending') else ''
         notice=f'<div class="conference-pending conference-reference"><strong>届次与分类</strong><p>{E(c["notice"])}</p></div>' if reference else ''
         location_source=f'<div class="conference-location-source">{link(c["locationSource"],"举办地来源")}</div>' if c.get('locationSource') else ''
-        cards.append(f'<article id="{c["id"]}" class="conference-card" tabindex="-1" aria-labelledby="{c["id"]}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get("pending"))).lower()}" {attrs}><div class="conference-title"><div><p class="eyebrow">{E(c["field"])}</p><h2 id="{c["id"]}-title">{E(c["name"])}</h2><div class="conference-meta"><span class="ccf-badge ccf-{c["ccf"].lower()}">CCF {E(c["ccf"])}</span><span>{E(c["location"])}</span></div></div>{link(c["source"],"会议官网")}</div><p class="conference-description">{E(c["description"])}</p>{"".join(events)}{pending}{notice}{location_source}{source(c["source"],P.get("calendarVerifiedAt"))}</article>')
-    return f'''<section class="wrap section compact-top" data-directory="calendar"><div class="calendar-scope"><p><strong>2027 · 人工智能、多模态与机器学习 A 类会议</strong></p><p>收录 {len(P['conferences'])} 场相关 A 类会议，覆盖视觉、多媒体、语言、数据挖掘与检索方向；分类参考 CCF 第七版。ECCV 单列届次说明。已确认节点链接官方来源，未公布的日期保留说明。</p></div>{filterbar('calendar','搜索会议名称、地点或研究方向',[('field','领域',list(dict.fromkeys(c['field'] for c in entries))),('status','日程',['已公布日程','待补充日程','届次说明'])])}{navigation}<div class="calendar-tools"><p>精确截止可切换时区；仅公布日期的节点保留为全天。</p><label>时间显示 <select id="calendar-timezone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">协调世界时 UTC</option><option value="local">浏览器当地时间</option></select></label><a href="downloads/mmifusion-calendar.ics" download class="button secondary">下载已公布日程 ↓</a></div><div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未结束节点</label><p id="calendar-event-summary" role="status"></p><span>保留待公布项 · 临近截止突出显示 · 日期节点不作精确倒计时</span></div><div class="conference-grid">{''.join(cards)}</div>{empty()}<p class="small-note">AoE 为 UTC−12。日历文件只包含已经公布的节点，可导入系统日历；文件为本次信息快照，后续变更请查看会议官网。</p></section>'''
+        details = ''
+        if events:
+            details = (f'<details class="conference-schedule"><summary>查看 {len(events)} 个日程节点</summary>'
+                       + ''.join(events) + '</details>')
+        cards.append(f'<article id="{c["id"]}" class="conference-card" tabindex="-1" aria-labelledby="{c["id"]}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get("pending"))).lower()}" {attrs}><div class="conference-title"><div><p class="eyebrow">{E(c["field"])}</p><h2 id="{c["id"]}-title">{E(c["name"])}</h2><div class="conference-meta"><span class="ccf-badge ccf-{c["ccf"].lower()}">CCF {E(c["ccf"])}</span><span>{E(c["location"])}</span></div></div>{link(c["source"],"会议官网")}</div><p class="conference-description">{E(c["description"])}</p>{details}{pending}{notice}{location_source}<div class="source-line"><span>核对日期 {E(c.get("verifiedAt",P.get("calendarVerifiedAt")))}</span><a href="{E(feedback(c["source"]))}">反馈勘误 →</a></div></article>')
+    filters = filterbar('calendar', '搜索会议、地点或方向', [
+        ('field', '领域', list(dict.fromkeys(c['field'] for c in entries))),
+        ('status', '日程', ['已公布日程','待补充日程','届次说明'])])
+    total_events = sum(len(c['events']) for c in P['conferences'])
+    return f'''<section class="wrap section compact-top" data-directory="calendar">
+<div class="calendar-mast"><div><p>2027 年度</p><h2>视觉与多模态学术日程</h2><small>依据 CCF 第七版 · 核对至 {E(P['calendarVerifiedAt'])}</small></div>
+<dl><div><dt>A 类会议</dt><dd>{len(P['conferences'])}</dd></div><div><dt>已公布节点</dt><dd>{total_events}</dd></div></dl></div>
+{filters}{navigation}
+<div class="calendar-tools"><label>截止时区 <select id="calendar-timezone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">协调世界时 UTC</option><option value="local">浏览器当地时间</option></select></label>
+<a href="downloads/mmifusion-calendar.ics" download class="button secondary">下载全部日程 · ICS ↓</a></div>
+<section class="agenda-panel" id="agenda" aria-labelledby="agenda-title" hidden>
+<div class="agenda-heading"><h2 id="agenda-title">日程时间线</h2><label>时间范围 <select id="agenda-month"><option value="upcoming">近期与进行中</option></select></label></div>
+<div class="agenda-filters" role="group" aria-label="时间线节点类型">
+<button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button></div>
+<p class="agenda-count" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
+<div class="schedule-directory-title"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
+<div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未结束节点</label><p id="calendar-event-summary" role="status"></p></div>
+<div class="conference-grid">{''.join(cards)}</div>{empty()}
+<p class="small-note">仅公布日期的节点按全天显示。AoE 为 UTC−12。下载的 ICS 包含本次核对时的日程，后续变更以会议官网为准。</p></section>'''
 
-def teams():
+
+def teams(articles):
+    import unicodedata
+    def normalize(text):
+        return unicodedata.normalize('NFKC', text).casefold()
+    article_texts = [normalize(' '.join([a['title'], a['section'], a['venue'], *a['topics']])) for a in articles]
     cards=[]
     for t in P['teams']:
         attrs=filterattrs(t,' '.join([t['name'],t['institution'],t['city'],t['description'],*t['tags'],*t.get('aliases',[])]),institution=[t['institution']],city=t.get('cities',[t['city']]),topic=t['tags'])
@@ -82,11 +110,15 @@ def teams():
         badge='<span class="team-extension">相关方向</span>' if t.get('extension') else ''
         detail_links=''.join(link(item['url'],item['label']) for item in t['links'])
         verification={'official':'主要信息已核对','conference':'依据会议官方简介','publication':'依据论文与作者项目','archive':'资料整理 · 主页待核'}[t['verification']]
+        query = t['relatedQuery']
+        reading = ''
+        if query and any(all(term in text for term in normalize(query).split()) for text in article_texts):
+            reading = f'<a href="{E(related(query))}">检索「{E(query)}」的文章 →</a>'
         cards.append(f'''<article class="profile-card team-card" id="{t['id']}" {attrs}>
 <div class="team-card-heading"><div class="profile-badge" aria-hidden="true">{E(t['institution'][:2])}</div><div class="profile-heading"><p>{E(t['institution'])} · {E(t['city'])}</p><h2>{E(t['name'])}</h2></div>{badge}</div>
 {tags(t['tags'])}<p class="profile-description">{E(t['description'])}</p>
 <details class="team-detail"><summary>研究资料与学术入口<span aria-hidden="true">＋</span></summary><div><p>{E(t['note'])}</p><div class="team-detail-links">{detail_links}</div></div></details>
-<div class="card-actions">{link(t['source'],t.get('sourceLabel','访问主页'))}<a href="{E(related(t['relatedQuery']))}">相关解读 →</a>{opportunity}<button class="text-link" data-copy-link="teams.html#{t['id']}">复制链接</button></div>
+<div class="card-actions">{link(t['source'],t.get('sourceLabel','访问主页'))}{reading}{opportunity}<button class="text-link" data-copy-link="teams.html#{t['id']}">复制链接</button></div>
 <div class="source-line"><span>{verification} · {P['teamCollection']['updatedAt']}</span><a href="{E(feedback(t['source'],t['name']+' · 团队信息勘误'))}">反馈勘误 →</a></div></article>''')
     cities=list(dict.fromkeys(city for t in P['teams'] for city in t.get('cities',[t['city']])))
     institutions=len(set(t['institution'] for t in P['teams']))
@@ -124,8 +156,32 @@ def venues(articles):
     return f'''<section class="wrap section compact-top" data-directory="venues"><div class="venue-overview"><div><p class="eyebrow">FIND THE RIGHT VENUE</p><h2>{len(P['venues'])} 个会议期刊，按研究方向选。</h2><p>依次展示 CCF A、B、C 类与领域补充。同级按图像融合相关性组织，不构成同级排名；先看研究问题，再看分类。</p></div><div class="venue-totals">{counts}</div></div>{spotlight}{filterbar('venues','搜索简称、完整名称或研究方向',[('type','类型',['会议','期刊']),('ccf','分类',['A','B','C','未收录']),('focus','侧重',P['venueFocusOrder']),('topic','方向',sorted(set(t for v in P['venues'] for t in v['tags'])))])}<p class="small-note venue-reading-note">涵盖直接相关与跨领域投稿方向；应用、理论、检索和交互类条目需满足卡片中的贡献要求。“选刊思路”为本站建议，投稿前请核对当届征稿或最新作者指南。</p>{pagination}<div class="venue-grid">{''.join(cards)}</div>{empty()}{pagination}<details class="venue-basis" id="ccf-basis"><summary>分类依据与排序说明</summary><p>分类参考《{E(P['venueClassification']['title'])}》正式版 PDF。Information Fusion 等未收录条目不强行归入 A、B、C。会议和期刊跨领域的声誉不能仅由这一分类概括。</p><p>此版中的 TMM、ICLR 为 A 类，IJCAI 为 B 类，PRCV 为 C 类。投稿前也请核对所在单位采用的目录版本。{link(P['venueClassification']['source'],'CCF 第七版公示说明')}</p></details><div class="comparison-bar"><div><span id="compare-count" role="status">选择 2–3 个会议期刊进行对比</span><small id="compare-selection"></small></div><div class="comparison-actions"><button class="text-link" type="button" id="compare-clear" disabled>清空所选</button><button class="button secondary" id="compare-open" disabled>比较所选项目 →</button></div></div><dialog id="compare-dialog" class="portal-dialog" aria-labelledby="compare-title"><div class="dialog-heading"><h2 id="compare-title">会议期刊对比</h2><button type="button" data-close-dialog aria-label="关闭对比" autofocus>×</button></div><div id="compare-content"></div></dialog></section>'''
 
 def metrics():
-    cards=''.join(f'<article class="metric-definition"><span class="metric-code">{m["id"]}</span><h3>{E(m["name"])}</h3><code>{E(m["formula"])}</code><p>{E(m["description"])}</p><small>{E(m["caution"])}</small></article>' for m in P['metrics'])
-    return f'''<section class="wrap section compact-top"><div class="metric-lab" id="metric-lab" data-worker-src="assets/metrics-core.js"><div class="lab-heading"><div><p class="eyebrow">FUSION IMAGE LAB</p><h2>上传一张图，试算三个指标。</h2><p>图片在当前浏览器内计算，不上传服务器。</p></div><a class="text-link" href="downloads/fusion_metrics.py" download>下载 Python 实现 ↓</a></div><div class="lab-layout"><div class="lab-input"><div class="canvas-frame"><canvas id="metric-canvas" width="256" height="192" aria-label="待评估图像预览"></canvas></div><label class="button primary upload-button">选择本地图片<input type="file" id="metric-file" accept="image/png,image/jpeg,image/webp,image/bmp"></label><p class="small-note">PNG / JPEG / WebP / BMP · 最大 20 MB、1600 万像素</p><div class="sample-buttons"><span>试用示例</span><button data-metric-sample="gradient">渐变</button><button data-metric-sample="checker">棋盘</button><button data-metric-sample="flat">纯灰</button></div></div><div class="lab-results"><p id="metric-image-info">选择示例或上传图片</p><div class="metric-values" aria-live="polite"><div><span>EN · 信息熵</span><strong id="metric-en">—</strong><small>bit</small></div><div><span>SD · 标准差</span><strong id="metric-sd">—</strong><small>灰度值</small></div><div><span>SF · 空间频率</span><strong id="metric-sf">—</strong><small>灰度值</small></div></div><p id="metric-message" role="status"></p><button id="metric-export" class="button secondary" disabled>导出结果 CSV ↓</button><details class="metric-convention"><summary>查看计算约定</summary><p>彩色图按 round(0.299R + 0.587G + 0.114B) 转为 8 位灰度；透明像素先与白底合成。使用原始尺寸，不缩放。EN 使用 256 桶，SD 分母为 N，SF 各方向按有效相邻像素对归一化。浏览器解码与其他库可能有细微差异。</p></details></div></div></div><div class="metric-definitions">{cards}</div><div class="note-box"><strong>先固定评测协议，再比较方法。</strong><p>这三个指标描述图像统计特性，不是融合质量的完整结论。与论文数值比较时，需统一灰度转换、值域、裁剪与实现版本。{link(P['metricSource'],'查看完整融合评估工具箱')}</p></div></section>'''
+    rows = P['metrics']
+    groups = [('single','单图统计','只需一张图'), ('fusion','融合对照','IR、VIS 与融合图')]
+    buttons = ''.join(f'<button type="button" data-metric-mode="{key}" aria-pressed="{str(key=="fusion").lower()}"><strong>{title}</strong><span>{subtitle}</span></button>' for key,title,subtitle in groups)
+    inputs = []
+    for key,title in [('ir','输入 IR'),('vis','输入 VIS'),('fused','融合图 F')]:
+        file_id = 'metric-file' if key == 'fused' else 'metric-file-' + key
+        inputs.append(f'<div class="measure-source" data-source="{key}"><button type="button" class="measure-frame" data-enlarge="{key}" disabled aria-label="放大{title}" aria-haspopup="dialog" aria-controls="metric-preview"><canvas width="4" height="3" aria-hidden="true"></canvas><span aria-hidden="true">⤢</span></button><div class="measure-source-text"><strong>{title}</strong><span data-image-name>待选择</span></div><label class="measure-file">选择图片<input id="{file_id}" type="file" data-metric-file="{key}" aria-label="选择{title}" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div>')
+    cards = ''.join(f'<div class="measure-value" data-result-group="{m["group"]}"'+(' hidden' if m['group']=='single' else '')+f'><a href="#definition-{m["id"]}"><b>{E(m["id"])}</b> {E(m["name"])}</a><strong id="metric-{m["id"].lower()}">—</strong><small>{E(m["unit"])}</small></div>' for m in rows)
+    definitions = []
+    for key,title,_ in groups:
+        items = ''.join(f'<details id="definition-{m["id"]}" class="measure-definition"><summary><b>{E(m["id"])}</b> {E(m["name"])}</summary><code>{E(m["formula"])}</code><p>{E(m["description"])}</p><p>{E(m["caution"])}</p></details>' for m in rows if m['group']==key)
+        definitions.append(f'<section><h3>{title}</h3>{items}</section>')
+    return f'''<section class="wrap section compact-top">
+    <div class="metric-lab measure-lab" id="metric-lab" data-worker-src="assets/metrics-core.js">
+      <header class="measure-head"><div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选一组配准样例，或使用自己的图像，在浏览器内计算。</p></div><a class="text-link" href="downloads/fusion_metrics.py" download>下载 Python 实现 ↓</a></header>
+      <div class="measure-content"><div class="measure-modes" role="group" aria-label="评估模式">{buttons}</div>
+      <div class="measure-toolbar"><label>实例图<select id="metric-example"><option value="farm">TNO · 农场</option><option value="bench">TNO · 长椅</option></select></label><small>本地上传支持 PNG、JPEG、WebP、BMP，每张最多 20 MB。</small></div>
+      <div class="measure-sources">{''.join(inputs)}</div>
+      <p class="measure-hint" id="metric-hint">三张图需完成配准，宽高一致。每张最多 400 万像素。</p>
+      <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>TNO 实拍样例由 Alexander Toet / TNO（Soesterberg, The Netherlands）公开。本站将配准输入转存为 PNG，以等权灰度均值并四舍五入生成演示融合图。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。IR 和 VIS 为源输入；评价强调信息保留、结构或误差，指标间可以给出不同结论。</p></details>
+      <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
+      <div class="measure-values">{cards}</div></div>
+      <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
+      <div class="section-heading measure-guide"><div><h2>指标计算说明</h2><p>F 表示融合图，A 表示红外图，B 表示可见光图。</p></div></div><div class="measure-definitions">{''.join(definitions)}</div>
+      <p class="measure-references">参考实现与定义　{link(P['metricSource'],'融合评估工具箱')}　{link('https://ece.uwaterloo.ca/~z70wang/research/ssim/','SSIM')}　{link('https://live.ece.utexas.edu/research/Quality/VIF.htm','VIF')}　{link('https://scikit-image.org/docs/stable/api/skimage.metrics.html','NMI 与误差指标')}</p>
+    </section>'''
 
 def downloads():
     return f'''<section class="wrap section compact-top"><div class="section-heading"><div><p class="eyebrow">READY FOR YOUR NEXT FIGURE</p><h2>下载后，就能开始画。</h2><p>本站原创基础模板，均可直接下载。示意数据仅用于演示排版。</p></div></div><div class="download-grid"><article class="download-card template-feature"><span class="file-type">SVG · 可编辑</span><h3>双模态融合框架图</h3><img src="downloads/fusion-diagram.svg" width="640" height="260" alt="可编辑双模态融合框架图示例"><p>包含两路输入、编码器、融合模块和输出。可在矢量编辑器中修改。</p><a class="button secondary" href="downloads/fusion-diagram.svg" download>下载框架图 ↓</a></article><article class="download-card"><span class="file-type">PYTHON · MATPLOTLIB</span><h3>论文折线图模板</h3><p>三组演示方法、明确的线型与标记，运行后导出 PDF 和 PNG。数据集中在脚本开头，便于替换。</p><div class="line-preview" aria-hidden="true"><span>——●—— 方法 A</span><span>– – ■ – – 方法 B</span><span>····▲···· 方法 C</span></div><a class="button secondary" href="downloads/plot_template.py" download>下载绘图脚本 ↓</a></article></div></section>'''

@@ -1,0 +1,86 @@
+{
+  "id": "turquoise-muted",
+  "name": "绿松石 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#ECF1F1",
+    "#C7D6D6",
+    "#9DB7B6",
+    "#6A9090",
+    "#435B5B"
+  ],
+  "family": "绿松石",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#ECF1F1",
+      "rgb": [
+        236,
+        241,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.42
+    },
+    {
+      "hex": "#C7D6D6",
+      "rgb": [
+        199,
+        214,
+        214
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.02
+    },
+    {
+      "hex": "#9DB7B6",
+      "rgb": [
+        157,
+        183,
+        182
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.88
+    },
+    {
+      "hex": "#6A9090",
+      "rgb": [
+        106,
+        144,
+        144
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.0
+    },
+    {
+      "hex": "#435B5B",
+      "rgb": [
+        67,
+        91,
+        91
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.28
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "forest-2",
+  "name": "森林绿 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#30674C",
+    "#8CB5A1",
+    "#C6DCDA",
+    "#D3B4D5",
+    "#A7628A"
+  ],
+  "family": "森林绿",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#30674C",
+      "rgb": [
+        48,
+        103,
+        76
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.62
+    },
+    {
+      "hex": "#8CB5A1",
+      "rgb": [
+        140,
+        181,
+        161
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 9.24
+    },
+    {
+      "hex": "#C6DCDA",
+      "rgb": [
+        198,
+        220,
+        218
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.65
+    },
+    {
+      "hex": "#D3B4D5",
+      "rgb": [
+        211,
+        180,
+        213
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 11.26
+    },
+    {
+      "hex": "#A7628A",
+      "rgb": [
+        167,
+        98,
+        138
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 4.76
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

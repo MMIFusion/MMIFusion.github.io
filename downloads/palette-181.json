@@ -1,0 +1,86 @@
+{
+  "id": "olive-1",
+  "name": "橄榄 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#474E2D",
+    "#758242",
+    "#CED3BA",
+    "#B0ABD3",
+    "#5549AB"
+  ],
+  "family": "橄榄",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#474E2D",
+      "rgb": [
+        71,
+        78,
+        45
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.77
+    },
+    {
+      "hex": "#758242",
+      "rgb": [
+        117,
+        130,
+        66
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 5.03
+    },
+    {
+      "hex": "#CED3BA",
+      "rgb": [
+        206,
+        211,
+        186
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.65
+    },
+    {
+      "hex": "#B0ABD3",
+      "rgb": [
+        176,
+        171,
+        211
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 9.61
+    },
+    {
+      "hex": "#5549AB",
+      "rgb": [
+        85,
+        73,
+        171
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

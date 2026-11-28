@@ -1,0 +1,86 @@
+{
+  "id": "seafoam",
+  "name": "海沫绿 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#F0F8F5",
+    "#C6E6D9",
+    "#91CEB7",
+    "#54B28E",
+    "#35765D"
+  ],
+  "family": "海沫绿",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F0F8F5",
+      "rgb": [
+        240,
+        248,
+        245
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.45
+    },
+    {
+      "hex": "#C6E6D9",
+      "rgb": [
+        198,
+        230,
+        217
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.72
+    },
+    {
+      "hex": "#91CEB7",
+      "rgb": [
+        145,
+        206,
+        183
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.72
+    },
+    {
+      "hex": "#54B28E",
+      "rgb": [
+        84,
+        178,
+        142
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.14
+    },
+    {
+      "hex": "#35765D",
+      "rgb": [
+        53,
+        118,
+        93
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.38
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

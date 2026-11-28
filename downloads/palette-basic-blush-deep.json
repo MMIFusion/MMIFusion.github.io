@@ -1,0 +1,86 @@
+{
+  "id": "blush-deep",
+  "name": "浅粉 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F5E3E5",
+    "#E5B4BB",
+    "#D27C88",
+    "#B73E4E",
+    "#722731"
+  ],
+  "family": "浅粉",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5E3E5",
+      "rgb": [
+        245,
+        227,
+        229
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.0
+    },
+    {
+      "hex": "#E5B4BB",
+      "rgb": [
+        229,
+        180,
+        187
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.58
+    },
+    {
+      "hex": "#D27C88",
+      "rgb": [
+        210,
+        124,
+        136
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.98
+    },
+    {
+      "hex": "#B73E4E",
+      "rgb": [
+        183,
+        62,
+        78
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.51
+    },
+    {
+      "hex": "#722731",
+      "rgb": [
+        114,
+        39,
+        49
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.24
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

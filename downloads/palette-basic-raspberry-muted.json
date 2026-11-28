@@ -1,0 +1,86 @@
+{
+  "id": "raspberry-muted",
+  "name": "覆盆子 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F1EDEF",
+    "#D6C9CE",
+    "#B6A0A8",
+    "#906E7B",
+    "#5C464E"
+  ],
+  "family": "覆盆子",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F1EDEF",
+      "rgb": [
+        241,
+        237,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.1
+    },
+    {
+      "hex": "#D6C9CE",
+      "rgb": [
+        214,
+        201,
+        206
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.11
+    },
+    {
+      "hex": "#B6A0A8",
+      "rgb": [
+        182,
+        160,
+        168
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.58
+    },
+    {
+      "hex": "#906E7B",
+      "rgb": [
+        144,
+        110,
+        123
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.7
+    },
+    {
+      "hex": "#5C464E",
+      "rgb": [
+        92,
+        70,
+        78
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.6
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "forest-3",
+  "name": "森林绿 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#444B47",
+    "#788780",
+    "#C3CAC7",
+    "#82BAA5",
+    "#30674C"
+  ],
+  "family": "森林绿",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#444B47",
+      "rgb": [
+        68,
+        75,
+        71
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.96
+    },
+    {
+      "hex": "#788780",
+      "rgb": [
+        120,
+        135,
+        128
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.58
+    },
+    {
+      "hex": "#C3CAC7",
+      "rgb": [
+        195,
+        202,
+        199
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.59
+    },
+    {
+      "hex": "#82BAA5",
+      "rgb": [
+        130,
+        186,
+        165
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 9.52
+    },
+    {
+      "hex": "#30674C",
+      "rgb": [
+        48,
+        103,
+        76
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.62
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "raspberry-1",
+  "name": "覆盆子 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#51293A",
+    "#B84273",
+    "#D6B7C4",
+    "#A7D8BF",
+    "#3EB77B"
+  ],
+  "family": "覆盆子",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#51293A",
+      "rgb": [
+        81,
+        41,
+        58
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.15
+    },
+    {
+      "hex": "#B84273",
+      "rgb": [
+        184,
+        66,
+        115
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    },
+    {
+      "hex": "#D6B7C4",
+      "rgb": [
+        214,
+        183,
+        196
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.43
+    },
+    {
+      "hex": "#A7D8BF",
+      "rgb": [
+        167,
+        216,
+        191
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 13.22
+    },
+    {
+      "hex": "#3EB77B",
+      "rgb": [
+        62,
+        183,
+        123
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 8.26
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

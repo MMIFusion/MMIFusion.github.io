@@ -7,6 +7,7 @@ import portal
 import design
 import community
 import performance
+import resource_search
 import datasets as dataset_catalog
 import json
 import shutil
@@ -83,7 +84,7 @@ def footer(filename, title):
 
 def page(filename, title, body, active='resources', description=None, extras=''):
     if filename=='calendar.html':
-        extras += '<link rel="stylesheet" href="assets/calendar-nav.css">'
+        extras += '<link rel="stylesheet" href="assets/calendar-nav.css"><script src="assets/calendar-agenda.js" defer></script>'
     if 'class="article-stat-wrap"' in body:
         extras += '<link rel="stylesheet" href="assets/article-stats.css">'
     if description is None:
@@ -151,22 +152,35 @@ def home():
     return design.hero(len(ARTICLES))+stats+portal.deadline_strip()+community.fortune_teaser()+design.reading_room(ARTICLES)+design.research_paths(ARTICLES)+portal.dataset_showcase()+design.tool_spotlight()+community.ranking(ARTICLES)+f'<section class="wrap section" id="explore"><div class="section-heading"><div><p class="eyebrow">05 / YOUR RESEARCH COMPANION</p><h2>研究的每一步，都有一个入口。</h2><p>找论文、做实验、准备投稿，或认识下一位同行。</p></div><a class="text-link" href="resources.html">全部资源 ↗</a></div>{modules()}</section>'+connect_section()
 
 def resources():
-    return title_block('THE RESOURCE DIRECTORY','学术资源导航','围绕研究的每一步，整理值得反复使用的资源。','学术资源')+f'<section class="wrap section compact-top">{modules()}</section>'
+    digest = hashlib.sha256((ROOT/'data/resource-index.json').read_bytes()).hexdigest()[:12]
+    search = f'''<section class="resource-search" id="resource-search" data-index="data/resource-index.json?v={digest}" hidden>
+<h2>全站检索</h2><div class="resource-search-inputs"><label>关键词<input type="search" placeholder="论文、数据集、会议、指标或色值" id="resource-query"></label>
+<label>栏目<select id="resource-kind"><option value="">全部栏目</option>{''.join(f'<option>{E(module[1])}</option>' for module in MODULES)}</select></label></div>
+<p class="resource-search-count" role="status"></p><ul></ul><button class="button secondary" type="button" data-more hidden>更多结果 ↓</button><button class="button secondary" type="button" data-retry hidden>重新加载</button></section>'''
+    return title_block('THE RESOURCE DIRECTORY','学术资源导航','跨栏目查找论文与工具，或从下方目录进入专题。','学术资源')+f'<section class="wrap section compact-top">{search}{modules()}</section>'
 
 def palette_cards(records, basic=False):
-    from palette_library import color_detail
-    cards=[]
-    for index,p in enumerate(records,1):
-        stem='palette-basic-'+p['id'] if basic else f'palette-{index}'
-        colors=''.join(f'<button style="--swatch:{color}" data-copy="{color}" aria-label="{E(p["roles"][i])}，复制色值 {color}"><span>{color}</span></button>' for i,color in enumerate(p['colors']))
-        rows=[]
-        for color,role in zip(p['colors'],p['roles']):
-            d=color_detail(color,role);rgb=', '.join(str(v) for v in d['rgb'])
-            rows.append(f'<div class="palette-color-detail"><i style="background:{color}" aria-hidden="true"></i><div><strong>{E(role)}</strong><div class="palette-values"><button data-copy="{color}" aria-label="复制 HEX {color}">{color}</button><button data-copy="rgb({rgb})" aria-label="复制 RGB {rgb}">RGB {rgb}</button></div><small>建议字色 <code>{d["textColor"]}</code> · 对比度 {d["textContrast"]}:1</small></div></div>')
-        haystack=' '.join([p['name'],p['family'],p['style'],p['note'],p['tips'],*p['uses'],*p['colors']])
-        uses=''.join(f'<span>{E(u)}</span>' for u in p['uses'])
-        cards.append(f'''<article class="palette-card" id="{stem}" tabindex="-1" data-palette-card data-palette-search="{E(haystack)}" data-family="{E(p['family'])}" data-style="{E(p['style'])}" data-uses="{E(json.dumps(p['uses'],ensure_ascii=False))}"><div class="swatches">{colors}</div><div class="palette-info"><div class="palette-meta"><span>{E(p['family'])} · {E(p['style'])}</span><span>{E(p['background'])}</span></div><h3>{E(p['name'])}</h3><p>{E(p['note'])}</p><div class="palette-use-tags">{uses}</div><details class="palette-details"><summary>色值详情与使用建议 <span aria-hidden="true">＋</span></summary><p>{E(p['tips'])}</p><div class="palette-color-details">{''.join(rows)}</div><p class="palette-detail-note">建议字色仅比较纯黑与纯白文字在当前色块上的对比度；色块在页面上显示为 sRGB。</p></details><div class="palette-actions"><button class="text-link" data-copy="{', '.join(p['colors'])}">复制整组色值</button><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值 ↓</a></div></div></article>''')
-    return ''.join(cards)
+    # Common role labels and usage instructions are indexed once per series.
+    # The static archive keeps all swatches, tips and download links even without JS.
+    cards, guides, guide_ids = [], [], {}
+    for index, record in enumerate(records, 1):
+        stem = 'palette-basic-' + record['id'] if basic else f'palette-{index}'
+        signature = (record['tips'], tuple(record['roles']), tuple(record['uses']))
+        if signature not in guide_ids:
+            guide_ids[signature] = len(guides)
+            guides.append({key: record[key] for key in ('tips', 'roles', 'uses')})
+        swatches = ''.join(f'<button type="button" style="--swatch:{color}"><span>{color}</span></button>'
+                           for color in record['colors'])
+        uses = ''.join(f'<span>{E(use)}</span>' for use in record['uses'])
+        cards.append(f'''<article class="palette-card" id="{stem}" tabindex="-1" data-palette-card data-family="{E(record['family'])}" data-style="{E(record['style'])}" data-guide="{guide_ids[signature]}"><div class="swatches">{swatches}</div><div class="palette-info"><div class="palette-meta"><span>{E(record['family'])} · {E(record['style'])}</span><span>{E(record['background'])}</span></div><h3>{E(record['name'])}</h3><p>{E(record['note'])}</p><div class="palette-use-tags">{uses}</div><details class="palette-details"><summary>色值详情与使用建议 <span aria-hidden="true">＋</span></summary><noscript><p>{E(record['tips'])} <a href="downloads/{stem}.json">查看 RGB、建议字色与对比度 →</a></p></noscript></details><div class="palette-actions"><button class="text-link" data-copy="{', '.join(record['colors'])}">复制整组色值</button><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值 ↓</a></div></div></article>''')
+    encoded = json.dumps(guides, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    return f'<script type="application/json" data-palette-guides>{encoded}</script><div class="palette-grid">' + ''.join(cards) + '</div>'
+
+def palette_studio():
+    return '''<section class="wrap palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>
+<div class="studio-settings"><h2 id="studio-heading">用自己的颜色生成色阶</h2><p>选取颜色或输入 HEX，生成含原色的五级配色。</p>
+<div class="studio-controls"><label>取色<input type="color" value="#4978AE" data-studio-picker></label><label>HEX<input type="text" value="#4978AE" maxlength="7" inputmode="text" spellcheck="false" autocomplete="off" data-studio-hex></label></div><p class="studio-validation" role="status" data-studio-status></p></div>
+<div class="studio-output"><div class="studio-swatches" data-studio-swatches></div><div class="studio-actions"><button type="button" class="text-link" data-studio-copy>复制整组色值</button><button type="button" class="text-link" data-studio-download>下载 SVG ↓</button><button type="button" class="text-link" data-studio-match>找相近基础色 →</button></div></div></section>'''
 
 def palette_section(basic=False):
     records=COMMUNITY['basicPalettes' if basic else 'palettes']
@@ -180,10 +194,10 @@ def palette_section(basic=False):
     for key,label,values in [('family','色系',COMMUNITY['paletteLibrary']['families']),('style','风格',COMMUNITY['paletteLibrary']['basicStyles' if basic else 'meetingStyles']),('use','用途',list(dict.fromkeys(u for p in records for u in p['uses'])))]:
         opts=''.join(f'<option value="{E(v)}">{E(v)}</option>' for v in values)
         filters.append(f'<label>{label}<select data-palette-filter="{key}"><option value="">全部{label}</option>{opts}</select></label>')
-    toolbar=f'<div class="palette-toolbar" data-palette-controls><label class="palette-search"><span>搜索配色</span><input type="search" data-palette-search-input placeholder="搜索名称、用途或 HEX 色值" aria-label="搜索{title[:4]}"></label>{"".join(filters)}<button type="button" data-palette-reset class="text-link">重置</button><p data-palette-count aria-live="polite"></p></div>'
+    toolbar=f'<div class="palette-toolbar" data-palette-controls><label class="palette-search"><span>搜索配色</span><input type="search" data-palette-search-input placeholder="搜索名称、用途或近似 HEX" aria-label="搜索{title[:4]}"></label>{"".join(filters)}<button type="button" data-palette-reset class="text-link">重置</button><p data-palette-count aria-live="polite"></p></div>'
     pagination='<nav class="palette-pagination" aria-label="'+('基础色系' if basic else '组会配色')+'分页" data-palette-pagination tabindex="-1" hidden><button class="button secondary" data-palette-prev>← 上一页</button><span data-palette-page-label aria-live="polite"></span><button class="button secondary" data-palette-next>下一页 →</button></nav>'
     empty='<div class="empty-state" data-palette-empty hidden><h3>没有匹配的配色</h3><p>试试其他色系、用途或关键词。</p><button class="button secondary" data-palette-reset>清除筛选</button></div>'
-    return f'<section class="wrap section compact-top palette-series" id="{section_id}" data-palette-library><div class="section-heading"><div><p class="eyebrow">{len(records)} COLOR SETS</p><h2>{title}</h2><p>{subtitle}</p></div><a class="button secondary" href="downloads/palettes-{kind}.zip" download>下载本系列 ↓</a></div>{toolbar}{pagination}<div class="palette-grid">{palette_cards(records,basic)}</div>{empty}{pagination}</section>'
+    return f'<section class="wrap section compact-top palette-series" id="{section_id}" data-palette-library><div class="section-heading"><div><p class="eyebrow">{len(records)} COLOR SETS</p><h2>{title}</h2><p>{subtitle}</p></div><a class="button secondary" href="downloads/palettes-{kind}.zip" download>下载本系列 ↓</a></div>{toolbar}{pagination}{palette_cards(records,basic)}{empty}{pagination}</section>'
 
 def palettes():
     items=[a for a in ARTICLES if a['section']=='配色与绘图']
@@ -191,7 +205,7 @@ def palettes():
     family_count=len(COMMUNITY['paletteLibrary']['families'])
     overview=f'''<section class="wrap palette-library-intro"><div><p class="eyebrow">A COLOR LIBRARY FOR YOUR RESEARCH</p><h2>从一个色阶，到整场组会。</h2><p>基础色系负责层级，组会配色负责区分。先选色系，再选用途，找到适合你的那一组。</p></div><div class="palette-library-totals"><div><strong>{len(COMMUNITY['basicPalettes'])}</strong><span>基础色系</span></div><div><strong>{len(COMMUNITY['palettes'])}</strong><span>组会配色</span></div><div><strong>{family_count}</strong><span>色系分组</span></div></div></section>'''
     downloads=f'''<aside class="wrap palette-library-download"><div><strong>整套配色，一次带走。</strong><p>包含全部 SVG、HEX / RGB、使用建议与建议字色，便于直接用于图表和幻灯片。</p></div><div><a href="downloads/palettes-all.zip" download class="button primary">下载全部 {basic_count+meeting_count} 组 ↓</a><a class="text-link" href="downloads/palettes-all.csv" download>CSV 色值表 ↓</a><a class="text-link" href="downloads/palettes-all.json" download>整库 JSON ↓</a></div></aside>'''
-    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
+    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+palette_studio()+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
 
 def community_members():
     cards=[]
@@ -220,19 +234,20 @@ def main():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
     portal.build_downloads(COMMUNITY['palettes'],COMMUNITY['basicPalettes'])
+    resource_search.write_index(ROOT/'data/resource-index.json', ARTICLES, dataset_catalog.ITEMS, portal.P, COMMUNITY)
     performance.bundles()
     shutil.copytree(ROOT/'assets', OUT/'assets')
     shutil.copytree(ROOT/'downloads', OUT/'downloads')
     (OUT/'data').mkdir()
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
     page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/reading-covers.css">')
-    page('resources.html','学术资源',resources())
+    page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" defer></script>')
     page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/datasets.js" defer></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}</div>','papers')
     metric_reading=[a for a in ARTICLES if '评估与指标' in a['topics']]
-    page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','读懂指标含义，试算图像统计，再建立一致的评测协议。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>')
-    page('teams.html','融合团队',title_block('PEOPLE BEHIND THE RESEARCH','融合团队','从研究方向认识同行，从公开主页继续探索。')+portal.teams(),extras='<link rel="stylesheet" href="assets/people.css">')
-    page('calendar.html','会议日历',title_block('CONFERENCE CALENDAR','会议日历','把投稿节点放在一起，按自己的时区安排研究。')+'<div class="wrap calendar-fortune-link"><a href="fortune.html">✦ 想选个好日子？翻翻趣味投稿日历 →</a></div>'+portal.calendar(),extras='<link rel="stylesheet" href="assets/research.css">')
+    page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>',extras='<link rel="stylesheet" href="assets/metric-lab.css"><script src="assets/metrics-core.js" defer></script><script src="assets/metric-lab.js" defer></script>')
+    page('teams.html','融合团队',title_block('PEOPLE BEHIND THE RESEARCH','融合团队','从研究方向认识同行，从公开主页继续探索。')+portal.teams(ARTICLES),extras='<link rel="stylesheet" href="assets/people.css">')
+    page('calendar.html','会议日历',title_block('CONFERENCE CALENDAR','会议日历','按时间查看投稿、评审与会期，也可按会议查找官方日程。')+portal.calendar(),extras='<link rel="stylesheet" href="assets/research.css">')
     page('venues.html','投稿推荐',title_block('FIND YOUR RESEARCH COMMUNITY','投稿推荐','从研究问题出发，筛选方向、比较范围，找到合适的交流平台。')+portal.venues(ARTICLES),extras='<link rel="stylesheet" href="assets/research.css">')
     page('opportunities.html','导师招生',title_block('RESEARCH OPPORTUNITIES','导师招生','连接研究兴趣、团队方向与公开招募信息。')+portal.opportunities())
     page('contribute.html','推荐资源',title_block('BUILD THE COMMONS TOGETHER','一起完善这份资源。','推荐值得分享的研究资源，也欢迎指出已有内容中的错误。','推荐资源')+portal.contribute()+'<noscript><div class="wrap note-box"><p>启用 JavaScript 可生成投稿草稿，也可直接前往 <a href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new">GitHub 提交资源</a>。</p></div></noscript>')

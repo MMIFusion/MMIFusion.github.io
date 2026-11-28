@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-vivid",
+  "name": "海沫绿 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#EFFAF6",
+    "#C8ECE1",
+    "#8CD8C0",
+    "#4EC29D",
+    "#308B6E"
+  ],
+  "family": "海沫绿",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFFAF6",
+      "rgb": [
+        239,
+        250,
+        246
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.68
+    },
+    {
+      "hex": "#C8ECE1",
+      "rgb": [
+        200,
+        236,
+        225
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.54
+    },
+    {
+      "hex": "#8CD8C0",
+      "rgb": [
+        140,
+        216,
+        192
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.7
+    },
+    {
+      "hex": "#4EC29D",
+      "rgb": [
+        78,
+        194,
+        157
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 9.53
+    },
+    {
+      "hex": "#308B6E",
+      "rgb": [
+        48,
+        139,
+        110
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

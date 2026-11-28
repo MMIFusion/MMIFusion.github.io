@@ -1,0 +1,86 @@
+{
+  "id": "lavender-muted",
+  "name": "薰衣草 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F2F1F4",
+    "#D8D5DC",
+    "#B9B4C1",
+    "#91899D",
+    "#655E71"
+  ],
+  "family": "薰衣草",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2F1F4",
+      "rgb": [
+        242,
+        241,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.66
+    },
+    {
+      "hex": "#D8D5DC",
+      "rgb": [
+        216,
+        213,
+        220
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.47
+    },
+    {
+      "hex": "#B9B4C1",
+      "rgb": [
+        185,
+        180,
+        193
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.36
+    },
+    {
+      "hex": "#91899D",
+      "rgb": [
+        145,
+        137,
+        157
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.27
+    },
+    {
+      "hex": "#655E71",
+      "rgb": [
+        101,
+        94,
+        113
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.19
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

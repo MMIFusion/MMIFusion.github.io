@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-main@mmifusion.github.io
+DTSTAMP:20261128T000000Z
+SUMMARY:CHI 2027 · 大会举办
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270515
+DESCRIPTION:2027-05-10 至 2027-05-14 · 官方日期，具体时刻未列
+ 明\n官方来源：https://chi2027.acm.org/2026/09/24/chi-2027-workshops-
+ whats-new/\n核对日期：2026-11-28
+URL:https://chi2027.acm.org/2026/09/24/chi-2027-workshops-whats-new/
+END:VEVENT
+END:VCALENDAR

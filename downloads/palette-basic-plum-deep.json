@@ -1,0 +1,86 @@
+{
+  "id": "plum-deep",
+  "name": "梅紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E9DCE5",
+    "#C7A5BC",
+    "#A2698F",
+    "#663F59",
+    "#311E2B"
+  ],
+  "family": "梅紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E9DCE5",
+      "rgb": [
+        233,
+        220,
+        229
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.83
+    },
+    {
+      "hex": "#C7A5BC",
+      "rgb": [
+        199,
+        165,
+        188
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.54
+    },
+    {
+      "hex": "#A2698F",
+      "rgb": [
+        162,
+        105,
+        143
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 4.95
+    },
+    {
+      "hex": "#663F59",
+      "rgb": [
+        102,
+        63,
+        89
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.68
+    },
+    {
+      "hex": "#311E2B",
+      "rgb": [
+        49,
+        30,
+        43
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.54
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

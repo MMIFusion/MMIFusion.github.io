@@ -1,0 +1,86 @@
+{
+  "id": "lemon-1",
+  "name": "柠檬黄 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#575024",
+    "#E4D04B",
+    "#DAD5B4",
+    "#A0AEDE",
+    "#2E4FC6"
+  ],
+  "family": "柠檬黄",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#575024",
+      "rgb": [
+        87,
+        80,
+        36
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.15
+    },
+    {
+      "hex": "#E4D04B",
+      "rgb": [
+        228,
+        208,
+        75
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 13.42
+    },
+    {
+      "hex": "#DAD5B4",
+      "rgb": [
+        218,
+        213,
+        180
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 14.16
+    },
+    {
+      "hex": "#A0AEDE",
+      "rgb": [
+        160,
+        174,
+        222
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 9.6
+    },
+    {
+      "hex": "#2E4FC6",
+      "rgb": [
+        46,
+        79,
+        198
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.89
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

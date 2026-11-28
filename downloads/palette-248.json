@@ -1,0 +1,86 @@
+{
+  "id": "plum-2",
+  "name": "梅紫 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#834D78",
+    "#B28FAB",
+    "#DAC8CF",
+    "#C1D2B6",
+    "#67A26E"
+  ],
+  "family": "梅紫",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#834D78",
+      "rgb": [
+        131,
+        77,
+        120
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.37
+    },
+    {
+      "hex": "#B28FAB",
+      "rgb": [
+        178,
+        143,
+        171
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.41
+    },
+    {
+      "hex": "#DAC8CF",
+      "rgb": [
+        218,
+        200,
+        207
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.14
+    },
+    {
+      "hex": "#C1D2B6",
+      "rgb": [
+        193,
+        210,
+        182
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.16
+    },
+    {
+      "hex": "#67A26E",
+      "rgb": [
+        103,
+        162,
+        110
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 6.97
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

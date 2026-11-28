@@ -1,0 +1,86 @@
+{
+  "id": "petrol-1",
+  "name": "石油蓝 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#294A52",
+    "#245A66",
+    "#B7D1D6",
+    "#D8ABA7",
+    "#B7493D"
+  ],
+  "family": "石油蓝",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#294A52",
+      "rgb": [
+        41,
+        74,
+        82
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.56
+    },
+    {
+      "hex": "#245A66",
+      "rgb": [
+        36,
+        90,
+        102
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.69
+    },
+    {
+      "hex": "#B7D1D6",
+      "rgb": [
+        183,
+        209,
+        214
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.1
+    },
+    {
+      "hex": "#D8ABA7",
+      "rgb": [
+        216,
+        171,
+        167
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 10.3
+    },
+    {
+      "hex": "#B7493D",
+      "rgb": [
+        183,
+        73,
+        61
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.21
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

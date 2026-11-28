@@ -1,0 +1,86 @@
+{
+  "id": "peach-vintage",
+  "name": "蜜桃 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F9EBE8",
+    "#EDC2BA",
+    "#DE9082",
+    "#CD5842",
+    "#903727"
+  ],
+  "family": "蜜桃",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F9EBE8",
+      "rgb": [
+        249,
+        235,
+        232
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.08
+    },
+    {
+      "hex": "#EDC2BA",
+      "rgb": [
+        237,
+        194,
+        186
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.03
+    },
+    {
+      "hex": "#DE9082",
+      "rgb": [
+        222,
+        144,
+        130
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.42
+    },
+    {
+      "hex": "#CD5842",
+      "rgb": [
+        205,
+        88,
+        66
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.07
+    },
+    {
+      "hex": "#903727",
+      "rgb": [
+        144,
+        55,
+        39
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.6
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}
