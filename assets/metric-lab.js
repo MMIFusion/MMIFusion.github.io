@@ -246,8 +246,10 @@
     category.replaceChildren(new Option('全部类别',''),...categories.filter(o=>o.dataset.mode===mode).map(o=>new Option(o.text,o.value)));
     filterResults();
     for(const key of ['ir','vis']) renders[key].card.hidden=single;
-    renders.fused.card.querySelector('strong').textContent=single?'评估图像':'融合图 F';
-    renders.fused.card.querySelector('input').setAttribute('aria-label',single?'选择评估图像':'选择融合图 F');
+    const imageRole=single?'评估图像':'融合图 F';
+    renders.fused.card.querySelector('strong').textContent=imageRole;
+    renders.fused.card.querySelector('[data-enlarge]').setAttribute('aria-label','放大'+imageRole);
+    renders.fused.card.querySelector('input').setAttribute('aria-label','选择'+imageRole);
     const optionGroup=(label,ids)=>{
       const group=document.createElement('optgroup');group.label=label;
       group.append(...ids.map(id=>new Option(sampleName(id),id)));return group;

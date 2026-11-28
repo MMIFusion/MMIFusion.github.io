@@ -6787,23 +6787,24 @@
       "unit": "灰度",
       "formula": "SF = √[mean(Δx²) + mean(Δy²)]，均值按方向分别计算。",
       "description": "衡量相邻像素在水平、垂直方向的变化强度。",
-      "caution": "各方向按有效像素对归一化；没有邻点的方向记 0。",
+      "caution": "各方向按该方向的有效像素对数归一化。另有文献统一除以全图像素数，跨实现比较时需使用相同口径。缺少相邻像素的方向记 0。",
       "group": "single",
       "category": "纹理与空间变化",
       "tex": "\\mathrm{SF}=\\sqrt{\\operatorname{mean}(\\Delta_x^2)+\\operatorname{mean}(\\Delta_y^2)}",
-      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/SF_evaluation.m"
     },
     {
       "id": "AG",
       "name": "平均梯度",
       "unit": "灰度",
       "formula": "AG = mean(√[(Δx² + Δy²) / 2])。",
-      "description": "在同时具有左、上邻点的像素处计算差分，描述局部细节。",
-      "caution": "最小尺寸 2 × 2。",
+      "description": "测量灰度沿行、列两个方向的变化。按 CDDFuse 作者实现，内部采用相隔两点的中心差分除以 2，边缘采用一步单边差分，再对全图像素取均值。",
+      "caution": "最小尺寸 2 × 2。梯度算子和分母会影响结果，与其他算法比较时应使用同一计算方式。",
       "group": "single",
       "category": "纹理与空间变化",
       "tex": "\\mathrm{AG}=\\operatorname{mean}\\left(\\sqrt{\\frac{\\Delta_x^2+\\Delta_y^2}{2}}\\right)",
-      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
+      "source": "https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py#L43-L54",
+      "sourceLabel": "CDDFuse 作者 · AG 计算实现"
     },
     {
       "id": "EI",
@@ -6917,8 +6918,8 @@
       "name": "结构相似性",
       "unit": "指数",
       "formula": "SSIM(S,F) = [(2μS μF + C₁)(2cov(S,F) + C₂)] / [(μS² + μF² + C₁)(σS² + σF² + C₂)]。",
-      "description": "在 8 × 8 滑动均匀窗比较亮度、对比度和结构，按窗与两源取均值。",
-      "caution": "采用总体协方差，C₁ = (0.01 × 255)²，C₂ = (0.03 × 255)²。使用高斯窗会得到不同数值。",
+      "description": "按 Wang 等的原始分辨率算法，用 11×11 高斯窗（σ=1.5）比较两幅图的亮度、对比度与结构。仅统计完整窗口，分别与 IR、VIS 比较后取均值。",
+      "caution": "最短边至少 11 像素，使用高斯加权总体协方差，C₁=(0.01×255)²、C₂=(0.03×255)²。不同的窗口或预先缩放会改变得分。",
       "group": "fusion",
       "category": "结构与感知",
       "tex": "\\operatorname{SSIM}(S,F)=\\frac{(2\\mu_S\\mu_F+C_1)(2\\sigma_{SF}+C_2)}{(\\mu_S^2+\\mu_F^2+C_1)(\\sigma_S^2+\\sigma_F^2+C_2)}",

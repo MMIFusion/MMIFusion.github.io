@@ -5,7 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = ('single', 'fusion')
 EXTENSIONS = (('single','extra'), ('fusion','extra'), ('single','spatial'), ('fusion','perceptual'),
-              ('single','quality'), ('fusion','quality'), ('fusion','exposure'))
+              ('single','quality'), ('fusion','quality'), ('fusion','exposure'),
+              ('single','supplement'), ('fusion','supplement'))
 
 
 def load_portal():

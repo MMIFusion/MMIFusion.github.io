@@ -87,21 +87,18 @@
 
   // Valid 8×8 uniform windows. A rolling ring of rows also serves Sobel images.
   function structuralWindows(width) {
-    const size=8,area=64,cols=Array.from({length:9},()=>new Float64Array(width));
+    const size=8,area=64,cols=Array.from({length:8},()=>new Float64Array(width));
     const ring=Array.from({length:size},()=>Array.from({length:3},()=>new Float64Array(width)));
-    const sums=new Float64Array(9);
-    let count=0,rowCount=0,sumQS=0,sumQC=0,sumQY=0,weighted=0,totalWeight=0;
+    const sums=new Float64Array(8);
+    let count=0,rowCount=0,sumQS=0,sumQC=0,weighted=0,totalWeight=0;
     function add(i,u,v,z,sign) {
       cols[0][i]+=sign*u;cols[1][i]+=sign*v;cols[2][i]+=sign*z;
       cols[3][i]+=sign*u*u;cols[4][i]+=sign*v*v;cols[5][i]+=sign*z*z;
-      cols[6][i]+=sign*u*z;cols[7][i]+=sign*v*z;cols[8][i]+=sign*u*v;
+      cols[6][i]+=sign*u*z;cols[7][i]+=sign*v*z;
     }
     function uqi(x,y,vx,vy,cxy) {
       const l=x*x+y*y,v=vx+vy;
       return (l?2*x*y/l:1)*(v>1e-8?2*cxy/v:1);
-    }
-    function ssim(x,y,vx,vy,cov) {
-      return (2*x*y+6.5025)*(2*cov+58.5225)/((x*x+y*y+6.5025)*(vx+vy+58.5225));
     }
     function push(a,b,f) {
       const old=ring[rowCount%size];
@@ -113,22 +110,20 @@
       if(rowCount<size) return;
       sums.fill(0);
       for(let x=0;x<width;x++) {
-        for(let j=0;j<9;j++) sums[j]+=cols[j][x]-(x>=size?cols[j][x-size]:0);
+        for(let j=0;j<8;j++) sums[j]+=cols[j][x]-(x>=size?cols[j][x-size]:0);
         if(x<size-1) continue;
         const u=sums[0]/area,v=sums[1]/area,z=sums[2]/area;
         const va=Math.max(0,sums[3]/area-u*u),vb=Math.max(0,sums[4]/area-v*v),vf=Math.max(0,sums[5]/area-z*z);
-        const af=sums[6]/area-u*z,bf=sums[7]/area-v*z,ab=sums[8]/area-u*v;
+        const af=sums[6]/area-u*z,bf=sums[7]/area-v*z;
         const lambda=va+vb>1e-8 ? va/(va+vb) : .5, ca=uqi(u,z,va,vf,af), cb=uqi(v,z,vb,vf,bf);
         const qs=lambda*ca+(1-lambda)*cb, weight=Math.max(va,vb), mix=Math.abs(af+bf)>1e-8 ? clamp(af/(af+bf),0,1) : .5;
-        const sa=ssim(u,z,va,vf,af),sb=ssim(v,z,vb,vf,bf);
         sumQS+=qs;sumQC+=mix*ca+(1-mix)*cb;
-        sumQY+=ssim(u,v,va,vb,ab)>=.75 ? lambda*sa+(1-lambda)*sb : Math.max(sa,sb);
         if(weight>1e-8) {weighted+=weight*qs;totalWeight+=weight;}
         count++;
       }
     }
     return {push, finish:()=>({qs:count?sumQS/count:null,qc:count?sumQC/count:null,
-      qy:count?sumQY/count:null,qw:totalWeight?weighted/totalWeight:null})};
+      qw:totalWeight?weighted/totalWeight:null})};
   }
 
   function gradient(img,i,w,mid,scale,out) {
@@ -164,7 +159,7 @@
       if(edges) edges.push(...edgeRows);
     }
     const s=original?.finish(),e=edges?.finish();
-    return {qs:s?.qs??null,qy:s?.qy??null,qc:s?.qc??null,qe:s?.qw!=null&&e?.qw!=null ? s.qw*e.qw : null,
+    return {qs:s?.qs??null,qc:s?.qc??null,qe:s?.qw!=null&&e?.qw!=null ? s.qw*e.qw : null,
       labf:total?loss/total:null,nabf:total?artifact/total:null};
   }
 
@@ -182,26 +177,75 @@
     return refEnergy ? Math.sqrt(fusedEnergy/refEnergy)-1 : null;
   }
 
-  function gmsd(a,b,f,w,h) {
-    const width=Math.floor(w/2),height=Math.floor(h/2),n=(width-2)*(height-2);
-    if(width<3||height<3||n<2) return null;
-    const [aa,bb,ff]=[a,b,f].map(image=>{
-      const p=new Float64Array(width*height);
-      for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
-        const i=2*y*w+2*x;
-        p[y*width+x]=(image[i]+image[i+1]+image[i+w]+image[i+w+1])/4;
+  // A separable 7×7 Gaussian window produces the nine local moments for QY.
+  function yangQuality(a,b,f,w,h) {
+    const size=7, channels=9, columns=w-size+1;
+    if(columns<1 || h<size) return null;
+    const g=Array.from({length:size},(_,i)=>Math.exp(-((i-3)**2)/4.5));
+    const mass=g.reduce((x,y)=>x+y,0);
+    for(let t=0;t<size;t++) g[t]/=mass;
+    const ring=Array.from({length:size},()=>new Float64Array(channels*columns));
+    const values=new Float64Array(channels*w), moment=new Float64Array(channels);
+    const c=2e-16;
+    // An exactly constant 8-bit patch can leave about 1e-11 roundoff in E[x²]−E[x]².
+    const variance=(xx,m)=>xx-m*m<1e-9 ? 0 : xx-m*m;
+    function similarity(x,y,vx,vy,cov) {
+      if(vx===0 || vy===0) cov=0;
+      return (2*x*y+c)*(2*cov+c)/((x*x+y*y+c)*(vx+vy+c));
+    }
+    let total=0;
+    for(let y=0;y<h;y++) {
+      const row=ring[y%size];
+      for(let x=0;x<w;x++){
+        const i=y*w+x, j=x*channels, u=a[i], v=b[i], z=f[i];
+        values[j]=u;values[j+1]=v;values[j+2]=z;
+        values[j+3]=u*u;values[j+4]=v*v;values[j+5]=z*z;
+        values[j+6]=u*v;values[j+7]=u*z;values[j+8]=v*z;
       }
-      return p;
+      row.fill(0);
+      for(let t=0;t<size;t++) {
+        const start=t*channels, weight=g[t];
+        for(let j=0;j<row.length;j++) row[j]+=weight*values[start+j];
+      }
+      if(y+1<size) continue;
+      for(let x=0;x<columns;x++) {
+        moment.fill(0);
+        for(let t=0;t<size;t++) {
+          const r=ring[(y+1-size+t)%size], start=x*channels;
+          for(let j=0;j<channels;j++) moment[j]+=g[t]*r[start+j];
+        }
+        const [u,v,z,uu,vv,zz,uv,uz,vz]=moment;
+        const va=variance(uu,u), vb=variance(vv,v), vf=variance(zz,z);
+        const sa=similarity(u,z,va,vf,uz-u*z), sb=similarity(v,z,vb,vf,vz-v*z);
+        const lambda=va+vb ? va/(va+vb) : 0.5;
+        total+=similarity(u,v,va,vb,uv-u*v)>=0.75 ? lambda*sa+(1-lambda)*sb : Math.max(sa,sb);
+      }
+    }
+    return total/(columns*(h-size+1));
+  }
+
+  function gmsd(a,b,f,w,h) {
+    const width=Math.ceil(w/2), height=Math.ceil(h/2), n=width*height;
+    if(n===1) return 0;
+    const stride=width+2;
+    const pooled=[a,b,f].map(image=>{
+      const padded=new Float64Array(stride*(height+2));
+      for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2) {
+        const i=y*w+x;
+        const sum=image[i]+(x+1<w?image[i+1]:0)+(y+1<h?image[i+w]:0)+(x+1<w&&y+1<h?image[i+w+1]:0);
+        padded[(1+y/2)*stride+1+x/2]=sum/4;
+      }
+      return padded;
     });
-    const ga={},gb={},gf={};
-    const mean=[0,0], m2=[0,0];
+    const grad=[{},{},{}], mean=[0,0], m2=[0,0];
     let k=0;
-    for(let y=1;y<height-1;y++) for(let x=1;x<width-1;x++) {
-      const i=y*width+x;
-      gradient(aa,i,width,1,1/3,ga);gradient(bb,i,width,1,1/3,gb);gradient(ff,i,width,1,1/3,gf);
+    for(let y=1;y<=height;y++) for(let x=1;x<=width;x++) {
+      const i=y*stride+x;
+      for(let j=0;j<3;j++) gradient(pooled[j],i,stride,1,1/3,grad[j]);
+      const gf=grad[2].mag;
       k++;
       for(let j=0;j<2;j++) {
-        const g=j?gb.mag:ga.mag, score=(2*g*gf.mag+170)/(g*g+gf.mag*gf.mag+170);
+        const gs=grad[j].mag, score=(2*gs*gf+170)/(gs*gs+gf*gf+170);
         const delta=score-mean[j];mean[j]+=delta/k;m2[j]+=delta*(score-mean[j]);
       }
     }
@@ -210,7 +254,7 @@
 
   function measure(a,b,f,w,h) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(x=>x.length!==w*h)) throw Error('三张图像必须具有相同尺寸');
-    return {...pixelMetrics(a,b,f,w*h),...spatial(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
+    return {...pixelMetrics(a,b,f,w*h),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
   }
   root.MMIFusionFusionExtra={measure};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionFusionExtra;

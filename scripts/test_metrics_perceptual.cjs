@@ -37,3 +37,19 @@ const long=measure(stripe,stripe,stripe,8193,1);
 for(const k of ['fmi-dct','fmi-wavelet','qcv','qcb'])assert.equal(long[k],null);
 near(long.haarpsi,1);
 console.log('PASS 8 feature and perceptual fusion measures, numerical references, identity, black sources, VIFF ties and Fourier work limits.');
+
+// Unrelated flat patches are exactly independent. Sub-epsilon-scale positive
+// normalized information is distinguishable from entropy subtraction roundoff.
+{
+  const flat=v=>new Uint8Array(9).fill(v);
+  const raw=(x,y)=>measure(x,x,y,3,3)['fmi-pixel'];
+  assert.equal(raw(flat(20),flat(80)),0);
+  assert.equal(raw(flat(20),flat(20)),1);
+  const a=Float64Array.of(0,2,1,0,2,1,0,2,1);
+  const b=Float64Array.of(0,1e-7,0,1,1,1,2,2,2);
+  assert.equal(raw(flat(20),a),0);
+  const weak=raw(a,b);
+  assert.ok(Math.abs(weak-3.07374306e-16)<1e-22,weak);
+  const binary=Uint8Array.of(0,1,1,0,1,0,1,1,1);
+  near(raw(binary,binary.map(v=>1-v)),1.098570795560128,1e-12);
+}

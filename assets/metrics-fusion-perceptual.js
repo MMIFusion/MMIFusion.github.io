@@ -97,6 +97,11 @@
     }
     m.cdf[8]=1;m.mu=mu;m.sd=Math.sqrt(Math.max(0,ss-mu*mu));m.spread=spread;m.entropy=entropy;
   }
+  // (1+d) log(1+d) − d, with its nonnegative Taylor form near independence.
+  function relativeEntropyTerm(d){
+    if(Math.abs(d)<.0001) return d*d*(.5+d*(-1/6+d*(1/12-d/20)));
+    return d<=-1 ? 1 : (1+d)*Math.log1p(d)-d;
+  }
   function localFmi(a,b,masses,xs,ys){
     let same=true,inner=0;
     for(let i=0;i<9;i++){if(a.v[i]!==b.v[i])same=false;inner+=(a.p[i]-1/9)*(b.p[i]-1/9);}
@@ -120,7 +125,24 @@
       const base=t*a.p[xs[k]]*b.p[ys[k]];
       joint+=entTerm(base+mix*masses[k])-entTerm(base);
     }
-    return marginal?2*(marginal-joint)/marginal:0;
+    if(!marginal)return 0;
+    let score=2*(marginal-joint)/marginal;
+    if(score<1e-8 && mix>=0 && mix<=1){
+      // D(J || P×Q) is stable when H(P)+H(Q) is almost equal to H(J).
+      let outside=1, divergence=0;
+      for(let k=0;k<cells;k++){
+        const independent=a.p[xs[k]]*b.p[ys[k]];
+        if(independent<=0) continue;
+        outside-=independent;
+        divergence+=independent*relativeEntropyTerm(mix*(masses[k]/independent-1));
+      }
+      divergence+=Math.max(0,outside)*relativeEntropyTerm(-mix);
+      score=2*divergence/(marginal*Math.LN2);
+    }
+    // Fast-FMI can extrapolate beyond a probability mixture. Preserve its published
+    // real-entropy values there, including scores materially above one.
+    if(score<0 && score>=-32*Number.EPSILON)return 0;
+    return mix>=0 && mix<=1 ? Math.min(1,score) : score;
   }
   function fmi(planes,w,h){
     if(w<3||h<3)return null;

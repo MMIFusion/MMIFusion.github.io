@@ -29,6 +29,8 @@ jobs:
           node scripts/test_metrics_noref.cjs
           node scripts/test_metrics_quality.cjs
           node scripts/test_metrics_exposure.cjs
+          node scripts/test_metrics_supplement.cjs
+          node scripts/test_single_supplement.cjs
           node scripts/test_metric_examples.cjs
       - name: Compare browser metrics with verified reference values
         run: |

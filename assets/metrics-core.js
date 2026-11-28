@@ -250,21 +250,18 @@
 
   // Valid 8×8 uniform windows. A rolling ring of rows also serves Sobel images.
   function structuralWindows(width) {
-    const size=8,area=64,cols=Array.from({length:9},()=>new Float64Array(width));
+    const size=8,area=64,cols=Array.from({length:8},()=>new Float64Array(width));
     const ring=Array.from({length:size},()=>Array.from({length:3},()=>new Float64Array(width)));
-    const sums=new Float64Array(9);
-    let count=0,rowCount=0,sumQS=0,sumQC=0,sumQY=0,weighted=0,totalWeight=0;
+    const sums=new Float64Array(8);
+    let count=0,rowCount=0,sumQS=0,sumQC=0,weighted=0,totalWeight=0;
     function add(i,u,v,z,sign) {
       cols[0][i]+=sign*u;cols[1][i]+=sign*v;cols[2][i]+=sign*z;
       cols[3][i]+=sign*u*u;cols[4][i]+=sign*v*v;cols[5][i]+=sign*z*z;
-      cols[6][i]+=sign*u*z;cols[7][i]+=sign*v*z;cols[8][i]+=sign*u*v;
+      cols[6][i]+=sign*u*z;cols[7][i]+=sign*v*z;
     }
     function uqi(x,y,vx,vy,cxy) {
       const l=x*x+y*y,v=vx+vy;
       return (l?2*x*y/l:1)*(v>1e-8?2*cxy/v:1);
-    }
-    function ssim(x,y,vx,vy,cov) {
-      return (2*x*y+6.5025)*(2*cov+58.5225)/((x*x+y*y+6.5025)*(vx+vy+58.5225));
     }
     function push(a,b,f) {
       const old=ring[rowCount%size];
@@ -276,22 +273,20 @@
       if(rowCount<size) return;
       sums.fill(0);
       for(let x=0;x<width;x++) {
-        for(let j=0;j<9;j++) sums[j]+=cols[j][x]-(x>=size?cols[j][x-size]:0);
+        for(let j=0;j<8;j++) sums[j]+=cols[j][x]-(x>=size?cols[j][x-size]:0);
         if(x<size-1) continue;
         const u=sums[0]/area,v=sums[1]/area,z=sums[2]/area;
         const va=Math.max(0,sums[3]/area-u*u),vb=Math.max(0,sums[4]/area-v*v),vf=Math.max(0,sums[5]/area-z*z);
-        const af=sums[6]/area-u*z,bf=sums[7]/area-v*z,ab=sums[8]/area-u*v;
+        const af=sums[6]/area-u*z,bf=sums[7]/area-v*z;
         const lambda=va+vb>1e-8 ? va/(va+vb) : .5, ca=uqi(u,z,va,vf,af), cb=uqi(v,z,vb,vf,bf);
         const qs=lambda*ca+(1-lambda)*cb, weight=Math.max(va,vb), mix=Math.abs(af+bf)>1e-8 ? clamp(af/(af+bf),0,1) : .5;
-        const sa=ssim(u,z,va,vf,af),sb=ssim(v,z,vb,vf,bf);
         sumQS+=qs;sumQC+=mix*ca+(1-mix)*cb;
-        sumQY+=ssim(u,v,va,vb,ab)>=.75 ? lambda*sa+(1-lambda)*sb : Math.max(sa,sb);
         if(weight>1e-8) {weighted+=weight*qs;totalWeight+=weight;}
         count++;
       }
     }
     return {push, finish:()=>({qs:count?sumQS/count:null,qc:count?sumQC/count:null,
-      qy:count?sumQY/count:null,qw:totalWeight?weighted/totalWeight:null})};
+      qw:totalWeight?weighted/totalWeight:null})};
   }
 
   function gradient(img,i,w,mid,scale,out) {
@@ -327,7 +322,7 @@
       if(edges) edges.push(...edgeRows);
     }
     const s=original?.finish(),e=edges?.finish();
-    return {qs:s?.qs??null,qy:s?.qy??null,qc:s?.qc??null,qe:s?.qw!=null&&e?.qw!=null ? s.qw*e.qw : null,
+    return {qs:s?.qs??null,qc:s?.qc??null,qe:s?.qw!=null&&e?.qw!=null ? s.qw*e.qw : null,
       labf:total?loss/total:null,nabf:total?artifact/total:null};
   }
 
@@ -345,26 +340,75 @@
     return refEnergy ? Math.sqrt(fusedEnergy/refEnergy)-1 : null;
   }
 
-  function gmsd(a,b,f,w,h) {
-    const width=Math.floor(w/2),height=Math.floor(h/2),n=(width-2)*(height-2);
-    if(width<3||height<3||n<2) return null;
-    const [aa,bb,ff]=[a,b,f].map(image=>{
-      const p=new Float64Array(width*height);
-      for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
-        const i=2*y*w+2*x;
-        p[y*width+x]=(image[i]+image[i+1]+image[i+w]+image[i+w+1])/4;
+  // A separable 7×7 Gaussian window produces the nine local moments for QY.
+  function yangQuality(a,b,f,w,h) {
+    const size=7, channels=9, columns=w-size+1;
+    if(columns<1 || h<size) return null;
+    const g=Array.from({length:size},(_,i)=>Math.exp(-((i-3)**2)/4.5));
+    const mass=g.reduce((x,y)=>x+y,0);
+    for(let t=0;t<size;t++) g[t]/=mass;
+    const ring=Array.from({length:size},()=>new Float64Array(channels*columns));
+    const values=new Float64Array(channels*w), moment=new Float64Array(channels);
+    const c=2e-16;
+    // An exactly constant 8-bit patch can leave about 1e-11 roundoff in E[x²]−E[x]².
+    const variance=(xx,m)=>xx-m*m<1e-9 ? 0 : xx-m*m;
+    function similarity(x,y,vx,vy,cov) {
+      if(vx===0 || vy===0) cov=0;
+      return (2*x*y+c)*(2*cov+c)/((x*x+y*y+c)*(vx+vy+c));
+    }
+    let total=0;
+    for(let y=0;y<h;y++) {
+      const row=ring[y%size];
+      for(let x=0;x<w;x++){
+        const i=y*w+x, j=x*channels, u=a[i], v=b[i], z=f[i];
+        values[j]=u;values[j+1]=v;values[j+2]=z;
+        values[j+3]=u*u;values[j+4]=v*v;values[j+5]=z*z;
+        values[j+6]=u*v;values[j+7]=u*z;values[j+8]=v*z;
       }
-      return p;
+      row.fill(0);
+      for(let t=0;t<size;t++) {
+        const start=t*channels, weight=g[t];
+        for(let j=0;j<row.length;j++) row[j]+=weight*values[start+j];
+      }
+      if(y+1<size) continue;
+      for(let x=0;x<columns;x++) {
+        moment.fill(0);
+        for(let t=0;t<size;t++) {
+          const r=ring[(y+1-size+t)%size], start=x*channels;
+          for(let j=0;j<channels;j++) moment[j]+=g[t]*r[start+j];
+        }
+        const [u,v,z,uu,vv,zz,uv,uz,vz]=moment;
+        const va=variance(uu,u), vb=variance(vv,v), vf=variance(zz,z);
+        const sa=similarity(u,z,va,vf,uz-u*z), sb=similarity(v,z,vb,vf,vz-v*z);
+        const lambda=va+vb ? va/(va+vb) : 0.5;
+        total+=similarity(u,v,va,vb,uv-u*v)>=0.75 ? lambda*sa+(1-lambda)*sb : Math.max(sa,sb);
+      }
+    }
+    return total/(columns*(h-size+1));
+  }
+
+  function gmsd(a,b,f,w,h) {
+    const width=Math.ceil(w/2), height=Math.ceil(h/2), n=width*height;
+    if(n===1) return 0;
+    const stride=width+2;
+    const pooled=[a,b,f].map(image=>{
+      const padded=new Float64Array(stride*(height+2));
+      for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2) {
+        const i=y*w+x;
+        const sum=image[i]+(x+1<w?image[i+1]:0)+(y+1<h?image[i+w]:0)+(x+1<w&&y+1<h?image[i+w+1]:0);
+        padded[(1+y/2)*stride+1+x/2]=sum/4;
+      }
+      return padded;
     });
-    const ga={},gb={},gf={};
-    const mean=[0,0], m2=[0,0];
+    const grad=[{},{},{}], mean=[0,0], m2=[0,0];
     let k=0;
-    for(let y=1;y<height-1;y++) for(let x=1;x<width-1;x++) {
-      const i=y*width+x;
-      gradient(aa,i,width,1,1/3,ga);gradient(bb,i,width,1,1/3,gb);gradient(ff,i,width,1,1/3,gf);
+    for(let y=1;y<=height;y++) for(let x=1;x<=width;x++) {
+      const i=y*stride+x;
+      for(let j=0;j<3;j++) gradient(pooled[j],i,stride,1,1/3,grad[j]);
+      const gf=grad[2].mag;
       k++;
       for(let j=0;j<2;j++) {
-        const g=j?gb.mag:ga.mag, score=(2*g*gf.mag+170)/(g*g+gf.mag*gf.mag+170);
+        const gs=grad[j].mag, score=(2*gs*gf+170)/(gs*gs+gf*gf+170);
         const delta=score-mean[j];mean[j]+=delta/k;m2[j]+=delta*(score-mean[j]);
       }
     }
@@ -373,7 +417,7 @@
 
   function measure(a,b,f,w,h) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(x=>x.length!==w*h)) throw Error('三张图像必须具有相同尺寸');
-    return {...pixelMetrics(a,b,f,w*h),...spatial(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
+    return {...pixelMetrics(a,b,f,w*h),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
   }
   root.MMIFusionFusionExtra={measure};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionFusionExtra;
@@ -391,14 +435,31 @@
     return entropy;
   };
 
+  function blockingFactor(f,w,h) {
+    if (Math.min(w,h)<8) return null;
+    let boundary=0, interior=0, boundaryCount=0, interiorCount=0;
+    for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+      const i=y*w+x;
+      if (x) {
+        const squared=(f[i]-f[i-1])**2;
+        if (x%8===0) {boundary+=squared;boundaryCount++;} else {interior+=squared;interiorCount++;}
+      }
+      if (y) {
+        const squared=(f[i]-f[i-w])**2;
+        if (y%8===0) {boundary+=squared;boundaryCount++;} else {interior+=squared;interiorCount++;}
+      }
+    }
+    if (!boundaryCount || !interiorCount) return null;
+    return 3*Math.max(0,boundary/boundaryCount-interior/interiorCount)/Math.log2(Math.min(w,h));
+  }
+
   function localGradients(f,w,h) {
     const angles=new Float64Array(18), slope=[0,0], remaining=[0,0];
-    let xx=0,xy=0,yy=0, boundary=0,interior=0,nb=0,ni=0;
+    let xx=0,xy=0,yy=0;
     for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
       const i=y*w+x;
       if (x) {
         const d=f[i]-f[i-1];
-        if (x%8===0) {boundary+=d*d;nb++;} else {interior+=d*d;ni++;}
         if (x>=5 && x+4<w) {
           const after=Math.abs(f[i+4]-f[i-5])/9;
           slope[0]+=Math.abs(d); remaining[0]+=Math.min(Math.abs(d),after);
@@ -406,7 +467,6 @@
       }
       if (y) {
         const d=f[i]-f[i-w];
-        if (y%8===0) {boundary+=d*d;nb++;} else {interior+=d*d;ni++;}
         if (y>=5 && y+4<h) {
           const after=Math.abs(f[i+4*w]-f[i-5*w])/9;
           slope[1]+=Math.abs(d); remaining[1]+=Math.min(Math.abs(d),after);
@@ -424,7 +484,7 @@
     }
     const blur = slope.flatMap((v,j)=>v ? [remaining[j]/v] : []);
     return {'blur-9':blur.length ? Math.max(...blur) : null,
-      'bef-8':nb && ni && Math.min(w,h)>=8 ? 3*Math.max(0,boundary/nb-interior/ni)/Math.log2(Math.min(w,h)) : null,
+      'bef-8':blockingFactor(f,w,h),
       'coher':xx+yy ? Math.min(1,Math.sqrt((xx-yy)**2+4*xy*xy)/(xx+yy)) : null,
       'ori-en':logEnergy(angles)};
   }
@@ -536,7 +596,7 @@
       throw Error('单图空间统计需要完整的 8 位灰度图。');
     return {...localGradients(f,w,h),...runLengths(f,w,h),...wavelets(f,w,h),...blocks(f,w,h)};
   }
-  root.MMIFusionSpatial={measure};
+  root.MMIFusionSpatial={measure,blockingFactor};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionSpatial;
 })(globalThis);
 
@@ -640,6 +700,11 @@
     }
     m.cdf[8]=1;m.mu=mu;m.sd=Math.sqrt(Math.max(0,ss-mu*mu));m.spread=spread;m.entropy=entropy;
   }
+  // (1+d) log(1+d) − d, with its nonnegative Taylor form near independence.
+  function relativeEntropyTerm(d){
+    if(Math.abs(d)<.0001) return d*d*(.5+d*(-1/6+d*(1/12-d/20)));
+    return d<=-1 ? 1 : (1+d)*Math.log1p(d)-d;
+  }
   function localFmi(a,b,masses,xs,ys){
     let same=true,inner=0;
     for(let i=0;i<9;i++){if(a.v[i]!==b.v[i])same=false;inner+=(a.p[i]-1/9)*(b.p[i]-1/9);}
@@ -663,7 +728,24 @@
       const base=t*a.p[xs[k]]*b.p[ys[k]];
       joint+=entTerm(base+mix*masses[k])-entTerm(base);
     }
-    return marginal?2*(marginal-joint)/marginal:0;
+    if(!marginal)return 0;
+    let score=2*(marginal-joint)/marginal;
+    if(score<1e-8 && mix>=0 && mix<=1){
+      // D(J || P×Q) is stable when H(P)+H(Q) is almost equal to H(J).
+      let outside=1, divergence=0;
+      for(let k=0;k<cells;k++){
+        const independent=a.p[xs[k]]*b.p[ys[k]];
+        if(independent<=0) continue;
+        outside-=independent;
+        divergence+=independent*relativeEntropyTerm(mix*(masses[k]/independent-1));
+      }
+      divergence+=Math.max(0,outside)*relativeEntropyTerm(-mix);
+      score=2*divergence/(marginal*Math.LN2);
+    }
+    // Fast-FMI can extrapolate beyond a probability mixture. Preserve its published
+    // real-entropy values there, including scores materially above one.
+    if(score<0 && score>=-32*Number.EPSILON)return 0;
+    return mix>=0 && mix<=1 ? Math.min(1,score) : score;
   }
   function fmi(planes,w,h){
     if(w<3||h<3)return null;
@@ -1019,15 +1101,14 @@
         for(let y=0;y<16;y++) for(let x=0;x<16;x++){
           const v=data[base+y*nx+x];sum+=v;sq+=v*v;
           if(x===7||x===8){sc+=v;qc+=v*v;}
-          // Reproduce the reference port's sequential column deletions.
-          if(x!==7&&x!==9){ss+=v;qs+=v*v;}
+          else{ss+=v;qs+=v*v;}
         }
         const v=variance(sum,sq,256);
-        if(v<=.1) continue;
+        if(v<.1) continue;
         active++;
         const surround=variance(ss,qs,224), center=variance(sc,qc,32);
         const ratio=surround ? Math.sqrt(center/surround) : center ? Infinity : 0;
-        const sigma=Math.sqrt(v), beta=Math.abs(sigma-ratio)/Math.max(sigma,ratio);
+        const sigma=Math.sqrt(v), beta=Number.isFinite(ratio) ? Math.abs(sigma-ratio)/Math.max(sigma,ratio) : 1;
         if(sigma>2*beta) distortion+=v;
         const flatSegment=(from,step)=>{
           for(let start=0;start<=10;start++){
@@ -1463,6 +1544,187 @@
 })(globalThis);
 
 ;
+/* Focus autocorrelation and the single-image naturalness component of TMQI. */
+(function (root) {
+  'use strict';
+
+  function focusCorrelation(image, width, height) {
+    if (width < 3) return null;
+    let total = 0;
+    for (let y = 0; y < height; y++) {
+      const end = (y + 1) * width;
+      for (let i = y * width; i < end - 2; i++) {
+        total += image[i] * (image[i + 1] - image[i + 2]);
+      }
+      total += image[end - 2] * image[end - 1];
+    }
+    return total;
+  }
+
+  function naturalness(image, width, height) {
+    const block = 11, area = block * block;
+    if (Math.min(width, height) < block) return null;
+    let sum = 0, deviations = 0;
+    for (const value of image) sum += value;
+    for (let y = 0; y + block <= height; y += block) {
+      for (let x = 0; x + block <= width; x += block) {
+        let total = 0, squares = 0;
+        for (let dy = 0; dy < block; dy++) {
+          const start = (y + dy) * width + x;
+          for (let i = start; i < start + block; i++) {
+            total += image[i];
+            squares += image[i] * image[i];
+          }
+        }
+        deviations += Math.sqrt((area * squares - total * total) / (area * (area - 1)));
+      }
+    }
+    const blocks = Math.floor(height / block) * Math.floor(width / block);
+    const contrast = deviations / (blocks * 64.29);
+    if (contrast <= 0 || contrast >= 1) return 0;
+    const mode = 3.4 / (3.4 + 9.1);
+    const brightnessZ = (sum / image.length - 115.94) / 27.99;
+    const logScore = -0.5 * brightnessZ * brightnessZ + 3.4 * Math.log(contrast / mode)
+      + 9.1 * (Math.log1p(-contrast) - Math.log1p(-mode));
+    return Math.exp(Math.min(0, logScore));
+  }
+
+  function measure(image, width, height) {
+    return {'voll-f4': focusCorrelation(image, width, height), 'tmqi-n': naturalness(image, width, height)};
+  }
+  root.MMIFusionSingleSupplement = {measure};
+  if (typeof module === 'object' && module.exports) module.exports = root.MMIFusionSingleSupplement;
+})(globalThis);
+
+;
+/* Two-source wavelet and directional fusion scores; PSNR-B uses the shared 8-pixel block grid. */
+(function (root) {
+  'use strict';
+
+  function waveletPreservation(planes, width, height) {
+    if (Math.min(width,height) < 4) return null;
+    const levels = [];
+    for (let level=0; level<2; ++level) {
+      const w=Math.floor(width/2), h=Math.floor(height/2);
+      const lows = level===0 ? planes.map(()=>new Float64Array(w*h)) : [];
+      const horizontal=[0,0,0], vertical=[0,0,0], diagonal=[0,0,0];
+      let quality=0, weight=0;
+      for (let y=0; y<h; ++y) for (let x=0; x<w; ++x) {
+        const i=2*y*width+2*x;
+        for (let k=0;k<3;++k) {
+          const p=planes[k], tl=p[i], tr=p[i+1], bl=p[i+width], br=p[i+width+1];
+          horizontal[k]=(tl+tr-bl-br)/2;
+          vertical[k]=(tl-tr+bl-br)/2;
+          diagonal[k]=(tl-tr-bl+br)/2;
+          if (level===0) lows[k][y*w+x]=(tl+tr+bl+br)/2;
+        }
+        for (let k=0; k<2; ++k) {
+          const energy=horizontal[k]**2+vertical[k]**2+diagonal[k]**2;
+          weight+=energy;
+          quality+=energy*(Math.exp(-Math.abs(horizontal[k]-horizontal[2]))+
+            Math.exp(-Math.abs(vertical[k]-vertical[2]))+Math.exp(-Math.abs(diagonal[k]-diagonal[2])));
+        }
+      }
+      if (!weight) return null;
+      levels.push(quality/weight);
+      planes=lows; width=w; height=h;
+    }
+    return levels[0]**(2/3)*levels[1]**(1/3);
+  }
+
+  // Opposite displacements produce the same sum. The threshold counts distinct participating pixels.
+  const directions=[];
+  for (let dy=0;dy<8;++dy) for (let dx=dy ? -7 : 1;dx<8;++dx) {
+    const ax=Math.abs(dx);
+    const pixels=dy>4 || ax>4 ? 2*(8-dy)*(8-ax) : 64-2*dy*ax;
+    if (pixels>=48) directions.push([dx,dy]);
+  }
+
+  function boxSum(table, top, right, bottom) {
+    return table[top+bottom+right]-table[top+bottom]-table[top+right]+table[top];
+  }
+
+  function factors(sumX, sumF, varX, varF) {
+    const lumDen=sumX**2+sumF**2, conDen=varX+varF;
+    const luminance=lumDen ? 2*sumX*sumF/lumDen : 1;
+    const contrast=conDen ? 2*Math.sqrt(varX*varF)/conDen : 1;
+    return luminance*contrast;
+  }
+
+  function stronger(previous, candidate) {
+    const old=Math.abs(previous), next=Math.abs(candidate);
+    return next>old || (next===old && candidate>previous) ? candidate : previous;
+  }
+
+  function codispersion(a,b,f,width,height) {
+    if (Math.min(width,height)<8) return null;
+    let weighted=0, saliencySum=0, unweighted=0;
+    // Tiles bound scratch space independently of input size. Each table is reused for every direction.
+    for (let y0=0;y0<height-7;y0+=64) for (let x0=0;x0<width-7;x0+=192) {
+      const nx=Math.min(192,width-7-x0), ny=Math.min(64,height-7-y0);
+      const stride=nx+8, length=stride*(ny+8);
+      const aa=new Float64Array(length), bb=new Float64Array(length), ff=new Float64Array(length);
+      const af=new Float64Array(length), bf=new Float64Array(length);
+      const bestA=new Float64Array(nx*ny), bestB=new Float64Array(nx*ny);
+      for (const [dx,dy] of directions) {
+        const wx=8-Math.abs(dx), wy=8-dy, offset=dy*width+dx;
+        for (let y=0;y<ny+wy-1;++y) {
+          let saa=0, sbb=0, sff=0, saf=0, sbf=0;
+          let i=(y0+y)*width+x0+Math.max(0,-dx), t=(y+1)*stride+1;
+          for (let x=0;x<nx+wx-1;++x,++i,++t) {
+            const da=a[i+offset]-a[i], db=b[i+offset]-b[i], df=f[i+offset]-f[i];
+            saa+=da*da; sbb+=db*db; sff+=df*df; saf+=da*df; sbf+=db*df;
+            aa[t]=aa[t-stride]+saa; bb[t]=bb[t-stride]+sbb; ff[t]=ff[t-stride]+sff;
+            af[t]=af[t-stride]+saf; bf[t]=bf[t-stride]+sbf;
+          }
+        }
+        for (let y=0;y<ny;++y) for (let x=0;x<nx;++x) {
+          const i=y*nx+x, t=y*stride+x, bottom=wy*stride;
+          const ef=boxSum(ff,t,wx,bottom);
+          const denA=ef*boxSum(aa,t,wx,bottom), denB=ef*boxSum(bb,t,wx,bottom);
+          const qa=denA ? boxSum(af,t,wx,bottom)/Math.sqrt(denA) : 1;
+          const qb=denB ? boxSum(bf,t,wx,bottom)/Math.sqrt(denB) : 1;
+          bestA[i]=stronger(bestA[i],qa); bestB[i]=stronger(bestB[i],qb);
+        }
+      }
+      // All integer sums below are exactly representable for the 8x8 window.
+      for (let y=0;y<ny;++y) for (let x=0;x<nx;++x) {
+        let sa=0,sb=0,sf=0,sa2=0,sb2=0,sf2=0;
+        for (let v=0;v<8;++v) {
+          let p=(y0+y+v)*width+x0+x;
+          for (let u=0;u<8;++u,++p) {
+            const av=a[p], bv=b[p], fv=f[p];
+            sa+=av; sb+=bv; sf+=fv; sa2+=av*av; sb2+=bv*bv; sf2+=fv*fv;
+          }
+        }
+        const va=64*sa2-sa*sa, vb=64*sb2-sb*sb, vf=64*sf2-sf*sf;
+        const alpha=va+vb ? va/(va+vb) : .5, saliency=Math.max(va,vb), i=y*nx+x;
+        const score=alpha*bestA[i]*factors(sa,sf,va,vf)+(1-alpha)*bestB[i]*factors(sb,sf,vb,vf);
+        weighted+=saliency*score; saliencySum+=saliency; unweighted+=score;
+      }
+    }
+    return saliencySum ? weighted/saliencySum : unweighted/((width-7)*(height-7));
+  }
+
+  function measure(a,b,f,w,h) {
+    if (!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||![a,b,f].every(p=>p && p.length===w*h))
+      throw Error('融合对照需要三张尺寸相同的灰度图。');
+    const blocking=root.MMIFusionSpatial.blockingFactor(f,w,h);
+    let psnrb=null;
+    if (blocking!==null) {
+      let squared=0;
+      for (let i=0;i<f.length;++i) squared+=(a[i]-f[i])**2+(b[i]-f[i])**2;
+      const error=blocking+squared/(2*f.length);
+      psnrb=error ? 10*Math.log10(255**2/error) : Infinity;
+    }
+    return {'q-m':waveletPreservation([a,b,f],w,h),'cq-m':codispersion(a,b,f,w,h),'psnr-b':psnrb};
+  }
+
+  root.MMIFusionSupplement={measure};
+  if (typeof module==='object' && module.exports) module.exports=root.MMIFusionSupplement;
+})(globalThis);
+
+;
 /* Local, full-resolution grayscale measurements. The same evaluator runs in a worker or on the page. */
 (function (root) {
   'use strict';
@@ -1471,8 +1733,10 @@
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || rgba.length !== width * height * 4) throw Error('图像尺寸无效');
     const gray = new Uint8Array(width * height);
     for (let i = 0; i < gray.length; i++) {
-      const j = 4*i, a = rgba[j+3]/255, white = 255*(1-a);
-      gray[i] = Math.floor(.299*(rgba[j]*a+white) + .587*(rgba[j+1]*a+white) + .114*(rgba[j+2]*a+white) + .5);
+      const j = 4*i, alpha=rgba[j+3];
+      const luminance=299*rgba[j]+587*rgba[j+1]+114*rgba[j+2];
+      // Composite over white and round the exact rational result once, including half ties.
+      gray[i]=Math.floor((alpha*luminance+(255-alpha)*255000+127500)/255000);
     }
     return gray;
   }
@@ -1494,12 +1758,16 @@
       const i=y*w+x, v=f[i], dx=x ? v-f[i-1] : 0, dy=y ? v-f[i-w] : 0;
       hist[v]++; sum+=v; squares+=v*v; lo=Math.min(lo,v); hi=Math.max(hi,v);
       dx2+=dx*dx; dy2+=dy*dy;
-      if(x && y) ag+=Math.sqrt((dx*dx+dy*dy)/2);
+      if(w>1 && h>1) {
+        const gx=x===0 ? f[i+1]-v : x===w-1 ? dx : (f[i+1]-f[i-1])/2;
+        const gy=y===0 ? f[i+w]-v : y===h-1 ? dy : (f[i+w]-f[i-w])/2;
+        ag+=Math.sqrt((gx*gx+gy*gy)/2);
+      }
       if(x && y && x+1<w && y+1<h) {sobel(f,i,w,grad);edge+=grad[0];}
     }
     const rf=w>1 ? dx2/(h*(w-1)) : 0, cf=h>1 ? dy2/(w*(h-1)) : 0;
     return {en:entropy(hist,n),sd:Math.sqrt(Math.max(0,squares/n-(sum/n)**2)),sf:Math.sqrt(rf+cf),
-      ag:w>1&&h>1 ? ag/((w-1)*(h-1)) : null,ei:w>2&&h>2 ? edge/((w-2)*(h-2)) : null,
+      ag:w>1&&h>1 ? ag/n : null,ei:w>2&&h>2 ? edge/((w-2)*(h-2)) : null,
       mean:sum/n,dr:hi-lo,clip:100*(hist[0]+hist[255])/n};
   }
   function correlation(sx, sy, xx, yy, xy, n) {
@@ -1519,10 +1787,9 @@
   // Sliding 8×8 uniform windows. Column sums provide all local moments in one pass.
   function structures(a,b,f,w,h) {
     const size=8, area=size*size;
-    if(w<size || h<size) return {ssim:null,uiqi:null,qw:null};
+    if(w<size || h<size) return {uiqi:null,qw:null};
     const columns=Array.from({length:8},()=>new Float64Array(w)), sums=new Float64Array(8);
-    const c1=(.01*255)**2, c2=(.03*255)**2;
-    let ssim=0, uiqi=0, weighted=0, weights=0;
+    let uiqi=0, weighted=0, weights=0;
     function accumulate(y,sign) {
       for(let x=0;x<w;x++){
         const i=y*w+x, p=a[i],q=b[i],r=f[i];
@@ -1546,8 +1813,6 @@
         const ma=sums[0]/area, mb=sums[1]/area, mf=sums[2]/area;
         const va=sums[3]/area-ma*ma, vb=sums[4]/area-mb*mb, vf=sums[5]/area-mf*mf;
         const af=sums[6]/area-ma*mf, bf=sums[7]/area-mb*mf;
-        ssim+=(2*ma*mf+c1)*(2*af+c2)/((ma*ma+mf*mf+c1)*(va+vf+c2));
-        ssim+=(2*mb*mf+c1)*(2*bf+c2)/((mb*mb+mf*mf+c1)*(vb+vf+c2));
         const qa=quality(ma,mf,va,vf,af), qb=quality(mb,mf,vb,vf,bf);
         uiqi+=qa+qb;
         const saliency=Math.max(va,vb);
@@ -1555,7 +1820,7 @@
       }
     }
     const pairs=2*(w-size+1)*(h-size+1);
-    return {ssim:ssim/pairs,uiqi:uiqi/pairs,qw:weights ? weighted/weights : null};
+    return {uiqi:uiqi/pairs,qw:weights ? weighted/weights : null};
   }
   function kernel(n,sigma=n/5) {
     const g=Array.from({length:n},(_,i)=>Math.exp(-.5*((i-(n-1)/2)/sigma)**2));
@@ -1622,27 +1887,32 @@
     }
     return out;
   }
-  function multiscaleSSIM(a,b,w,h) {
-    if(Math.min(w,h)<161) return null;
+  function gaussianSSIM(a,b,w,h) {
+    if(Math.min(w,h)<11) return {single:null,multi:null};
+    const levels=Math.min(w,h)>=161 ? 5 : 1;
     const weights=[.0448,.2856,.3001,.2363,.1333], g=kernel(11,1.5);
     const c1=(.01*255)**2,c2=(.03*255)**2;
-    let score=1;
-    for(let level=0;level<weights.length;level++) {
+    let score=1,single;
+    for(let level=0;level<levels;level++) {
       const last=level===weights.length-1;
-      let total=0;
+      let total=0, singleSum=0;
       gaussianRows(a,b,w,h,g,true,(_x,_y,m)=>{
         const [mx,my,xx,yy,xy]=m;
         const contrast=(2*(xy-mx*my)+c2)/(Math.max(0,xx-mx*mx)+Math.max(0,yy-my*my)+c2);
-        total+=last ? contrast*(2*mx*my+c1)/(mx*mx+my*my+c1) : contrast;
+        const local=level===0 || last ? contrast*(2*mx*my+c1)/(mx*mx+my*my+c1) : contrast;
+        if(level===0) singleSum+=local;
+        total+=last ? local : contrast;
       });
-      const avg=total/((w-10)*(h-10));
+      const windows=(w-10)*(h-10);
+      if(level===0) single=singleSum/windows;
+      const avg=total/windows;
       score*=Math.min(1,Math.max(0,avg))**weights[level];
-      if(!last) {
+      if(level+1<levels) {
         a=halfResolution(a,w,h); b=halfResolution(b,w,h);
         w=Math.ceil(w/2); h=Math.ceil(h/2);
       }
     }
-    return score;
+    return {single,multi:levels===5 ? score : null};
   }
   function jointSourceInformation(a,b,f) {
     // Five-bit bins keep the empirical three-way histogram compact and reproducible.
@@ -1681,10 +1951,11 @@
     const ea=entropy(ha,n),eb=entropy(hb,n),ef=entropy(hf,n),eaf=entropy(jaf,n),ebf=entropy(jbf,n);
     const mse=sq/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
+    const aSSIM=gaussianSSIM(a,f,w,h), bSSIM=gaussianSSIM(b,f,w,h);
     return {mi:Math.max(0,ea+ef-eaf)+Math.max(0,eb+ef-ebf),nmi:mean2(eaf ? (ea+ef)/eaf : null,ebf ? (eb+ef)/ebf : null),
       cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
       ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
-      'ms-ssim':mean2(multiscaleSSIM(a,f,w,h),multiscaleSSIM(b,f,w,h)),
+      ssim:mean2(aSSIM.single,bSSIM.single),'ms-ssim':mean2(aSSIM.multi,bSSIM.multi),
       mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
   }
   function readGray(canvas,image) {
@@ -1705,10 +1976,11 @@
   function measureExtended(planes,width,height) {
     if(planes.length===1) {
       return {...root.MMIFusionSpatial.measure(planes[0],width,height),
-        ...root.MMIFusionNoRef.measure(planes[0],width,height)};
+        ...root.MMIFusionNoRef.measure(planes[0],width,height), ...root.MMIFusionSingleSupplement.measure(planes[0],width,height)};
     }
     return {...root.MMIFusionPerceptual.measure(...planes,width,height),
-      ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height)};
+      ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height),
+      ...root.MMIFusionSupplement.measure(...planes,width,height)};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};

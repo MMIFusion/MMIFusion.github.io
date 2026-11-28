@@ -16,8 +16,17 @@ for (const v of Object.values(r)) near(v,0);
 assert.throws(()=>evaluate(new Uint8Array(3),1,1));
 console.log('PASS: EN / population SD / valid-neighbour SF; flat, checker, ramp, transparency, 1px, invalid dimensions.');
 
+// These exact half-gray values used to round down under floating-point compositing.
+const {grayscale} = require('../assets/metrics-core.js');
+const ties = Uint8Array.of(0,36,12,255, 0,6,2,102, 255,0,0,0, 15,15,15,255);
+assert.deepEqual(Array.from(grayscale(ties,4,1)),[23,155,255,15]);
+
 // A nonconstant image compared with itself preserves structure and information.
 const {measure} = require('../assets/metrics-core.js');
+// The four edges of a 3×3 checker have one vanishing centered derivative;
+// both vanish at the center, and the four corners use one-sided differences.
+const smallChecker=Uint8Array.from({length:9},(_,i)=>255*(i%2));
+near(measure([smallChecker],3,3).ag,255*(4+4/Math.SQRT2)/9);
 const side = 64;
 const ramp = Uint8Array.from({length:side**2},(_,i)=>i%side);
 const identity = measure([ramp,ramp,ramp],side,side);
@@ -52,3 +61,33 @@ for(const [output,ir,vis] of [[sourceA,1,0],[sourceB,0,1],[xor,1,1]]){
   near(m['joint-mi'],1);near(m['cmi-ir'],ir);near(m['cmi-vis'],vis);
 }
 console.log('PASS: joint and conditional source information for copying, independent inputs and XOR.');
+
+// Independently evaluated with direct 2D Gaussian/Prewitt convolutions. Odd-sized
+// boundary damage distinguishes GMSD padding; QY takes both sides of its 0.75 gate.
+{
+  const w=15, h=13;
+  const source=Uint8Array.from({length:w*h},(_,i)=>{
+    const x=i%w, y=Math.floor(i/w);
+    return 13*x+19*y+7*x*y;
+  });
+  const second=Uint8Array.from(source,(v,i)=>{
+    const x=i%w, y=Math.floor(i/w);
+    return x<8 ? v : 210+9*x-4*y-6*x*y;
+  });
+  const fused=Uint8Array.from(source,(v,i)=>{
+    if(i%w===w-1) return 7;
+    if(i<w) return 250;
+    return Math.floor((v+2*second[i])/3);
+  });
+  const {measureBase}=require('../assets/metrics-core.js');
+  const scores=measureBase([source,second,fused],w,h);
+  near(scores.ssim,0.8478094957220204);
+  near(scores.qy,0.9096056823083477);
+  near(scores.gmsd,0.13747604799217772);
+  for(const edge of [6,7,10,11]) {
+    const flat=new Uint8Array(edge*edge).fill(77);
+    const small=measureBase([flat,flat,flat],edge,edge);
+    if(edge<11) assert.equal(small.ssim,null); else near(small.ssim,1);
+    if(edge<7) assert.equal(small.qy,null); else near(small.qy,1);
+  }
+}

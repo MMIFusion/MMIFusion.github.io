@@ -6,8 +6,10 @@
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || rgba.length !== width * height * 4) throw Error('图像尺寸无效');
     const gray = new Uint8Array(width * height);
     for (let i = 0; i < gray.length; i++) {
-      const j = 4*i, a = rgba[j+3]/255, white = 255*(1-a);
-      gray[i] = Math.floor(.299*(rgba[j]*a+white) + .587*(rgba[j+1]*a+white) + .114*(rgba[j+2]*a+white) + .5);
+      const j = 4*i, alpha=rgba[j+3];
+      const luminance=299*rgba[j]+587*rgba[j+1]+114*rgba[j+2];
+      // Composite over white and round the exact rational result once, including half ties.
+      gray[i]=Math.floor((alpha*luminance+(255-alpha)*255000+127500)/255000);
     }
     return gray;
   }
@@ -29,12 +31,16 @@
       const i=y*w+x, v=f[i], dx=x ? v-f[i-1] : 0, dy=y ? v-f[i-w] : 0;
       hist[v]++; sum+=v; squares+=v*v; lo=Math.min(lo,v); hi=Math.max(hi,v);
       dx2+=dx*dx; dy2+=dy*dy;
-      if(x && y) ag+=Math.sqrt((dx*dx+dy*dy)/2);
+      if(w>1 && h>1) {
+        const gx=x===0 ? f[i+1]-v : x===w-1 ? dx : (f[i+1]-f[i-1])/2;
+        const gy=y===0 ? f[i+w]-v : y===h-1 ? dy : (f[i+w]-f[i-w])/2;
+        ag+=Math.sqrt((gx*gx+gy*gy)/2);
+      }
       if(x && y && x+1<w && y+1<h) {sobel(f,i,w,grad);edge+=grad[0];}
     }
     const rf=w>1 ? dx2/(h*(w-1)) : 0, cf=h>1 ? dy2/(w*(h-1)) : 0;
     return {en:entropy(hist,n),sd:Math.sqrt(Math.max(0,squares/n-(sum/n)**2)),sf:Math.sqrt(rf+cf),
-      ag:w>1&&h>1 ? ag/((w-1)*(h-1)) : null,ei:w>2&&h>2 ? edge/((w-2)*(h-2)) : null,
+      ag:w>1&&h>1 ? ag/n : null,ei:w>2&&h>2 ? edge/((w-2)*(h-2)) : null,
       mean:sum/n,dr:hi-lo,clip:100*(hist[0]+hist[255])/n};
   }
   function correlation(sx, sy, xx, yy, xy, n) {
@@ -54,10 +60,9 @@
   // Sliding 8×8 uniform windows. Column sums provide all local moments in one pass.
   function structures(a,b,f,w,h) {
     const size=8, area=size*size;
-    if(w<size || h<size) return {ssim:null,uiqi:null,qw:null};
+    if(w<size || h<size) return {uiqi:null,qw:null};
     const columns=Array.from({length:8},()=>new Float64Array(w)), sums=new Float64Array(8);
-    const c1=(.01*255)**2, c2=(.03*255)**2;
-    let ssim=0, uiqi=0, weighted=0, weights=0;
+    let uiqi=0, weighted=0, weights=0;
     function accumulate(y,sign) {
       for(let x=0;x<w;x++){
         const i=y*w+x, p=a[i],q=b[i],r=f[i];
@@ -81,8 +86,6 @@
         const ma=sums[0]/area, mb=sums[1]/area, mf=sums[2]/area;
         const va=sums[3]/area-ma*ma, vb=sums[4]/area-mb*mb, vf=sums[5]/area-mf*mf;
         const af=sums[6]/area-ma*mf, bf=sums[7]/area-mb*mf;
-        ssim+=(2*ma*mf+c1)*(2*af+c2)/((ma*ma+mf*mf+c1)*(va+vf+c2));
-        ssim+=(2*mb*mf+c1)*(2*bf+c2)/((mb*mb+mf*mf+c1)*(vb+vf+c2));
         const qa=quality(ma,mf,va,vf,af), qb=quality(mb,mf,vb,vf,bf);
         uiqi+=qa+qb;
         const saliency=Math.max(va,vb);
@@ -90,7 +93,7 @@
       }
     }
     const pairs=2*(w-size+1)*(h-size+1);
-    return {ssim:ssim/pairs,uiqi:uiqi/pairs,qw:weights ? weighted/weights : null};
+    return {uiqi:uiqi/pairs,qw:weights ? weighted/weights : null};
   }
   function kernel(n,sigma=n/5) {
     const g=Array.from({length:n},(_,i)=>Math.exp(-.5*((i-(n-1)/2)/sigma)**2));
@@ -157,27 +160,32 @@
     }
     return out;
   }
-  function multiscaleSSIM(a,b,w,h) {
-    if(Math.min(w,h)<161) return null;
+  function gaussianSSIM(a,b,w,h) {
+    if(Math.min(w,h)<11) return {single:null,multi:null};
+    const levels=Math.min(w,h)>=161 ? 5 : 1;
     const weights=[.0448,.2856,.3001,.2363,.1333], g=kernel(11,1.5);
     const c1=(.01*255)**2,c2=(.03*255)**2;
-    let score=1;
-    for(let level=0;level<weights.length;level++) {
+    let score=1,single;
+    for(let level=0;level<levels;level++) {
       const last=level===weights.length-1;
-      let total=0;
+      let total=0, singleSum=0;
       gaussianRows(a,b,w,h,g,true,(_x,_y,m)=>{
         const [mx,my,xx,yy,xy]=m;
         const contrast=(2*(xy-mx*my)+c2)/(Math.max(0,xx-mx*mx)+Math.max(0,yy-my*my)+c2);
-        total+=last ? contrast*(2*mx*my+c1)/(mx*mx+my*my+c1) : contrast;
+        const local=level===0 || last ? contrast*(2*mx*my+c1)/(mx*mx+my*my+c1) : contrast;
+        if(level===0) singleSum+=local;
+        total+=last ? local : contrast;
       });
-      const avg=total/((w-10)*(h-10));
+      const windows=(w-10)*(h-10);
+      if(level===0) single=singleSum/windows;
+      const avg=total/windows;
       score*=Math.min(1,Math.max(0,avg))**weights[level];
-      if(!last) {
+      if(level+1<levels) {
         a=halfResolution(a,w,h); b=halfResolution(b,w,h);
         w=Math.ceil(w/2); h=Math.ceil(h/2);
       }
     }
-    return score;
+    return {single,multi:levels===5 ? score : null};
   }
   function jointSourceInformation(a,b,f) {
     // Five-bit bins keep the empirical three-way histogram compact and reproducible.
@@ -216,10 +224,11 @@
     const ea=entropy(ha,n),eb=entropy(hb,n),ef=entropy(hf,n),eaf=entropy(jaf,n),ebf=entropy(jbf,n);
     const mse=sq/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
+    const aSSIM=gaussianSSIM(a,f,w,h), bSSIM=gaussianSSIM(b,f,w,h);
     return {mi:Math.max(0,ea+ef-eaf)+Math.max(0,eb+ef-ebf),nmi:mean2(eaf ? (ea+ef)/eaf : null,ebf ? (eb+ef)/ebf : null),
       cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
       ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
-      'ms-ssim':mean2(multiscaleSSIM(a,f,w,h),multiscaleSSIM(b,f,w,h)),
+      ssim:mean2(aSSIM.single,bSSIM.single),'ms-ssim':mean2(aSSIM.multi,bSSIM.multi),
       mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
   }
   function readGray(canvas,image) {
@@ -240,10 +249,11 @@
   function measureExtended(planes,width,height) {
     if(planes.length===1) {
       return {...root.MMIFusionSpatial.measure(planes[0],width,height),
-        ...root.MMIFusionNoRef.measure(planes[0],width,height)};
+        ...root.MMIFusionNoRef.measure(planes[0],width,height), ...root.MMIFusionSingleSupplement.measure(planes[0],width,height)};
     }
     return {...root.MMIFusionPerceptual.measure(...planes,width,height),
-      ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height)};
+      ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height),
+      ...root.MMIFusionSupplement.measure(...planes,width,height)};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};

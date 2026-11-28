@@ -99,7 +99,7 @@
     "tex": "\\frac{1}{|W|}\\sum_{w\\in W}\\left[t_w(\\lambda_w s_A+(1-\\lambda_w)s_B)+(1-t_w)\\max(s_A,s_B)\\right]",
     "formula": "各窗平均 [t(λsA+(1−λ)sB)+(1−t)max(sA,sB)]",
     "description": "sₐ、sᵦ 为两源分别与融合图的局部 SSIM。源图间 SSIM ≥ 0.75 时 t=1，按源方差加权；其余窗口 t=0，保留较高的一路。",
-    "caution": "数值越大表示结构保留越好。本站统一采用 8×8 有效均匀窗、K₁=0.01、K₂=0.03；两源均匀时等权。",
+    "caution": "采用 7×7 高斯有效窗（σ=1.5），两个稳定常数均为 2×10⁻¹⁶。最短边至少 7 像素。两源局部都平坦时，两路等权。",
     "source": "https://doi.org/10.1016/j.inffus.2006.09.001",
     "sourceLabel": "Yang 等 · 结构相似性融合指标"
   },
@@ -151,7 +151,7 @@
     "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\operatorname{SD}\\left(\\frac{2G_S G_F+170}{G_S^2+G_F^2+170}\\right)",
     "formula": "两源平均 SD[(2GS GF+170)/(GS²+GF²+170)]",
     "description": "以 2×2 块求均值并二倍降采样，再计算 3×3 Prewitt 梯度（系数除以 3）。逐源统计梯度相似图的样本标准差并等权平均。",
-    "caution": "越小表示梯度相似图波动越小。仅用完整块和有效窗口，至少需两个梯度位置。平坦且均匀失真的图也可能取低值。",
+    "caution": "采用作者实现的零填充卷积，保留边缘位置与奇数尺寸末行、末列。值越低表示梯度相似度越均匀；降采样后仅有一个位置时按作者标准差约定记 0。",
     "source": "https://web.comp.polyu.edu.hk/cslzhang/IQA/GMSD/GMSD.htm",
     "sourceLabel": "Xue 等 · GMSD 原文与实现"
   },

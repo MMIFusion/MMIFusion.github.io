@@ -9,14 +9,31 @@
     return entropy;
   };
 
+  function blockingFactor(f,w,h) {
+    if (Math.min(w,h)<8) return null;
+    let boundary=0, interior=0, boundaryCount=0, interiorCount=0;
+    for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+      const i=y*w+x;
+      if (x) {
+        const squared=(f[i]-f[i-1])**2;
+        if (x%8===0) {boundary+=squared;boundaryCount++;} else {interior+=squared;interiorCount++;}
+      }
+      if (y) {
+        const squared=(f[i]-f[i-w])**2;
+        if (y%8===0) {boundary+=squared;boundaryCount++;} else {interior+=squared;interiorCount++;}
+      }
+    }
+    if (!boundaryCount || !interiorCount) return null;
+    return 3*Math.max(0,boundary/boundaryCount-interior/interiorCount)/Math.log2(Math.min(w,h));
+  }
+
   function localGradients(f,w,h) {
     const angles=new Float64Array(18), slope=[0,0], remaining=[0,0];
-    let xx=0,xy=0,yy=0, boundary=0,interior=0,nb=0,ni=0;
+    let xx=0,xy=0,yy=0;
     for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
       const i=y*w+x;
       if (x) {
         const d=f[i]-f[i-1];
-        if (x%8===0) {boundary+=d*d;nb++;} else {interior+=d*d;ni++;}
         if (x>=5 && x+4<w) {
           const after=Math.abs(f[i+4]-f[i-5])/9;
           slope[0]+=Math.abs(d); remaining[0]+=Math.min(Math.abs(d),after);
@@ -24,7 +41,6 @@
       }
       if (y) {
         const d=f[i]-f[i-w];
-        if (y%8===0) {boundary+=d*d;nb++;} else {interior+=d*d;ni++;}
         if (y>=5 && y+4<h) {
           const after=Math.abs(f[i+4*w]-f[i-5*w])/9;
           slope[1]+=Math.abs(d); remaining[1]+=Math.min(Math.abs(d),after);
@@ -42,7 +58,7 @@
     }
     const blur = slope.flatMap((v,j)=>v ? [remaining[j]/v] : []);
     return {'blur-9':blur.length ? Math.max(...blur) : null,
-      'bef-8':nb && ni && Math.min(w,h)>=8 ? 3*Math.max(0,boundary/nb-interior/ni)/Math.log2(Math.min(w,h)) : null,
+      'bef-8':blockingFactor(f,w,h),
       'coher':xx+yy ? Math.min(1,Math.sqrt((xx-yy)**2+4*xy*xy)/(xx+yy)) : null,
       'ori-en':logEnergy(angles)};
   }
@@ -154,6 +170,6 @@
       throw Error('单图空间统计需要完整的 8 位灰度图。');
     return {...localGradients(f,w,h),...runLengths(f,w,h),...wavelets(f,w,h),...blocks(f,w,h)};
   }
-  root.MMIFusionSpatial={measure};
+  root.MMIFusionSpatial={measure,blockingFactor};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionSpatial;
 })(globalThis);

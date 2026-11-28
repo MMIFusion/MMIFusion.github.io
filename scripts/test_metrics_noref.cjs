@@ -37,4 +37,11 @@ for (const [w, h, score] of [[37, 33, 67.88179902448223], [149, 131, 66.56801545
     ? 45 : (x * 53 + y * 29 + x * y % 47) % 256);
   near(actual.piqe, score);
 }
+// Independent SciPy Gaussian/reference calculation using the disjoint center and surround
+// from Fig. 4. Including the ninth column in the surround gives 69.62558496017402 instead.
+const columnPattern=fixture(32,32,(x,y)=>{
+  const raw=x*53+y*7+(x*y)%20;
+  return Math.floor(Math.floor(raw/(1+Math.abs(x%16-7)))*15/14)%256;
+});
+near(columnPattern.piqe,75.8571760269331);
 console.log('Five no-reference metrics passed constant, analytic and reference-score checks.');

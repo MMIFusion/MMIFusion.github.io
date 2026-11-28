@@ -37,6 +37,15 @@ def scenes():
             a.fill(0); b.fill(255); f.fill(50)
         yield name, [a,b,f]
 
+    # Sparse vertical and horizontal edges expose window, orientation and border mistakes.
+    y,x = np.indices((65,73))
+    a = np.where(x >= 64, 205, 18).astype(np.uint8)
+    b = np.where(y >= 13, 142, 24).astype(np.uint8)
+    yield 'directional edges', [a, b, np.maximum(a,b)]
+    # Identical, low-contrast data exercises exact zero errors and nondegenerate texture.
+    f = (125 + ((3*x + 5*y) % 7)).astype(np.uint8)
+    yield 'identical low contrast', [f, f, f]
+
 
 def compare(name, planes, expected, keys):
     h,w = planes[0].shape
@@ -70,8 +79,9 @@ def main():
         spec.loader.exec_module(reference)
     expected = {} if reference else json.loads(SNAPSHOT.read_text())
     records = load_portal()['metrics']
-    count = 0
+    count = scene_count = 0
     for scene,frames in scenes():
+        scene_count += 1
         for group,planes in [('single',frames[-1:]),('fusion',frames)]:
             name = f'{scene}/{group}'
             if reference:
@@ -83,7 +93,7 @@ def main():
     if reference:
         SNAPSHOT.parent.mkdir(exist_ok=True)
         SNAPSHOT.write_text(json.dumps(expected,sort_keys=True,indent=2,allow_nan=False)+'\n')
-    print(f'PASS: {count} independent metric comparisons across five scenes.')
+    print(f'PASS: {count} independent metric comparisons across {scene_count} scenes.')
 
 
 if __name__=='__main__':

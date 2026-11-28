@@ -107,15 +107,14 @@
         for(let y=0;y<16;y++) for(let x=0;x<16;x++){
           const v=data[base+y*nx+x];sum+=v;sq+=v*v;
           if(x===7||x===8){sc+=v;qc+=v*v;}
-          // Reproduce the reference port's sequential column deletions.
-          if(x!==7&&x!==9){ss+=v;qs+=v*v;}
+          else{ss+=v;qs+=v*v;}
         }
         const v=variance(sum,sq,256);
-        if(v<=.1) continue;
+        if(v<.1) continue;
         active++;
         const surround=variance(ss,qs,224), center=variance(sc,qc,32);
         const ratio=surround ? Math.sqrt(center/surround) : center ? Infinity : 0;
-        const sigma=Math.sqrt(v), beta=Math.abs(sigma-ratio)/Math.max(sigma,ratio);
+        const sigma=Math.sqrt(v), beta=Number.isFinite(ratio) ? Math.abs(sigma-ratio)/Math.max(sigma,ratio) : 1;
         if(sigma>2*beta) distortion+=v;
         const flatSegment=(from,step)=>{
           for(let start=0;start<=10;start++){
