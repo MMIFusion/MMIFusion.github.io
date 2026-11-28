@@ -1,13 +1,11 @@
-"""Compare every published metric, end to end, with the standalone Python download."""
+"""Verify browser outputs against numeric fixtures from an independent implementation."""
+import argparse
 import base64
-import csv
-import io
+import importlib.util
 import json
 import math
-import subprocess
-import sys
-import tempfile
 from pathlib import Path
+import subprocess
 
 import numpy as np
 from PIL import Image
@@ -15,10 +13,7 @@ from PIL import Image
 from metric_catalog import load_portal
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'downloads'))
-import fusion_metrics as downloaded
-
-# Transfer original grayscale bytes, including NaN/Infinity semantics in the result.
+SNAPSHOT = ROOT / 'scripts/fixtures/metric-results.json'
 RUN_JS = """
 const {measure} = require('./assets/metrics-core.js');
 const input = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
@@ -28,53 +23,67 @@ console.log(JSON.stringify(values,(_,v)=>typeof v==='number'&&!Number.isFinite(v
 """
 
 
-def compare(name, planes, records):
+def scenes():
+    for name in ('tno','entrance'):
+        planes = []
+        for role in ('ir','vis','fused'):
+            with Image.open(ROOT/'assets/metric-samples'/f'{name}-{role}.png') as im:
+                planes.append(np.array(im.convert('L')))
+        yield name, planes
+    for name,shape in [('single pixel',(1,1)),('odd flat',(17,31)),('odd textured',(165,193))]:
+        rng = np.random.default_rng(754)
+        a,b,f = [rng.integers(0,256,size=shape,dtype=np.uint8) for _ in range(3)]
+        if name=='odd flat':
+            a.fill(0); b.fill(255); f.fill(50)
+        yield name, [a,b,f]
+
+
+def compare(name, planes, expected, keys):
     h,w = planes[0].shape
     payload = dict(w=w,h=h,planes=[base64.b64encode(p.tobytes()).decode('ascii') for p in planes])
     raw = subprocess.check_output(['node','-e',RUN_JS], text=True, cwd=ROOT, input=json.dumps(payload))
-    js = json.loads(raw)
-    py = downloaded.single_metrics(*planes) if len(planes)==1 else downloaded.fusion_metrics(*planes)
-    py = {key.lower():v for key,v in py.items()}
-    keys = {m['id'].lower() for m in records if m['group']==('single' if len(planes)==1 else 'fusion')}
-    assert set(py)==set(js)==keys, (name,'catalog and implementations differ',keys^set(py),keys^set(js))
-    for code,value in py.items():
-        actual = js[code]
-        if value is None:
-            assert actual is None, (name,code,'expected undefined',actual)
-        elif math.isinf(value):
-            assert actual==('Infinity' if value>0 else '-Infinity'), (name,code,actual)
+    actual = json.loads(raw)
+    assert set(expected)==set(actual)==keys, (name,'catalog and implementations differ',keys^set(expected),keys^set(actual))
+    for key,want in expected.items():
+        got = actual[key]
+        if want is None or isinstance(want,str):
+            assert got == want, (name,key,want,got)
         else:
-            assert isinstance(actual,(float,int)) and math.isclose(actual,value,rel_tol=1e-8,abs_tol=1e-8), (name,code,actual,value)
-    return len(keys)
+            assert isinstance(got,(int,float)) and math.isclose(got,want,rel_tol=1e-8,abs_tol=1e-8), (name,key,want,got)
+
+
+def canonical(value):
+    if value is None: return None
+    if math.isinf(value): return 'Infinity' if value>0 else '-Infinity'
+    if not math.isfinite(value): raise ValueError('Unexpected non-finite reference value')
+    return float(value)
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--update-from', type=Path, metavar='REFERENCE', help='refresh fixtures using a local, independently verified Python implementation')
+    args = parser.parse_args()
+    reference = None
+    if args.update_from:
+        spec = importlib.util.spec_from_file_location('metric_reference',args.update_from)
+        reference = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reference)
+    expected = {} if reference else json.loads(SNAPSHOT.read_text())
     records = load_portal()['metrics']
     count = 0
-    for name in ('tno','entrance'):
-        planes = [downloaded.load_gray(ROOT/'assets/metric-samples'/f'{name}-{role}.png') for role in ('ir','vis','fused')]
-        count += compare(name,[planes[-1]],records) + compare(name,planes,records)
-    for label,size in [('single pixel',(1,1)),('odd flat',(17,31)),('odd textured',(165,193))]:
-        rng = np.random.default_rng(754)
-        a,b,f = [rng.integers(0,256,size=size,dtype=np.uint8) for _ in range(3)]
-        if label=='odd flat':
-            a.fill(0); b.fill(255); f.fill(50)
-        count += compare(label,[f],records) + compare(label,[a,b,f],records)
-    print(f'PASS: {count} cross-language metric comparisons on the farm, entrance and three analytic/odd-size fixtures.')
-    # An inexpensive thin image exceeds the long-edge cap without exhausting CI memory.
-    with tempfile.TemporaryDirectory() as tmp:
-        paths = [str(Path(tmp)/(role+'.png')) for role in ('ir','vis','fused')]
-        rng = np.random.default_rng(29)
-        for path in paths:
-            Image.fromarray(rng.integers(0,256,size=(3,8193),dtype=np.uint8)).save(path)
-        args = [sys.executable,str(ROOT/'downloads/fusion_metrics.py'),'--ir',paths[0],'--vis',paths[1],paths[2]]
-        def result(extra):
-            return next(csv.DictReader(io.StringIO(subprocess.check_output(args+extra,text=True))))
-        normal, full = result([]), result(['--full-size'])
-        for key in ('FMI-DCT','FMI-WAVELET','QCB','QCV'):
-            assert normal[key]=='NA' and math.isfinite(float(full[key])), (key,normal[key],full[key])
-        assert normal['MSE']==full['MSE']
-    print('PASS: default transform limits and optional full-resolution CLI measurements.')
+    for scene,frames in scenes():
+        for group,planes in [('single',frames[-1:]),('fusion',frames)]:
+            name = f'{scene}/{group}'
+            if reference:
+                fn = reference.single_metrics if group=='single' else reference.fusion_metrics
+                expected[name] = {key.lower():canonical(value) for key,value in fn(*planes).items()}
+            keys = {row['id'].lower() for row in records if row['group']==group}
+            compare(name,planes,expected[name],keys)
+            count += len(keys)
+    if reference:
+        SNAPSHOT.parent.mkdir(exist_ok=True)
+        SNAPSHOT.write_text(json.dumps(expected,sort_keys=True,indent=2,allow_nan=False)+'\n')
+    print(f'PASS: {count} independent metric comparisons across five scenes.')
 
 
 if __name__=='__main__':

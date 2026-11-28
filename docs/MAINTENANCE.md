@@ -7,7 +7,7 @@
 | 首页 | 文章总数、最新文章、四种前十榜单、九个栏目入口 |
 | 论文阅读 | `data/articles.json` 全部文章 |
 | 数据资源 | `data/datasets.json` 完整站内目录、筛选、档案及原图 |
-| 评估指标 | 41 项单图指标与 48 项三图融合指标，支持实拍样例、上传和导出 |
+| 评估指标 | 46 项单图指标与 54 项三图融合指标，支持实拍样例、上传和导出 |
 | 融合团队 | `portal.json` 官方团队档案 |
 | 会议日历 | `portal.json` 官方日程、时区与 ICS |
 | 投稿推荐 | `portal.json` 官方范围、整理建议与对比 |
@@ -45,7 +45,7 @@
 
 `data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。可用取色器或 HEX 自定义五级色阶并导出 SVG。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
 
-构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图与指标 Python 脚本直接在 `downloads/` 维护。
+构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图脚本在 `downloads/` 维护。
 
 收藏仅存当前浏览器的 localStorage（键 `mmifusion-bookmarks-v1`），不跨设备同步。图片只在内存中计算，不上传、不持久保存。投稿表单只生成预览与 GitHub 链接，维护者在仓库 Issues 中审核后手动更新数据。
 
@@ -71,7 +71,7 @@
 
 ## 构建与发布
 
-页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标基础实现位于 `scripts/metrics_base.js` 与 `scripts/fusion_metrics_base.py`，扩展分别位于 对应的 `assets/metrics-*.js` 与 `scripts/metrics_*.py`。`scripts/metric_catalog.py` 将其构建为可独立使用的 `assets/metrics-core.js` 与 `downloads/fusion_metrics.py`。
+页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。独立 Python 实现保存在官网仓库之外，当前下载入口显示“暂未开放”。
 
 构建输出 `dist/` 供本地预览，同时将生成的 HTML、robots.txt、sitemap.xml 和 `.nojekyll` 同步到仓库根目录，复用根目录的 `assets/` 与 `data/`。请修改源文件后重新构建，不要直接编辑生成页面。
 
@@ -81,9 +81,9 @@ GitHub Pages 沿用 `main / (root)` 的分支发布；GitHub 自带发布流程�
 
 检查命令：`python3 scripts/check.py`、`node scripts/test_metrics.cjs`。检查文章标识、微信 URL、文章完整性、所有站内文件/锚点、页面标题层级与外链安全属性，并验证 ICS 的 UTC / 日期编码、资源关联及指标解析样例。
 
-浏览器和 Python 脚本默认在 2,073,600 像素、单边 8,192 像素以内计算 FMI-DCT、FMI-WAVELET、QCB、QCV。超出的原始图像可以在有足够内存的电脑上运行 `python fusion_metrics.py --full-size --ir IR.png --vis VIS.png F.png`。
+浏览器在 2,073,600 像素、单边 8,192 像素以内计算 FMI-DCT、FMI-WAVELET、QCB、QCV。
 
-如改动指标，请在安装 NumPy 和 Pillow 后运行 `python3 scripts/test_metric_parity.py`，比较浏览器引擎与 Python 下载版本的全部测量结果。
+如改动指标，请在安装 NumPy 和 Pillow 后运行 `python3 scripts/test_metric_parity.py`，将浏览器结果与独立复算得到的数值样本逐项对照。新增指标时可在本地用 `--update-from` 指定维护者保存的参考实现，只有所有对照通过才会更新样本文件。
 
 更新内容后在浏览器检查受影响页面，至少查看手机和桌面宽度，验证搜索、分类、分页、收藏、日历下载、时区切换、图片计算与导出、会议期刊对比、投稿预览及外链目的地。
 

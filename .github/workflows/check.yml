@@ -26,8 +26,11 @@ jobs:
           node scripts/test_metrics_fusion_extra.cjs
           node scripts/test_metrics_spatial.cjs
           node scripts/test_metrics_perceptual.cjs
+          node scripts/test_metrics_noref.cjs
+          node scripts/test_metrics_quality.cjs
+          node scripts/test_metrics_exposure.cjs
           node scripts/test_metric_examples.cjs
-      - name: Compare all browser metrics with the standalone Python download
+      - name: Compare browser metrics with verified reference values
         run: |
           python -m pip install numpy pillow
           python scripts/test_metric_parity.py

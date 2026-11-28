@@ -31,9 +31,11 @@
 
 ## 图像与融合评估
 
-[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页和下载的 Python 实现使用同一套 41 项单图、48 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
+[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 46 项单图、54 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
 
-农场样例来自 Alexander Toet 的 [TNO Image Fusion Dataset v2](https://doi.org/10.6084/m9.figshare.1008029.v2)。园区入口采用用户提供的可见光、红外与融合结果三张原图。内置融合样例可选择逐像素均值或最大值。来源文件、灰度约定和署名见[本站样例说明](../assets/metric-samples/README.md)。
+[PIQE](https://www.mathworks.com/help/images/ref/piqe.html) 评估单张图像的感知质量。[NLPD](https://github.com/Valerolaparra/NLPD) 与 [PSNR-HVS / HVS-M](https://ponomarenko.info/psnrhvsm.htm) 分别与两路源图比较，聚合方式见每项公式。[MEF-SSIM](https://ece.uwaterloo.ca/~z70wang/publications/TIP_MEF_SSIM.pdf) 面向同一场景的不同曝光图像。
+
+农场与行人样例的两路输入来自 Alexander Toet 的 [TNO Image Fusion Dataset v2](https://doi.org/10.6084/m9.figshare.1008029.v2)。行人对应 Kaptein_1123 场景，两张输入 PNG 与数据集的红外、可见光 BMP 逐像素一致；融合结果由站点维护者提供。内置融合样例可选择逐像素均值或最大值。来源文件、灰度约定和署名见[本站样例说明](../assets/metric-samples/README.md)。
 
 - 8 位灰度：`floor(0.299 R + 0.587 G + 0.114 B + 0.5)`；透明度先与白底合成。
 - EN：256 桶灰度直方图，以 2 为底，忽略零概率项。

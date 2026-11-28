@@ -5,7 +5,7 @@ import hashlib
 import csv
 import re
 import zipfile
-from metric_catalog import load_portal
+from metric_catalog import EXTENSIONS, load_portal
 from collections import Counter
 from pathlib import Path
 from html.parser import HTMLParser
@@ -167,6 +167,10 @@ for item in portal['metrics']:
     assert item['category'] and item['tex'] and item['formula'] and item['description'] and item['caution'], item['id']
     assert 'definition-'+item['id'] in metric_cards and 'metric-'+item['id'].lower() in metric_cards, item['id']
 metric_page = (OUT/'metrics.html').read_text()
+assert 'measure-code-release' in metric_page and '暂未开放' in metric_page
+assert 'fusion_metrics.py' not in metric_page and not any((OUT/'downloads').rglob('fusion_metrics.*'))
+reference_sources = ['fusion_metrics_base.py', *(f'metrics_{family}_{block}.py' for family,block in EXTENSIONS)]
+assert not any((ROOT/'scripts'/name).exists() for name in reference_sources), 'Do not publish the archived Python measurement implementations.'
 equations = re.findall(r'<math\b[^>]*>.*?</math>', metric_page, re.S)
 assert len(equations) == metric_page.count('class="formula-fallback"') == len(portal['metrics'])
 math_ns = '{http://www.w3.org/1998/Math/MathML}'

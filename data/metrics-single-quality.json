@@ -1,0 +1,67 @@
+[
+  {
+    "id": "GCF",
+    "name": "多尺度全局对比因子",
+    "unit": "指数",
+    "group": "single",
+    "category": "对比度与曝光",
+    "formula": "GCF = Σ wᵢ Cᵢ。Cᵢ 是该尺度内每个像素与其四邻域之间感知亮度绝对差的平均值。",
+    "tex": "\\mathrm{GCF}=\\sum_{i=1}^{9} w_i C_i",
+    "description": "按 1、2、4、8、16、25、50、100、200 像素分块。在各块内平均线性亮度 (F/255) 的 2.2 次幂，再取平方根乘 100。较高值表示跨多个尺寸观察时，邻域明暗差异更强。",
+    "caution": "令 t=i/9，权重为 (−0.406385t+0.334573)t+0.0877526。边界块以实际像素求均值，单块尺度贡献为零。单像素图无定义。噪声也会增强局部对比。",
+    "source": "https://diglib.eg.org/server/api/core/bitstreams/2f2709ac-a60c-4fda-8078-79c226f69ea3/content",
+    "sourceLabel": "Matković 等 · Global Contrast Factor"
+  },
+  {
+    "id": "EDGE-WIDTH",
+    "name": "垂直边缘扩展宽度",
+    "unit": "px",
+    "group": "single",
+    "category": "清晰度与噪声",
+    "formula": "W = Σ (x右 − x左) / N。沿每条已检出垂直边缘的水平方向查找连续单调过渡两端，取平均距离。",
+    "tex": "W=\\frac{1}{N}\\sum_{i=1}^{N}(x_{R,i}-x_{L,i})",
+    "description": "沿用 Marziliano 的边缘宽度思路，用水平 Sobel 导数定位近垂直轮廓，再从峰值向两侧跟踪亮度过渡。边缘较宽往往与模糊有关。",
+    "caution": "本站取强度超过有效导数均方根两倍的行内局部峰值，并列峰取左端。跟踪在平坦处或梯度反向处停止。短边小于 3 或没有合格边缘时无定义。图像方向和内容会影响结果。",
+    "source": "https://malea.winkler.site/Publications/icip2002.pdf",
+    "sourceLabel": "Marziliano 等 · ICIP 2002"
+  },
+  {
+    "id": "AME",
+    "name": "对数 Michelson 对比度",
+    "unit": "指数",
+    "group": "single",
+    "category": "对比度与曝光",
+    "formula": "AME = −20 × mean[ln((M−m)/(M+m))]。M、m 是每个有效块的灰度极值。",
+    "tex": "\\mathrm{AME}=-20\\operatorname{mean}\\left(\\ln\\frac{M-m}{M+m}\\right)",
+    "description": "以 8×8 非重叠块测量局部明暗反差。块内 Michelson 对比度越强，其 AME 贡献越低。",
+    "caution": "使用自然对数。仅统计完整且非恒定的块，所有块都平坦或短边不足 8 时无定义。比较时宜同时观察平坦区域所占比例。",
+    "source": "https://doi.org/10.1109/TSMCB.2007.909440",
+    "sourceLabel": "Panetta 等 · 对数 Michelson 对比度"
+  },
+  {
+    "id": "EMEE",
+    "name": "熵加权局部对比增强度",
+    "unit": "指数",
+    "group": "single",
+    "category": "对比度与曝光",
+    "formula": "EMEE = mean(r ln r)，r = (M+1)/(m+1)。M、m 是每块灰度极值，指数参数 α 取 1。",
+    "tex": "\\mathrm{EMEE}=\\operatorname{mean}(r\\ln r),\\quad r=\\frac{M+1}{m+1}",
+    "description": "在每个完整 8×8 块内计算明暗比，通过 r ln r 对高反差区赋予更大权重。平坦块贡献为零。",
+    "caution": "对 8 位灰度的分子、分母各加 1，使含黑像素的块也可计算。此平滑和 α 的选择会改变数值。短边不足 8 时无定义，孤立亮点可能拉高结果。",
+    "source": "https://doi.org/10.1155/2014/937849",
+    "sourceLabel": "Panetta、Samani 与 Agaian · EMEE"
+  },
+  {
+    "id": "PIQE",
+    "name": "感知图像质量评价",
+    "unit": "分",
+    "group": "single",
+    "category": "清晰度与噪声",
+    "formula": "PIQE = 100 × (1+Σ dᵢ)/(1+N)。N 是活动块数，dᵢ 根据块方差、边界伪影及噪声判据确定。",
+    "tex": "\\mathrm{PIQE}=100\\frac{1+\\sum_i d_i}{1+N}",
+    "description": "先用 7×7 高斯窗做局部对比归一化，再在 16×16 块内查找可见伪影和噪声。较低分表示检出的自然图像失真较少，可辅助观察融合结果的纹理质量。",
+    "caution": "采用 Pypiqe 1.2 的灰度归一化与中心列约定。边缘对称延拓，短边至少 16 像素。没有活动块时公式给出 100。纯色、热像和合成图的分数应结合内容解读。",
+    "source": "https://doi.org/10.1109/NCC.2015.7084843",
+    "sourceLabel": "Venkatanath 等 · PIQE"
+  }
+]

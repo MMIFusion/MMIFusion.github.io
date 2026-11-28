@@ -238,8 +238,12 @@
     return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height)};
   }
   function measureExtended(planes,width,height) {
-    return planes.length===1 ? root.MMIFusionSpatial.measure(planes[0],width,height) :
-      root.MMIFusionPerceptual.measure(...planes,width,height);
+    if(planes.length===1) {
+      return {...root.MMIFusionSpatial.measure(planes[0],width,height),
+        ...root.MMIFusionNoRef.measure(planes[0],width,height)};
+    }
+    return {...root.MMIFusionPerceptual.measure(...planes,width,height),
+      ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height)};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};

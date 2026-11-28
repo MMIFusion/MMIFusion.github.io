@@ -910,6 +910,559 @@
 })(globalThis);
 
 ;
+/* Untrained grayscale image quality statistics. Calculations use native image resolution. */
+(function (root) {
+  'use strict';
+  const sizes=[1,2,4,8,16,25,50,100,200];
+  const linear=Float64Array.from({length:256},(_,k)=>(k/255)**2.2);
+  const kernel=Float64Array.from({length:7},(_,k)=>Math.exp(-.5*((k-3)/(7/6))**2));
+  const norm=kernel.reduce((a,b)=>a+b); for(let i=0;i<7;i++) kernel[i]/=norm;
+
+  function globalContrast(f,w,h) {
+    if(w*h<2) return null;
+    let total=0;
+    for(const [idx,size] of sizes.entries()){
+      const cols=Math.ceil(w/size), rows=Math.ceil(h/size);
+      if(cols*rows===1) break;
+      const previous=new Float64Array(cols);
+      let sum=0;
+      for(let y=0;y<rows;y++){
+        let left=0;
+        for(let x=0;x<cols;x++){
+          const x0=x*size,y0=y*size,x1=Math.min(w,x0+size),y1=Math.min(h,y0+size);
+          let light=0;
+          for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++) light+=linear[f[yy*w+xx]];
+          light=100*Math.sqrt(light/((x1-x0)*(y1-y0)));
+          const degree=(x>0)+(x+1<cols)+(y>0)+(y+1<rows);
+          if(x){const neighbor=1+(x>1)+(y>0)+(y+1<rows);sum+=Math.abs(light-left)*(1/degree+1/neighbor);}
+          if(y){const neighbor=(x>0)+(x+1<cols)+1+(y>1);sum+=Math.abs(light-previous[x])*(1/degree+1/neighbor);}
+          previous[x]=light;left=light;
+        }
+      }
+      const k=(idx+1)/9;
+      total+=((-.406385*k+.334573)*k+.0877526)*sum/(rows*cols);
+    }
+    return total;
+  }
+
+  function enhancement(f,w,h){
+    let ame=0,emee=0,valid=0,blocks=0;
+    for(let y0=0;y0+8<=h;y0+=8) for(let x0=0;x0+8<=w;x0+=8){
+      let low=255,high=0;
+      for(let y=y0;y<y0+8;y++) for(let x=x0;x<x0+8;x++){
+        const v=f[y*w+x];low=Math.min(low,v);high=Math.max(high,v);
+      }
+      if(high>low){ame-=20*Math.log((high-low)/(high+low));valid++;}
+      const ratio=(high+1)/(low+1);
+      emee+=ratio*Math.log(ratio);blocks++;
+    }
+    return {ame:valid?ame/valid:null,emee:blocks?emee/blocks:null};
+  }
+
+  function spreadWidth(f,w,h){
+    if(w<3||h<3) return null;
+    const sobel=i=>f[i-w+1]+2*f[i+1]+f[i+w+1]-f[i-w-1]-2*f[i-1]-f[i+w-1];
+    let energy=0;
+    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){const g=sobel(y*w+x);energy+=g*g;}
+    if(!energy) return null;
+    const cut=2*Math.sqrt(energy/((w-2)*(h-2))), response=new Float64Array(w);
+    let pixels=0,edges=0;
+    for(let y=1;y<h-1;y++){
+      const start=y*w;
+      for(let x=1;x<w-1;x++) response[x]=sobel(start+x);
+      for(let x=1;x<w-1;x++){
+        const g=response[x],a=Math.abs(g),sign=Math.sign(g);
+        if(a<=cut||a<=Math.abs(response[x-1])||a<Math.abs(response[x+1])) continue;
+        let lo=x,hi=x;
+        while(lo>0&&(f[start+lo]-f[start+lo-1])*sign>0) lo--;
+        while(hi+1<w&&(f[start+hi+1]-f[start+hi])*sign>0) hi++;
+        if(hi>lo){pixels+=hi-lo;edges++;}
+      }
+    }
+    return edges?pixels/edges:null;
+  }
+
+  function reflect(i,n){const t=i%(2*n);return t<n?t:2*n-1-t;}
+  function variance(sum,squares,n){return Math.max(0,(squares-sum*sum/n)/(n-1));}
+
+  function piqe(f,w,h){
+    if(Math.min(w,h)<16) return null;
+    let peak=0;for(const v of f) peak=Math.max(peak,v);
+    if(!peak) return 100;
+    const lut=Float64Array.from({length:256},(_,v)=>{
+      const q=255*v/peak,k=Math.floor(q);return q-k===.5 ? k+(k%2) : Math.round(q);
+    });
+    const W=Math.ceil(w/16)*16,H=Math.ceil(h/16)*16,B=128;
+    let active=0,distortion=0;
+    for(let sy=0;sy<H;sy+=B) for(let sx=0;sx<W;sx+=B){
+      const nx=Math.min(B,W-sx),ny=Math.min(B,H-sy);
+      const means=new Float64Array((ny+6)*nx), squares=new Float64Array(means.length);
+      const data=new Float64Array(ny*nx);
+      const xs=Int32Array.from({length:nx+6},(_,i)=>reflect(Math.min(W-1,Math.max(0,sx+i-3)),w));
+      for(let y=0;y<ny+6;y++){
+        const off=reflect(Math.min(H-1,Math.max(0,sy+y-3)),h)*w;
+        for(let x=0;x<nx;x++){
+          let m=0,s=0;
+          for(let k=0;k<7;k++){const v=lut[f[off+xs[x+k]]];m+=kernel[k]*v;s+=kernel[k]*v*v;}
+          means[y*nx+x]=m;squares[y*nx+x]=s;
+        }
+      }
+      for(let y=0;y<ny;y++) for(let x=0;x<nx;x++){
+        let mu=0,ex2=0;
+        for(let k=0;k<7;k++){const i=(y+k)*nx+x;mu+=kernel[k]*means[i];ex2+=kernel[k]*squares[i];}
+        const v=lut[f[reflect(sy+y,h)*w+xs[x+3]]];
+        data[y*nx+x]=(v-mu)/(1+Math.sqrt(Math.abs(ex2-mu*mu)));
+      }
+      for(let by=0;by<ny;by+=16) for(let bx=0;bx<nx;bx+=16){
+        let sum=0,sq=0,sc=0,qc=0,ss=0,qs=0;
+        const base=by*nx+bx;
+        for(let y=0;y<16;y++) for(let x=0;x<16;x++){
+          const v=data[base+y*nx+x];sum+=v;sq+=v*v;
+          if(x===7||x===8){sc+=v;qc+=v*v;}
+          // Reproduce the reference port's sequential column deletions.
+          if(x!==7&&x!==9){ss+=v;qs+=v*v;}
+        }
+        const v=variance(sum,sq,256);
+        if(v<=.1) continue;
+        active++;
+        const surround=variance(ss,qs,224), center=variance(sc,qc,32);
+        const ratio=surround ? Math.sqrt(center/surround) : center ? Infinity : 0;
+        const sigma=Math.sqrt(v), beta=Math.abs(sigma-ratio)/Math.max(sigma,ratio);
+        if(sigma>2*beta) distortion+=v;
+        const flatSegment=(from,step)=>{
+          for(let start=0;start<=10;start++){
+            let s=0,q=0;
+            for(let j=0;j<6;j++){const a=data[from+(start+j)*step];s+=a;q+=a*a;}
+            if(variance(s,q,6)<.01) return true;
+          }
+          return false;
+        };
+        if(flatSegment(base,1)||flatSegment(base+15*nx,1)||flatSegment(base,nx)||flatSegment(base+15,nx)) distortion+=1-v;
+      }
+    }
+    return 100*(1+distortion)/(1+active);
+  }
+  function measure(f,w,h){
+    return {gcf:globalContrast(f,w,h),'edge-width':spreadWidth(f,w,h),...enhancement(f,w,h),piqe:piqe(f,w,h)};
+  }
+  root.MMIFusionNoRef={measure};
+  if(typeof module==='object'&&module.exports)module.exports=root.MMIFusionNoRef;
+})(globalThis);
+
+;
+/* Grayscale full-reference IQA, with the two fusion sources pooled as stated in the catalogue. */
+(function (root) {
+  'use strict';
+
+  const scaleWeights = [0.096, 0.596, 0.289, 0.019];
+  const gaussian = Array.from({length: 11}, (_, i) => Math.exp(-((i - 5) ** 2) / 4.5));
+  const gaussianTotal = gaussian.reduce((sum, value) => sum + value);
+  for (let i = 0; i < gaussian.length; ++i) gaussian[i] /= gaussianTotal;
+
+  function gradients(input, w, h) {
+    const out = new Float64Array(w * h);
+    const stride = w + 2;
+    const padded = new Float64Array(stride * (h + 2));
+    for (let y = 0; y < h; ++y) {
+      padded.set(input.subarray(y * w, (y + 1) * w), (y + 1) * stride + 1);
+    }
+    for (let y = 0; y < h; ++y) {
+      for (let x = 0; x < w; ++x) {
+        const i = (y + 1) * stride + x + 1;
+        const tl = padded[i - stride - 1], tr = padded[i - stride + 1];
+        const bl = padded[i + stride - 1], br = padded[i + stride + 1];
+        const gx = tr + padded[i + 1] + br - tl - padded[i - 1] - bl;
+        const gy = bl + padded[i + stride] + br - tl - padded[i - stride] - tr;
+        out[y * w + x] = Math.sqrt(gx * gx + gy * gy) / 3;
+      }
+    }
+    return out;
+  }
+
+  function halfMean(img, w, h) {
+    const nw = Math.ceil(w / 2);
+    const out = new Float64Array(nw * Math.ceil(h / 2));
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const i = y * w + x;
+        let value = img[i];
+        if (x + 1 < w) value += img[i + 1];
+        if (y + 1 < h) {
+          value += img[i + w];
+          if (x + 1 < w) value += img[i + w + 1];
+        }
+        out[(y / 2) * nw + x / 2] = value / 4;
+      }
+    }
+    return out;
+  }
+
+  function multiScaleGradients(planes, w, h) {
+    if (Math.min(w, h) < 17) return null;
+    const weighted = [0, 0];
+    for (let level = 0; level < scaleWeights.length; ++level) {
+      const [a, b, f] = planes.map(p => gradients(p, w, h));
+      for (const [j, source] of [a, b].entries()) {
+        let mean = 0, sumSquares = 0;
+        for (let i = 0; i < f.length; ++i) {
+          const x = source[i], y = f[i];
+          const sim = 1 - (x - y) ** 2 / (x*x + y*y - 0.5*x*y + 170);
+          const change = sim - mean;
+          mean += change / (i + 1);
+          sumSquares += change * (sim - mean);
+        }
+        weighted[j] += scaleWeights[level] * sumSquares / f.length;
+      }
+      if (level + 1 < scaleWeights.length) {
+        planes = planes.map(p => halfMean(p, w, h));
+        w = Math.ceil(w / 2); h = Math.ceil(h / 2);
+      }
+    }
+    return (Math.sqrt(weighted[0]) + Math.sqrt(weighted[1])) / 2;
+  }
+
+  // Keep only complete Gaussian windows. Two passes compute E[X] and E[X²].
+  function localVariances(pixels, w, h) {
+    const nw = w - 10, nh = h - 10;
+    const first = new Float64Array(11*nw), second = new Float64Array(11*nw);
+    const variance = new Float64Array(nw*nh);
+    for (let y = 0; y < h; ++y) {
+      const slot = (y % 11)*nw;
+      for (let x = 0; x < nw; ++x) {
+        let a = 0, b = 0;
+        for (let k = 0; k < 11; ++k) {
+          const value = pixels[y*w + x + k];
+          a += gaussian[k] * value;
+          b += gaussian[k] * value * value;
+        }
+        first[slot+x] = a; second[slot+x] = b;
+      }
+      if (y < 10) continue;
+      const slots = gaussian.map((_, k) => ((y-10+k) % 11)*nw);
+      for (let x = 0; x < nw; ++x) {
+        let a = 0, b = 0;
+        for (let k = 0; k < 11; ++k) {
+          a += gaussian[k] * first[slots[k]+x]; b += gaussian[k] * second[slots[k]+x];
+        }
+        variance[(y-10)*nw+x] = Math.max(0, b - a*a);
+      }
+    }
+    return variance;
+  }
+
+  function varianceQuality(planes, w, h) {
+    if (Math.min(w, h) < 11 || (w - 10) * (h - 10) < 2) return null;
+    const fusion = localVariances(planes[2], w, h);
+    const n = fusion.length;
+    const meanF = fusion.reduce((sum, x) => sum + x, 0) / n;
+    let score = 0;
+    for (const input of [planes[0], planes[1]]) {
+      const source = localVariances(input, w, h);
+      const meanS = source.reduce((sum, x) => sum + x, 0) / n;
+      let cov = 0, varianceSum = 0;
+      for (let i = 0; i < n; ++i) {
+        const x = source[i] - meanS, y = fusion[i] - meanF;
+        cov += x * y; varianceSum += x*x + y*y;
+      }
+      const meanAgreement = (2*meanS*meanF + 6.5025)/(meanS*meanS + meanF*meanF + 6.5025);
+      score += meanAgreement * (2*cov + (n-1)*58.5225)/(varianceSum + (n-1)*58.5225);
+    }
+    return score / 2;
+  }
+
+  const lumaQuant = [
+    16,11,10,16,24,40,51,61, 12,12,14,19,26,58,60,55, 14,13,16,24,40,57,69,56,
+    14,17,22,29,51,87,80,62, 18,22,37,56,68,109,103,77, 24,35,55,64,81,104,113,92,
+    49,64,78,87,103,121,120,101, 72,92,95,98,112,100,103,99
+  ];
+  const csf = lumaQuant.map(q => Number((25.73509 / q).toFixed(6)));
+  const maskingWeights = lumaQuant.map(q => Number(((10/q)**2).toFixed(6)));
+  const cosines = Float64Array.from({length: 64}, (_, i) => {
+    const k = i >> 3, x = i % 8;
+    return (k === 0 ? Math.sqrt(1/8) : 0.5) * Math.cos(Math.PI * (2*x+1)*k/16);
+  });
+
+  function blockSpectrum(pixels, start, stride, scratch, coefficients, quadrants) {
+    let sum = 0, sq = 0;
+    quadrants.fill(0);
+    for (let y = 0; y < 8; ++y) {
+      const row = start + y*stride;
+      for (let x = 0; x < 8; ++x) {
+        const p = pixels[row+x];
+        sum += p; sq += p*p;
+        quadrants[2*(y>>2) + (x>>2)] += p;
+      }
+      for (let k = 0; k < 8; ++k) {
+        let dot = 0;
+        for (let x = 0; x < 8; ++x) dot += pixels[row+x] * cosines[k*8+x];
+        scratch[y*8+k] = dot;
+      }
+    }
+    let energy = 0;
+    for (let v = 0; v < 8; ++v) {
+      for (let u = 0; u < 8; ++u) {
+        let dot = 0;
+        for (let y = 0; y < 8; ++y) dot += cosines[v*8+y] * scratch[y*8+u];
+        const i = v*8+u;
+        coefficients[i] = i === 0 ? sum / 8 : dot;
+        if (i) energy += dot*dot*maskingWeights[i];
+      }
+    }
+    const totalVariation = sq - sum*sum/64;
+    if (totalVariation === 0) return 0;
+    let within = sq;
+    for (const q of quadrants) within -= q*q/16;
+    // The reference estimates the 4×4 and 8×8 sample variances with their own degrees of freedom.
+    return Math.sqrt(energy * 1.05 * Math.max(0, within) / totalVariation) / 32;
+  }
+
+  function blockQuality(planes, w, h) {
+    const blocks = Math.floor(w/8) * Math.floor(h/8);
+    if (!blocks) return [null, null];
+    const spectra = planes.map(() => new Float64Array(64));
+    const scratch = new Float64Array(64), quadrants = new Float64Array(4);
+    let error = 0, visible = 0;
+    for (let y = 0; y + 8 <= h; y += 8) {
+      for (let x = 0; x + 8 <= w; x += 8) {
+        const masks = planes.map((p, j) => blockSpectrum(p, y*w+x, w, scratch, spectra[j], quadrants));
+        for (let s = 0; s < 2; ++s) {
+          const masking = Math.max(masks[s], masks[2]);
+          for (let i = 0; i < 64; ++i) {
+            const amplitude = Math.abs(spectra[s][i] - spectra[2][i]);
+            const residual = i === 0 ? amplitude : Math.max(0, amplitude - masking/maskingWeights[i]);
+            error += (amplitude*csf[i])**2;
+            visible += (residual*csf[i])**2;
+          }
+        }
+      }
+    }
+    return [error, visible].map(e => e === 0 ? Infinity : 10 * Math.log10(255**2 * 128 * blocks / e));
+  }
+
+  const pyramidKernel = [0.05, 0.25, 0.4, 0.25, 0.05];
+  const normKernel = [
+    4,4,5,4,4, 4,3,4,3,4, 5,4,5,4,5, 4,3,4,3,4, 4,4,5,4,4
+  ];
+  const luminance = Float64Array.from({length: 256}, (_, i) => (5 + 175*(i/255)**2.2)**(1/2.6));
+
+  function boundaryTable(length, repeatEdge) {
+    const indices = new Int32Array(length+4);
+    for (let i = -2; i < length+2; ++i) {
+      let j = i;
+      if (j < 0) j = -j - (repeatEdge ? 1 : 0);
+      if (j >= length) j = 2*length - j - (repeatEdge ? 1 : 2);
+      indices[i+2] = j;
+    }
+    return indices;
+  }
+
+  function pyramidReduce(input, w, h) {
+    const nw = Math.ceil(w/2), nh = Math.ceil(h/2);
+    const ix = boundaryTable(w,true), iy = boundaryTable(h,true);
+    const tmp = new Float64Array(nw*h), out = new Float64Array(nw*nh);
+    for (let y = 0; y < h; ++y) {
+      for (let x = 0; x < nw; ++x) {
+        let sum = 0;
+        for (let k = 0; k < 5; ++k) sum += pyramidKernel[k] * input[y*w + ix[2*x+k]];
+        tmp[y*nw+x] = sum;
+      }
+    }
+    for (let y = 0; y < nh; ++y) {
+      for (let x = 0; x < nw; ++x) {
+        let sum = 0;
+        for (let k = 0; k < 5; ++k) sum += pyramidKernel[k] * tmp[iy[2*y+k]*nw+x];
+        out[y*nw+x] = sum;
+      }
+    }
+    return out;
+  }
+
+  function expandedValue(plane, center, left, right, odd) {
+    return odd ? 0.5*(plane[center] + plane[right]) :
+      0.1*plane[left] + 0.8*plane[center] + 0.1*plane[right];
+  }
+
+  function pyramidBand(input, coarse, w, h) {
+    const nw = Math.ceil(w/2), nh = Math.ceil(h/2);
+    const tmp = new Float64Array(w*nh);
+    for (let y = 0; y < nh; ++y) {
+      for (let x = 0; x < w; ++x) {
+        const j = x >> 1, row = y*nw;
+        tmp[y*w+x] = expandedValue(coarse, row+j, row+Math.max(0,j-1), row+Math.min(nw-1,j+1), x%2);
+      }
+    }
+    const band = new Float64Array(w*h);
+    for (let y = 0; y < h; ++y) {
+      const j = y >> 1, left = w*Math.max(0,j-1), right = w*Math.min(nh-1,j+1);
+      for (let x = 0; x < w; ++x) {
+        band[y*w+x] = input[y*w+x] - expandedValue(tmp, j*w+x, left+x, right+x, y%2);
+      }
+    }
+    return band;
+  }
+
+  function normalizeBand(band, w, h, level, last) {
+    const sigma = last ? 4.86 : 0.17;
+    const result = new Float64Array(band.length);
+    if (level >= 5) {
+      for (let i = 0; i < band.length; ++i) result[i] = band[i] / (sigma + Math.abs(band[i]));
+      return result;
+    }
+    const absolute = Float64Array.from(band, Math.abs);
+    const ix = boundaryTable(w,false), iy = boundaryTable(h,false);
+    for (let y = 0; y < h; ++y) {
+      for (let x = 0; x < w; ++x) {
+        let sum = 0;
+        for (let j = 0; j < 5; ++j) {
+          const row = iy[y+j]*w;
+          for (let k = 0; k < 5; ++k) sum += normKernel[5*j+k] * absolute[row+ix[x+k]];
+        }
+        result[y*w+x] = band[y*w+x] / (sigma + sum/100);
+      }
+    }
+    return result;
+  }
+
+  function pyramidDistance(planes, w, h) {
+    const levels = Math.floor(Math.log2(Math.min(w,h))) - 2;
+    if (levels < 1) return null;
+    const current = planes.map(p => {
+      const mapped = new Float64Array(p.length);
+      for (let i = 0; i < p.length; ++i) mapped[i] = luminance[p[i]];
+      return mapped;
+    });
+    const sums = [0,0];
+    for (let j = 0; j < levels; ++j) {
+      const last = j === levels-1;
+      // Transform one input at a time so high-resolution images do not retain three sets of bands.
+      function nextBand(s) {
+        const p = current[s];
+        const coarse = last ? null : pyramidReduce(p,w,h);
+        current[s] = coarse;
+        return normalizeBand(last ? p : pyramidBand(p,coarse,w,h), w,h,j,last);
+      }
+      const fusion = nextBand(2);
+      for (let s = 0; s < 2; ++s) {
+        const source = nextBand(s);
+        let sq = 0;
+        for (let i = 0; i < w*h; ++i) sq += (source[i] - fusion[i])**2;
+        sums[s] += (sq/(w*h))**0.3;
+      }
+      w = Math.ceil(w/2); h = Math.ceil(h/2);
+    }
+    return ((sums[0]/levels)**(1/0.6) + (sums[1]/levels)**(1/0.6)) / 2;
+  }
+
+  function measure(a,b,f,w,h) {
+    if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w < 1 || h < 1 ||
+        ![a,b,f].every(p => p && p.length === w*h)) throw Error('三幅灰度图需尺寸相同且非空');
+    const planes = [a,b,f].map(p => p.subarray ? p : Float64Array.from(p));
+    const [hvs, masked] = blockQuality(planes,w,h);
+    return {
+      'ms-gmsd': multiScaleGradients(planes,w,h), qilv: varianceQuality(planes,w,h),
+      nlpd: pyramidDistance(planes,w,h), 'psnr-hvs': hvs, 'psnr-hvs-m': masked
+    };
+  }
+  root.MMIFusionQuality = {measure};
+  if (typeof module === 'object' && module.exports) module.exports = root.MMIFusionQuality;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+;
+/* Grayscale two-exposure structural similarity after Ma, Zeng & Wang (2015). */
+(function(root) {
+  'use strict';
+  const size=11, area=size*size, channels=9, boxChannels=[0,1,3,4,6];
+  const kernel=Array.from({length:size},(_,i)=>Math.exp(-.5*((i-5)/1.5)**2));
+  const mass=kernel.reduce((a,b)=>a+b,0);
+  for(let i=0;i<size;i++)kernel[i]/=mass;
+  const stabilizer=(.03*255)**2, weights=[.0448,.2856,.3001];
+
+  function localScore(sum,g) {
+    // Unweighted centered patch energies and scalar product determine the adaptive
+    // ideal structure. The ideal is a linear combination of the two source patches.
+    const aa=Math.max(0,sum[2]-sum[0]*sum[0]/area);
+    const bb=Math.max(0,sum[3]-sum[1]*sum[1]/area);
+    const ab=sum[4]-sum[0]*sum[1]/area;
+    const la=Math.sqrt(aa), lb=Math.sqrt(bb);
+    const rawR=(Math.sqrt(Math.max(0,aa+bb+2*ab))+Number.EPSILON)/(la+lb+Number.EPSILON);
+    const p=Math.min(10,Math.tan(Math.min(1,rawR)*Math.PI/2));
+    const ca=la+.001,cb=lb+.001;
+    const wa=(ca/size)**p+Number.EPSILON, wb=(cb/size)**p+Number.EPSILON;
+    let u=wa/((wa+wb)*ca), v=wb/((wa+wb)*cb);
+    const energy=u*u*aa+v*v*bb+2*u*v*ab;
+    // Opposing directions of exactly equal strength cancel; their ideal patch is flat.
+    if(energy<=1e-14*(u*u*aa+v*v*bb)){u=0;v=0;}
+    else{const scale=Math.max(ca,cb)/Math.sqrt(energy);u*=scale;v*=scale;}
+    const va=Math.max(0,g[3]-g[0]*g[0]),vb=Math.max(0,g[4]-g[1]*g[1]);
+    const vf=Math.max(0,g[5]-g[2]*g[2]);
+    const vr=Math.max(0,u*u*va+v*v*vb+2*u*v*(g[6]-g[0]*g[1]));
+    const cov=u*(g[7]-g[0]*g[2])+v*(g[8]-g[1]*g[2]);
+    return (2*cov+stabilizer)/(vr+vf+stabilizer);
+  }
+
+  function scaleScore(a,b,f,w,h) {
+    const cols=w-size+1;
+    const rows=Array.from({length:size},()=>new Float64Array(cols*(channels+5)));
+    const line=new Float64Array(w*channels), gauss=new Float64Array(channels);
+    const boxes=new Float64Array(5), horizontal=new Float64Array(5);
+    let result=0;
+    for(let y=0;y<h;y++){
+      horizontal.fill(0);
+      const buf=rows[y%size];
+      for(let x=0;x<w;x++){
+        const i=y*w+x, j=x*channels, u=a[i],v=b[i],z=f[i];
+        line[j]=u;line[j+1]=v;line[j+2]=z;
+        line[j+3]=u*u;line[j+4]=v*v;line[j+5]=z*z;
+        line[j+6]=u*v;line[j+7]=u*z;line[j+8]=v*z;
+        for(let c=0;c<5;c++) horizontal[c]+=line[j+boxChannels[c]]-(x>=size?line[j-size*channels+boxChannels[c]]:0);
+        if(x<size-1)continue;
+        const left=x-size+1, off=left*(channels+5);
+        buf.fill(0,off,off+channels);
+        for(let dx=0;dx<size;dx++){
+          const base=(left+dx)*channels,k=kernel[dx];
+          for(let c=0;c<channels;c++) buf[off+c]+=k*line[base+c];
+        }
+        buf.set(horizontal,off+channels);
+        if(y<size-1)continue;
+        gauss.fill(0);boxes.fill(0);
+        for(let dy=0;dy<size;dy++){
+          const r=rows[(y-size+1+dy)%size],k=kernel[dy];
+          for(let c=0;c<channels;c++)gauss[c]+=k*r[off+c];
+          for(let c=0;c<5;c++)boxes[c]+=r[off+channels+c];
+        }
+        result+=localScore(boxes,gauss);
+      }
+    }
+    return result/(cols*(h-size+1));
+  }
+  function reduce(image,w,h) {
+    const nw=Math.ceil(w/2),out=new Float64Array(nw*Math.ceil(h/2));
+    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+      const i=y*w,j=Math.min(y+1,h-1)*w,k=Math.min(x+1,w-1);
+      out[(y/2)*nw+x/2]=(image[i+x]+image[i+k]+image[j+x]+image[j+k])/4;
+    }
+    return out;
+  }
+  function measure(a,b,f,w,h){
+    if(Math.min(w,h)<44)return {'mef-ssim':null};
+    let score=1;
+    const total=weights.reduce((s,v)=>s+v,0);
+    for(let level=0;level<3;level++){
+      const q=scaleScore(a,b,f,w,h);
+      if(q<0)return {'mef-ssim':null};
+      score*=q**(weights[level]/total);
+      if(level<2){
+        a=reduce(a,w,h);b=reduce(b,w,h);f=reduce(f,w,h);
+        w=Math.ceil(w/2);h=Math.ceil(h/2);
+      }
+    }
+    return {'mef-ssim':Math.min(1,score)};
+  }
+  root.MMIFusionExposure={measure};
+  if(typeof module==='object' && module.exports) module.exports=root.MMIFusionExposure;
+})(globalThis);
+
+;
 /* Local, full-resolution grayscale measurements. The same evaluator runs in a worker or on the page. */
 (function (root) {
   'use strict';
@@ -1150,8 +1703,12 @@
     return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height)};
   }
   function measureExtended(planes,width,height) {
-    return planes.length===1 ? root.MMIFusionSpatial.measure(planes[0],width,height) :
-      root.MMIFusionPerceptual.measure(...planes,width,height);
+    if(planes.length===1) {
+      return {...root.MMIFusionSpatial.measure(planes[0],width,height),
+        ...root.MMIFusionNoRef.measure(planes[0],width,height)};
+    }
+    return {...root.MMIFusionPerceptual.measure(...planes,width,height),
+      ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height)};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};

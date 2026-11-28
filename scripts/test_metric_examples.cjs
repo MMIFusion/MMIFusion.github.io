@@ -2,7 +2,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const {syntheticSamples, analyticPixel, fusionOperator} = require('../assets/metric-lab.js');
+const {realSamples, syntheticSamples, analyticPixel, fusionOperator} = require('../assets/metric-lab.js');
+assert.deepEqual(Object.values(realSamples).map(x=>x.name), ['TNO · 农场','TNO · 行人']);
+assert.deepEqual(Object.values(syntheticSamples).map(x=>x.name), ['渐变','棋盘','纯黑','纯白','纯灰','黑白']);
 
 const original = {
   vis:'8ccc75de2a5e0b36092ac2755b3ae77b94fc30cce7fbc245824fa48beeb49917',

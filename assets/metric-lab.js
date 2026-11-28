@@ -1,15 +1,15 @@
 (() => {
   'use strict';
-  const realSamples={farm:{name:'TNO · 农场',prefix:'tno'},entrance:{name:'园区入口 · 行人',prefix:'entrance'}};
+  const realSamples={farm:{name:'TNO · 农场',prefix:'tno'},entrance:{name:'TNO · 行人',prefix:'entrance'}};
   const methods={supplied:'提供的融合图',mean:'逐像素均值',max:'逐像素最大值'};
   const checker=(x,y,size)=>255*((Math.floor(x/size)+Math.floor(y/size))%2);
   const syntheticSamples={
-    gradient:{name:'交叉渐变',irName:'水平渐变',visName:'垂直渐变',ir:x=>x,vis:(_x,y)=>Math.round(255*y/191)},
-    checker:{name:'双尺度棋盘',irName:'棋盘 · 16 像素',visName:'棋盘 · 32 像素',ir:(x,y)=>checker(x,y,16),vis:(x,y)=>checker(x,y,32)},
+    gradient:{name:'渐变',ir:x=>x,vis:(_x,y)=>Math.round(255*y/191)},
+    checker:{name:'棋盘',ir:(x,y)=>checker(x,y,16),vis:(x,y)=>checker(x,y,32)},
     black:{name:'纯黑',ir:()=>0,vis:()=>0},
     white:{name:'纯白',ir:()=>255,vis:()=>255},
     flat:{name:'纯灰',ir:()=>128,vis:()=>128},
-    'black-white':{name:'黑白对照',irName:'纯黑',visName:'纯白',ir:()=>0,vis:()=>255,fusionOnly:true}
+    'black-white':{name:'黑白',irName:'纯黑',visName:'纯白',ir:()=>0,vis:()=>255,fusionOnly:true}
   };
   function fusionOperator(method) {
     if(method==='mean') return (a,b)=>Math.round((a+b)/2);
@@ -22,7 +22,7 @@
     const combine=fusionOperator(method);
     return (x,y)=>combine(sample.ir(x,y),sample.vis(x,y));
   }
-  if(typeof module==='object' && module.exports) module.exports={syntheticSamples,analyticPixel,fusionOperator};
+  if(typeof module==='object' && module.exports) module.exports={realSamples,syntheticSamples,analyticPixel,fusionOperator};
   if(typeof document==='undefined') return;
   const lab=document.querySelector('#metric-lab');
   if(!lab) return;
@@ -42,9 +42,7 @@
   const savedMethods={}, realImageCache=new Map();
   function sampleName(kind) {
     if (kind==='custom') return '自己的图片';
-    if (realSamples[kind]) return realSamples[kind].name;
-    const sample=syntheticSamples[kind];
-    return mode==='single' && sample.irName ? sample.irName : sample.name;
+    return (realSamples[kind] || syntheticSamples[kind]).name;
   }
   function inputName(kind,key) {
     if (kind==='custom') return files[key]?.name || '待选择';
@@ -192,7 +190,8 @@
         if(example==='custom') preview(key,null,files[key]?.name || '待选择');
         const image=example==='custom' ? (files[key] ? await decodeFile(files[key]) : null) : await exampleImage(key,signal);
         if(signal.aborted) return null;
-        preview(key,image,inputName(example,key));return image;
+        const label=example!=='custom' && key==='fused' ? sampleName(example) : inputName(example,key);
+        preview(key,image,label);return image;
       }));
       if(signal.aborted) return;
       if(inputs.some(i=>!i)){message.textContent=mode==='single'?'请选择一张图。':'请依次选齐 IR、VIS 和融合图。';return;}
@@ -233,7 +232,7 @@
       const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
       message.textContent='已完成 '+(fields.length-skipped.size)+' 项计算。'+
         (missing?missing+' 项因图像内容或窗口尺寸无定义。':'')+
-        (skipped.size?skipped.size+' 项超过网页全图变换的尺寸上限，可下载 Python 脚本并加 --full-size 按原尺寸计算。':'');
+        (skipped.size?skipped.size+' 项超过全图变换的尺寸上限，可在对应指标的计算说明中查看支持范围。':'');
     }catch(error){
       if(signal.aborted) return;
       message.textContent=error.message || '无法处理这组图，请重试。';
