@@ -31,11 +31,17 @@
 
 ## 图像与融合评估
 
-[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 48 项单图、57 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
+[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 54 项单图、61 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
 
 [PIQE](https://www.mathworks.com/help/images/ref/piqe.html) 评估单张图像的感知质量。[NLPD](https://github.com/Valerolaparra/NLPD) 与 [PSNR-HVS / HVS-M](https://ponomarenko.info/psnrhvsm.htm) 分别与两路源图比较，聚合方式见每项公式。[MEF-SSIM](https://ece.uwaterloo.ca/~z70wang/publications/TIP_MEF_SSIM.pdf) 面向同一场景的不同曝光图像。
 
 单图的 TMQI-N 取原模型的自然度分项，细节见 [TMQI 作者项目](https://ece.uwaterloo.ca/~z70wang/research/tmqi/)。方向共离散指标 CQ-M 的参考图像和论文得分见 [IPOL 算法与复现实验](https://www.ipol.im/pub/art/2018/196/)。
+
+灰度 FSIM 使用 Zhang 等提出的相位一致性和梯度相似度，分别对照两路源图再取平均。[FSIM 作者资料](https://www4.comp.polyu.edu.hk/~cslzhang/IQA/FSIM/FSIM.htm)
+
+共生矩阵与游程特征采用四个方向合并后计算的二维协议，已用 IBSI 公布的数字体模逐层核对。[IBSI 特征定义](https://ibsi.readthedocs.io/en/latest/03_Image_features.html) · [参考矩阵](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html)
+
+LABF、NABF 和互补边缘增益使用归一化 Sobel 梯度，对图像边界作镜像扩展。阈值和边缘权重与 Kumar 的实现一致。[Kumar 作者实现](https://www.mathworks.com/matlabcentral/fileexchange/43053-objective-fusion-performance-parameters-modified-fusion-artifacts-measure)
 
 农场与行人样例的两路输入来自 Alexander Toet 的 [TNO Image Fusion Dataset v2](https://doi.org/10.6084/m9.figshare.1008029.v2)。行人对应 Kaptein_1123 场景，两张输入 PNG 与数据集的红外、可见光 BMP 逐像素一致；融合结果由站点维护者提供。内置融合样例可选择逐像素均值或最大值。来源文件、灰度约定和署名见[本站样例说明](../assets/metric-samples/README.md)。
 

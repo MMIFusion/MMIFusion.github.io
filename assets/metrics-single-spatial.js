@@ -64,7 +64,7 @@
   }
 
   function runLengths(f,w,h) {
-    if (Math.min(w,h)<2) return {'glrlm-sre':null,'glrlm-lre':null};
+    if (Math.min(w,h)<2) return {'glrlm-sre':null,'glrlm-lre':null,'glrlm-rp':null};
     let count=0,long=0,short=0;
     // Pool maximal runs in the four IBSI 2-D directions; a run of length 1 still counts.
     function line(i,stride,n) {
@@ -88,7 +88,7 @@
       const length=Math.min(w,h-y);
       line(y*w,w+1,length);line(y*w+w-1,w-1,length);
     }
-    return {'glrlm-sre':short/count,'glrlm-lre':long/count};
+    return {'glrlm-sre':short/count,'glrlm-lre':long/count,'glrlm-rp':count/(4*w*h)};
   }
 
   function wavelets(f,w,h) {

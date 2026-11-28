@@ -6907,7 +6907,7 @@
       "unit": "指数",
       "formula": "Qabf = Σᵢ(GAᵢ QAFᵢ + GBᵢ QBFᵢ) / Σᵢ(GAᵢ + GBᵢ)。",
       "description": "G 为源图 Sobel 幅值，Q 为边缘强度与方向两项匹配分数之积。按源边缘幅值加权，分数较高通常表示保留更好。",
-      "caution": "只取内部像素，方向按模 π 的最小夹角。两源无边缘时无定义。",
+      "caution": "只取完整 3×3 Sobel 窗，方向按模 π 的最小夹角。本站采用线性梯度权重（L=1），原论文图 1 的示例取 L=1.5。两源无边缘时无定义。",
       "group": "fusion",
       "category": "边缘与细节",
       "tex": "Q^{AB/F}=\\frac{\\sum_i(G_{A,i}Q_{AF,i}+G_{B,i}Q_{BF,i})}{\\sum_i(G_{A,i}+G_{B,i})}",

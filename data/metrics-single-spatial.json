@@ -78,6 +78,19 @@
     "sourceLabel": "IBSI · 灰度游程矩阵"
   },
   {
+    "id": "GLRLM-RP",
+    "name": "灰度游程百分比",
+    "unit": "比值",
+    "group": "single",
+    "category": "纹理与空间变化",
+    "formula": "RP = Nᵣ / (4N)，Nᵣ 是四方向游程总数，N 为图像像素数。",
+    "tex": "\\mathrm{RP}=\\frac{N_r}{4N}",
+    "description": "对 16 级量化灰度，逐个方向统计连续同灰度的最大像素串。水平、垂直及两条对角线共享一套计数，每个像素在每个方向恰好参与一次。",
+    "caution": "输出 0 至 1 的比值。越接近 1 表示短游程更多；裁剪、方向或分辨率会改变结果。本站四方向模式至少需要 2×2 像素。",
+    "source": "https://ibsi.readthedocs.io/en/latest/03_Image_features.html#run-percentage",
+    "sourceLabel": "IBSI · 灰度游程百分比"
+  },
+  {
     "id": "DCT-EN",
     "name": "余弦频谱熵",
     "unit": "bit",

@@ -22,7 +22,7 @@ const ties = Uint8Array.of(0,36,12,255, 0,6,2,102, 255,0,0,0, 15,15,15,255);
 assert.deepEqual(Array.from(grayscale(ties,4,1)),[23,155,255,15]);
 
 // A nonconstant image compared with itself preserves structure and information.
-const {measure} = require('../assets/metrics-core.js');
+const {measure,measureBase} = require('../assets/metrics-core.js');
 // The four edges of a 3×3 checker have one vanishing centered derivative;
 // both vanish at the center, and the four corners use one-sided differences.
 const smallChecker=Uint8Array.from({length:9},(_,i)=>255*(i%2));
@@ -79,7 +79,6 @@ console.log('PASS: joint and conditional source information for copying, indepen
     if(i<w) return 250;
     return Math.floor((v+2*second[i])/3);
   });
-  const {measureBase}=require('../assets/metrics-core.js');
   const scores=measureBase([source,second,fused],w,h);
   near(scores.ssim,0.8478094957220204);
   near(scores.qy,0.9096056823083477);
@@ -90,4 +89,37 @@ console.log('PASS: joint and conditional source information for copying, indepen
     if(edge<11) assert.equal(small.ssim,null); else near(small.ssim,1);
     if(edge<7) assert.equal(small.qy,null); else near(small.qy,1);
   }
+}
+
+// Every joint count factorizes exactly, even though the marginal entropies of
+// three and five equiprobable levels are irrational.
+{
+  const a=[],b=[],f=[];
+  for(let x=0;x<2;x++) for(let y=0;y<3;y++) for(let z=0;z<5;z++) {
+    a.push(32*x); b.push(32*y); f.push(32*z);
+  }
+  const scores=measureBase([a,b,f].map(v=>Uint8Array.from(v)),6,5);
+  for(const id of ['mi','qmi','qte','joint-mi','cmi-ir','cmi-vis']) assert.equal(scores[id],0,id);
+  assert.equal(scores.nmi,1);assert.equal(scores.fs,null);
+}
+
+// A contingency table with determinant -1 retains tiny but genuine information.
+// Reference values were calculated with 65 decimal digits from the exact counts.
+{
+  const a=[],b=[],f=[];
+  for(const [x,y,count] of [[0,0,1000],[0,128,1001],[128,0,1001],[128,128,1002]]){
+    for(let i=0;i<count;i++){a.push(x);b.push(0);f.push(y);}
+  }
+  const scores=measureBase([a,b,f].map(v=>Uint8Array.from(v)),52,77);
+  for(const id of ['mi','joint-mi','cmi-ir']) assert.ok(Math.abs(scores[id]-4.490435549710235e-14)<1e-25,id);
+  assert.ok(Math.abs(scores.qte-5.758185570419964e-14)<1e-25);
+  assert.equal(scores['cmi-vis'],0);assert.equal(scores.fs,1.5);
+}
+console.log('PASS: exact independence and analytically resolved weak dependence.');
+
+// A single one-level dip on a bright background has a known population SD.
+{
+  const n=250001, image=new Uint8ClampedArray(4*n).fill(255);
+  image[0]=image[1]=image[2]=254;
+  assert.ok(Math.abs(evaluate(image,n,1).sd-Math.sqrt(n-1)/n)<1e-15);
 }

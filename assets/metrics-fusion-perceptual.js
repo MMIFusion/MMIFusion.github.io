@@ -384,6 +384,6 @@
       haarpsi:haarPSI(planes,w,h),viff:viff(planes,w,h),
       ...(tf?csfMetrics(planes,w,h,tf):{qcb:null,qcv:null})};
   }
-  root.MMIFusionPerceptual={measure,supportsFullTransform};
+  root.MMIFusionPerceptual={measure,supportsFullTransform,transforms};
   if(typeof module==='object'&&module.exports)module.exports=root.MMIFusionPerceptual;
 })(globalThis);

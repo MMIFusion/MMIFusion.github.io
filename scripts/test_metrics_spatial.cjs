@@ -27,4 +27,9 @@ near(two['glrlm-sre'],(6/4+4)/10);near(two['glrlm-lre'],(6*4+4)/10);
 const sparse=api.measure(Uint8Array.of(9),1,1);
 assert.ok(Object.values(sparse).every(v=>v===null));
 assert.throws(()=>api.measure(flat,2,2));
-console.log('PASS 12 spatial statistics, analytical Haar/blur/blockiness/DCT/run distributions and tiny/constant cases.');
+// The IBSI first digital-phantom slice has 42, 14, 2, 1 runs of lengths 1..4.
+const phantom=Uint8Array.from([1,4,4,1,1, 1,4,6,1,1, 4,1,6,4,1, 4,4,6,4,1], n=>16*n);
+const r=api.measure(phantom,5,4);
+near(r['glrlm-rp'],59/80); near(r['glrlm-sre'],0.776012241054614); near(r['glrlm-lre'],2.23728813559322);
+near(two['glrlm-rp'],10/16);
+console.log('PASS 13 spatial statistics, analytical Haar/blur/blockiness/DCT/run distributions and tiny/constant cases.');

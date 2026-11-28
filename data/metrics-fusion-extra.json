@@ -137,7 +137,7 @@
     "unit": "比值",
     "tex": "\\frac{SF_F-SF_R}{SF_R}",
     "formula": "(SF_F−SF_R)/SF_R",
-    "description": "融合图与参考图分别合成水平、垂直和两条对角线的差分能量。参考取两源逐位置较大的绝对差分，对角线能量权重为 1/√2。",
+    "description": "沿水平、垂直和两条对角线分别计算差分平方和。参考在每个像素对、每个方向独立取两源较大的绝对差分。对角线的平方和乘 1/√2；融合和参考使用相同归一化，在比值中约去。",
     "caution": "采用“融合减参考”符号。0 表示频率匹配，负值表示细节偏弱，正值可来自锐化或噪声。参考能量为零时无定义。",
     "source": "https://www.sciencedirect.com/science/article/abs/pii/S1566253505000606",
     "sourceLabel": "Zheng 等 · 扩展空间频率"
@@ -163,8 +163,8 @@
     "unit": "比值",
     "tex": "\\frac{\\sum_{G_F\\leq\\max(G_A,G_B)}D}{\\sum(w_A+w_B)}",
     "formula": "融合边缘未强于两源处的 D 之和 / 总权重",
-    "description": "在有效 Sobel 区域，D=wₐ(1−qₐ)+wᵦ(1−qᵦ)。q 为强度与方向保留度的几何均值。只累加融合边缘不强于最强源边缘的位置。",
-    "caution": "越小表示该部分损失越少。按 Kumar 参数，G≥2 时 w=G^1.5，否则 w=0.001。与本站 Qabf 的参数不同，不宜直接求和；纯平坦图不宜据此排序。",
+    "description": "按 Kumar 的实现，在每个像素计算 D=wₐ(1−qₐ)+wᵦ(1−qᵦ)。q 为边缘强度与方向保留度的几何平均。仅累加融合边缘不强于最强源边缘的位置。",
+    "caution": "越低表示边缘损失越少。3×3 Sobel 系数先除以 8，边界做不重复端点的镜像扩展。G≥2 时 w=G^1.5，否则 w=0.001。最短边至少 3 像素。恒定图也会产生损失，本站 Qabf 使用另一组参数。",
     "source": "https://www.mathworks.com/matlabcentral/fileexchange/43053-objective-fusion-performance-parameters-modified-fusion-artifacts-measure",
     "sourceLabel": "Kumar · 融合损失与修正伪影实现"
   },
@@ -177,7 +177,7 @@
     "tex": "\\frac{\\sum_{G_F>\\max(G_A,G_B)}D}{\\sum(w_A+w_B)}",
     "formula": "融合边缘强于两源处的 D 之和 / 总权重",
     "description": "使用 Kumar 的修正伪影指标，仅在融合梯度同时超过两源时，累加两源各自未保留的加权量 D，再除以总权重。",
-    "caution": "越小表示额外强化边缘带来的损失越少。使用与 LABF 相同的有效 Sobel 区域、权重和保留度参数；正常的视觉增强也可能被计入。",
+    "caution": "越低通常表示新增伪影越少，正常的边缘增强也可能被计入。采用 Sobel/8 与不重复端点的镜像扩展，权重及保留度参数同 LABF。最短边至少 3 像素。",
     "source": "https://www.mathworks.com/matlabcentral/fileexchange/43053-objective-fusion-performance-parameters-modified-fusion-artifacts-measure",
     "sourceLabel": "Kumar · 融合损失与修正伪影实现"
   },
@@ -297,5 +297,44 @@
     "caution": "越小表示相对误差越低。一幅源图全黑时无定义，亮度很低的模态可能产生较大值。",
     "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.normalized_root_mse",
     "sourceLabel": "scikit-image · 欧氏归一化 RMSE"
+  },
+  {
+    "id": "Q-DELTA",
+    "name": "互补边缘增益",
+    "group": "fusion",
+    "category": "边缘与细节",
+    "unit": "比值",
+    "tex": "Q_{\\Delta}=\\frac{\\sum_i\\left[w_A\\max(q_A-q_B,0)+w_B\\max(q_B-q_A,0)\\right]}{\\sum_i(w_A+w_B)}",
+    "formula": "由两源分别贡献超过共同部分的边缘保留量，按源边缘权重合并。",
+    "description": "从每路局部保留度中扣掉两路共同的较小值。较高结果表示两源对局部边缘保留的贡献差异较大。源图相同时为零。",
+    "caution": "采用与 LABF、NABF 相同的 Kumar 参数、Sobel/8 与边界镜像约定。它衡量独有贡献，不能单靠这一分数评价整体质量。最短边至少 3 像素。",
+    "source": "https://www.mathworks.com/matlabcentral/fileexchange/43053-objective-fusion-performance-parameters-modified-fusion-artifacts-measure",
+    "sourceLabel": "Kumar · 源边缘贡献分解与融合增益"
+  },
+  {
+    "id": "EPI",
+    "name": "拉普拉斯边缘相关",
+    "group": "fusion",
+    "category": "边缘与细节",
+    "unit": "相关系数",
+    "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\operatorname{corr}(\\Delta S,\\Delta F)",
+    "formula": "EPI = [corr(ΔA, ΔF) + corr(ΔB, ΔF)] / 2。",
+    "description": "对每张图取四邻域拉普拉斯响应，在完整 3×3 窗内计算。比较源图与融合图的有符号高频响应，再对两路 Pearson 相关取均值。",
+    "caution": "范围 −1 至 1，正相关表示边缘极性更一致，噪声也可能贡献高频响应。最短边至少 3 像素，任一响应恒定时无定义。核、边界及双源聚合是本站约定。",
+    "source": "https://doi.org/10.1109/83.585239",
+    "sourceLabel": "Sattar 等 · 高频边缘相关指标"
+  },
+  {
+    "id": "OCE",
+    "name": "双源直方图相对熵",
+    "group": "fusion",
+    "category": "信息传递",
+    "unit": "bit",
+    "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\sum_{i:p_{S,i}>0}p_{S,i}\\log_2\\frac{p_{S,i}}{p_{F,i}}",
+    "formula": "OCE = [D_KL(pA ∥ pF) + D_KL(pB ∥ pF)] / 2。",
+    "description": "使用 256 级灰度直方图，按夜视融合文献中 Overall Cross Entropy 的定义计算从源图分布到融合图分布的平均 KL 散度。",
+    "caution": "越低表示灰度分布越接近，两源均与融合图同分布时为 0。采用未平滑直方图，源图出现而融合图缺失的灰度会使结果为 +∞。空间排列和配准关系不影响这个统计量。",
+    "source": "https://doi.org/10.1109/ICIF.2005.1591895",
+    "sourceLabel": "Chen 与 Blum · 夜视融合实验"
   }
 ]

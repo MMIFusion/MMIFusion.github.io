@@ -204,6 +204,7 @@
       message.textContent='正在计算…';
       const fields=all('[data-result-group="'+mode+'"] strong').map(node=>[node,node.id.slice(7)]);
       const skipped=new Set(mode==='fusion' && !window.MMIFusionPerceptual.supportsFullTransform(w,h) ? ['fmi-dct','fmi-wavelet','qcb','qcv'] : []);
+      if(mode==='fusion' && !window.MMIFusionVisual.supportsTransform(w,h)) skipped.add('fsim');
       const renderValues=(values,partial=false)=>{
         for(const [node,key] of fields){
           const value=values[key];

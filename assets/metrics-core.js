@@ -54,33 +54,56 @@
 
   // Pool unit lattice offsets E, S, SE, SW before symmetrization and normalization.
   function texture(counts) {
-    const result = {'glcm-con': null, 'glcm-hom': null, 'glcm-asm': null, 'glcm-cor': null, 'glcm-en': null};
+    const metricIds = ['glcm-con','glcm-hom','glcm-asm','glcm-cor','glcm-en',
+      'glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom'];
     let total = 0;
     for (const count of counts) total += 2 * count;
-    if (!total) return result;
-    let contrast = 0, homogeneity = 0, asm = 0, entropy = 0;
-    let mean = 0, squares = 0, cross = 0, occupiedRows = 0;
+    if (!total) return Object.fromEntries(metricIds.map(key => [key,null]));
+
+    const differences = new Float64Array(16), sums = new Float64Array(31), rows = new Float64Array(16);
+    let contrast = 0, homogeneity = 0, asm = 0, entropy = 0, maxCount = 0, inverseVariance = 0;
+    let sumOfLevels = 0;
     for (let i = 0; i < 16; i++) {
-      let row = 0;
       for (let j = 0; j < 16; j++) {
-        const p = (counts[i * 16 + j] + counts[j * 16 + i]) / total;
-        if (!p) continue;
-        row += p;
-        const delta2 = (i - j) ** 2;
+        const n = counts[i * 16 + j] + counts[j * 16 + i];
+        if (!n) continue;
+        const p = n / total, delta = Math.abs(i - j), delta2 = delta * delta;
+        rows[i] += n;
+        sums[i+j] += n;
+        differences[delta] += n;
+        sumOfLevels += i * n;
         contrast += p * delta2;
         homogeneity += p / (1 + delta2);
         asm += p * p;
-        cross += p * i * j;
         entropy -= p * Math.log2(p);
+        maxCount = Math.max(maxCount,n);
+        if (delta) inverseVariance += p / delta2;
       }
-      if (row) occupiedRows++;
-      mean += row * i;
-      squares += row * i * i;
     }
-    const variance = squares - mean * mean;
+    const mean = sumOfLevels/total;
+    let variance = 0, covariance = 0, shade = 0, prominence = 0, differenceEntropy = 0;
+    for (let i = 0; i < 16; i++) {
+      variance += rows[i]/total * (i-mean)**2;
+      for (let j = 0; j < 16; j++) {
+        const n = counts[i * 16 + j] + counts[j * 16 + i];
+        covariance += n/total * (i-mean) * (j-mean);
+      }
+      const p = differences[i]/total;
+      if (p) differenceEntropy -= p * Math.log2(p);
+    }
+    for (let k = 0; k < sums.length; k++) {
+      if (!sums[k]) continue;
+      const d = k - 2*mean, p = sums[k]/total;
+      shade += p * d**3;
+      prominence += p * d**4;
+    }
+    // A mirrored sum distribution has exactly zero third central moment.
+    const mirror = 4*mean;
+    if (Number.isInteger(mirror) && sums.every((n,k) => n === (sums[mirror-k] || 0))) shade = 0;
     return {'glcm-con': contrast, 'glcm-hom': homogeneity, 'glcm-asm': asm,
-      'glcm-cor': occupiedRows > 1 ? Math.max(-1, Math.min(1, (cross - mean * mean) / variance)) : null,
-      'glcm-en': entropy};
+      'glcm-cor': variance ? Math.max(-1,Math.min(1,covariance/variance)) : null,
+      'glcm-en': entropy, 'glcm-max': maxCount/total, 'glcm-den': differenceEntropy,
+      'glcm-iv': inverseVariance, 'glcm-shade': shade, 'glcm-prom': prominence};
   }
 
   function blockEnhancement(f, w, h) {
@@ -173,27 +196,64 @@
   }
 
   function distribution(x, f, n) {
-    let overlap=0, hellSq=0, js=0, w1=0, cdfDiff=0;
+    let overlap=0, hellSq=0, js=0, w1=0, cdfDiff=0, relativeEntropy=0;
     for (let j=0; j<256; j++) {
       const p=x[j]/n, q=f[j]/n, m=(p+q)/2;
       overlap+=Math.min(p,q);
       hellSq+=(Math.sqrt(p)-Math.sqrt(q))**2;
       if (p) js+=p*Math.log2(p/m)/2;
+      relativeEntropy+=x[j] && !f[j] ? Infinity : klMass(x[j],f[j]);
       if (q) js+=q*Math.log2(q/m)/2;
       cdfDiff+=x[j]-f[j];
       w1+=Math.abs(cdfDiff)/n;
     }
-    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1};
+    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1, oce:relativeEntropy/(n*Math.LN2)};
   }
 
-  function tsallis(joint, x, f, n) {
-    let value=0;
+  // One term of generalized KL. The masses have a common scale and can be
+  // integer count products, so exact independence stays exactly zero.
+  function klMass(observed, expected) {
+    if (!expected || observed===expected) return 0;
+    if (!observed) return expected;
+    const d=(observed-expected)/expected;
+    if (Math.abs(d)<0.001) return expected*d*d*(0.5+d*(-1/6+d*(1/12-d/20)));
+    return expected*((1+d)*Math.log1p(d)-d);
+  }
+
+  // For 8-bit integer signals, remove the nearest integer means before the
+  // fractional correction. Sparse changes on a bright background retain their precision.
+  function centeredProduct(sx,sy,xy,n) {
+    const x=Math.round(sx/n), y=Math.round(sy/n);
+    const dx=sx-n*x, dy=sy-n*y;
+    return (xy-x*sy-y*dx)-dx*(dy/n);
+  }
+
+  function pairInformation(joint, left, right, n, withDetails=true) {
     const q=1.85;
-    for(let i=0;i<joint.length;i++) if(joint[i]) {
-      const p=joint[i]/n, ratio=joint[i]*n/(x[i>>>8]*f[i&255]);
-      value+=p*ratio**(q-1);
+    let kl=0, tsallis=0, variation=0, jointEntropy=0;
+    for (let i=0; i<left.length; i++) {
+      if (!left[i]) continue;
+      for (let j=0; j<right.length; j++) {
+        const expected=left[i]*right[j];
+        if (!expected) continue;
+        const count=joint[i*right.length+j], observed=count*n;
+        kl+=klMass(observed,expected);
+        if (!withDetails) continue;
+        if (count) {
+          jointEntropy+=count*Math.log2(n/count);
+          variation+=count*(Math.log2(left[i]/count)+Math.log2(right[j]/count));
+        }
+        if (!observed) {tsallis+=expected; continue;}
+        if (observed===expected) continue;
+        const d=(observed-expected)/expected;
+        // Tsallis divergence: subtract the linear term whose sum is zero.
+        const term=Math.abs(d)<0.001
+          ? q*d*d*(0.5+(q-2)*d*(1/6+(q-3)*d/24))
+          : (Math.expm1(q*Math.log1p(d))-q*d)/(q-1);
+        tsallis+=expected*term;
+      }
     }
-    return Math.max(0,(value-1)/(q-1));
+    return {mi:kl/(n*n*Math.LN2), qte:tsallis/(n*n), vi:variation/n, jointEntropy:jointEntropy/n};
   }
 
   // Symmetric 3×3 matrix with unit diagonal. Its eigenvalues sum to three.
@@ -219,7 +279,7 @@
     }
   }
 
-  function pixelMetrics(a,b,f,n) {
+  function pixelMetrics(a,b,f,n,includeBase) {
     const [ha,hb,hf,errors]=Array.from({length:4},()=>counts(256));
     const [jab,jaf,jbf]=Array.from({length:3},()=>counts(65536));
     let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,af=0,bf=0,maxae=0;
@@ -231,17 +291,22 @@
       maxae=Math.max(maxae,ea,eb);
     }
     const A=entropy(ha,n),B=entropy(hb,n),F=entropy(hf,n);
-    const ia=Math.max(0,A+F-entropy(jaf,n)),ib=Math.max(0,B+F-entropy(jbf,n)),iab=Math.max(0,A+B-entropy(jab,n));
+    const pairA=pairInformation(jaf,ha,hf,n), pairB=pairInformation(jbf,hb,hf,n);
+    const ia=pairA.mi, ib=pairB.mi, iab=pairInformation(jab,ha,hb,n,false).mi;
+    const base=includeBase ? {mi:ia+ib,nmi:pairA.jointEntropy && pairB.jointEntropy
+      ? 1+(ia/pairA.jointEntropy+ib/pairB.jointEntropy)/2 : null} : {};
     const distances=distribution(ha,hf,n), second=distribution(hb,hf,n);
     for(const k of Object.keys(distances)) distances[k]=(distances[k]+second[k])/2;
+    const fusedVariance=centeredProduct(sf,sf,ff,n);
     function concordance(s,ss,sfProduct) {
-      const cov=sfProduct-s*(sf/n),den=ss+ff-2*s*(sf/n);
+      const cov=centeredProduct(s,sf,sfProduct,n), delta=s-sf;
+      const den=centeredProduct(s,s,ss,n)+fusedVariance+delta*(delta/n);
       return den ? clamp(2*cov/den,-1,1) : null;
     }
     const ca=concordance(sa,aa,af), cb=concordance(sb,bb,bf);
-    return {qmi:A+F && B+F ? 2*(ia/(A+F)+ib/(B+F)) : null,
-      qte:tsallis(jaf,ha,hf,n)+tsallis(jbf,hb,hf,n),qncie:nonlinearEntropy(iab/8,ia/8,ib/8),
-      vi:Math.max(0,(A+B+2*F-2*(ia+ib))/2),fs:ia+ib>1e-12 ? 2-Math.abs(ia/(ia+ib)-.5) : null,
+    return {...base,qmi:A+F && B+F ? 2*(ia/(A+F)+ib/(B+F)) : null,
+      qte:pairA.qte+pairB.qte,qncie:nonlinearEntropy(iab/8,ia/8,ib/8),
+      vi:(pairA.vi+pairB.vi)/2,fs:ia+ib>0 ? 2-Math.abs(ia/(ia+ib)-.5) : null,
       ccc:ca===null||cb===null ? null : (ca+cb)/2,
       bias:(sf-(sa+sb)/2)/n,maxae,medae:quantile(errors,2*n,.5),p95ae:quantile(errors,2*n,.95),
       nrmse:aa&&bb ? (Math.sqrt((aa+ff-2*af)/aa)+Math.sqrt((bb+ff-2*bf)/bb))/2 : null,
@@ -303,27 +368,51 @@
   function spatial(a,b,f,w,h) {
     const planes=[a,b,f], valid=w>=3&&h>=3, original=w>=8&&h>=8 ? structuralWindows(w) : null;
     const edges=w>=10&&h>=10 ? structuralWindows(w-2) : null;
-    const edgeRows=edges && planes.map(()=>new Float64Array(w-2)), grad=planes.map(()=>({mag:0,angle:0}));
-    let loss=0,artifact=0,total=0;
+    const edgeRows=edges && planes.map(()=>new Float64Array(w-2));
+    const grad=planes.map(()=>({mag:0,angle:0})), lap=new Float64Array(3);
+    const sums=new Float64Array(3), squares=new Float64Array(3), products=new Float64Array(2);
+    let loss=0,artifact=0,gain=0,total=0;
     for(let y=0;y<h;y++) {
-      if(original) original.push(...planes.map(p=>p.subarray(y*w,(y+1)*w)));
-      if(!valid||!y||y+1===h) continue;
-      for(let x=1;x+1<w;x++) {
-        const i=y*w+x;
+      const center=y*w, top=(y===0 ? 1 : y-1)*w, bottom=(y===h-1 ? h-2 : y+1)*w;
+      if(original) original.push(...planes.map(p=>p.subarray(center,center+w)));
+      if(!valid) continue;
+      for(let x=0;x<w;x++) {
+        const left=x===0 ? 1 : x-1, right=x===w-1 ? w-2 : x+1;
+        const inner=x>0 && y>0 && x+1<w && y+1<h;
         for(let k=0;k<3;k++) {
-          gradient(planes[k],i,w,2,1,grad[k]);
-          if(edges) edgeRows[k][x-1]=grad[k].mag;
+          const p=planes[k];
+          const gx=p[top+right]+2*p[center+right]+p[bottom+right]-p[top+left]-2*p[center+left]-p[bottom+left];
+          const gy=p[bottom+left]+2*p[bottom+x]+p[bottom+right]-p[top+left]-2*p[top+x]-p[top+right];
+          const magnitude=Math.sqrt(gx*gx+gy*gy);
+          grad[k].mag=magnitude/8;
+          // Kumar's angle is measured from the row derivative; flat pixels use zero.
+          grad[k].angle=Math.atan2(gx,gy);
+          if(inner) {
+            if(edges) edgeRows[k][x-1]=magnitude;
+            lap[k]=p[top+x]+p[bottom+x]+p[center+left]+p[center+right]-4*p[center+x];
+            sums[k]+=lap[k]; squares[k]+=lap[k]*lap[k];
+          }
         }
+        if(inner) {products[0]+=lap[0]*lap[2];products[1]+=lap[1]*lap[2];}
         const [ga,gb,gf]=grad, wa=ga.mag>=2?ga.mag**1.5:.001, wb=gb.mag>=2?gb.mag**1.5:.001;
-        const deficit=wa*(1-retained(ga,gf))+wb*(1-retained(gb,gf));
+        const qa=retained(ga,gf), qb=retained(gb,gf);
+        const deficit=wa*(1-qa)+wb*(1-qb);
         if(gf.mag>Math.max(ga.mag,gb.mag)) artifact+=deficit; else loss+=deficit;
+        gain+=qa>=qb ? wa*(qa-qb) : wb*(qb-qa);
         total+=wa+wb;
       }
-      if(edges) edges.push(...edgeRows);
+      if(edges && y>0 && y+1<h) edges.push(...edgeRows);
+    }
+    const n=valid ? (w-2)*(h-2) : 0;
+    const centered=squares.map((value,k)=>n ? centeredProduct(sums[k],sums[k],value,n) : 0);
+    let epi=null;
+    if(centered.every(v=>v>0)) {
+      const corr=k=>clamp(centeredProduct(sums[k],sums[2],products[k],n)/Math.sqrt(centered[k]*centered[2]),-1,1);
+      epi=(corr(0)+corr(1))/2;
     }
     const s=original?.finish(),e=edges?.finish();
     return {qs:s?.qs??null,qc:s?.qc??null,qe:s?.qw!=null&&e?.qw!=null ? s.qw*e.qw : null,
-      labf:total?loss/total:null,nabf:total?artifact/total:null};
+      labf:total?loss/total:null,nabf:total?artifact/total:null,'q-delta':total?gain/total:null,epi};
   }
 
   function relativeFrequency(a,b,f,w,h) {
@@ -415,11 +504,11 @@
     return (Math.sqrt(Math.max(0,m2[0])/(n-1))+Math.sqrt(Math.max(0,m2[1])/(n-1)))/2;
   }
 
-  function measure(a,b,f,w,h) {
+  function measure(a,b,f,w,h,includeBase=false) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(x=>x.length!==w*h)) throw Error('三张图像必须具有相同尺寸');
-    return {...pixelMetrics(a,b,f,w*h),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
+    return {...pixelMetrics(a,b,f,w*h,includeBase),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
   }
-  root.MMIFusionFusionExtra={measure};
+  root.MMIFusionFusionExtra={measure,klMass,centeredProduct};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionFusionExtra;
 })(globalThis);
 
@@ -490,7 +579,7 @@
   }
 
   function runLengths(f,w,h) {
-    if (Math.min(w,h)<2) return {'glrlm-sre':null,'glrlm-lre':null};
+    if (Math.min(w,h)<2) return {'glrlm-sre':null,'glrlm-lre':null,'glrlm-rp':null};
     let count=0,long=0,short=0;
     // Pool maximal runs in the four IBSI 2-D directions; a run of length 1 still counts.
     function line(i,stride,n) {
@@ -514,7 +603,7 @@
       const length=Math.min(w,h-y);
       line(y*w,w+1,length);line(y*w+w-1,w-1,length);
     }
-    return {'glrlm-sre':short/count,'glrlm-lre':long/count};
+    return {'glrlm-sre':short/count,'glrlm-lre':long/count,'glrlm-rp':count/(4*w*h)};
   }
 
   function wavelets(f,w,h) {
@@ -987,7 +1076,7 @@
       haarpsi:haarPSI(planes,w,h),viff:viff(planes,w,h),
       ...(tf?csfMetrics(planes,w,h,tf):{qcb:null,qcv:null})};
   }
-  root.MMIFusionPerceptual={measure,supportsFullTransform};
+  root.MMIFusionPerceptual={measure,supportsFullTransform,transforms};
   if(typeof module==='object'&&module.exports)module.exports=root.MMIFusionPerceptual;
 })(globalThis);
 
@@ -1725,6 +1814,149 @@
 })(globalThis);
 
 ;
+/* Grayscale FSIM, Zhang et al. (2011); phase congruency after Kovesi (1999).
+   Based on the published model. Links and range conventions are in the catalogue. */
+(function (root) {
+  'use strict';
+  const downsampleFactor=(w,h)=>Math.max(1,Math.round(Math.min(w,h)/256));
+  function supportsTransform(w,h) {
+    if(Math.min(w,h)<2) return true; // A one-pixel-wide plane is undefined before any FFT.
+    const factor=downsampleFactor(w,h);
+    const width=Math.ceil(w/factor),height=Math.ceil(h/factor);
+    return width*height<=262144 && Math.max(width,height)<=4096;
+  }
+
+  // Sample the original authors' zero-extended box convolution at its MATLAB
+  // 'same' centres. For even widths the centres lie half a pixel to the right.
+  function reduce(input,w,h,factor) {
+    if(factor===1) return input;
+    const width=Math.ceil(w/factor),height=Math.ceil(h/factor);
+    const out=new Float64Array(width*height),left=Math.floor((factor-1)/2);
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+      const x0=x*factor-left,y0=y*factor-left;
+      let sum=0;
+      for(let row=Math.max(0,y0);row<Math.min(h,y0+factor);row++) {
+        for(let col=Math.max(0,x0);col<Math.min(w,x0+factor);col++) sum+=input[row*w+col];
+      }
+      out[y*width+x]=sum/(factor*factor);
+    }
+    return out;
+  }
+  function scharr(input,w,h) {
+    const g=new Float64Array(input.length);
+    function pixel(x,y) { return x<0||x>=w||y<0||y>=h ? 0 : input[y*w+x]; }
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const nw=pixel(x-1,y-1),ne=pixel(x+1,y-1),sw=pixel(x-1,y+1),se=pixel(x+1,y+1);
+      const gx=3*(ne+se-nw-sw)+10*(pixel(x+1,y)-pixel(x-1,y));
+      const gy=3*(sw+se-nw-ne)+10*(pixel(x,y+1)-pixel(x,y-1));
+      g[y*w+x]=Math.sqrt(gx*gx+gy*gy)/16;
+    }
+    return g;
+  }
+  function frequency(i,n) {return (i<Math.ceil(n/2)?i:i-n)/(n-n%2);}
+
+  function constructBank(w,h) {
+    const n=w*h;
+    const theta=new Float64Array(n);
+    const radial=Array.from({length:4},()=>new Float64Array(n));
+    const radialDen=2*Math.log(.55)**2;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const i=y*w+x,u=frequency(x,w),v=frequency(y,h),r=Math.sqrt(u*u+v*v);
+      theta[i]=Math.atan2(-v,u);
+      if(!r) continue;
+      const low=1/(1+(r/.45)**30);
+      for(let s=0;s<4;s++) radial[s][i]=low*Math.exp(-(Math.log(r*6*(2**s))**2)/radialDen);
+    }
+    return {theta,radial};
+  }
+  function directedFilters(bank,w,h,angle) {
+    const n=w*h, den=2*(Math.PI/4/1.2)**2;
+    const filters=bank.radial.map(()=>new Float64Array(n)), total=new Float64Array(n);
+    let firstPower=0;
+    for(let i=0;i<n;i++) {
+      const d=Math.abs(bank.theta[i]-angle),distance=Math.min(d,2*Math.PI-d);
+      const gain=Math.exp(-(distance*distance)/den);
+      for(let s=0;s<4;s++) {
+        const value=bank.radial[s][i]*gain;
+        filters[s][i]=value;total[i]+=value;
+      }
+      firstPower+=filters[0][i]**2;
+    }
+    // Parseval: the energy of the sum of the real spatial kernels is the
+    // sum of squared Hermitian-even frequency responses (unitary scaling).
+    let filterEnergy=0;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const mirror=(y===0?0:h-y)*w+(x===0?0:w-x);
+      filterEnergy+=((total[y*w+x]+total[mirror])/2)**2;
+    }
+    return {filters,noiseGain:firstPower ? Math.sqrt(filterEnergy/firstPower/Math.LN2)*
+      (Math.sqrt(Math.PI/2)+2*Math.sqrt(2-Math.PI/2))/1.7 : 0};
+  }
+  function accumulateDirection(state,bank,fft2,n) {
+    const responses=[],sumE=new Float64Array(n),sumO=new Float64Array(n),finePower=new Float64Array(n);
+    for(let s=0;s<4;s++) {
+      const re=new Float64Array(n),im=new Float64Array(n),filter=bank.filters[s];
+      for(let i=0;i<n;i++) {re[i]=state.real[i]*filter[i];im[i]=state.imag[i]*filter[i];}
+      fft2(re,im,true);
+      responses.push({re,im});
+      for(let i=0;i<n;i++) {
+        const power=re[i]*re[i]+im[i]*im[i];
+        if(s===0) finePower[i]=power;
+        state.amplitude[i]+=Math.sqrt(power);sumE[i]+=re[i];sumO[i]+=im[i];
+      }
+    }
+    finePower.sort();
+    const middle=n>>1,median=(finePower[middle]+finePower[(n-1)>>1])/2;
+    const threshold=Math.sqrt(median)*bank.noiseGain;
+    for(let i=0;i<n;i++) {
+      const e=sumE[i],o=sumO[i],norm=Math.sqrt(e*e+o*o)+.0001;
+      let deviation=0;
+      for(const response of responses) deviation+=Math.abs(response.re[i]*o-response.im[i]*e);
+      state.energy[i]+=Math.max(0,(e*e+o*o-deviation)/norm-threshold);
+    }
+  }
+
+  function fsimPair(a,b) {
+    let mass=0,score=0;
+    for(let i=0;i<a.phase.length;i++) {
+      const p=a.phase[i],q=b.phase[i],g=a.grad[i],j=b.grad[i],weight=Math.max(p,q);
+      score+=weight*(2*p*q+.85)/(p*p+q*q+.85)*(2*g*j+160)/(g*g+j*j+160);
+      mass+=weight;
+    }
+    return mass ? score/mass : null;
+  }
+  function measure(a,b,f,w,h) {
+    if(Math.min(w,h)<2 || !supportsTransform(w,h)) return {fsim:null};
+    const factor=downsampleFactor(w,h),width=Math.ceil(w/factor),height=Math.ceil(h/factor),n=width*height;
+    const unique=[...new Set([a,b,f])],records=new Map(),active=[];
+    const {fft2}=root.MMIFusionPerceptual.transforms(width,height);
+    for(const input of unique) {
+      const pixels=reduce(input,w,h,factor);
+      const record={grad:scharr(pixels,width,height),phase:new Float64Array(n)};
+      records.set(input,record);
+      if(pixels.every(value=>value===pixels[0])) continue;
+      const state={real:Float64Array.from(pixels),imag:new Float64Array(n),
+        amplitude:new Float64Array(n),energy:record.phase};
+      fft2(state.real,state.imag);active.push(state);
+    }
+    if(active.length) {
+      const bank=constructBank(width,height);
+      for(let o=0;o<4;o++) {
+        const direction=directedFilters(bank,width,height,o*Math.PI/4);
+        for(const state of active) accumulateDirection(state,direction,fft2,n);
+      }
+      for(const state of active) for(let i=0;i<n;i++) {
+        state.energy[i]=state.amplitude[i] ? state.energy[i]/state.amplitude[i] : 0;
+      }
+    }
+    const af=fsimPair(records.get(a),records.get(f)),bf=fsimPair(records.get(b),records.get(f));
+    return {fsim:af===null||bf===null ? null : (af+bf)/2};
+  }
+  root.MMIFusionVisual={measure,supportsTransform};
+  if(typeof module==='object' && module.exports) module.exports=root.MMIFusionVisual;
+})(globalThis);
+
+;
 /* Local, full-resolution grayscale measurements. The same evaluator runs in a worker or on the page. */
 (function (root) {
   'use strict';
@@ -1753,10 +1985,10 @@
   }
   function single(f, w, h) {
     const n=f.length, hist=new Uint32Array(256), grad=[0,0];
-    let sum=0, squares=0, dx2=0, dy2=0, ag=0, edge=0, lo=255, hi=0;
+    let sum=0, dx2=0, dy2=0, ag=0, edge=0, lo=255, hi=0;
     for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
       const i=y*w+x, v=f[i], dx=x ? v-f[i-1] : 0, dy=y ? v-f[i-w] : 0;
-      hist[v]++; sum+=v; squares+=v*v; lo=Math.min(lo,v); hi=Math.max(hi,v);
+      hist[v]++; sum+=v; lo=Math.min(lo,v); hi=Math.max(hi,v);
       dx2+=dx*dx; dy2+=dy*dy;
       if(w>1 && h>1) {
         const gx=x===0 ? f[i+1]-v : x===w-1 ? dx : (f[i+1]-f[i-1])/2;
@@ -1766,13 +1998,17 @@
       if(x && y && x+1<w && y+1<h) {sobel(f,i,w,grad);edge+=grad[0];}
     }
     const rf=w>1 ? dx2/(h*(w-1)) : 0, cf=h>1 ? dy2/(w*(h-1)) : 0;
-    return {en:entropy(hist,n),sd:Math.sqrt(Math.max(0,squares/n-(sum/n)**2)),sf:Math.sqrt(rf+cf),
+    const mean=sum/n;
+    let centeredSquares=0;
+    for(let v=lo;v<=hi;v++) centeredSquares+=hist[v]*(v-mean)**2;
+    return {en:entropy(hist,n),sd:Math.sqrt(centeredSquares/n),sf:Math.sqrt(rf+cf),
       ag:w>1&&h>1 ? ag/n : null,ei:w>2&&h>2 ? edge/((w-2)*(h-2)) : null,
-      mean:sum/n,dr:hi-lo,clip:100*(hist[0]+hist[255])/n};
+      mean,dr:hi-lo,clip:100*(hist[0]+hist[255])/n};
   }
   function correlation(sx, sy, xx, yy, xy, n) {
-    const vx=xx-sx*sx/n, vy=yy-sy*sy/n;
-    return vx>0 && vy>0 ? Math.max(-1,Math.min(1,(xy-sx*sy/n)/Math.sqrt(vx*vy))) : null;
+    const centered=root.MMIFusionFusionExtra.centeredProduct;
+    const vx=centered(sx,sx,xx,n), vy=centered(sy,sy,yy,n);
+    return vx>0 && vy>0 ? Math.max(-1,Math.min(1,centered(sx,sy,xy,n)/Math.sqrt(vx*vy))) : null;
   }
   function edgeRetention(source, fused) {
     const mag=source[0], mf=fused[0];
@@ -1925,22 +2161,28 @@
       ha[x]++; hb[y]++; hf[z]++;
       hab[x*32+y]++; haf[x*32+z]++; hbf[y*32+z]++; habf[(x*32+y)*32+z]++;
     }
-    const joint=entropy(habf,n), sourcePair=entropy(hab,n);
-    return {
-      'joint-mi':Math.max(0,sourcePair+entropy(hf,n)-joint),
-      'cmi-ir':Math.max(0,sourcePair+entropy(hbf,n)-entropy(hb,n)-joint),
-      'cmi-vis':Math.max(0,sourcePair+entropy(haf,n)-entropy(ha,n)-joint)
-    };
+    const kl=root.MMIFusionFusionExtra.klMass;
+    let pair=0, ir=0, vis=0;
+    for(let x=0;x<32;x++) for(let y=0;y<32;y++){
+      const xy=x*32+y, count=hab[xy];
+      if(!count) continue;
+      for(let z=0;z<32;z++){
+        if(!hf[z]) continue;
+        const joint=habf[32*xy+z];
+        pair+=kl(joint*n,count*hf[z]);
+        ir+=kl(joint*hb[y],count*hbf[y*32+z])/hb[y];
+        vis+=kl(joint*ha[x],count*haf[x*32+z])/ha[x];
+      }
+    }
+    return {'joint-mi':pair/(n*n*Math.LN2), 'cmi-ir':ir/(n*Math.LN2), 'cmi-vis':vis/(n*Math.LN2)};
   }
   function fusion(a,b,f,w,h) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(p=>p.length!==w*h)) throw Error('三张图必须具有相同尺寸');
-    const n=w*h, ha=new Uint32Array(256),hb=new Uint32Array(256),hf=new Uint32Array(256);
-    const jaf=new Uint32Array(65536),jbf=new Uint32Array(65536);
+    const n=w*h;
     let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,ab=0,af=0,bf=0,abs=0,sq=0,edge=0,totalEdge=0;
     const ga=[0,0],gb=[0,0],gf=[0,0];
     for(let y=0;y<h;y++) for(let x=0;x<w;x++){
       const i=y*w+x,p=a[i],q=b[i],r=f[i];
-      ha[p]++;hb[q]++;hf[r]++;jaf[p*256+r]++;jbf[q*256+r]++;
       sa+=p;sb+=q;sf+=r;aa+=p*p;bb+=q*q;ff+=r*r;ab+=p*q;af+=p*r;bf+=q*r;
       abs+=Math.abs(p-r)+Math.abs(q-r);sq+=(p-r)**2+(q-r)**2;
       if(x&&y&&x+1<w&&y+1<h){
@@ -1948,12 +2190,10 @@
         edge+=edgeRetention(ga,gf)+edgeRetention(gb,gf);totalEdge+=ga[0]+gb[0];
       }
     }
-    const ea=entropy(ha,n),eb=entropy(hb,n),ef=entropy(hf,n),eaf=entropy(jaf,n),ebf=entropy(jbf,n);
     const mse=sq/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
     const aSSIM=gaussianSSIM(a,f,w,h), bSSIM=gaussianSSIM(b,f,w,h);
-    return {mi:Math.max(0,ea+ef-eaf)+Math.max(0,eb+ef-ebf),nmi:mean2(eaf ? (ea+ef)/eaf : null,ebf ? (eb+ef)/ebf : null),
-      cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
+    return {cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
       ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
       ssim:mean2(aSSIM.single,bSSIM.single),'ms-ssim':mean2(aSSIM.multi,bSSIM.multi),
       mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
@@ -1971,7 +2211,7 @@
       const f=planes[0];
       return {...single(f,width,height),...root.MMIFusionSingleExtra.measure(f,width,height)};
     }
-    return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height)};
+    return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height,true)};
   }
   function measureExtended(planes,width,height) {
     if(planes.length===1) {
@@ -1980,7 +2220,7 @@
     }
     return {...root.MMIFusionPerceptual.measure(...planes,width,height),
       ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height),
-      ...root.MMIFusionSupplement.measure(...planes,width,height)};
+      ...root.MMIFusionSupplement.measure(...planes,width,height), ...root.MMIFusionVisual.measure(...planes,width,height)};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};

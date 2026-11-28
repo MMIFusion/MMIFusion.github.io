@@ -53,33 +53,56 @@
 
   // Pool unit lattice offsets E, S, SE, SW before symmetrization and normalization.
   function texture(counts) {
-    const result = {'glcm-con': null, 'glcm-hom': null, 'glcm-asm': null, 'glcm-cor': null, 'glcm-en': null};
+    const metricIds = ['glcm-con','glcm-hom','glcm-asm','glcm-cor','glcm-en',
+      'glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom'];
     let total = 0;
     for (const count of counts) total += 2 * count;
-    if (!total) return result;
-    let contrast = 0, homogeneity = 0, asm = 0, entropy = 0;
-    let mean = 0, squares = 0, cross = 0, occupiedRows = 0;
+    if (!total) return Object.fromEntries(metricIds.map(key => [key,null]));
+
+    const differences = new Float64Array(16), sums = new Float64Array(31), rows = new Float64Array(16);
+    let contrast = 0, homogeneity = 0, asm = 0, entropy = 0, maxCount = 0, inverseVariance = 0;
+    let sumOfLevels = 0;
     for (let i = 0; i < 16; i++) {
-      let row = 0;
       for (let j = 0; j < 16; j++) {
-        const p = (counts[i * 16 + j] + counts[j * 16 + i]) / total;
-        if (!p) continue;
-        row += p;
-        const delta2 = (i - j) ** 2;
+        const n = counts[i * 16 + j] + counts[j * 16 + i];
+        if (!n) continue;
+        const p = n / total, delta = Math.abs(i - j), delta2 = delta * delta;
+        rows[i] += n;
+        sums[i+j] += n;
+        differences[delta] += n;
+        sumOfLevels += i * n;
         contrast += p * delta2;
         homogeneity += p / (1 + delta2);
         asm += p * p;
-        cross += p * i * j;
         entropy -= p * Math.log2(p);
+        maxCount = Math.max(maxCount,n);
+        if (delta) inverseVariance += p / delta2;
       }
-      if (row) occupiedRows++;
-      mean += row * i;
-      squares += row * i * i;
     }
-    const variance = squares - mean * mean;
+    const mean = sumOfLevels/total;
+    let variance = 0, covariance = 0, shade = 0, prominence = 0, differenceEntropy = 0;
+    for (let i = 0; i < 16; i++) {
+      variance += rows[i]/total * (i-mean)**2;
+      for (let j = 0; j < 16; j++) {
+        const n = counts[i * 16 + j] + counts[j * 16 + i];
+        covariance += n/total * (i-mean) * (j-mean);
+      }
+      const p = differences[i]/total;
+      if (p) differenceEntropy -= p * Math.log2(p);
+    }
+    for (let k = 0; k < sums.length; k++) {
+      if (!sums[k]) continue;
+      const d = k - 2*mean, p = sums[k]/total;
+      shade += p * d**3;
+      prominence += p * d**4;
+    }
+    // A mirrored sum distribution has exactly zero third central moment.
+    const mirror = 4*mean;
+    if (Number.isInteger(mirror) && sums.every((n,k) => n === (sums[mirror-k] || 0))) shade = 0;
     return {'glcm-con': contrast, 'glcm-hom': homogeneity, 'glcm-asm': asm,
-      'glcm-cor': occupiedRows > 1 ? Math.max(-1, Math.min(1, (cross - mean * mean) / variance)) : null,
-      'glcm-en': entropy};
+      'glcm-cor': variance ? Math.max(-1,Math.min(1,covariance/variance)) : null,
+      'glcm-en': entropy, 'glcm-max': maxCount/total, 'glcm-den': differenceEntropy,
+      'glcm-iv': inverseVariance, 'glcm-shade': shade, 'glcm-prom': prominence};
   }
 
   function blockEnhancement(f, w, h) {

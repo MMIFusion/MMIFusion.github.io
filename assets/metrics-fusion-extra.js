@@ -10,27 +10,64 @@
   }
 
   function distribution(x, f, n) {
-    let overlap=0, hellSq=0, js=0, w1=0, cdfDiff=0;
+    let overlap=0, hellSq=0, js=0, w1=0, cdfDiff=0, relativeEntropy=0;
     for (let j=0; j<256; j++) {
       const p=x[j]/n, q=f[j]/n, m=(p+q)/2;
       overlap+=Math.min(p,q);
       hellSq+=(Math.sqrt(p)-Math.sqrt(q))**2;
       if (p) js+=p*Math.log2(p/m)/2;
+      relativeEntropy+=x[j] && !f[j] ? Infinity : klMass(x[j],f[j]);
       if (q) js+=q*Math.log2(q/m)/2;
       cdfDiff+=x[j]-f[j];
       w1+=Math.abs(cdfDiff)/n;
     }
-    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1};
+    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1, oce:relativeEntropy/(n*Math.LN2)};
   }
 
-  function tsallis(joint, x, f, n) {
-    let value=0;
+  // One term of generalized KL. The masses have a common scale and can be
+  // integer count products, so exact independence stays exactly zero.
+  function klMass(observed, expected) {
+    if (!expected || observed===expected) return 0;
+    if (!observed) return expected;
+    const d=(observed-expected)/expected;
+    if (Math.abs(d)<0.001) return expected*d*d*(0.5+d*(-1/6+d*(1/12-d/20)));
+    return expected*((1+d)*Math.log1p(d)-d);
+  }
+
+  // For 8-bit integer signals, remove the nearest integer means before the
+  // fractional correction. Sparse changes on a bright background retain their precision.
+  function centeredProduct(sx,sy,xy,n) {
+    const x=Math.round(sx/n), y=Math.round(sy/n);
+    const dx=sx-n*x, dy=sy-n*y;
+    return (xy-x*sy-y*dx)-dx*(dy/n);
+  }
+
+  function pairInformation(joint, left, right, n, withDetails=true) {
     const q=1.85;
-    for(let i=0;i<joint.length;i++) if(joint[i]) {
-      const p=joint[i]/n, ratio=joint[i]*n/(x[i>>>8]*f[i&255]);
-      value+=p*ratio**(q-1);
+    let kl=0, tsallis=0, variation=0, jointEntropy=0;
+    for (let i=0; i<left.length; i++) {
+      if (!left[i]) continue;
+      for (let j=0; j<right.length; j++) {
+        const expected=left[i]*right[j];
+        if (!expected) continue;
+        const count=joint[i*right.length+j], observed=count*n;
+        kl+=klMass(observed,expected);
+        if (!withDetails) continue;
+        if (count) {
+          jointEntropy+=count*Math.log2(n/count);
+          variation+=count*(Math.log2(left[i]/count)+Math.log2(right[j]/count));
+        }
+        if (!observed) {tsallis+=expected; continue;}
+        if (observed===expected) continue;
+        const d=(observed-expected)/expected;
+        // Tsallis divergence: subtract the linear term whose sum is zero.
+        const term=Math.abs(d)<0.001
+          ? q*d*d*(0.5+(q-2)*d*(1/6+(q-3)*d/24))
+          : (Math.expm1(q*Math.log1p(d))-q*d)/(q-1);
+        tsallis+=expected*term;
+      }
     }
-    return Math.max(0,(value-1)/(q-1));
+    return {mi:kl/(n*n*Math.LN2), qte:tsallis/(n*n), vi:variation/n, jointEntropy:jointEntropy/n};
   }
 
   // Symmetric 3×3 matrix with unit diagonal. Its eigenvalues sum to three.
@@ -56,7 +93,7 @@
     }
   }
 
-  function pixelMetrics(a,b,f,n) {
+  function pixelMetrics(a,b,f,n,includeBase) {
     const [ha,hb,hf,errors]=Array.from({length:4},()=>counts(256));
     const [jab,jaf,jbf]=Array.from({length:3},()=>counts(65536));
     let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,af=0,bf=0,maxae=0;
@@ -68,17 +105,22 @@
       maxae=Math.max(maxae,ea,eb);
     }
     const A=entropy(ha,n),B=entropy(hb,n),F=entropy(hf,n);
-    const ia=Math.max(0,A+F-entropy(jaf,n)),ib=Math.max(0,B+F-entropy(jbf,n)),iab=Math.max(0,A+B-entropy(jab,n));
+    const pairA=pairInformation(jaf,ha,hf,n), pairB=pairInformation(jbf,hb,hf,n);
+    const ia=pairA.mi, ib=pairB.mi, iab=pairInformation(jab,ha,hb,n,false).mi;
+    const base=includeBase ? {mi:ia+ib,nmi:pairA.jointEntropy && pairB.jointEntropy
+      ? 1+(ia/pairA.jointEntropy+ib/pairB.jointEntropy)/2 : null} : {};
     const distances=distribution(ha,hf,n), second=distribution(hb,hf,n);
     for(const k of Object.keys(distances)) distances[k]=(distances[k]+second[k])/2;
+    const fusedVariance=centeredProduct(sf,sf,ff,n);
     function concordance(s,ss,sfProduct) {
-      const cov=sfProduct-s*(sf/n),den=ss+ff-2*s*(sf/n);
+      const cov=centeredProduct(s,sf,sfProduct,n), delta=s-sf;
+      const den=centeredProduct(s,s,ss,n)+fusedVariance+delta*(delta/n);
       return den ? clamp(2*cov/den,-1,1) : null;
     }
     const ca=concordance(sa,aa,af), cb=concordance(sb,bb,bf);
-    return {qmi:A+F && B+F ? 2*(ia/(A+F)+ib/(B+F)) : null,
-      qte:tsallis(jaf,ha,hf,n)+tsallis(jbf,hb,hf,n),qncie:nonlinearEntropy(iab/8,ia/8,ib/8),
-      vi:Math.max(0,(A+B+2*F-2*(ia+ib))/2),fs:ia+ib>1e-12 ? 2-Math.abs(ia/(ia+ib)-.5) : null,
+    return {...base,qmi:A+F && B+F ? 2*(ia/(A+F)+ib/(B+F)) : null,
+      qte:pairA.qte+pairB.qte,qncie:nonlinearEntropy(iab/8,ia/8,ib/8),
+      vi:(pairA.vi+pairB.vi)/2,fs:ia+ib>0 ? 2-Math.abs(ia/(ia+ib)-.5) : null,
       ccc:ca===null||cb===null ? null : (ca+cb)/2,
       bias:(sf-(sa+sb)/2)/n,maxae,medae:quantile(errors,2*n,.5),p95ae:quantile(errors,2*n,.95),
       nrmse:aa&&bb ? (Math.sqrt((aa+ff-2*af)/aa)+Math.sqrt((bb+ff-2*bf)/bb))/2 : null,
@@ -140,27 +182,51 @@
   function spatial(a,b,f,w,h) {
     const planes=[a,b,f], valid=w>=3&&h>=3, original=w>=8&&h>=8 ? structuralWindows(w) : null;
     const edges=w>=10&&h>=10 ? structuralWindows(w-2) : null;
-    const edgeRows=edges && planes.map(()=>new Float64Array(w-2)), grad=planes.map(()=>({mag:0,angle:0}));
-    let loss=0,artifact=0,total=0;
+    const edgeRows=edges && planes.map(()=>new Float64Array(w-2));
+    const grad=planes.map(()=>({mag:0,angle:0})), lap=new Float64Array(3);
+    const sums=new Float64Array(3), squares=new Float64Array(3), products=new Float64Array(2);
+    let loss=0,artifact=0,gain=0,total=0;
     for(let y=0;y<h;y++) {
-      if(original) original.push(...planes.map(p=>p.subarray(y*w,(y+1)*w)));
-      if(!valid||!y||y+1===h) continue;
-      for(let x=1;x+1<w;x++) {
-        const i=y*w+x;
+      const center=y*w, top=(y===0 ? 1 : y-1)*w, bottom=(y===h-1 ? h-2 : y+1)*w;
+      if(original) original.push(...planes.map(p=>p.subarray(center,center+w)));
+      if(!valid) continue;
+      for(let x=0;x<w;x++) {
+        const left=x===0 ? 1 : x-1, right=x===w-1 ? w-2 : x+1;
+        const inner=x>0 && y>0 && x+1<w && y+1<h;
         for(let k=0;k<3;k++) {
-          gradient(planes[k],i,w,2,1,grad[k]);
-          if(edges) edgeRows[k][x-1]=grad[k].mag;
+          const p=planes[k];
+          const gx=p[top+right]+2*p[center+right]+p[bottom+right]-p[top+left]-2*p[center+left]-p[bottom+left];
+          const gy=p[bottom+left]+2*p[bottom+x]+p[bottom+right]-p[top+left]-2*p[top+x]-p[top+right];
+          const magnitude=Math.sqrt(gx*gx+gy*gy);
+          grad[k].mag=magnitude/8;
+          // Kumar's angle is measured from the row derivative; flat pixels use zero.
+          grad[k].angle=Math.atan2(gx,gy);
+          if(inner) {
+            if(edges) edgeRows[k][x-1]=magnitude;
+            lap[k]=p[top+x]+p[bottom+x]+p[center+left]+p[center+right]-4*p[center+x];
+            sums[k]+=lap[k]; squares[k]+=lap[k]*lap[k];
+          }
         }
+        if(inner) {products[0]+=lap[0]*lap[2];products[1]+=lap[1]*lap[2];}
         const [ga,gb,gf]=grad, wa=ga.mag>=2?ga.mag**1.5:.001, wb=gb.mag>=2?gb.mag**1.5:.001;
-        const deficit=wa*(1-retained(ga,gf))+wb*(1-retained(gb,gf));
+        const qa=retained(ga,gf), qb=retained(gb,gf);
+        const deficit=wa*(1-qa)+wb*(1-qb);
         if(gf.mag>Math.max(ga.mag,gb.mag)) artifact+=deficit; else loss+=deficit;
+        gain+=qa>=qb ? wa*(qa-qb) : wb*(qb-qa);
         total+=wa+wb;
       }
-      if(edges) edges.push(...edgeRows);
+      if(edges && y>0 && y+1<h) edges.push(...edgeRows);
+    }
+    const n=valid ? (w-2)*(h-2) : 0;
+    const centered=squares.map((value,k)=>n ? centeredProduct(sums[k],sums[k],value,n) : 0);
+    let epi=null;
+    if(centered.every(v=>v>0)) {
+      const corr=k=>clamp(centeredProduct(sums[k],sums[2],products[k],n)/Math.sqrt(centered[k]*centered[2]),-1,1);
+      epi=(corr(0)+corr(1))/2;
     }
     const s=original?.finish(),e=edges?.finish();
     return {qs:s?.qs??null,qc:s?.qc??null,qe:s?.qw!=null&&e?.qw!=null ? s.qw*e.qw : null,
-      labf:total?loss/total:null,nabf:total?artifact/total:null};
+      labf:total?loss/total:null,nabf:total?artifact/total:null,'q-delta':total?gain/total:null,epi};
   }
 
   function relativeFrequency(a,b,f,w,h) {
@@ -252,10 +318,10 @@
     return (Math.sqrt(Math.max(0,m2[0])/(n-1))+Math.sqrt(Math.max(0,m2[1])/(n-1)))/2;
   }
 
-  function measure(a,b,f,w,h) {
+  function measure(a,b,f,w,h,includeBase=false) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(x=>x.length!==w*h)) throw Error('三张图像必须具有相同尺寸');
-    return {...pixelMetrics(a,b,f,w*h),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
+    return {...pixelMetrics(a,b,f,w*h,includeBase),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
   }
-  root.MMIFusionFusionExtra={measure};
+  root.MMIFusionFusionExtra={measure,klMass,centeredProduct};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionFusionExtra;
 })(globalThis);

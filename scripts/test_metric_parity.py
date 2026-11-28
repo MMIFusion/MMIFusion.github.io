@@ -37,6 +37,14 @@ def scenes():
             a.fill(0); b.fill(255); f.fill(50)
         yield name, [a,b,f]
 
+    # Combinatorial independence and a nearly independent 2-by-2 contingency table.
+    axes = np.indices((2,3,5),dtype=np.uint8)*32
+    yield 'independent levels', [plane.reshape(5,6) for plane in axes]
+    counts = [1000,1001,1001,1002]
+    a = np.repeat(np.array([0,0,128,128],dtype=np.uint8),counts).reshape(77,52)
+    f = np.repeat(np.array([0,128,0,128],dtype=np.uint8),counts).reshape(77,52)
+    yield 'weak dependence', [a,np.zeros_like(a),f]
+
     # Sparse vertical and horizontal edges expose window, orientation and border mistakes.
     y,x = np.indices((65,73))
     a = np.where(x >= 64, 205, 18).astype(np.uint8)
@@ -58,7 +66,8 @@ def compare(name, planes, expected, keys):
         if want is None or isinstance(want,str):
             assert got == want, (name,key,want,got)
         else:
-            assert isinstance(got,(int,float)) and math.isclose(got,want,rel_tol=1e-8,abs_tol=1e-8), (name,key,want,got)
+            tolerance = 1e-25 if key in {'mi','qmi','qte','joint-mi','cmi-ir','cmi-vis'} and abs(want)<1e-12 else 1e-8
+            assert isinstance(got,(int,float)) and math.isclose(got,want,rel_tol=1e-8,abs_tol=tolerance), (name,key,want,got)
 
 
 def canonical(value):

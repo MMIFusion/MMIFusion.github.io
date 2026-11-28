@@ -26,10 +26,10 @@
   }
   function single(f, w, h) {
     const n=f.length, hist=new Uint32Array(256), grad=[0,0];
-    let sum=0, squares=0, dx2=0, dy2=0, ag=0, edge=0, lo=255, hi=0;
+    let sum=0, dx2=0, dy2=0, ag=0, edge=0, lo=255, hi=0;
     for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
       const i=y*w+x, v=f[i], dx=x ? v-f[i-1] : 0, dy=y ? v-f[i-w] : 0;
-      hist[v]++; sum+=v; squares+=v*v; lo=Math.min(lo,v); hi=Math.max(hi,v);
+      hist[v]++; sum+=v; lo=Math.min(lo,v); hi=Math.max(hi,v);
       dx2+=dx*dx; dy2+=dy*dy;
       if(w>1 && h>1) {
         const gx=x===0 ? f[i+1]-v : x===w-1 ? dx : (f[i+1]-f[i-1])/2;
@@ -39,13 +39,17 @@
       if(x && y && x+1<w && y+1<h) {sobel(f,i,w,grad);edge+=grad[0];}
     }
     const rf=w>1 ? dx2/(h*(w-1)) : 0, cf=h>1 ? dy2/(w*(h-1)) : 0;
-    return {en:entropy(hist,n),sd:Math.sqrt(Math.max(0,squares/n-(sum/n)**2)),sf:Math.sqrt(rf+cf),
+    const mean=sum/n;
+    let centeredSquares=0;
+    for(let v=lo;v<=hi;v++) centeredSquares+=hist[v]*(v-mean)**2;
+    return {en:entropy(hist,n),sd:Math.sqrt(centeredSquares/n),sf:Math.sqrt(rf+cf),
       ag:w>1&&h>1 ? ag/n : null,ei:w>2&&h>2 ? edge/((w-2)*(h-2)) : null,
-      mean:sum/n,dr:hi-lo,clip:100*(hist[0]+hist[255])/n};
+      mean,dr:hi-lo,clip:100*(hist[0]+hist[255])/n};
   }
   function correlation(sx, sy, xx, yy, xy, n) {
-    const vx=xx-sx*sx/n, vy=yy-sy*sy/n;
-    return vx>0 && vy>0 ? Math.max(-1,Math.min(1,(xy-sx*sy/n)/Math.sqrt(vx*vy))) : null;
+    const centered=root.MMIFusionFusionExtra.centeredProduct;
+    const vx=centered(sx,sx,xx,n), vy=centered(sy,sy,yy,n);
+    return vx>0 && vy>0 ? Math.max(-1,Math.min(1,centered(sx,sy,xy,n)/Math.sqrt(vx*vy))) : null;
   }
   function edgeRetention(source, fused) {
     const mag=source[0], mf=fused[0];
@@ -198,22 +202,28 @@
       ha[x]++; hb[y]++; hf[z]++;
       hab[x*32+y]++; haf[x*32+z]++; hbf[y*32+z]++; habf[(x*32+y)*32+z]++;
     }
-    const joint=entropy(habf,n), sourcePair=entropy(hab,n);
-    return {
-      'joint-mi':Math.max(0,sourcePair+entropy(hf,n)-joint),
-      'cmi-ir':Math.max(0,sourcePair+entropy(hbf,n)-entropy(hb,n)-joint),
-      'cmi-vis':Math.max(0,sourcePair+entropy(haf,n)-entropy(ha,n)-joint)
-    };
+    const kl=root.MMIFusionFusionExtra.klMass;
+    let pair=0, ir=0, vis=0;
+    for(let x=0;x<32;x++) for(let y=0;y<32;y++){
+      const xy=x*32+y, count=hab[xy];
+      if(!count) continue;
+      for(let z=0;z<32;z++){
+        if(!hf[z]) continue;
+        const joint=habf[32*xy+z];
+        pair+=kl(joint*n,count*hf[z]);
+        ir+=kl(joint*hb[y],count*hbf[y*32+z])/hb[y];
+        vis+=kl(joint*ha[x],count*haf[x*32+z])/ha[x];
+      }
+    }
+    return {'joint-mi':pair/(n*n*Math.LN2), 'cmi-ir':ir/(n*Math.LN2), 'cmi-vis':vis/(n*Math.LN2)};
   }
   function fusion(a,b,f,w,h) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(p=>p.length!==w*h)) throw Error('三张图必须具有相同尺寸');
-    const n=w*h, ha=new Uint32Array(256),hb=new Uint32Array(256),hf=new Uint32Array(256);
-    const jaf=new Uint32Array(65536),jbf=new Uint32Array(65536);
+    const n=w*h;
     let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,ab=0,af=0,bf=0,abs=0,sq=0,edge=0,totalEdge=0;
     const ga=[0,0],gb=[0,0],gf=[0,0];
     for(let y=0;y<h;y++) for(let x=0;x<w;x++){
       const i=y*w+x,p=a[i],q=b[i],r=f[i];
-      ha[p]++;hb[q]++;hf[r]++;jaf[p*256+r]++;jbf[q*256+r]++;
       sa+=p;sb+=q;sf+=r;aa+=p*p;bb+=q*q;ff+=r*r;ab+=p*q;af+=p*r;bf+=q*r;
       abs+=Math.abs(p-r)+Math.abs(q-r);sq+=(p-r)**2+(q-r)**2;
       if(x&&y&&x+1<w&&y+1<h){
@@ -221,12 +231,10 @@
         edge+=edgeRetention(ga,gf)+edgeRetention(gb,gf);totalEdge+=ga[0]+gb[0];
       }
     }
-    const ea=entropy(ha,n),eb=entropy(hb,n),ef=entropy(hf,n),eaf=entropy(jaf,n),ebf=entropy(jbf,n);
     const mse=sq/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
     const aSSIM=gaussianSSIM(a,f,w,h), bSSIM=gaussianSSIM(b,f,w,h);
-    return {mi:Math.max(0,ea+ef-eaf)+Math.max(0,eb+ef-ebf),nmi:mean2(eaf ? (ea+ef)/eaf : null,ebf ? (eb+ef)/ebf : null),
-      cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
+    return {cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
       ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
       ssim:mean2(aSSIM.single,bSSIM.single),'ms-ssim':mean2(aSSIM.multi,bSSIM.multi),
       mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
@@ -244,7 +252,7 @@
       const f=planes[0];
       return {...single(f,width,height),...root.MMIFusionSingleExtra.measure(f,width,height)};
     }
-    return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height)};
+    return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height,true)};
   }
   function measureExtended(planes,width,height) {
     if(planes.length===1) {
@@ -253,7 +261,7 @@
     }
     return {...root.MMIFusionPerceptual.measure(...planes,width,height),
       ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height),
-      ...root.MMIFusionSupplement.measure(...planes,width,height)};
+      ...root.MMIFusionSupplement.measure(...planes,width,height), ...root.MMIFusionVisual.measure(...planes,width,height)};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};

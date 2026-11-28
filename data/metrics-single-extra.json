@@ -250,5 +250,70 @@
     "description": "衡量相邻灰度组合的不确定性。灰度按 ⌊F/16⌋ 量化为 16 级，合并水平、垂直和两条对角线的相邻对，再对称化并归一化为 P。",
     "caution": "以 2 为底，忽略零概率项。不同方向的计数先合并，再求联合熵。",
     "source": "https://scikit-image.org/docs/stable/api/skimage.feature.html#skimage.feature.graycoprops"
+  },
+  {
+    "id": "GLCM-MAX",
+    "name": "共生矩阵联合最大概率",
+    "unit": "概率",
+    "group": "single",
+    "category": "纹理与空间变化",
+    "formula": "Pₘₐₓ = maxᵢⱼ Pᵢⱼ。",
+    "tex": "\\max_{i,j}P_{ij}",
+    "description": "取共生矩阵 P 中最大的单项概率，反映最常见的相邻灰度组合。灰度按 ⌊F/16⌋ 量化为 16 级，合并水平、垂直及两条对角线方向的一步邻接计数，再对称化并归一化。",
+    "caution": "范围为 0 至 1。常量图为 1，单像素图无定义。",
+    "source": "https://ibsi.readthedocs.io/en/latest/03_Image_features.html#joint-maximum",
+    "sourceLabel": "IBSI · 共生矩阵联合最大概率"
+  },
+  {
+    "id": "GLCM-DEN",
+    "name": "共生矩阵差分熵",
+    "unit": "bit",
+    "group": "single",
+    "category": "纹理与空间变化",
+    "formula": "HΔ = −Σₖ dₖ log₂ dₖ，其中 dₖ 为所有 |i−j|=k 的共生概率之和。",
+    "tex": "H_{\\Delta}=-\\sum_{k=0}^{15}d_k\\log_2 d_k",
+    "description": "将 P 按相邻像素量化灰度差的绝对值归为 16 组，求差值分布的熵。灰度按 ⌊F/16⌋ 量化为 16 级，合并水平、垂直及两条对角线方向的一步邻接计数，再对称化并归一化。",
+    "caution": "范围为 0 至 4 bit。所有相邻对的灰度差相同时为 0，单像素图无定义。",
+    "source": "https://ibsi.readthedocs.io/en/latest/03_Image_features.html#difference-entropy",
+    "sourceLabel": "IBSI · 共生矩阵差分熵"
+  },
+  {
+    "id": "GLCM-IV",
+    "name": "共生矩阵逆方差",
+    "unit": "无量纲",
+    "group": "single",
+    "category": "纹理与空间变化",
+    "formula": "IV = Σᵢ≠ⱼ Pᵢⱼ / (i−j)²。",
+    "tex": "\\sum_{i\\neq j}\\frac{P_{ij}}{(i-j)^2}",
+    "description": "在灰度不同的邻接对中，量化灰度相差一级的对获得最高权重。灰度按 ⌊F/16⌋ 量化为 16 级，合并水平、垂直及两条对角线方向的一步邻接计数，再对称化并归一化。",
+    "caution": "主对角线的贡献为零，相同灰度的图像得 0。范围为 0 至 1；单像素图无定义。",
+    "source": "https://ibsi.readthedocs.io/en/latest/03_Image_features.html#inverse-variance",
+    "sourceLabel": "IBSI · 共生矩阵逆方差"
+  },
+  {
+    "id": "GLCM-SHADE",
+    "name": "共生矩阵聚类阴影",
+    "unit": "量化灰度³",
+    "group": "single",
+    "category": "纹理与空间变化",
+    "formula": "CS = Σᵢⱼ (i+j−2μ)³ Pᵢⱼ，μ 为边缘分布的均值。",
+    "tex": "\\sum_{i,j}(i+j-2\\mu)^3P_{ij}",
+    "description": "描述相邻量化灰度之和的分布偏向哪一侧。对称化后行、列边缘分布的均值相同，记作 μ。灰度按 ⌊F/16⌋ 量化为 16 级，合并水平、垂直及两条对角线方向的一步邻接计数，再对称化并归一化。",
+    "caution": "保留正负号。反转灰度会反转符号；对称分布为 0，单像素图无定义。",
+    "source": "https://ibsi.readthedocs.io/en/latest/03_Image_features.html#cluster-shade",
+    "sourceLabel": "IBSI · 共生矩阵聚类阴影"
+  },
+  {
+    "id": "GLCM-PROM",
+    "name": "共生矩阵聚类显著度",
+    "unit": "量化灰度⁴",
+    "group": "single",
+    "category": "纹理与空间变化",
+    "formula": "CP = Σᵢⱼ (i+j−2μ)⁴ Pᵢⱼ，μ 为边缘分布的均值。",
+    "tex": "\\sum_{i,j}(i+j-2\\mu)^4P_{ij}",
+    "description": "相邻量化灰度之和离其均值越远，对四阶矩的贡献越大。灰度按 ⌊F/16⌋ 量化为 16 级，合并水平、垂直及两条对角线方向的一步邻接计数，再对称化并归一化。",
+    "caution": "该值非负，采用未标准化的四阶中心矩。量化级数会影响数值；单像素图无定义。",
+    "source": "https://ibsi.readthedocs.io/en/latest/03_Image_features.html#cluster-prominence",
+    "sourceLabel": "IBSI · 共生矩阵聚类显著度"
   }
 ]
