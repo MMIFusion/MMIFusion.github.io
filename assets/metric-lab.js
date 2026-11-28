@@ -1,5 +1,29 @@
 (() => {
   'use strict';
+  const realSamples={farm:{name:'TNO · 农场',prefix:'tno'},entrance:{name:'园区入口 · 行人',prefix:'entrance'}};
+  const methods={supplied:'提供的融合图',mean:'逐像素均值',max:'逐像素最大值'};
+  const checker=(x,y,size)=>255*((Math.floor(x/size)+Math.floor(y/size))%2);
+  const syntheticSamples={
+    gradient:{name:'交叉渐变',irName:'水平渐变',visName:'垂直渐变',ir:x=>x,vis:(_x,y)=>Math.round(255*y/191)},
+    checker:{name:'双尺度棋盘',irName:'棋盘 · 16 像素',visName:'棋盘 · 32 像素',ir:(x,y)=>checker(x,y,16),vis:(x,y)=>checker(x,y,32)},
+    black:{name:'纯黑',ir:()=>0,vis:()=>0},
+    white:{name:'纯白',ir:()=>255,vis:()=>255},
+    flat:{name:'纯灰',ir:()=>128,vis:()=>128},
+    'black-white':{name:'黑白对照',irName:'纯黑',visName:'纯白',ir:()=>0,vis:()=>255,fusionOnly:true}
+  };
+  function fusionOperator(method) {
+    if(method==='mean') return (a,b)=>Math.round((a+b)/2);
+    if(method==='max') return Math.max;
+    throw Error('未知融合方式');
+  }
+  function analyticPixel(sample,role,method) {
+    if(role==='ir' || role==='single') return sample.ir;
+    if(role==='vis') return sample.vis;
+    const combine=fusionOperator(method);
+    return (x,y)=>combine(sample.ir(x,y),sample.vis(x,y));
+  }
+  if(typeof module==='object' && module.exports) module.exports={syntheticSamples,analyticPixel,fusionOperator};
+  if(typeof document==='undefined') return;
   const lab=document.querySelector('#metric-lab');
   if(!lab) return;
   const $=s=>lab.querySelector(s), all=s=>[...lab.querySelectorAll(s)];
@@ -14,12 +38,38 @@
   $('.measure-result-tools').hidden=false;
   category.addEventListener('change',filterResults);
   for(const card of all('[data-source]')) renders[card.dataset.source]={card,canvas:card.querySelector('canvas'),name:card.querySelector('[data-image-name]')};
-  const names={farm:'TNO · 农场',bench:'TNO · 长椅',gradient:'渐变示例',checker:'棋盘示例',flat:'纯灰示例',custom:'自己的图片'};
+  const methodSelect=$('#metric-fusion-method'), methodField=methodSelect.closest('label');
+  const savedMethods={}, realImageCache=new Map();
+  function sampleName(kind) {
+    if (kind==='custom') return '自己的图片';
+    if (realSamples[kind]) return realSamples[kind].name;
+    const sample=syntheticSamples[kind];
+    return mode==='single' && sample.irName ? sample.irName : sample.name;
+  }
+  function inputName(kind,key) {
+    if (kind==='custom') return files[key]?.name || '待选择';
+    const sample=syntheticSamples[kind];
+    if (mode==='single') return sampleName(kind);
+    if (key==='fused') return sampleName(kind)+' · '+methods[methodSelect.value];
+    if (!sample) return realSamples[kind].name;
+    return sample[key+'Name'] || sample.name;
+  }
+  function syncMethod() {
+    methodField.hidden=mode!=='fusion' || example==='custom';
+    methodSelect.disabled=methodField.hidden;
+    if(methodField.hidden) return;
+    const choices=example==='entrance' ? ['supplied','mean','max'] : ['mean','max'];
+    methodSelect.replaceChildren(...choices.map(value=>new Option(methods[value],value)));
+    methodSelect.value=savedMethods[example] || choices[0];
+  }
   const keys=()=>mode==='single' ? ['fused'] : ['ir','vis','fused'];
   let mode='fusion', example='farm', controller, latest;
+  const builtInResults=new Map();
   function clearResults() {
     latest=null;exporter.disabled=true;info.textContent='';
-    all('[id^="metric-"]').filter(el=>el.closest('.measure-value')).forEach(el=>el.textContent='—');
+    for(const el of all('.measure-value strong')){
+      el.textContent='—';el.removeAttribute('title');el.style.removeProperty('--value-chars');
+    }
   }
   function preview(key,image,name) {
     const record=renders[key];
@@ -58,43 +108,79 @@
     try {const image=new Image();image.src=url;await image.decode();return image;}
     catch{throw Error('无法解码 '+file.name+'，请重新选择图片。');}finally{URL.revokeObjectURL(url);}
   }
-  function analytic(kind) {
-    const c=document.createElement('canvas');c.width=256;c.height=192;
-    const ctx=c.getContext('2d'), frame=ctx.createImageData(c.width,c.height);
-    for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++){
-      const v=kind==='flat' ? 128 : kind==='checker' ? 255*((Math.floor(x/16)+Math.floor(y/16))%2) : x;
-      const k=4*(y*c.width+x);frame.data[k]=frame.data[k+1]=frame.data[k+2]=v;frame.data[k+3]=255;
+  function grayFrame(width,height,pixel) {
+    const c=document.createElement('canvas');c.width=width;c.height=height;
+    const ctx=c.getContext('2d'), frame=ctx.createImageData(width,height);
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++){
+      const i=y*width+x, v=pixel(x,y,i), k=4*i;
+      frame.data[k]=frame.data[k+1]=frame.data[k+2]=v;frame.data[k+3]=255;
     }
     ctx.putImageData(frame,0,0);return c;
   }
-  async function exampleImage(key) {
-    if(!['farm','bench'].includes(example)) return analytic(example);
-    const image=new Image();
-    image.src='assets/metric-samples/'+(example==='farm'?'tno':'bench')+'-'+key+'.png';
-    try {await image.decode();return image;}catch{throw Error('样例暂未加载成功，请重试或选择本地图片。');}
+  function sceneImage(prefix,key) {
+    const path='assets/metric-samples/'+prefix+'-'+key+'.png';
+    if(!realImageCache.has(path)) {
+      const image=new Image();image.src=path;
+      realImageCache.set(path,image.decode().then(()=>image).catch(()=>{
+        realImageCache.delete(path);
+        throw Error('样例暂未加载成功，请重试或选择本地图片。');
+      }));
+    }
+    return realImageCache.get(path);
   }
-  async function calculate(images,width,height,signal) {
-    if(window.Worker && window.OffscreenCanvas && window.createImageBitmap){
+  async function exampleImage(key,signal) {
+    const sample=syntheticSamples[example], method=methodSelect.value;
+    if(sample) return grayFrame(256,192,analyticPixel(sample,mode==='single'?'single':key,method));
+    const prefix=realSamples[example].prefix;
+    if(key!=='fused' || mode==='single' || method==='supplied') return sceneImage(prefix,key);
+    const sources=await Promise.all(['ir','vis'].map(role=>sceneImage(prefix,role)));
+    if(signal.aborted) return null;
+    const {naturalWidth:w,naturalHeight:h}=sources[0];
+    const planes=sources.map(image=>{
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      return window.FusionMetrics.readGray(canvas,image);
+    });
+    const combine=fusionOperator(method);
+    return grayFrame(w,h,(_x,_y,i)=>combine(planes[0][i],planes[1][i]));
+  }
+  async function calculate(images,width,height,signal,onPartial) {
+    const readPlanes=()=>images.map(image=>{
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      return window.FusionMetrics.readGray(canvas,image);
+    });
+    if(window.Worker){
       const bitmaps=[];
-      let worker;
+      let worker, evaluationFailed=false;
       try{
-        for(const image of images){bitmaps.push(await createImageBitmap(image));if(signal.aborted) throw Error('已切换图像');}
+        let payload,transfer;
+        if(window.OffscreenCanvas && window.createImageBitmap){
+          for(const image of images){bitmaps.push(await createImageBitmap(image));if(signal.aborted) throw Error('已切换图像');}
+          payload={images:bitmaps,progress:true};transfer=bitmaps;
+        }else{
+          const planes=readPlanes();
+          payload={planes,width,height,progress:true};transfer=planes.map(plane=>plane.buffer);
+        }
         worker=new Worker(lab.dataset.workerSrc);
         return await new Promise((resolve,reject)=>{
           const abort=()=>reject(Error('已切换图像'));
           signal.addEventListener('abort',abort,{once:true});
-          worker.onmessage=({data})=>{signal.removeEventListener('abort',abort);data.error ? reject(Error(data.error)) : resolve(data.values);};
+          worker.onmessage=({data})=>{
+            if(signal.aborted) return;
+            if(data.partial){onPartial(data.partial);return;}
+            signal.removeEventListener('abort',abort);
+            if(data.error){evaluationFailed=true;reject(Error(data.error));}else resolve(data.values);
+          };
           worker.onerror=e=>{e.preventDefault();signal.removeEventListener('abort',abort);reject(Error('后台计算不可用'));};
-          worker.postMessage(bitmaps,bitmaps);
+          worker.postMessage(payload,transfer);
         });
-      }catch(error){if(signal.aborted) throw error;}
+      }catch(error){if(signal.aborted || evaluationFailed) throw error;}
       finally{worker?.terminate();bitmaps.forEach(b=>b.close());}
     }
-    const planes=images.map(image=>{
-      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-      return window.FusionMetrics.readGray(canvas,image);
-    });
-    return window.FusionMetrics.measure(planes,width,height);
+    const planes=readPlanes(), basic=window.FusionMetrics.measureBase(planes,width,height);
+    onPartial(basic);
+    await new Promise(resolve=>setTimeout(resolve,0));
+    if(signal.aborted) throw Error('已切换图像');
+    return {...basic,...window.FusionMetrics.measureExtended(planes,width,height)};
   }
   async function run() {
     controller?.abort();controller=new AbortController();const {signal}=controller;
@@ -104,10 +190,9 @@
     try{
       const inputs=await Promise.all(slots.map(async key=>{
         if(example==='custom') preview(key,null,files[key]?.name || '待选择');
-        const image=example==='custom' ? (files[key] ? await decodeFile(files[key]) : null) : await exampleImage(key);
+        const image=example==='custom' ? (files[key] ? await decodeFile(files[key]) : null) : await exampleImage(key,signal);
         if(signal.aborted) return null;
-        const label=example==='custom' ? files[key]?.name || '待选择' : names[example];
-        preview(key,image,label);return image;
+        preview(key,image,inputName(example,key));return image;
       }));
       if(signal.aborted) return;
       if(inputs.some(i=>!i)){message.textContent=mode==='single'?'请选择一张图。':'请依次选齐 IR、VIS 和融合图。';return;}
@@ -116,22 +201,39 @@
       if(dims.some(([x,y])=>x!==w||y!==h)) throw Error('尺寸不一致：'+slots.map((k,i)=>({ir:'IR',vis:'VIS',fused:'F'})[k]+' '+dims[i].join('×')).join('，')+'。请换成同尺寸配准图。');
       const limit=mode==='single'?16000000:4000000;
       if(w*h>limit) throw Error('当前模式每张最多 '+(limit/10000)+' 万像素，请裁剪后重新选择。');
-      info.textContent=(example==='custom' ? slots.map(k=>files[k].name).join(' / ') : names[example])+' · '+w+' × '+h+' px';
+      info.textContent=(example==='custom' ? slots.map(k=>files[k].name).join(' / ') : inputName(example,'fused'))+' · '+w+' × '+h+' px';
       message.textContent='正在计算…';
-      const values=await calculate(inputs,w,h,signal);
-      if(signal.aborted) return;
       const fields=all('[data-result-group="'+mode+'"] strong').map(node=>[node,node.id.slice(7)]);
-      for(const [node,key] of fields){
-        const value=values[key];
-        if(value===undefined || Number.isNaN(value)) throw Error('未能计算 '+key+'，请重试。');
-        if(value===null) node.textContent='无定义';
-        else if(!Number.isFinite(value)) node.textContent=value>0?'+∞':'−∞';
-        else node.textContent=value!==0 && (Math.abs(value)<0.0001 || Math.abs(value)>=1e7) ? value.toExponential(3) : value.toFixed(4);
-      }
-      latest={mode,example,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,example==='custom'?files[key].name:names[example]])),values};
+      const skipped=new Set(mode==='fusion' && !window.MMIFusionPerceptual.supportsFullTransform(w,h) ? ['fmi-dct','fmi-wavelet','qcb','qcv'] : []);
+      const renderValues=(values,partial=false)=>{
+        for(const [node,key] of fields){
+          const value=values[key];
+          if(value===undefined && partial) continue;
+          if(value===undefined || Number.isNaN(value)) throw Error('未能计算 '+key+'，请重试。');
+          if(skipped.has(key)) node.textContent='尺寸超限';
+          else if(value===null) node.textContent='无定义';
+          else if(!Number.isFinite(value)) node.textContent=value>0?'+∞':'−∞';
+          else node.textContent=value!==0 && (Math.abs(value)<0.0001 || Math.abs(value)>=1e7) ? value.toExponential(3) : value.toFixed(4);
+          node.style.setProperty('--value-chars',String(node.textContent.length));
+          if(Number.isFinite(value)) node.title=String(value);
+        }
+      };
+      // Built-in pixels are deterministic. Revisiting a baseline can reuse its scores.
+      const cacheKey=example==='custom' ? null : [mode,example,methodField.hidden?'':methodSelect.value].join('/');
+      const values=builtInResults.get(cacheKey) ?? await calculate(inputs,w,h,signal,partial=>{
+        if(signal.aborted) return;
+        renderValues(partial,true);
+        message.textContent='已计算 '+Object.keys(partial).length+' / '+fields.length+' 项，正在计算其余指标…';
+      });
+      if(signal.aborted) return;
+      renderValues(values);
+      if(cacheKey) builtInResults.set(cacheKey,values);
+      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values};
       exporter.disabled=false;
-      const missing=fields.filter(([,k])=>values[k]===null).length;
-      message.textContent=missing?'已完成。'+missing+' 项因当前尺寸或图像内容无定义，可点指标名称查看约定。':'已完成 '+fields.length+' 项指标';
+      const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
+      message.textContent='已完成 '+(fields.length-skipped.size)+' 项计算。'+
+        (missing?missing+' 项因图像内容或窗口尺寸无定义。':'')+
+        (skipped.size?skipped.size+' 项超过网页全图变换的尺寸上限，可下载 Python 脚本并加 --full-size 按原尺寸计算。':'');
     }catch(error){
       if(signal.aborted) return;
       message.textContent=error.message || '无法处理这组图，请重试。';
@@ -147,19 +249,26 @@
     for(const key of ['ir','vis']) renders[key].card.hidden=single;
     renders.fused.card.querySelector('strong').textContent=single?'评估图像':'融合图 F';
     renders.fused.card.querySelector('input').setAttribute('aria-label',single?'选择评估图像':'选择融合图 F');
-    select.replaceChildren(...(single?['farm','bench','gradient','checker','flat','custom']:['farm','bench','custom']).map(k=>new Option(names[k],k)));
-    example=selected[mode]||'farm';select.value=example;
+    const optionGroup=(label,ids)=>{
+      const group=document.createElement('optgroup');group.label=label;
+      group.append(...ids.map(id=>new Option(sampleName(id),id)));return group;
+    };
+    select.replaceChildren(optionGroup('实拍样例',Object.keys(realSamples)),
+      optionGroup('合成样例',Object.keys(syntheticSamples).filter(id=>!single||!syntheticSamples[id].fusionOnly)),
+      new Option(sampleName('custom'),'custom'));
+    example=selected[mode]||'farm';select.value=example;syncMethod();
     const count=all('[data-result-group="'+mode+'"]').length;
     $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 '+count+' 项指标。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后自动计算 '+count+' 项指标。';
     run();
   }
   all('[data-metric-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.metricMode;refreshMode();}));
-  select.addEventListener('change',()=>{selected[mode]=example=select.value;run();});
+  select.addEventListener('change',()=>{selected[mode]=example=select.value;syncMethod();run();});
+  methodSelect.addEventListener('change',()=>{savedMethods[example]=methodSelect.value;run();});
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{
     if(!input.files.length) return;
     const key=input.dataset.metricFile;
     files[key]=input.files[0];input.value='';
-    selected[mode]=example='custom';select.value='custom';run();
+    selected[mode]=example='custom';select.value='custom';syncMethod();run();
   }));
   $('#metric-retry').addEventListener('click',run);
   const guide=document.getElementById('metric-guide');
@@ -224,14 +333,16 @@
   addEventListener('hashchange',()=>revealDefinition(location.hash,true));
   exporter.addEventListener('click',()=>{
     if(!latest) return;
-    const {values,width,height,inputs,mode}=latest;
+    const {values,width,height,inputs,mode,example,method}=latest;
     const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
     const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
     const ids=all('[data-result-group="'+mode+'"]').map(el=>el.dataset.metricId);
     const cols=['mode','IR','VIS','F','width','height',...ids];
     const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>values[id.toLowerCase()]===null?'NA':String(values[id.toLowerCase()]))];
     const blob=new Blob(['\uFEFF'+[cols,row].map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='mmifusion-'+mode+'-metrics.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;
+    link.download=['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-')+'.csv';
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   refreshMode();
 })();

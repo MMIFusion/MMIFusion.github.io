@@ -43,3 +43,12 @@ const expected=(luminance(40,70)**.1333+luminance(100,70)**.1333)/2;
 near(measure([flat(40),flat(100),flat(70)],dim,dim)['ms-ssim'],expected);
 assert.equal(identity['ms-ssim'],null);
 console.log('PASS: five-scale MS-SSIM odd dimensions, cutoff and constant-image luminance.');
+
+// Independent balanced inputs: copying A and taking XOR retain different conditional information.
+const sourceA=Uint8Array.of(0,0,255,255), sourceB=Uint8Array.of(0,255,0,255);
+const xor=Uint8Array.of(0,255,255,0);
+for(const [output,ir,vis] of [[sourceA,1,0],[sourceB,0,1],[xor,1,1]]){
+  const m=measure([sourceA,sourceB,output],2,2);
+  near(m['joint-mi'],1);near(m['cmi-ir'],ir);near(m['cmi-vis'],vis);
+}
+console.log('PASS: joint and conditional source information for copying, independent inputs and XOR.');

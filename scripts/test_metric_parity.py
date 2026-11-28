@@ -1,12 +1,16 @@
 """Compare every published metric, end to end, with the standalone Python download."""
 import base64
+import csv
+import io
 import json
 import math
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from metric_catalog import load_portal
 
@@ -47,7 +51,7 @@ def compare(name, planes, records):
 def main():
     records = load_portal()['metrics']
     count = 0
-    for name in ('tno','bench'):
+    for name in ('tno','entrance'):
         planes = [downloaded.load_gray(ROOT/'assets/metric-samples'/f'{name}-{role}.png') for role in ('ir','vis','fused')]
         count += compare(name,[planes[-1]],records) + compare(name,planes,records)
     for label,size in [('single pixel',(1,1)),('odd flat',(17,31)),('odd textured',(165,193))]:
@@ -56,7 +60,21 @@ def main():
         if label=='odd flat':
             a.fill(0); b.fill(255); f.fill(50)
         count += compare(label,[f],records) + compare(label,[a,b,f],records)
-    print(f'PASS: {count} cross-language metric comparisons on two TNO scenes and three analytic/odd-size fixtures.')
+    print(f'PASS: {count} cross-language metric comparisons on the farm, entrance and three analytic/odd-size fixtures.')
+    # An inexpensive thin image exceeds the long-edge cap without exhausting CI memory.
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = [str(Path(tmp)/(role+'.png')) for role in ('ir','vis','fused')]
+        rng = np.random.default_rng(29)
+        for path in paths:
+            Image.fromarray(rng.integers(0,256,size=(3,8193),dtype=np.uint8)).save(path)
+        args = [sys.executable,str(ROOT/'downloads/fusion_metrics.py'),'--ir',paths[0],'--vis',paths[1],paths[2]]
+        def result(extra):
+            return next(csv.DictReader(io.StringIO(subprocess.check_output(args+extra,text=True))))
+        normal, full = result([]), result(['--full-size'])
+        for key in ('FMI-DCT','FMI-WAVELET','QCB','QCV'):
+            assert normal[key]=='NA' and math.isfinite(float(full[key])), (key,normal[key],full[key])
+        assert normal['MSE']==full['MSE']
+    print('PASS: default transform limits and optional full-resolution CLI measurements.')
 
 
 if __name__=='__main__':

@@ -7019,6 +7019,45 @@
       "description": "S 依次取红外 A 和可见光 B；CS 表示对比度与结构相似度，横线表示所有有效窗口的均值。两源得分取算术平均，越接近 1 表示多个尺度上越相似。",
       "caution": "五级权重依次为 0.0448、0.2856、0.3001、0.2363、0.1333。采用 11×11 高斯窗（σ=1.5）、总体矩、K₁=0.01、K₂=0.03。尺度间按 2×2 均值降采样，奇数边长复制边缘，最短边至少 161 像素。负的尺度均值截为 0。",
       "source": "https://www.cns.nyu.edu/pub/lcv/wang03b.pdf"
+    },
+    {
+      "id": "JOINT-MI",
+      "name": "双源联合互信息",
+      "group": "fusion",
+      "category": "信息传递",
+      "unit": "bit",
+      "formula": "I((A,B);F) = H(A,B) + H(F) − H(A,B,F)",
+      "tex": "I((A,B);F)=H(A,B)+H(F)-H(A,B,F)",
+      "description": "把同位置的红外与可见光灰度看作一个联合变量，衡量同时观察两源时，融合图灰度的不确定性减少了多少。",
+      "caution": "三图均按每 8 级合并到同一灰度箱，共 32 箱，计算配准像素的经验熵（以 2 为底）。稀疏样本会造成估计偏差，请在相同尺寸与量化协议下比较。",
+      "source": "https://web.stanford.edu/class/ee376a/files/lecture_3.pdf",
+      "sourceLabel": "Stanford · 信息量与链式法则"
+    },
+    {
+      "id": "CMI-IR",
+      "name": "给定可见光的红外条件互信息",
+      "group": "fusion",
+      "category": "信息传递",
+      "unit": "bit",
+      "formula": "I(A;F | B) = H(A,B) + H(B,F) − H(B) − H(A,B,F)",
+      "tex": "I(A;F\\mid B)=H(A,B)+H(B,F)-H(B)-H(A,B,F)",
+      "description": "已知可见光 B 后，再观察红外 A 能进一步减少多少融合灰度的不确定性。数值同时受两路模态协同作用及样本量影响。",
+      "caution": "三图均按每 8 级合并到同一灰度箱，共 32 箱，计算配准像素的经验熵（以 2 为底）。稀疏样本会造成估计偏差，请在相同尺寸与量化协议下比较。",
+      "source": "https://web.stanford.edu/class/ee376a/files/lecture_3.pdf",
+      "sourceLabel": "Stanford · 信息量与链式法则"
+    },
+    {
+      "id": "CMI-VIS",
+      "name": "给定红外的可见光条件互信息",
+      "group": "fusion",
+      "category": "信息传递",
+      "unit": "bit",
+      "formula": "I(B;F | A) = H(A,B) + H(A,F) − H(A) − H(A,B,F)",
+      "tex": "I(B;F\\mid A)=H(A,B)+H(A,F)-H(A)-H(A,B,F)",
+      "description": "已知红外 A 后，再观察可见光 B 能进一步减少多少融合灰度的不确定性。与红外条件互信息配合可观察两路结果的差异。",
+      "caution": "三图均按每 8 级合并到同一灰度箱，共 32 箱，计算配准像素的经验熵（以 2 为底）。稀疏样本会造成估计偏差，请在相同尺寸与量化协议下比较。",
+      "source": "https://web.stanford.edu/class/ee376a/files/lecture_3.pdf",
+      "sourceLabel": "Stanford · 信息量与链式法则"
     }
   ],
   "metricSource": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion",

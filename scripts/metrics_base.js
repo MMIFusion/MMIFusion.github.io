@@ -179,6 +179,24 @@
     }
     return score;
   }
+  function jointSourceInformation(a,b,f) {
+    // Five-bit bins keep the empirical three-way histogram compact and reproducible.
+    const counts = length => new Uint32Array(length);
+    const ha=counts(32), hb=counts(32), hf=counts(32);
+    const hab=counts(1024), haf=counts(1024), hbf=counts(1024), habf=counts(32768);
+    const n=f.length;
+    for(let i=0;i<n;i++) {
+      const x=a[i]>>>3, y=b[i]>>>3, z=f[i]>>>3;
+      ha[x]++; hb[y]++; hf[z]++;
+      hab[x*32+y]++; haf[x*32+z]++; hbf[y*32+z]++; habf[(x*32+y)*32+z]++;
+    }
+    const joint=entropy(habf,n), sourcePair=entropy(hab,n);
+    return {
+      'joint-mi':Math.max(0,sourcePair+entropy(hf,n)-joint),
+      'cmi-ir':Math.max(0,sourcePair+entropy(hbf,n)-entropy(hb,n)-joint),
+      'cmi-vis':Math.max(0,sourcePair+entropy(haf,n)-entropy(ha,n)-joint)
+    };
+  }
   function fusion(a,b,f,w,h) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(p=>p.length!==w*h)) throw Error('三张图必须具有相同尺寸');
     const n=w*h, ha=new Uint32Array(256),hb=new Uint32Array(256),hf=new Uint32Array(256);
@@ -200,7 +218,7 @@
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
     return {mi:Math.max(0,ea+ef-eaf)+Math.max(0,eb+ef-ebf),nmi:mean2(eaf ? (ea+ef)/eaf : null,ebf ? (eb+ef)/ebf : null),
       cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
-      ...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
+      ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
       'ms-ssim':mean2(multiscaleSSIM(a,f,w,h),multiscaleSSIM(b,f,w,h)),
       mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
   }
@@ -209,14 +227,22 @@
     ctx.drawImage(image,0,0);
     return grayscale(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
   }
-  function measure(planes,width,height) {
+  function measureBase(planes,width,height) {
     if(!Array.isArray(planes) || ![1,3].includes(planes.length) ||
        !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width<1 || height<1 ||
        !planes.every(p=>p && p.length===width*height)) throw Error('请选择一张图或三张相同尺寸的图像');
     if(planes.length===1) {
-      return {...single(planes[0],width,height),...root.MMIFusionSingleExtra.measure(planes[0],width,height)};
+      const f=planes[0];
+      return {...single(f,width,height),...root.MMIFusionSingleExtra.measure(f,width,height)};
     }
     return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height)};
+  }
+  function measureExtended(planes,width,height) {
+    return planes.length===1 ? root.MMIFusionSpatial.measure(planes[0],width,height) :
+      root.MMIFusionPerceptual.measure(...planes,width,height);
+  }
+  function measure(planes,width,height) {
+    return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};
   }
   // Three-value API retained for existing consumers.
   function evaluate(rgba,w,h) {
@@ -226,23 +252,25 @@
   function evaluateImage(canvas,image) {
     const {en,sd,sf}=single(readGray(canvas,image),canvas.width,canvas.height);return {en,sd,sf};
   }
-  const api={evaluate,evaluateImage,grayscale,readGray,measure};
+  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended};
   root.FusionMetrics=api;
   if(typeof DedicatedWorkerGlobalScope!=='undefined' && root instanceof DedicatedWorkerGlobalScope){
     root.onmessage=({data})=>{
-      if (!Array.isArray(data)) {
+      if (!Array.isArray(data) && !data.images && !data.planes) {
         try {root.postMessage(evaluateImage(new OffscreenCanvas(data.width,data.height),data));}
         finally {data.close();}
         return;
       }
-      const images=data;
+      const images=Array.isArray(data)?data:data.images || [];
       try {
-        const {width,height}=images[0];
-        const planes=images.map(image=>{
+        const {width,height}=images[0] || data;
+        const planes=data.planes || images.map(image=>{
           if(image.width!==width || image.height!==height) throw Error('三张图的尺寸不同');
           return readGray(new OffscreenCanvas(width,height),image);
         });
-        root.postMessage({values:measure(planes,width,height)});
+        const basic=measureBase(planes,width,height);
+        if(data.progress) root.postMessage({partial:basic});
+        root.postMessage({values:{...basic,...measureExtended(planes,width,height)}});
       }catch(error){root.postMessage({error:error.message});}
       finally{images.forEach(image=>image.close());}
     };

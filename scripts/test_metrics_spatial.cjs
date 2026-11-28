@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const api = require('../assets/metrics-single-spatial.js');
+const catalog = require('../data/metrics-single-spatial.json');
+function frame(w,h,value) {
+  return Uint8Array.from({length:w*h},(_,i)=>value(i%w,Math.floor(i/w)));
+}
+function near(v,w,tol=1e-9) {
+  assert.ok(typeof v==='number'&&Math.abs(v-w)<=tol,`${v} != ${w}`);
+}
+const flat=frame(16,16,()=>127), a=api.measure(flat,16,16);
+assert.deepEqual(Object.keys(a).sort(),catalog.map(x=>x.id.toLowerCase()).sort());
+for (const k of ['blur-9','coher','ori-en','dct-en','dct-hf','haar-fine']) assert.equal(a[k],null);
+for (const k of ['bef-8','en-8','rms-8','hh-mad']) near(a[k],0);
+const tile=api.measure(frame(16,16,(x,y)=>255*((Math.floor(x/8)+Math.floor(y/8))%2)),16,16);
+near(tile['bef-8'],3*255**2/4); near(tile['en-8'],0); near(tile['rms-8'],0); assert.equal(tile['dct-hf'],null);
+const checker=api.measure(frame(16,16,(x,y)=>255*((x+y)%2)),16,16);
+near(checker['hh-mad'],255/0.6744897501960817);near(checker['haar-fine'],1);near(checker['en-8'],1);near(checker['rms-8'],127.5);
+near(checker['blur-9'],1/9); assert.equal(checker.coher,null); // Central differences cancel a pixel-period-two checkerboard.
+const axis=api.measure(frame(16,16,x=>x),16,16);
+near(axis['blur-9'],1);near(axis['coher'],1);near(axis['ori-en'],0);near(axis['dct-hf'],0);
+near(axis['rms-8'],Math.sqrt(63/12));near(axis['en-8'],3);
+const wave=api.measure(frame(16,16,(x,y)=>255*((Math.floor(x/2)+Math.floor(y/2))%2)),16,16);
+near(wave['haar-fine'],0);near(wave['hh-mad'],0);
+const two=api.measure(Uint8Array.of(0,0,0,0),2,2);
+// 6 runs of length 2 and 4 singleton runs across all four directions.
+near(two['glrlm-sre'],(6/4+4)/10);near(two['glrlm-lre'],(6*4+4)/10);
+const sparse=api.measure(Uint8Array.of(9),1,1);
+assert.ok(Object.values(sparse).every(v=>v===null));
+assert.throws(()=>api.measure(flat,2,2));
+console.log('PASS 12 spatial statistics, analytical Haar/blur/blockiness/DCT/run distributions and tiny/constant cases.');

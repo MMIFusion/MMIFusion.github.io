@@ -2,6 +2,7 @@
 """MMIFusion full-resolution 8-bit image metrics. Install: pip install pillow numpy
 Single image(s): python fusion_metrics.py image.png [other.png ...]
 Fusion output(s): python fusion_metrics.py --ir IR.png --vis VIS.png fused.png [other_fused.png ...]
+Add --full-size to evaluate memory-intensive full-image transform metrics beyond browser limits.
 Transparent pixels over white, population covariance. Undefined values are NA.
 Fusion aggregation and valid sizes are specified separately for each measure.
 Sources and conventions: https://mmifusion.github.io/metrics.html
@@ -48,7 +49,7 @@ def single_metrics(gray):
     ei = np.mean(sobel(image)[0]) if min(gray.shape) >= 3 else None
     return dict(EN=entropy(gray, 256), SD=image.std(), SF=np.sqrt(rf+cf), AG=ag, EI=ei,
                 MEAN=image.mean(), DR=image.max()-image.min(), CLIP=100*np.mean((gray==0) | (gray==255)),
-                **single_extra_measure(gray))
+                **single_extra_measure(gray), **single_spatial_measure(gray))
 
 
 def evaluate(path):
@@ -172,7 +173,16 @@ def vifp(source, fused):
     return numerator/denominator if denominator else None
 
 
-def fusion_metrics(ir, vis, fused):
+def joint_source_information(ir, vis, fused):
+    a,b,f = ((plane >> 3).astype(np.int32) for plane in (ir,vis,fused))
+    ab = 32*a+b
+    h_ab, h_abf = entropy(ab,1024), entropy(32*ab+f,32768)
+    return {'JOINT-MI':max(0,h_ab+entropy(f,32)-h_abf),
+            'CMI-IR':max(0,h_ab+entropy(32*b+f,1024)-entropy(b,32)-h_abf),
+            'CMI-VIS':max(0,h_ab+entropy(32*a+f,1024)-entropy(a,32)-h_abf)}
+
+
+def fusion_metrics(ir, vis, fused, *, allow_large_fft=False):
     if ir.shape != fused.shape or vis.shape != fused.shape:
         raise ValueError('IR, VIS and fused images must have identical dimensions')
     a, b, f = (x.astype(np.float64) for x in (ir, vis, fused))
@@ -187,7 +197,9 @@ def fusion_metrics(ir, vis, fused):
                 MAE=(np.abs(a-f).mean()+np.abs(b-f).mean())/2,MSE=mse,RMSE=np.sqrt(mse),
                 PSNR=10*np.log10(255**2/mse) if mse else float('inf'),
                 **{'MS-SSIM':pair_average(multiscale_ssim(a,f),multiscale_ssim(b,f))},
-                **fusion_extra_measure(ir,vis,fused))
+                **joint_source_information(ir,vis,fused),
+                **fusion_extra_measure(ir,vis,fused),
+                **fusion_perceptual_measure(ir,vis,fused,allow_large_fft=allow_large_fft))
 
 
 if __name__=='__main__':
@@ -195,6 +207,7 @@ if __name__=='__main__':
     parser.add_argument('images', nargs='+')
     parser.add_argument('--ir')
     parser.add_argument('--vis')
+    parser.add_argument('--full-size',action='store_true',help='compute full-image transform metrics above the default size limit (requires more memory)')
     args = parser.parse_args()
     if bool(args.ir) != bool(args.vis):
         parser.error('supply both --ir and --vis')
@@ -202,7 +215,7 @@ if __name__=='__main__':
     writer = csv.writer(sys.stdout)
     for i, filename in enumerate(args.images):
         f = load_gray(filename)
-        values = single_metrics(f) if ir is None else fusion_metrics(ir,vis,f)
+        values = single_metrics(f) if ir is None else fusion_metrics(ir,vis,f,allow_large_fft=args.full_size)
         ids = METRIC_IDS['single' if ir is None else 'fusion']
         by_key = {key.lower(): value for key, value in values.items()}
         if i==0:
