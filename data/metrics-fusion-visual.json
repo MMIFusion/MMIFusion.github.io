@@ -4,6 +4,7 @@
     "name": "特征相似性",
     "group": "fusion",
     "category": "结构与感知",
+    "subcategory": "感知特征相似度",
     "unit": "指数",
     "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{\\sum_i P_i S_{PC,i} S_{G,i}}{\\sum_i P_i}",
     "formula": "分别计算两路输入与融合图的灰度 FSIM，再取均值。每对图像以较大的相位一致性 P 加权，汇总相位相似度和梯度相似度的乘积。",

@@ -13,9 +13,19 @@
 | 投稿推荐 | `portal.json` 官方范围、整理建议与对比 |
 | 导师招生 | `portal.json` 官方招募信息 |
 | 配色模板 | `community.json` 色板、原创下载模板与公众号文章 |
+| 关于我们 | 站点与团队介绍、`data/updates.json` 内容更新日志、收录与统计说明 |
 | 推荐资源 | 本地生成草稿，由访客确认后前往 GitHub 提交 |
 | 广告合作 | 合作类型与已有微信联系入口，不填写虚构客户、价格或承诺 |
 | 投稿日历 | 科研趣味日签，与官方会议截止日期独立 |
+
+## 内容更新日志
+
+每次修改读者可见的资料、页面、功能或计算口径，都要在同一次更新中维护 `data/updates.json`。「关于我们」依次显示最近三条和可展开的旧记录。栏目入口为 `about.html#updates`，原收录说明保留在 `about.html#sources`。
+
+- 将新记录插在数组最前面。`time` 填实际整理更新的北京时间，使用带 `+08:00` 的 ISO 8601 日期时间；`title` 写明变动栏目与主题，`changes` 逐条说明改动内容及读者需要知晓的影响。
+- 同一次发布可将相关调整合并成一条。同一天的不同发布各自留时；尚未发布时可直接完善本次记录。核对历史时以实际差异为准，较早的相关修改按主题合并，使用该次整理对应的最后修改时间。
+- 如果既有指标的公式、输入或数值约定发生变化，指出受影响的指标与对旧结果的影响。数字、日期、资源名称和界面行为应与本次发布内容一致。
+- 发布前检查最新记录、以往记录的时间顺序，以及收录说明展开和旧锚点。普通访问或重建页面不会产生更新记录。 发布前可运行 `python3 scripts/check_updates.py --base HEAD`，线上检查会与此次发布前的版本比较。
 
 ## 文章
 
@@ -41,9 +51,9 @@
 - `calendarVerifiedAt`：会议本轮核对日期，独立于其他资源的 `verifiedAt`，同时用于会议卡片与 ICS。`calendarNotes` 仅收录 ECCV 等届次说明，不混入 2027 A 类会议统计与下载。会议快捷导航先列 CVPR、ICCV、ECCV、AAAI、ACM MM、ICLR、NeurIPS，再列其他方向；点击会显示被筛选隐藏的目标、聚焦并滚动定位，兼容深链接和减少动效。事实来源与分类见 [会议日历核对记录](CALENDAR.md)。
 - `venues`：将官方 `scope` 与本站整理的 `fit` 建议分开。`ccf`、`ccfPage`、`ccfArea` 对应所参考目录，未收录条目使用 `未收录` 和空页码；数组按 A、B、C、未收录排列，同级为编辑组织顺序。`guide` 可为空，并用 `guideNote` 说明待公布；旧届指南必须用 `guideLabel` 明示年份。`aliases` 用于简称检索；`articleVenue` 若非空必须匹配现有文章分类，否则使用 `relatedQuery` 检索。`calendar` 可关联会议 ID。未核实的信息不填影响因子或录用率。分类与来源记录见 [投稿目录核对说明](VENUES.md)。
 - `datasets`：首页精选入口；`catalog` 使用 `datasets.html#dataset=条目ID`，链接站内完整档案。完整目录的维护见 [数据目录说明](DATASETS.md)。本站仅保存说明与示例图，不托管数据集本体。
-- 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件 合成。每项提供分组、类别、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。
+- 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件 合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。
 
-`data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。可用取色器或 HEX 自定义五级色阶并导出 SVG。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
+`data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。取色台支持色环、系统取色器和 HEX 输入，可复制或导出原色、对比色与邻近色三排色卡。中性色使用明度对比和冷暖中性色。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
 
 构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图脚本在 `downloads/` 维护。
 

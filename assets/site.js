@@ -51,7 +51,7 @@
       const text = button.dataset.copy;
       try {
         await navigator.clipboard.writeText(text);
-        toast(`已复制：${text}`);
+        toast(button.dataset.copyFeedback || `已复制：${text}`);
       } catch {
         // Keep the exact value accessible when clipboard permission is unavailable.
         window.prompt('请复制以下内容：', text);

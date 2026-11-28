@@ -167,26 +167,34 @@ def metrics():
     for key,title in [('ir','输入 IR'),('vis','输入 VIS'),('fused','融合图 F')]:
         file_id = 'metric-file' if key == 'fused' else 'metric-file-' + key
         inputs.append(f'<div class="measure-source" data-source="{key}"><button type="button" class="measure-frame" data-enlarge="{key}" disabled aria-label="放大{title}" aria-haspopup="dialog" aria-controls="metric-preview"><canvas width="4" height="3" aria-hidden="true"></canvas><span aria-hidden="true">⤢</span></button><div class="measure-source-text"><strong>{title}</strong><span data-image-name>待选择</span></div><label class="measure-file">选择图片<input id="{file_id}" type="file" data-metric-file="{key}" aria-label="选择{title}" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div>')
-    result_sections = []
-    category_options = []
-    definitions = []
+    result_sections, definitions = [], []
     for key, title, _ in groups:
         group_rows = [m for m in rows if m['group'] == key]
         categories = dict.fromkeys(m['category'] for m in group_rows)
         definition_sections = []
+        export_index = 0
         for category in categories:
-            metrics = [m for m in group_rows if m['category'] == category]
-            cards, items = [], []
-            for m in metrics:
-                label = f'<b>{E(m["id"])}</b> {E(m["name"])}'
-                cards.append(f'<div class="measure-value" data-result-group="{key}" data-metric-id="{E(m["id"])}"><a href="#definition-{E(m["id"])}">{label}</a><strong id="metric-{E(m["id"].lower())}">—</strong><small>{E(m["unit"])}</small></div>')
-                ref = link(m['source'], m.get('sourceLabel', '定义参考')) if m.get('source') else ''
-                items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
+            members = [m for m in group_rows if m['category'] == category]
+            # Published CSV columns follow the original order within each broad category.
+            order = {m['id']:i for i,m in enumerate(members,start=export_index)}
+            export_index += len(members)
+            result_topics, definition_topics = [], []
+            for topic in dict.fromkeys(m['subcategory'] for m in members):
+                metrics = [m for m in members if m['subcategory'] == topic]
+                cards, items = [], []
+                for m in metrics:
+                    label = f'<b>{E(m["id"])}</b> {E(m["name"])}'
+                    cards.append(f'<div class="measure-value" data-result-group="{key}" data-metric-id="{E(m["id"])}" data-export-index="{order[m["id"]]}"><a href="#definition-{E(m["id"])}">{label}</a><strong id="metric-{E(m["id"].lower())}">—</strong><small>{E(m["unit"])}</small></div>')
+                    ref = link(m['source'], m.get('sourceLabel', '定义参考')) if m.get('source') else ''
+                    items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
+                heading = f'<h5>{E(topic)} <small>{len(metrics)} 项</small></h5>'
+                result_topics.append(f'<section class="measure-subcategory" data-subcategory="{E(topic)}">{heading}<div class="measure-values">{"".join(cards)}</div></section>')
+                definition_topics.append(f'<section class="definition-subcategory" data-subcategory="{E(topic)}">{heading}{"".join(items)}</section>')
+            heading = f'<h4>{E(category)} <small>{len(members)} 项</small></h4>'
             hidden = ' hidden' if key == 'single' else ''
-            category_options.append(f'<option value="{E(category)}" data-mode="{key}"{hidden}>{E(category)} · {len(metrics)}</option>')
-            result_sections.append(f'<section class="measure-result-section" data-mode="{key}" data-category="{E(category)}"{hidden}><h4>{E(category)} <small>{len(metrics)} 项</small></h4><div class="measure-values">{"".join(cards)}</div></section>')
-            definition_sections.append(f'<section class="definition-category" data-category="{E(category)}"><h4>{E(category)}</h4>{"".join(items)}</section>')
-        definitions.append(f'<section class="definition-mode" data-mode="{key}"><h3>{title} <small>{counts[key]} 项</small></h3><div class="definition-columns">{"".join(definition_sections)}</div></section>')
+            result_sections.append(f'<section class="measure-result-section" data-mode="{key}" data-category="{E(category)}"{hidden}>{heading}<div class="measure-topic-grid">{"".join(result_topics)}</div></section>')
+            definition_sections.append(f'<section class="definition-category" data-category="{E(category)}">{heading}<div class="definition-columns">{"".join(definition_topics)}</div></section>')
+        definitions.append(f'<section class="definition-mode" data-mode="{key}"><h3>{title} <small>{counts[key]} 项</small></h3>{"".join(definition_sections)}</section>')
     return f'''<section class="wrap section compact-top">
     <div class="metric-lab measure-lab" id="metric-lab" data-worker-src="assets/metrics-core.js">
       <header class="measure-head"><div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div><details class="measure-code-release"><summary>下载 Python 实现</summary><p>暂未开放</p></details></header>
@@ -196,12 +204,12 @@ def metrics():
       <p class="measure-hint" id="metric-hint">三张图需完成配准，宽高一致。每张最多 400 万像素。</p>
       <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>农场与行人的两路输入均来自 Alexander Toet / TNO（Soesterberg, The Netherlands）。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}。行人对应 Kaptein_1123 场景，融合原图由本站提供，三张图均为 620 × 450 像素。</p><p>融合对照中，均值取两路同位置灰度的算术平均并四舍五入，最大值逐像素保留较亮的灰度。行人默认展示本站提供的融合图。渐变的红外输入沿水平方向变化，可见光输入沿垂直方向变化。棋盘的两路方格边长分别为 16 和 32 像素。黑白使用一张纯黑图与一张纯白图。单图统计直接读取对应示例；上传时按所选原图计算。</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。单图指标描述评估图的灰度、纹理或清晰度。融合对照指标把 IR 和 VIS 当作源输入。接近某一路输入的程度，应结合任务及另一模态的信息保留情况解读。</p><p>2026 年 11 月 28 日更新了 AG、PIQE、SSIM、GMSD、QY 的计算约定和转灰度时的舍入。同日校正了 LABF 和 NABF 的梯度尺度与边界处理，提高了近常量图像的标准差和相关系数精度，以及互信息对微弱关联的分辨能力。比较旧实验时，请用同一版本重算各组图像。</p></details>
       <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
-      <div class="measure-result-tools" hidden><label>结果分类<select id="metric-category"><option value="">全部类别</option>{"".join(category_options)}</select></label><a class="text-link" href="#metric-guide">查找指标公式 ↓</a></div>
+      <div class="measure-result-tools" hidden><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
       {"".join(result_sections)}</div>
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
       <noscript><p class="note-box">下方可查看指标公式。启用 JavaScript 后可以选择样例或自己的图像在线计算。</p></noscript>
       <section class="measure-guide" id="metric-guide" aria-labelledby="metric-guide-title"><header class="section-heading"><div><h2 id="metric-guide-title">指标公式与计算说明</h2><p>F 为评估图或融合图，A 和 B 分别为红外与可见光输入，N 为像素数。点击指标可展开公式、计算约定与适用条件。</p></div></header>
-      <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或类别" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><p id="metric-formula-count" role="status"></p></div>
+      <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或用途" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><label>指标大类<select id="metric-formula-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-formula-subcategory"><option value="">全部用途</option></select></label><p id="metric-formula-count" role="status"></p></div>
       <p class="definition-empty" hidden>没有匹配的指标。<button class="text-link" type="button" id="metric-formula-reset">清除筛选</button></p>
       <div class="measure-definitions">{''.join(definitions)}</div></section>
     </section>'''

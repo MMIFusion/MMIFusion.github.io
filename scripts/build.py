@@ -81,7 +81,7 @@ def header(active, filename):
 <a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div>{community.daily_bar()}'''
 
 def footer(filename, title):
-    return f'''<footer class="site-footer"><div class="wrap footer-main"><div><a class="brand" href="index.html"><img src="assets/avatar.png" width="40" height="40" alt=""><span><strong>多模态信息融合</strong><small>CONNECTING MODALITIES. SHARING KNOWLEDGE.</small></span></a><p>一起读论文、找资源，探索多模态研究。</p></div><div class="footer-links"><a href="papers.html">文章目录</a><a href="resources.html">学术资源</a><a href="about.html#connect" data-qr-open>扫码关注与交流</a><a href="about.html">关于我们</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}">反馈问题</a>{ext(SITE['github'],'GitHub')}</div></div><div class="wrap footer-bottom"><span>© 2026 公众号「多模态信息融合」</span><span>文章索引更新至 {DATA['latestArticleDate'].replace('-','.')} · <a href="about.html#sources">收录说明</a></span></div></footer>'''
+    return f'''<footer class="site-footer"><div class="wrap footer-main"><div><a class="brand" href="index.html"><img src="assets/avatar.png" width="40" height="40" alt=""><span><strong>多模态信息融合</strong><small>CONNECTING MODALITIES. SHARING KNOWLEDGE.</small></span></a><p>一起读论文、找资源，探索多模态研究。</p></div><div class="footer-links"><a href="papers.html">文章目录</a><a href="resources.html">学术资源</a><a href="about.html#connect" data-qr-open>扫码关注与交流</a><a href="about.html">关于我们</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}">反馈问题</a>{ext(SITE['github'],'GitHub')}</div></div><div class="wrap footer-bottom"><span>© 2026 公众号「多模态信息融合」</span><span>文章索引更新至 {DATA['latestArticleDate'].replace('-','.')} · <a href="about.html#updates">内容更新日志</a></span></div></footer>'''
 
 def page(filename, title, body, active='resources', description=None, extras=''):
     if filename=='calendar.html':
@@ -178,10 +178,25 @@ def palette_cards(records, basic=False):
     return f'<script type="application/json" data-palette-guides>{encoded}</script><div class="palette-grid">' + ''.join(cards) + '</div>'
 
 def palette_studio():
-    return '''<section class="wrap palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>
-<div class="studio-settings"><h2 id="studio-heading">用自己的颜色生成色阶</h2><p>选取颜色或输入 HEX，生成含原色的五级配色。</p>
-<div class="studio-controls"><label>取色<input type="color" value="#4978AE" data-studio-picker></label><label>HEX<input type="text" value="#4978AE" maxlength="7" inputmode="text" spellcheck="false" autocomplete="off" data-studio-hex></label></div><p class="studio-validation" role="status" data-studio-status></p></div>
-<div class="studio-output"><div class="studio-swatches" data-studio-swatches></div><div class="studio-actions"><button type="button" class="text-link" data-studio-copy>复制整组色值</button><button type="button" class="text-link" data-studio-download>下载 SVG ↓</button><button type="button" class="text-link" data-studio-match>找相近基础色 →</button></div></div></section>'''
+    return '''<section class="wrap palette-studio" id="palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>
+<div class="studio-settings">
+<h2 id="studio-heading">用自己的颜色生成色阶</h2>
+<p id="studio-instructions">拖动色环选色相，点击圆心打开系统取色器。</p>
+<div class="studio-dial">
+  <div class="studio-ring" data-studio-ring role="slider" tabindex="0" aria-label="色相" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="studio-instructions"></div>
+  <div class="studio-indicator" aria-hidden="true"><i></i></div>
+  <label class="studio-core"><span>当前原色</span><strong>取色 ↗</strong><input type="color" value="#4978AE" data-studio-picker aria-label="打开系统取色器"></label>
+</div>
+<div class="studio-inputs">
+<label class="studio-hex">HEX 色值<input type="text" value="#4978AE" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="studio-validation" data-studio-hex></label>
+<div class="studio-sliders"><label>饱和度 <span data-studio-s-value></span><input type="range" min="0" max="100" data-studio-s></label><label>明度 <span data-studio-l-value></span><input type="range" min="0" max="100" data-studio-l></label></div>
+</div>
+<p class="studio-validation" id="studio-validation" role="status" data-studio-status></p>
+</div>
+<div class="studio-output">
+  <div data-studio-swatches></div>
+  <div class="studio-actions"><button type="button" class="button primary" data-studio-copy data-copy-feedback="已复制三组配色，共 15 个色值">复制全部 15 色</button><button type="button" class="text-link" data-studio-download>下载 SVG ↓</button><button type="button" class="text-link" data-studio-match>找相近基础色 →</button></div>
+</div></section>'''
 
 def palette_section(basic=False):
     records=COMMUNITY['basicPalettes' if basic else 'palettes']
@@ -206,7 +221,7 @@ def palettes():
     family_count=len(COMMUNITY['paletteLibrary']['families'])
     overview=f'''<section class="wrap palette-library-intro"><div><p class="eyebrow">A COLOR LIBRARY FOR YOUR RESEARCH</p><h2>从一个色阶，到整场组会。</h2><p>基础色系负责层级，组会配色负责区分。先选色系，再选用途，找到适合你的那一组。</p></div><div class="palette-library-totals"><div><strong>{len(COMMUNITY['basicPalettes'])}</strong><span>基础色系</span></div><div><strong>{len(COMMUNITY['palettes'])}</strong><span>组会配色</span></div><div><strong>{family_count}</strong><span>色系分组</span></div></div></section>'''
     downloads=f'''<aside class="wrap palette-library-download"><div><strong>整套配色，一次带走。</strong><p>包含全部 SVG、HEX / RGB、使用建议与建议字色，便于直接用于图表和幻灯片。</p></div><div><a href="downloads/palettes-all.zip" download class="button primary">下载全部 {basic_count+meeting_count} 组 ↓</a><a class="text-link" href="downloads/palettes-all.csv" download>CSV 色值表 ↓</a><a class="text-link" href="downloads/palettes-all.json" download>整库 JSON ↓</a></div></aside>'''
-    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+palette_studio()+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
+    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+palette_studio()+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
 
 def community_members():
     cards=[]
@@ -220,8 +235,22 @@ def community_members():
         cards.append(f'<li class="member-card member-{state}" data-member-state="{state}" data-member-theme="{E(theme)}"><span class="member-avatar" aria-hidden="true">{E(member["name"][0])}</span><div class="member-copy"><h3>{E(member["name"])}</h3>{quote}{note}</div><span class="member-status">{status}</span></li>')
     return '<section class="community-members" id="members" aria-labelledby="members-heading"><h2 id="members-heading">团队成员</h2><p>我们是去中心化的管理，账号由多个学校的兴趣小组成员构成。微信公众号所有权由在坚持更新的全体成员共同拥有，享受一切权益。为读者提供更好的学术环境！</p><ol class="member-grid">'+''.join(cards)+'</ol></section>'
 
-def about():
-    return title_block('ABOUT MMIFUSION','因为热爱，所以分享。','多模态信息融合，一个围绕论文阅读与学术资源的交流空间。','关于我们')+f'''<div class="wrap about-layout section compact-top"><section class="about-copy"><h2>从公众号，到学术资源主页。</h2><p>我们关注图像融合、多模态感知与相关研究。通过论文解读、研究动态和资源整理，帮助读者从具体问题出发，理解方法，也找到继续探索的入口。</p><p>主站整合公众号文章与数据资源目录，并逐步完善评估指标、研究团队、会议日程、投稿参考、导师招生和论文配色等栏目。</p>{community_members()}<h2 id="sources">内容与收录说明</h2><ul class="prose-list"><li>当前文章索引已合并公众号导出表，更新于 {DATA['snapshotDate']}，共 {len(ARTICLES)} 条，最新文章日期为 {DATA['latestArticleDate']}。</li>
+def content_updates():
+    updates = json.loads((ROOT/'data/updates.json').read_text())
+    def entry(item):
+        date, clock = item['time'].split('T')
+        points = ''.join(f'<li>{E(change)}</li>' for change in item['changes'])
+        return (f'<li class="update-entry"><time datetime="{E(item["time"])}">'
+                f'{E(date)} <span>{E(clock[:5])}</span></time>'
+                f'<div><h3>{E(item["title"])}</h3><ul>{points}</ul></div></li>')
+
+    visible, older = updates[:3], updates[3:]
+    archive = (f'<details class="update-history"><summary>更早的更新（{len(older)} 条）</summary>'
+               f'<ol class="update-list">{"".join(entry(item) for item in older)}</ol></details>') if older else ''
+    return f'''<section class="content-updates" id="updates" aria-labelledby="updates-heading">
+      <header class="update-heading"><h2 id="updates-heading">内容更新日志</h2><span>北京时间</span></header>
+      <ol class="update-list">{"".join(entry(item) for item in visible)}</ol>{archive}
+      <details class="update-sources"><summary>资源收录与统计说明</summary><ul class="prose-list" id="sources"><li>当前文章索引已合并公众号导出表，更新于 {DATA['snapshotDate']}，共 {len(ARTICLES)} 条，最新文章日期为 {DATA['latestArticleDate']}。</li>
 <li>文章保留原始标题与发表日期。点击标题跳转公众号阅读原文；不同文章分别收录；经核对的重复文章合并，保留原有文章编号。</li>
 <li>研究方向与文章类型依据标题辅助归类，会议和期刊字段也来自标题，不代表本站另行核验了录用信息。欢迎提出分类或信息勘误。</li>
 <li>数据资源栏目已整合原数据集目录，保留完整介绍、团队作者、原始示例图和来源链接。数据规模、许可及划分请查看原论文与官方说明。</li>
@@ -229,7 +258,10 @@ def about():
 <li>公众号人气榜使用导出表中的阅读次数、点赞、在看和分享次数，按每篇文章最新可用的导出记录更新，统计日期见榜单卡片。文章列表按篇显示原表提供的收藏数，缺失项略去；推荐对应原表在看数，右侧星标仅保存在当前浏览器。</li>
 <li>本站访问次数（PV）保留迁移时确认的 1,100 次历史基数，2026-11-17 起新增访问由 <a href="https://bsz.saop.cc/" target="_blank" rel="noopener noreferrer">BSZ 统计服务</a> 累计。连接失败时显示本浏览器上次同步的次数；没有缓存时显示历史基数，并标注状态。统计不代表独立访客数。</li>
 <li>投稿日历与接好运是科研趣味互动，不是传统黄历或录用预测。真实截止日期请查看会议日历。</li>
-<li>基础色板由本站搭配，不是从论文中提取；论文配色实例通过公众号文章提供。</li></ul><h2>一起完善这份资源</h2><p>欢迎分享论文、数据集、团队主页、招生信息，或指出已有内容中的错误。请附原始来源，方便核对和持续维护。</p><a href="contribute.html" class="button secondary">推荐资源 / 提交勘误 →</a></section><aside class="contact-card"><img src="assets/avatar.png" width="100" height="100" alt="多模态信息融合头像"><h2>多模态信息融合</h2><p>微信公众号 · MMIFusion</p><a href="about.html#connect" class="button primary" data-qr-open>扫码关注与交流</a><div class="contact-id"><span>交流微信</span><strong>{SITE['contact']}</strong><button class="text-link" data-copy="{SITE['contact']}">复制微信号</button></div><a href="#members" class="text-link">认识团队成员 →</a>{ext(SITE['github'],'GitHub · MMIFusion','text-link')}</aside></div>{connect_section()}'''
+<li>基础色板由本站搭配，不是从论文中提取；论文配色实例通过公众号文章提供。</li></ul></details></section>'''
+
+def about():
+    return title_block('ABOUT MMIFUSION','因为热爱，所以分享。','多模态信息融合，一个围绕论文阅读与学术资源的交流空间。','关于我们')+f'''<div class="wrap about-layout section compact-top"><section class="about-copy"><h2>从公众号，到学术资源主页。</h2><p>我们关注图像融合、多模态感知与相关研究。通过论文解读、研究动态和资源整理，帮助读者从具体问题出发，理解方法，也找到继续探索的入口。</p><p>主站整合公众号文章与数据资源目录，并逐步完善评估指标、研究团队、会议日程、投稿参考、导师招生和论文配色等栏目。</p>{community_members()}{content_updates()}<h2>一起完善这份资源</h2><p>欢迎分享论文、数据集、团队主页、招生信息，或指出已有内容中的错误。请附原始来源，方便核对和持续维护。</p><a href="contribute.html" class="button secondary">推荐资源 / 提交勘误 →</a></section><aside class="contact-card"><img src="assets/avatar.png" width="100" height="100" alt="多模态信息融合头像"><h2>多模态信息融合</h2><p>微信公众号 · MMIFusion</p><a href="about.html#connect" class="button primary" data-qr-open>扫码关注与交流</a><div class="contact-id"><span>交流微信</span><strong>{SITE['contact']}</strong><button class="text-link" data-copy="{SITE['contact']}">复制微信号</button></div><a href="#members" class="text-link">认识团队成员 →</a><a href="#updates" class="text-link">查看内容更新日志 →</a>{ext(SITE['github'],'GitHub · MMIFusion','text-link')}</aside></div>{connect_section()}'''
 
 def main():
     if OUT.exists(): shutil.rmtree(OUT)

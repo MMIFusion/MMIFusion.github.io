@@ -24,3 +24,84 @@
 @media(max-width:640px){.member-copy{gap:12px}.about-copy .member-copy>p,.about-copy .member-card .member-quote{font-size:18px}.member-card{padding-top:32px}}
 @media(forced-colors:active){.member-activating h3{background:none;color:CanvasText}}
 .about-copy .member-departed .member-quote{color:#666f82}
+
+.content-updates {
+  margin-block: 2.5rem;
+  scroll-margin-block-start: 9rem;
+}
+.update-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem 1.1rem;
+  margin-bottom: 1.15rem;
+}
+.about-copy .update-heading h2 { margin: 0; }
+.update-heading > span, .update-entry time {
+  color: #615b75;
+  font-size: .875rem;
+}
+.update-list, .update-entry ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.update-list {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.update-entry {
+  display: grid;
+  grid-template-columns: 7.3rem minmax(0, 1fr);
+  gap: .4rem 1.2rem;
+  padding: 1rem 1.25rem;
+}
+.update-entry + .update-entry { border-top: 1px solid var(--line); }
+.content-updates > .update-list > :first-child { background: linear-gradient(100deg, #f2effc, #f9f9ff 80%); }
+.update-entry time {
+  align-self: start;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+}
+.update-entry time span { display: block; }
+.update-entry h3 {
+  font-size: 1.06rem;
+  line-height: 1.6;
+  font-weight: 650;
+  margin: 0 0 .3rem;
+}
+.update-entry ul {
+  list-style: disc;
+  padding-inline-start: 1.12rem;
+  font-size: 1rem;
+  color: #505b70;
+  line-height: 1.8;
+}
+.update-entry li::marker { color: #8475ae; }
+.update-entry li + li { margin-top: .26rem; }
+.update-history, .update-sources {
+  margin-top: .5rem;
+  border-bottom: 1px solid var(--line);
+}
+.content-updates summary {
+  width: fit-content;
+  padding-block: .65rem;
+  cursor: pointer;
+  color: #5c4499;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.content-updates summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.update-history[open] > .update-list,
+.update-sources[open] > .prose-list { margin-bottom: .9rem; }
+.update-sources #sources { scroll-margin-block-start: 9rem; }
+@media (max-width: 640px) {
+  .update-entry { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .update-entry time span { display: inline; margin-left: .3rem; }
+}

@@ -29,14 +29,45 @@
   const $=s=>lab.querySelector(s), all=s=>[...lab.querySelectorAll(s)];
   const select=$('#metric-example'), message=$('#metric-message'), info=$('#metric-image-info'), exporter=$('#metric-export');
   const files={}, selected={}, renders={};
-  const category=$('#metric-category');
-  const resultSections=all('.measure-result-section');
-  const categories=[...category.options].slice(1);
-  const filterResults=()=>resultSections.forEach(section=>{
-    section.hidden=section.dataset.mode!==mode || Boolean(category.value && section.dataset.category!==category.value);
-  });
+  const category=$('#metric-category'), subcategory=$('#metric-subcategory');
+  const catalog=all('.measure-result-section').map(node=>({
+    node, mode:node.dataset.mode, name:node.dataset.category,
+    topics:[...node.querySelectorAll('[data-subcategory]')].map(section=>({
+      node:section, name:section.dataset.subcategory, count:section.querySelectorAll('.measure-value').length
+    }))
+  }));
+
+  // Offer the same two levels in the calculated results and the formula directory.
+  function updatePickers(selectedMode,major,minor,majorValue='',minorValue=''){
+    const sections=catalog.filter(group=>!selectedMode || group.mode===selectedMode);
+    major.replaceChildren(new Option('全部大类',''),...sections.map(group=>new Option(group.name,group.name)));
+    if(sections.some(group=>group.name===majorValue)) major.value=majorValue;
+    minor.replaceChildren(new Option('全部用途',''));
+    for(const group of sections){
+      if(major.value && group.name!==major.value) continue;
+      const options=group.topics.map(topic=>new Option(topic.name+' · '+topic.count,topic.name));
+      if(major.value) minor.append(...options);
+      else{
+        const optgroup=document.createElement('optgroup');
+        optgroup.label=group.name;optgroup.append(...options);minor.append(optgroup);
+      }
+    }
+    if([...minor.options].some(option=>option.value===minorValue)) minor.value=minorValue;
+  }
+  function filterResults(){
+    for(const group of catalog){
+      let visible=0;
+      for(const topic of group.topics){
+        topic.node.hidden=Boolean(subcategory.value && subcategory.value!==topic.name);
+        if(!topic.node.hidden) visible+=topic.count;
+      }
+      group.node.hidden=group.mode!==mode || Boolean(category.value && group.name!==category.value) || !visible;
+      group.node.querySelector('h4 small').textContent=visible+' 项';
+    }
+  }
   $('.measure-result-tools').hidden=false;
-  category.addEventListener('change',filterResults);
+  category.addEventListener('change',()=>{updatePickers(mode,category,subcategory,category.value);filterResults();});
+  subcategory.addEventListener('change',filterResults);
   for(const card of all('[data-source]')) renders[card.dataset.source]={card,canvas:card.querySelector('canvas'),name:card.querySelector('[data-image-name]')};
   const methodSelect=$('#metric-fusion-method'), methodField=methodSelect.closest('label');
   const savedMethods={}, realImageCache=new Map();
@@ -244,7 +275,7 @@
     lab.dataset.mode=mode;
     const single=mode==='single';
     all('[data-metric-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metricMode===mode)));
-    category.replaceChildren(new Option('全部类别',''),...categories.filter(o=>o.dataset.mode===mode).map(o=>new Option(o.text,o.value)));
+    updatePickers(mode,category,subcategory);
     filterResults();
     for(const key of ['ir','vis']) renders[key].card.hidden=single;
     const imageRole=single?'评估图像':'融合图 F';
@@ -276,32 +307,43 @@
   const guide=document.getElementById('metric-guide');
   const query=guide.querySelector('#metric-formula-query');
   const guideMode=guide.querySelector('#metric-formula-mode');
+  const guideCategory=guide.querySelector('#metric-formula-category');
+  const guideTopic=guide.querySelector('#metric-formula-subcategory');
   const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_/-]+/g,'');
-  const definitions=[...guide.querySelectorAll('.measure-definition')].map(item=>({
-    item, mode:item.closest('.definition-mode').dataset.mode,
-    text:normalize(item.querySelector('summary').textContent+item.closest('.definition-category').dataset.category)
-  }));
+  const definitions=[...guide.querySelectorAll('.measure-definition')].map(item=>{
+    const category=item.closest('.definition-category').dataset.category;
+    const topic=item.closest('.definition-subcategory').dataset.subcategory;
+    return {item,category,topic,mode:item.closest('.definition-mode').dataset.mode,
+      text:normalize([item.querySelector('summary').textContent,category,topic].join(' '))};
+  });
   function filterDefinitions(){
     const term=normalize(query.value);
     let count=0;
     for(const entry of definitions){
-      entry.item.hidden=Boolean((guideMode.value && entry.mode!==guideMode.value) || (term && !entry.text.includes(term)));
+      entry.item.hidden=Boolean((guideMode.value && entry.mode!==guideMode.value)
+        || (guideCategory.value && entry.category!==guideCategory.value)
+        || (guideTopic.value && entry.topic!==guideTopic.value) || (term && !entry.text.includes(term)));
       if(!entry.item.hidden) count++;
     }
-    guide.querySelectorAll('.definition-category,.definition-mode').forEach(group=>{
-      group.hidden=!group.querySelector('.measure-definition:not([hidden])');
+    guide.querySelectorAll('.definition-mode,.definition-category,.definition-subcategory').forEach(group=>{
+      const visible=group.querySelectorAll('.measure-definition:not([hidden])').length;
+      group.hidden=!visible;group.querySelector('small').textContent=visible+' 项';
     });
     guide.querySelector('#metric-formula-count').textContent='共 '+count+' 项';
     guide.querySelector('.definition-empty').hidden=count!==0;
   }
-  function clearGuide(){
-    query.value='';guideMode.value='';filterDefinitions();
+  function setGuide(selectedMode='',major='',minor=''){
+    query.value='';guideMode.value=selectedMode;
+    updatePickers(selectedMode,guideCategory,guideTopic,major,minor);filterDefinitions();
   }
   guide.querySelector('.definition-tools').hidden=false;
   query.addEventListener('input',filterDefinitions);
-  guideMode.addEventListener('change',filterDefinitions);
-  guide.querySelector('#metric-formula-reset').addEventListener('click',()=>{clearGuide();query.focus();});
-  filterDefinitions();
+  guideMode.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value,guideTopic.value);filterDefinitions();});
+  guideCategory.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value);filterDefinitions();});
+  guideTopic.addEventListener('change',filterDefinitions);
+  guide.querySelector('#metric-formula-reset').addEventListener('click',()=>{setGuide();query.focus();});
+  $('.measure-result-tools a').addEventListener('click',()=>setGuide(mode,category.value,subcategory.value));
+  setGuide();
 
   // Only horizontally scrollable equations need their own keyboard stop.
   function updateEquation(item){
@@ -326,7 +368,7 @@
   function revealDefinition(hash, scroll=false){
     const item=document.getElementById(hash.slice(1));
     if(!item?.classList.contains('measure-definition')) return;
-    if(item.hidden) clearGuide();
+    if(item.hidden) setGuide();
     item.open=true;
     if(scroll) requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
   }
@@ -338,7 +380,7 @@
     const {values,width,height,inputs,mode,example,method}=latest;
     const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
     const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
-    const ids=all('[data-result-group="'+mode+'"]').map(el=>el.dataset.metricId);
+    const ids=all('[data-result-group="'+mode+'"]').sort((a,b)=>a.dataset.exportIndex-b.dataset.exportIndex).map(el=>el.dataset.metricId);
     const cols=['mode','IR','VIS','F','width','height',...ids];
     const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>values[id.toLowerCase()]===null?'NA':String(values[id.toLowerCase()]))];
     const blob=new Blob(['\uFEFF'+[cols,row].map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});

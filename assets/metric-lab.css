@@ -28,3 +28,30 @@ button.measure-frame:disabled{cursor:default}.measure-frame span{position:absolu
 .measure-toolbar label[hidden]{display:none}
 @media(max-width:520px){.measure-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px}.measure-toolbar small{grid-column:1/-1}.measure-toolbar select{width:100%}}
 @supports not (font-size:1cqi){.measure-values{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr))}}
+
+/* Apply the same category hierarchy to the score cards and formula directory. */
+.measure-result-tools{justify-content:flex-start;align-items:end;padding:14px 16px;background:#f6f5fb;border:1px solid var(--line);border-radius:10px}
+.measure-result-tools .text-link{align-self:center;margin-left:auto}
+.measure-result-tools label,.definition-tools label{min-width:0}
+.measure-result-tools select,.definition-tools select{max-width:100%}
+.measure-result-section>h4,.definition-category>h4{font-size:19px;color:var(--ink)}
+.measure-result-section>h4 small,.definition-category>h4 small,.measure-subcategory h5 small,.definition-subcategory h5 small{font:500 13px/1.4 var(--sans,sans-serif);color:var(--muted);white-space:nowrap}
+.measure-topic-grid,.definition-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.measure-subcategory,.definition-subcategory{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8f8fc}
+.measure-subcategory h5,.definition-subcategory h5{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;color:#544183;font-size:16px;line-height:1.55}
+.measure-value{background:#fff}
+.definition-category{margin-top:20px}.definition-category>h4{margin:0 0 8px}
+.definition-subcategory{background:white}.definition-subcategory h5{margin-bottom:2px}
+.definition-subcategory .measure-definition:last-child{border-bottom:0}
+@media(max-width:760px){
+  .measure-topic-grid,.definition-columns{grid-template-columns:minmax(0,1fr);gap:10px}
+  .measure-subcategory,.definition-subcategory{padding:10px}
+  .measure-result-tools,.definition-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:9px;padding:12px}
+  .measure-result-tools .text-link{margin:0;grid-column:1/-1;justify-self:start}
+  .definition-tools label:first-child{grid-column:1/-1}.definition-tools label:nth-of-type(4){grid-column:1/-1}
+  .definition-tools p{margin:0;grid-column:1/-1}
+  .measure-result-tools select,.definition-tools select{width:100%;font-size:16px;min-height:44px}
+}
+@media(max-width:430px){
+  .measure-result-tools{grid-template-columns:minmax(0,1fr)}
+}

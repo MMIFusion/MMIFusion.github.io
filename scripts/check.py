@@ -164,7 +164,7 @@ from datetime import datetime, timezone
 portal=load_portal()
 metric_cards = pages['metrics.html'].ids
 for item in portal['metrics']:
-    assert item['category'] and item['tex'] and item['formula'] and item['description'] and item['caution'], item['id']
+    assert item['category'] and item['subcategory'].strip() and item['tex'] and item['formula'] and item['description'] and item['caution'], item['id']
     assert 'definition-'+item['id'] in metric_cards and 'metric-'+item['id'].lower() in metric_cards, item['id']
 metric_page = (OUT/'metrics.html').read_text()
 assert 'measure-code-release' in metric_page and '暂未开放' in metric_page
@@ -268,6 +268,10 @@ for category, title, href, keywords in library:
 assert sum(row[0]=='数据资源' for row in library)==len(datasets)
 assert sum(row[0]=='论文阅读' for row in library)==len(articles)
 assert sum(row[0]=='评估指标' for row in library)==len(portal['metrics'])
+metric_tags = {row[2]:row[3] for row in library if row[0]=='评估指标'}
+for item in portal['metrics']:
+    tags = metric_tags['metrics.html#definition-'+item['id']]
+    assert item['category'] in tags and item['subcategory'] in tags, item['id']
 print(f'PASS: {len(library)} searchable resources and destinations.')
 assert not errors, '\n'.join(errors)
 print(f'PASS: {len(pages)} pages, {len(articles)} unique WeChat articles, all local links and anchors.')

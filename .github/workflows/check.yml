@@ -10,11 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Build static pages
         run: python scripts/build.py
+      - name: Check the public update log
+        env:
+          UPDATE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$UPDATE_BASE" ] && [ -n "${UPDATE_BASE//0/}" ] && ! git cat-file -e "$UPDATE_BASE^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$UPDATE_BASE"
+          fi
+          python scripts/check_updates.py --base "$UPDATE_BASE"
       - name: Check content and links
         run: python scripts/check.py
       - name: Check optimized assets and complete search metadata

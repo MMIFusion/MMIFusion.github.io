@@ -6766,6 +6766,7 @@
       "caution": "噪声也会提高熵。",
       "group": "single",
       "category": "灰度与分布",
+      "subcategory": "全局与局部灰度熵",
       "tex": "H(F)=-\\sum_{k=0}^{255}p_k\\log_2 p_k",
       "source": "https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.shannon_entropy"
     },
@@ -6778,6 +6779,7 @@
       "caution": "较高值可来自较强对比度或少量异常亮点。",
       "group": "single",
       "category": "对比度与曝光",
+      "subcategory": "全局对比度",
       "tex": "\\sigma_F=\\sqrt{\\frac{1}{N}\\sum_i(F_i-\\mu_F)^2}",
       "source": "https://numpy.org/doc/stable/reference/generated/numpy.std.html"
     },
@@ -6790,6 +6792,7 @@
       "caution": "各方向按该方向的有效像素对数归一化。另有文献统一除以全图像素数，跨实现比较时需使用相同口径。缺少相邻像素的方向记 0。",
       "group": "single",
       "category": "纹理与空间变化",
+      "subcategory": "空间频率与变化强度",
       "tex": "\\mathrm{SF}=\\sqrt{\\operatorname{mean}(\\Delta_x^2)+\\operatorname{mean}(\\Delta_y^2)}",
       "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/SF_evaluation.m"
     },
@@ -6802,6 +6805,7 @@
       "caution": "最小尺寸 2 × 2。梯度算子和分母会影响结果，与其他算法比较时应使用同一计算方式。",
       "group": "single",
       "category": "纹理与空间变化",
+      "subcategory": "空间频率与变化强度",
       "tex": "\\mathrm{AG}=\\operatorname{mean}\\left(\\sqrt{\\frac{\\Delta_x^2+\\Delta_y^2}{2}}\\right)",
       "source": "https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py#L43-L54",
       "sourceLabel": "CDDFuse 作者 · AG 计算实现"
@@ -6815,6 +6819,7 @@
       "caution": "最小尺寸 3 × 3。锐化会影响结果。",
       "group": "single",
       "category": "清晰度与噪声",
+      "subcategory": "梯度与差分清晰度",
       "tex": "\\mathrm{EI}=\\operatorname{mean}\\left(\\sqrt{G_x^2+G_y^2}\\right)",
       "source": "https://docs.opencv.org/4.x/d2/d2c/tutorial_sobel_derivatives.html"
     },
@@ -6827,6 +6832,7 @@
       "caution": "亮暗偏好随传感器和场景而异。",
       "group": "single",
       "category": "灰度与分布",
+      "subcategory": "亮度中心",
       "tex": "\\mu_F=\\frac{1}{N}\\sum_i F_i",
       "source": "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
     },
@@ -6839,6 +6845,7 @@
       "caution": "单个极端像素即可决定取值。",
       "group": "single",
       "category": "对比度与曝光",
+      "subcategory": "灰度范围与可分性",
       "tex": "\\mathrm{DR}=\\max(F)-\\min(F)",
       "source": "https://numpy.org/doc/stable/reference/generated/numpy.ptp.html"
     },
@@ -6851,6 +6858,7 @@
       "caution": "本身为纯黑或纯白的背景也会计入。",
       "group": "single",
       "category": "对比度与曝光",
+      "subcategory": "曝光与色调自然度",
       "tex": "\\mathrm{CLIP}=100\\,\\frac{n_0+n_{255}}{N}"
     },
     {
@@ -6862,6 +6870,7 @@
       "caution": "纹理与亮度依赖都可能贡献互信息。",
       "group": "fusion",
       "category": "信息传递",
+      "subcategory": "灰度互信息",
       "tex": "\\mathrm{MI}=\\sum_{S\\in\\{A,B\\}}\\left[H(S)+H(F)-H(S,F)\\right]",
       "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
     },
@@ -6874,6 +6883,7 @@
       "caution": "联合熵为零时无定义。部分工具采用另一种归一化。",
       "group": "fusion",
       "category": "信息传递",
+      "subcategory": "灰度互信息",
       "tex": "\\mathrm{NMI}=\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{H(S)+H(F)}{H(S,F)}",
       "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.normalized_mutual_information"
     },
@@ -6886,6 +6896,7 @@
       "caution": "任一参与相关计算的图像为常量时无定义。",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "线性与差分相关",
       "tex": "\\mathrm{CC}=\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{\\sigma_{SF}}{\\sigma_S\\sigma_F}",
       "source": "https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html"
     },
@@ -6898,6 +6909,7 @@
       "caution": "差分保留负值；常量图或常量差分使相应相关系数无定义。",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "线性与差分相关",
       "tex": "\\mathrm{SCD}=\\operatorname{corr}(A,F-B)+\\operatorname{corr}(B,F-A)",
       "source": "https://doi.org/10.1016/j.aeue.2015.09.004"
     },
@@ -6910,6 +6922,7 @@
       "caution": "只取完整 3×3 Sobel 窗，方向按模 π 的最小夹角。本站采用线性梯度权重（L=1），原论文图 1 的示例取 L=1.5。两源无边缘时无定义。",
       "group": "fusion",
       "category": "边缘与细节",
+      "subcategory": "边缘保留、损失与增益",
       "tex": "Q^{AB/F}=\\frac{\\sum_i(G_{A,i}Q_{AF,i}+G_{B,i}Q_{BF,i})}{\\sum_i(G_{A,i}+G_{B,i})}",
       "source": "https://doi.org/10.1049/el:20000267"
     },
@@ -6922,6 +6935,7 @@
       "caution": "最短边至少 11 像素，使用高斯加权总体协方差，C₁=(0.01×255)²、C₂=(0.03×255)²。不同的窗口或预先缩放会改变得分。",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "结构相似性系列",
       "tex": "\\operatorname{SSIM}(S,F)=\\frac{(2\\mu_S\\mu_F+C_1)(2\\sigma_{SF}+C_2)}{(\\mu_S^2+\\mu_F^2+C_1)(\\sigma_S^2+\\sigma_F^2+C_2)}",
       "source": "https://ece.uwaterloo.ca/~z70wang/research/ssim/"
     },
@@ -6934,6 +6948,7 @@
       "caution": "对应分母为零时，两个同为零的亮度或方差分量视作完全匹配。",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "局部统计与共离散",
       "tex": "Q(S,F)=\\frac{2\\mu_S\\mu_F}{\\mu_S^2+\\mu_F^2}\\cdot\\frac{2\\sigma_{SF}}{\\sigma_S^2+\\sigma_F^2}",
       "source": "https://doi.org/10.1109/97.995823"
     },
@@ -6946,6 +6961,7 @@
       "caution": "c 为两路源图局部方差的较大者。两路均无局部变化的窗口权重为零，总权重为零时无定义。",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "源图加权结构质量",
       "tex": "Q_w=\\frac{\\sum_j c_j\\left[\\lambda_j Q_{AF,j}+(1-\\lambda_j)Q_{BF,j}\\right]}{\\sum_j c_j}",
       "source": "https://doi.org/10.1109/ICIP.2003.1247209"
     },
@@ -6958,6 +6974,7 @@
       "caution": "逐源取均值。最短边至少 41 像素，源信号信息量为零时无定义。",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "视觉信息保真度",
       "tex": "\\operatorname{VIFp}(S,F)=\\frac{\\sum_{s,j}\\ln\\left(1+\\frac{g^2v_S}{v_r+2}\\right)}{\\sum_{s,j}\\ln\\left(1+\\frac{v_S}{2}\\right)}",
       "source": "https://live.ece.utexas.edu/research/Quality/VIF.htm"
     },
@@ -6970,6 +6987,7 @@
       "caution": "红外与可见光亮度尺度不同，误差难以独立反映融合效果。",
       "group": "fusion",
       "category": "像素误差",
+      "subcategory": "平均偏差与绝对误差",
       "tex": "\\mathrm{MAE}=\\frac{1}{2N}\\sum_i\\left(|F_i-A_i|+|F_i-B_i|\\right)",
       "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html"
     },
@@ -6982,6 +7000,7 @@
       "caution": "大幅度灰度差异的权重更高。",
       "group": "fusion",
       "category": "像素误差",
+      "subcategory": "平方误差及归一化",
       "tex": "\\mathrm{MSE}=\\frac{1}{2N}\\sum_i\\left[(F_i-A_i)^2+(F_i-B_i)^2\\right]",
       "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.mean_squared_error"
     },
@@ -6994,6 +7013,7 @@
       "caution": "聚合次序会影响跨工具比较。",
       "group": "fusion",
       "category": "像素误差",
+      "subcategory": "平方误差及归一化",
       "tex": "\\mathrm{RMSE}=\\sqrt{\\mathrm{MSE}}",
       "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html"
     },
@@ -7006,6 +7026,7 @@
       "caution": "三图完全相同时为 +∞。输入模态仅作为比较依据。",
       "group": "fusion",
       "category": "像素误差",
+      "subcategory": "峰值信噪比",
       "tex": "\\mathrm{PSNR}=10\\log_{10}\\!\\left(\\frac{255^2}{\\mathrm{MSE}}\\right)",
       "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.peak_signal_noise_ratio"
     },
@@ -7015,6 +7036,7 @@
       "unit": "指数",
       "group": "fusion",
       "category": "结构与感知",
+      "subcategory": "结构相似性系列",
       "formula": "每个源图分别与 F 比较。前四尺度的平均 CS 与第五尺度的平均 SSIM 按权重连乘，最后对两源得分取均值。",
       "tex": "M(S,F)=\\left(\\prod_{j=1}^{4}\\max(0,\\overline{CS}_j)^{w_j}\\right)\\max(0,\\overline{SSIM}_5)^{w_5}",
       "description": "S 依次取红外 A 和可见光 B；CS 表示对比度与结构相似度，横线表示所有有效窗口的均值。两源得分取算术平均，越接近 1 表示多个尺度上越相似。",
@@ -7026,6 +7048,7 @@
       "name": "双源联合互信息",
       "group": "fusion",
       "category": "信息传递",
+      "subcategory": "联合与条件互信息",
       "unit": "bit",
       "formula": "I((A,B);F) = H(A,B) + H(F) − H(A,B,F)",
       "tex": "I((A,B);F)=H(A,B)+H(F)-H(A,B,F)",
@@ -7039,6 +7062,7 @@
       "name": "给定可见光的红外条件互信息",
       "group": "fusion",
       "category": "信息传递",
+      "subcategory": "联合与条件互信息",
       "unit": "bit",
       "formula": "I(A;F | B) = H(A,B) + H(B,F) − H(B) − H(A,B,F)",
       "tex": "I(A;F\\mid B)=H(A,B)+H(B,F)-H(B)-H(A,B,F)",
@@ -7052,6 +7076,7 @@
       "name": "给定红外的可见光条件互信息",
       "group": "fusion",
       "category": "信息传递",
+      "subcategory": "联合与条件互信息",
       "unit": "bit",
       "formula": "I(B;F | A) = H(A,B) + H(A,F) − H(A) − H(A,B,F)",
       "tex": "I(B;F\\mid A)=H(A,B)+H(A,F)-H(A)-H(A,B,F)",

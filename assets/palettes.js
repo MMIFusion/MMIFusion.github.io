@@ -1,4 +1,4 @@
-/* Palette search, on-demand details, and a five-step shade studio. */
+/* Palette search, on-demand details, and an interactive color harmony studio. */
 (() => {
   'use strict';
   const norm = value => value.normalize('NFKC').toLowerCase().trim();
@@ -151,53 +151,156 @@
 
   const studio = document.querySelector('[data-palette-studio]');
   if (!studio) return;
-  const picker = studio.querySelector('[data-studio-picker]'), field = studio.querySelector('[data-studio-hex]');
-  const status = studio.querySelector('[data-studio-status]'), output = studio.querySelector('[data-studio-swatches]');
-  const copy = studio.querySelector('[data-studio-copy]'), download = studio.querySelector('[data-studio-download]');
-  const match = studio.querySelector('[data-studio-match]');
-  let seed, shades;
-  function update(value) {
-    const color = parseHex(value);
-    field.setAttribute('aria-invalid', String(!color));
-    [copy,download,match].forEach(button => {button.disabled = !color;});
-    if (!color) {status.textContent = '请输入三位或六位 HEX 色值，如 #4978AE。';return;}
-    seed = color;picker.value = color;
-    const channels = rgb(color);
-    const lightness = (Math.min(...channels) + Math.max(...channels)) / 510;
-    // Keep pure white/black at the endpoints and the original seed exactly once.
-    const pivot = Math.round(4 * (1-lightness));
-    shades = Array.from({length:5},(_,i) => {
-      if (i === pivot) return color;
-      const white = i < pivot;
-      const amount = white ? .89 * (pivot - i) / pivot : .78 * (i - pivot) / (4 - pivot);
-      return hex(channels.map(v => v + ((white ? 255 : 0) - v) * amount));
-    });
-    output.replaceChildren(...shades.map((shade,i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.copy = shade;
-      button.style.setProperty('--studio-color', shade);
-      button.style.color = textContrast(rgb(shade)).ink;
-      button.textContent = shade;
-      button.setAttribute('aria-label', (i === pivot ? '原色，' : '') + '复制色值 ' + shade);
-      if (i === pivot) {const marker=document.createElement('small');marker.textContent='原色';button.append(marker);}
-      return button;
-    }));
-    status.textContent = '';
-    copy.dataset.copy = shades.join(', ');
+  const control = name => studio.querySelector('[data-studio-' + name + ']');
+  const picker = control('picker'), field = control('hex'), ring = control('ring');
+  const saturation = control('s'), lightness = control('l'), status = control('status');
+  const copy = control('copy'), download = control('download'), match = control('match');
+  const wrapHue = angle => ((angle % 360) + 360) % 360;
+  function hslOf(color, previousHue) {
+    const [r,g,b] = rgb(color).map(v => v / 255);
+    const top = Math.max(r,g,b), bottom = Math.min(r,g,b), delta = top-bottom;
+    const l = (top+bottom)/2;
+    if (!delta) return {h:previousHue,s:0,l};
+    const sector = top===r ? (g-b)/delta : top===g ? (b-r)/delta+2 : (r-g)/delta+4;
+    return {h:wrapHue(60*sector),s:delta/(1-Math.abs(2*l-1)),l};
   }
-  picker.addEventListener('input', () => {field.value = picker.value.toUpperCase();update(field.value);});
-  field.addEventListener('input', () => update(field.value));
-  field.addEventListener('blur', () => {const color = parseHex(field.value);if(color)field.value = color;});
-  match.addEventListener('click', () => document.querySelector('#basic-palettes').dispatchEvent(new CustomEvent('palette-match',{detail:seed})));
-  download.addEventListener('click', () => {
-    const blocks = shades.map((shade,i) => '<rect x="' + (i*120) + '" width="120" height="150" fill="' + shade + '"/><text x="' + (i*120+60) + '" y="176" text-anchor="middle">' + shade + '</text>').join('');
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="190" viewBox="0 0 600 190"><rect width="600" height="190" fill="white"/><g font-family="sans-serif" font-size="15">' + blocks + '</g></svg>';
-    const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
-    const link = document.createElement('a');
-    link.href = url;link.download = 'mmifusion-' + seed.slice(1) + '.svg';link.click();
+  function colorAt(h, s, l) {
+    return hex([0,8,4].map(offset => {
+      const k = (offset + wrapHue(h)/30) % 12;
+      return 255*(l - s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)));
+    }));
+  }
+  function blend(color, target, weight) {
+    const channels = rgb(target);
+    return hex(rgb(color).map((value,i) => value+(channels[i]-value)*weight));
+  }
+  function shadeRow(seed,l) {
+    const pivot = Math.round(4*(1-l));
+    return Array.from({length:5},(_,i) => {
+      if (i===pivot) return seed;
+      return i<pivot ? blend(seed,'#FFFFFF',.89*(pivot-i)/pivot)
+                     : blend(seed,'#000000',.78*(i-pivot)/(4-pivot));
+    });
+  }
+  function harmonyRows(seed, {h,s,l}) {
+    const channels = rgb(seed), neutral = Math.max(...channels)-Math.min(...channels)<10;
+    // Grays carry no reliable hue. Use a contrasting tone and a cool–warm series instead.
+    const opposite = neutral ? blend(seed,l>=.5?'#000000':'#FFFFFF',.75) : colorAt(h+180,s,l);
+    return [
+      {name:'原色色阶', guide:'由浅到深', colors:shadeRow(seed,l), anchor:seed, marker:'原色'},
+      {name:neutral?'明度对比':'对比色阶', guide:neutral?'拉开明暗差异':'互补色相 · 180°', colors:shadeRow(opposite,hslOf(opposite,h).l), anchor:opposite, marker:neutral?'对比':'互补'},
+      {name:neutral?'冷暖中性色':'邻近色组', guide:neutral?'冷灰 → 原色 → 暖灰':'相邻色相 · −40° 至 +40°',
+       colors:neutral ? [blend(seed,'#849FBB',.50),blend(seed,'#849FBB',.25),seed,blend(seed,'#B89A79',.25),blend(seed,'#B89A79',.50)]
+                      : [-40,-20,0,20,40].map(offset => offset===0 ? seed : colorAt(h+offset,s,l)), anchor:seed, marker:'原色'}
+    ];
+  }
+  function groupView() {
+    const group = document.createElement('div'), header = document.createElement('div');
+    group.className = 'studio-group'; header.className = 'studio-group-head';
+    const name = document.createElement('h3'), guide = document.createElement('span'), copyRow = document.createElement('button');
+    copyRow.type = 'button'; copyRow.className = 'studio-copy-row'; copyRow.textContent = '复制本排';
+    header.append(name,guide,copyRow);
+    const strip = document.createElement('div'); strip.className = 'studio-swatches';
+    const cells = Array.from({length:5},() => {
+      const button = document.createElement('button'), label = document.createElement('span'), marker = document.createElement('small');
+      button.type = 'button'; button.append(marker,label); strip.append(button);
+      return {button,label,marker};
+    });
+    group.append(header,strip); control('swatches').append(group);
+    return {name,guide,copyRow,cells};
+  }
+  const groups = Array.from({length:3},groupView);
+  let seed, state = {h:0,s:0,l:.5}, rows;
+  function showColor(value, syncField=true) {
+    seed = value;
+    field.setAttribute('aria-invalid','false');
+    if (syncField) field.value = value;
+    status.textContent = '';
+    picker.value = value;
+    studio.style.setProperty('--studio-seed',value);
+    studio.style.setProperty('--studio-ink',textContrast(rgb(value)).ink);
+    const angle = Math.round(state.h)%360;
+    ring.setAttribute('aria-valuenow',angle);
+    ring.setAttribute('aria-valuetext',angle+' 度');
+    studio.style.setProperty('--studio-angle',state.h+'deg');
+    saturation.value = Math.round(state.s*100); lightness.value = Math.round(state.l*100);
+    for (const [slider,label] of [[saturation,'s-value'],[lightness,'l-value']]) {
+      control(label).textContent = slider.value+'%';
+      slider.setAttribute('aria-valuetext',slider.value+'%');
+    }
+    saturation.style.setProperty('--studio-track','linear-gradient(90deg,'+colorAt(state.h,0,.5)+','+colorAt(state.h,1,.5)+')');
+    lightness.style.setProperty('--studio-track','linear-gradient(90deg,#000000,'+colorAt(state.h,state.s,.5)+',#FFFFFF)');
+    rows = harmonyRows(value,state);
+    rows.forEach((row,i) => {
+      const view = groups[i];
+      view.name.textContent = row.name; view.guide.textContent = row.guide;
+      view.copyRow.dataset.copy = row.colors.join(', ');
+      view.copyRow.dataset.copyFeedback = '已复制'+row.name+'的五个色值';
+      view.copyRow.setAttribute('aria-label','复制'+row.name+'的五个色值');
+      row.colors.forEach((shade,j) => {
+        const {button,label,marker} = view.cells[j];
+        const role = shade===row.anchor ? row.marker : '';
+        button.style.setProperty('--studio-color',shade);
+        button.style.color = textContrast(rgb(shade)).ink;
+        button.dataset.copy = shade;
+        button.setAttribute('aria-label',row.name+'，'+(role?role+'，':'')+'复制 '+shade);
+        label.textContent = shade;
+        marker.textContent = role;
+      });
+    });
+    copy.dataset.copy = rows.map(row => row.colors.join(', ')).join('\n');
+    for (const button of studio.querySelectorAll('button')) button.disabled = false;
+  }
+  function setFromInput(value,syncField) {
+    const color = parseHex(value);
+    if (color) {
+      state = hslOf(color,state.h); showColor(color,syncField);
+    } else {
+      field.setAttribute('aria-invalid','true');
+      status.textContent = '请输入三位或六位 HEX 色值，如 #4978AE。';
+      for (const button of studio.querySelectorAll('button')) button.disabled = true;
+    }
+  }
+  picker.addEventListener('input',() => setFromInput(picker.value,true));
+  field.addEventListener('input',() => setFromInput(field.value,false));
+  field.addEventListener('blur',() => { if (parseHex(field.value)) field.value = seed; });
+  function changeHue(angle) {
+    state.h = wrapHue(angle);
+    // A hue picked deliberately on a gray/black/white seed should become visible.
+    if (state.s < .035) state.s = .65;
+    if (state.l < .015 || state.l > .985) state.l = .50;
+    showColor(colorAt(state.h,state.s,state.l));
+  }
+  function pointHue(event) {
+    const box = ring.getBoundingClientRect();
+    const dx = event.clientX-box.left-box.width/2, dy = event.clientY-box.top-box.height/2;
+    if (dx || dy) changeHue(Math.round(Math.atan2(dx,-dy)*180/Math.PI));
+  }
+  ring.addEventListener('pointerdown',event => {
+    if (!event.isPrimary || event.button!==0) return;
+    event.preventDefault(); ring.focus({preventScroll:true}); ring.setPointerCapture(event.pointerId); pointHue(event);
+  });
+  ring.addEventListener('pointermove',event => { if (ring.hasPointerCapture(event.pointerId)) pointHue(event); });
+  ring.addEventListener('keydown',event => {
+    const step = event.shiftKey ? 15 : 1, current = Math.round(state.h);
+    const angles = {ArrowRight:current+step,ArrowUp:current+step,ArrowLeft:current-step,ArrowDown:current-step,
+                    PageUp:current+15,PageDown:current-15,Home:0,End:359};
+    if (Object.hasOwn(angles,event.key)) {event.preventDefault();changeHue(angles[event.key]);}
+  });
+  saturation.addEventListener('input',() => {state.s=Number(saturation.value)/100;showColor(colorAt(state.h,state.s,state.l));});
+  lightness.addEventListener('input',() => {state.l=Number(lightness.value)/100;showColor(colorAt(state.h,state.s,state.l));});
+  match.addEventListener('click',() => document.querySelector('#basic-palettes').dispatchEvent(new CustomEvent('palette-match',{detail:seed})));
+  download.addEventListener('click',() => {
+    const blocks = rows.map((row,i) => {
+      const y = 36+i*130;
+      const colors = row.colors.map((shade,j) => '<rect x="'+(16+j*116)+'" y="'+(y+12)+'" width="112" height="84" rx="7" fill="'+shade+'"/><text x="'+(72+j*116)+'" y="'+(y+78)+'" text-anchor="middle" fill="'+textContrast(rgb(shade)).ink+'">'+shade+'</text>').join('');
+      return '<text x="16" y="'+y+'" font-size="20" fill="#24263d">'+row.name+'</text>'+colors;
+    }).join('');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="608" height="408" viewBox="0 0 608 408"><title>MMIFusion '+seed+' 配色</title><rect width="608" height="408" fill="white"/><g font-family="sans-serif" font-size="15">'+blocks+'</g></svg>';
+    const url = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    const link = document.createElement('a'); link.href = url; link.download = 'mmifusion-'+seed.slice(1)+'.svg'; link.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
-  update(field.value);
+  setFromInput(field.value,true);
   studio.hidden = false;
 })();

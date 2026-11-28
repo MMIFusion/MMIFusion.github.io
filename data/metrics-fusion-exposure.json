@@ -4,6 +4,7 @@
     "name": "多曝光结构相似性",
     "group": "fusion",
     "category": "结构与感知",
+    "subcategory": "结构相似性系列",
     "unit": "指数",
     "formula": "Q = Q₁^w₁ × Q₂^w₂ × Q₃^w₃；Qⱼ 是该尺度各窗 (2 cov(R,F) + C) / (var(R) + var(F) + C) 的均值。",
     "tex": "Q=\\prod_{j=1}^{3}\\left(\\operatorname{mean}\\frac{2\\sigma_{RF,j}+C}{\\sigma_{R,j}^{2}+\\sigma_{F,j}^{2}+C}\\right)^{w_j}",
