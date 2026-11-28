@@ -3,7 +3,7 @@ import html
 import json
 from pathlib import Path
 from urllib.parse import urlencode
-from metric_catalog import load_portal
+from metric_catalog import export_columns, load_portal
 
 ROOT=Path(__file__).resolve().parents[1]
 P=load_portal()
@@ -172,12 +172,9 @@ def metrics():
         group_rows = [m for m in rows if m['group'] == key]
         categories = dict.fromkeys(m['category'] for m in group_rows)
         definition_sections = []
-        export_index = 0
+        order = {metric_id:i for i,metric_id in enumerate(export_columns(rows,key))}
         for category in categories:
             members = [m for m in group_rows if m['category'] == category]
-            # Published CSV columns follow the original order within each broad category.
-            order = {m['id']:i for i,m in enumerate(members,start=export_index)}
-            export_index += len(members)
             result_topics, definition_topics = [], []
             for topic in dict.fromkeys(m['subcategory'] for m in members):
                 metrics = [m for m in members if m['subcategory'] == topic]
@@ -209,6 +206,7 @@ def metrics():
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
       <noscript><p class="note-box">下方可查看指标公式。启用 JavaScript 后可以选择样例或自己的图像在线计算。</p></noscript>
       <section class="measure-guide" id="metric-guide" aria-labelledby="metric-guide-title"><header class="section-heading"><div><h2 id="metric-guide-title">指标公式与计算说明</h2><p>F 为评估图或融合图，A 和 B 分别为红外与可见光输入，N 为像素数。点击指标可展开公式、计算约定与适用条件。</p></div></header>
+      <details class="measure-protocol" id="metric-coverage"><summary>常用基准覆盖与指标选择</summary><p>做红外与可见光融合，可先查看<a class="text-link" href="#definition-Qabf">边缘保留（Qabf）</a>、<a class="text-link" href="#definition-MI">互信息（MI）</a>与<a class="text-link" href="#definition-QP">相位一致性（QP）</a>。多曝光可查看 <a class="text-link" href="#definition-MEF-SSIM">MEF-SSIM</a>。相同指标在不同工具中可能使用不同的窗口和边界处理，展开条目可核对本站公式。</p><p>单图统计中的共生、游程、连通区和邻域指标描述纹理。<a class="text-link" href="#definition-NIQE">NIQE</a> 衡量图像与自然照片统计的距离，<a class="text-link" href="#definition-BRISQUE">BRISQUE</a> 根据自然图像训练模型预测失真程度。评价红外图时，可将这些结果与目标边缘、可见光纹理及融合对照分数一起解读。</p><p>{link("https://github.com/MMIFusion/MMIFusion.github.io/blob/main/docs/METRIC-COVERAGE.md","查看基准清单、同义指标与适用范围")}</p></details>
       <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或用途" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><label>指标大类<select id="metric-formula-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-formula-subcategory"><option value="">全部用途</option></select></label><p id="metric-formula-count" role="status"></p></div>
       <p class="definition-empty" hidden>没有匹配的指标。<button class="text-link" type="button" id="metric-formula-reset">清除筛选</button></p>
       <div class="measure-definitions">{''.join(definitions)}</div></section>

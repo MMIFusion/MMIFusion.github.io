@@ -67,7 +67,7 @@
   line-height: 1.7;
 }
 .update-entry time span { display: block; }
-.update-entry h3 {
+.update-entry h3, .update-entry h4 {
   font-size: 1.06rem;
   line-height: 1.6;
   font-weight: 650;
@@ -82,7 +82,7 @@
 }
 .update-entry li::marker { color: #8475ae; }
 .update-entry li + li { margin-top: .26rem; }
-.update-history, .update-sources {
+.update-history, .dataset-update-history, .update-sources {
   margin-top: .5rem;
   border-bottom: 1px solid var(--line);
 }
@@ -98,10 +98,22 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.update-history[open] > .update-list,
+.update-history[open] > .update-day:last-child,
+.dataset-update-history[open] > .update-day:last-child,
 .update-sources[open] > .prose-list { margin-bottom: .9rem; }
 .update-sources #sources { scroll-margin-block-start: 9rem; }
 @media (max-width: 640px) {
   .update-entry { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
   .update-entry time span { display: inline; margin-left: .3rem; }
+}
+
+.update-stamp { align-self: start; }
+.update-source-link { display: block; width: fit-content; font-size: .815rem; line-height: 1.8; }
+.update-date-nav { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin: .35rem 0 1rem; }
+.update-date-nav a { border-bottom: 1px solid #dcd5ee; font-size: .875rem; padding: .25rem .15rem; }
+.update-day { scroll-margin-top: 9rem; }
+.update-day > h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+.update-day > h3 small { font-size: .85rem; font-weight: 400; color: var(--muted); }
+@media (max-width: 640px) {
+  .update-stamp { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; }
 }

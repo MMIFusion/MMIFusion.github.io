@@ -39,7 +39,13 @@
   }
   function frequency(i,n) {return (i<Math.ceil(n/2)?i:i-n)/(n-n%2);}
 
-  function constructBank(w,h) {
+  // The original Zhao toolbox uses fftshift and divides by the full axis
+  // length for its Butterworth window, including odd dimensions.
+  function zhaoLowCoordinate(i,n) {
+    const k=(i+n%2)%n;
+    return (k<Math.ceil(n/2)?k:k-n)/n;
+  }
+  function constructBank(w,h,zhao=false) {
     const n=w*h;
     const theta=new Float64Array(n);
     const radial=Array.from({length:4},()=>new Float64Array(n));
@@ -48,13 +54,14 @@
       const i=y*w+x,u=frequency(x,w),v=frequency(y,h),r=Math.sqrt(u*u+v*v);
       theta[i]=Math.atan2(-v,u);
       if(!r) continue;
-      const low=1/(1+(r/.45)**30);
-      for(let s=0;s<4;s++) radial[s][i]=low*Math.exp(-(Math.log(r*6*(2**s))**2)/radialDen);
+      const lowRadius=zhao?Math.hypot(zhaoLowCoordinate(x,w),zhaoLowCoordinate(y,h)):r;
+      const low=1/(1+(lowRadius/.45)**30);
+      for(let s=0;s<4;s++) radial[s][i]=low*Math.exp(-(Math.log(r*(zhao?3*2.1**s:6*2**s))**2)/radialDen);
     }
     return {theta,radial};
   }
-  function directedFilters(bank,w,h,angle) {
-    const n=w*h, den=2*(Math.PI/4/1.2)**2;
+  function directedFilters(bank,w,h,angle,orientations=4) {
+    const n=w*h, den=2*(Math.PI/orientations/1.2)**2;
     const filters=bank.radial.map(()=>new Float64Array(n)), total=new Float64Array(n);
     let firstPower=0;
     for(let i=0;i<n;i++) {
@@ -136,6 +143,6 @@
     const af=fsimPair(records.get(a),records.get(f)),bf=fsimPair(records.get(b),records.get(f));
     return {fsim:af===null||bf===null ? null : (af+bf)/2};
   }
-  root.MMIFusionVisual={measure,supportsTransform};
+  root.MMIFusionVisual={measure,supportsTransform,constructBank,directedFilters};
   if(typeof module==='object' && module.exports) module.exports=root.MMIFusionVisual;
 })(globalThis);

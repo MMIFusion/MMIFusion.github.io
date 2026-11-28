@@ -1,0 +1,16 @@
+[
+  {
+    "id": "BRISQUE",
+    "name": "灰度空间域盲图像质量评价",
+    "group": "single",
+    "category": "清晰度与噪声",
+    "subcategory": "块效应与感知质量",
+    "unit": "分",
+    "tex": "\\min(100,\\max(0,\\sum_k a_k \\exp(-0.05\\lVert z-v_k\\rVert^2)-\\rho))",
+    "formula": "在原始灰度图与半尺度图上提取 36 个自然场景统计特征，按训练范围缩放得到 z。用 LIVE 模型的支持向量 vₖ 和系数 aₖ 预测主观失真评分。",
+    "description": "采用 OpenCV 4.11 发布的 BRISQUE LIVE 模型。两个尺度均使用 7×7 高斯邻域，对局部归一化亮度和四个方向的相邻像素乘积拟合非对称广义高斯分布。模型在首次单图测量时加载。",
+    "caution": "范围 0–100，越低表示预测失真越少。模型适用于自然照片，红外图、合成图和融合图请结合同类样本解读。边长不足 4 或任一拟合缺少正负样本时无定义。卷积、缩放与相邻乘积采用单精度，预测分数可能随浮点运算细节略有出入。",
+    "source": "https://github.com/opencv/opencv_contrib/blob/4.11.0/modules/quality/src/qualitybrisque.cpp",
+    "sourceLabel": "Mittal、Moorthy 与 Bovik · BRISQUE；OpenCV 4.11 实现与 LIVE 模型"
+  }
+]

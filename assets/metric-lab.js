@@ -209,7 +209,7 @@
     onPartial(basic);
     await new Promise(resolve=>setTimeout(resolve,0));
     if(signal.aborted) throw Error('已切换图像');
-    return {...basic,...window.FusionMetrics.measureExtended(planes,width,height)};
+    return window.FusionMetrics.finishPage(planes,width,height,basic,onPartial,signal);
   }
   async function run() {
     controller?.abort();controller=new AbortController();const {signal}=controller;
@@ -236,12 +236,14 @@
       const fields=all('[data-result-group="'+mode+'"] strong').map(node=>[node,node.id.slice(7)]);
       const skipped=new Set(mode==='fusion' && !window.MMIFusionPerceptual.supportsFullTransform(w,h) ? ['fmi-dct','fmi-wavelet','qcb','qcv'] : []);
       if(mode==='fusion' && !window.MMIFusionVisual.supportsTransform(w,h)) skipped.add('fsim');
+      if(mode==='fusion' && Math.min(w,h)>=2 && !window.MMIFusionFusionAudit.supportsPhase(w,h)) skipped.add('qp');
       const renderValues=(values,partial=false)=>{
         for(const [node,key] of fields){
           const value=values[key];
           if(value===undefined && partial) continue;
           if(value===undefined || Number.isNaN(value)) throw Error('未能计算 '+key+'，请重试。');
           if(skipped.has(key)) node.textContent='尺寸超限';
+          else if(value==='model-unavailable') node.textContent='模型未加载';
           else if(value===null) node.textContent='无定义';
           else if(!Number.isFinite(value)) node.textContent=value>0?'+∞':'−∞';
           else node.textContent=value!==0 && (Math.abs(value)<0.0001 || Math.abs(value)>=1e7) ? value.toExponential(3) : value.toFixed(4);
@@ -254,15 +256,20 @@
       const values=builtInResults.get(cacheKey) ?? await calculate(inputs,w,h,signal,partial=>{
         if(signal.aborted) return;
         renderValues(partial,true);
-        message.textContent='已计算 '+Object.keys(partial).length+' / '+fields.length+' 项，正在计算其余指标…';
+        const count=Object.keys(partial).length;
+        const detail=fields.length-count===1 ? (mode==='fusion' ? '正在计算相位一致性（QP）' : '正在评估自然图像质量（BRISQUE）') : '正在计算其余指标';
+        message.textContent='已计算 '+count+' / '+fields.length+' 项，'+detail+'…';
       });
       if(signal.aborted) return;
       renderValues(values);
-      if(cacheKey) builtInResults.set(cacheKey,values);
+      const modelUnavailable=values.brisque==='model-unavailable';
+      if(cacheKey && !modelUnavailable) builtInResults.set(cacheKey,values);
+      $('#metric-retry').hidden=!modelUnavailable;
       latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values};
       exporter.disabled=false;
       const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
-      message.textContent='已完成 '+(fields.length-skipped.size)+' 项计算。'+
+      message.textContent='已完成 '+(fields.length-skipped.size-Number(modelUnavailable))+' 项计算。'+
+        (modelUnavailable?'BRISQUE 模型未加载，可重试；其他结果可导出。':'')+
         (missing?missing+' 项因图像内容或窗口尺寸无定义。':'')+
         (skipped.size?skipped.size+' 项超过全图变换的尺寸上限，可在对应指标的计算说明中查看支持范围。':'');
     }catch(error){

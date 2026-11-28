@@ -1,0 +1,16 @@
+[
+  {
+    "id": "NIQE",
+    "name": "自然图像质量评价",
+    "group": "single",
+    "category": "清晰度与噪声",
+    "subcategory": "块效应与感知质量",
+    "unit": "距离",
+    "tex": "\\sqrt{(\\mu_F-\\mu_P)^T\\left[\\tfrac{1}{2}(\\Sigma_F+\\Sigma_P)\\right]^{-1}(\\mu_F-\\mu_P)}",
+    "formula": "比较待测图像 F 与原始自然图像模型 P 的 36 维特征均值，按两者的平均协方差计算距离。",
+    "description": "采用 UT Austin LIVE 发布的 125 幅自然图像训练模型。取不重叠的 96×96 块，在原尺度和双三次缩小一半的尺度上，计算局部归一化亮度与四个方向邻域乘积的非对称广义高斯特征。",
+    "caution": "分数越低表示灰度统计越接近训练集。舍弃右侧和底部不足整块的像素；至少需要两个特征完整的块估计样本协方差。纯色图或有效块不足时无定义。红外、医学和合成图像与自然照片的分布不同，分数应结合同类数据解读。",
+    "source": "https://github.com/utlive/niqe",
+    "sourceLabel": "Mittal、Soundararajan 与 Bovik · NIQE 作者模型、论文与软件"
+  }
+]

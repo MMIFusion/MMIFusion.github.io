@@ -7,7 +7,7 @@
 | 首页 | 文章总数、最新文章、四种前十榜单、九个栏目入口 |
 | 论文阅读 | `data/articles.json` 全部文章 |
 | 数据资源 | `data/datasets.json` 完整站内目录、筛选、档案及原图 |
-| 评估指标 | 54 项单图指标与 61 项三图融合指标，支持实拍样例、上传和导出 |
+| 评估指标 | 128 项单图指标与 70 项三图融合指标，支持实拍样例、上传和导出 |
 | 融合团队 | `portal.json` 官方团队档案 |
 | 会议日历 | `portal.json` 官方日程、时区与 ICS |
 | 投稿推荐 | `portal.json` 官方范围、整理建议与对比 |
@@ -20,10 +20,13 @@
 
 ## 内容更新日志
 
-每次修改读者可见的资料、页面、功能或计算口径，都要在同一次更新中维护 `data/updates.json`。「关于我们」依次显示最近三条和可展开的旧记录。栏目入口为 `about.html#updates`，原收录说明保留在 `about.html#sources`。
+每次修改读者可见的资料、页面、功能或计算口径，都要在同一次更新中维护 `data/updates.json`。「关于我们」依次显示最近三条，历史记录展开后可按日期跳转。栏目入口为 `about.html#updates`，原收录说明保留在 `about.html#sources`。
 
-- 将新记录插在数组最前面。`time` 填实际整理更新的北京时间，使用带 `+08:00` 的 ISO 8601 日期时间；`title` 写明变动栏目与主题，`changes` 逐条说明改动内容及读者需要知晓的影响。
-- 同一次发布可将相关调整合并成一条。同一天的不同发布各自留时；尚未发布时可直接完善本次记录。核对历史时以实际差异为准，较早的相关修改按主题合并，使用该次整理对应的最后修改时间。
+数据资源独立站及旧链接迁移的历史单独保存在 `data/dataset-updates.json`。从独立站初版至并入来源版本 `7f997a2` 共 35 条，加上后续旧链接迁移版本 `4fc74fe`，共 36 条。按原仓库提交的北京时间逆序排列；每条链接到 `MMIFusion/Datasets`。这些条目的版本与时间作为固定归档离线校验，可修正说明文字。归档入口为 `about.html#dataset-updates-on-2026-11-11`。并入后的数据资源更新记在主站日志。
+
+- 将新记录插在数组最前面。`time` 填实际整理更新的北京时间，使用带 `+08:00` 的 ISO 8601 日期时间。`title` 写明主题，`changes` 逐项说明读者能看到的改动及影响。新一条记录使用 `after` 写入更新前的完整提交号，同批尚未发布的改动可继续补在此条。
+- 已发布的记录保留。`after` 是长期标识，保留原值。下次维护可另填已发布版本的完整 `commit`，并使用 Git 的实际提交时间，页面将生成该版本的「查看改动」链接。校验会比对提交时间、重复项和覆盖情况。
+- 从建站至历史上首次发布更新日志为止，所有可达版本各有一条记录，包含格式修正、样式微调等小改动。这一回溯边界由 Git 根据 `data/updates.json` 首次进入历史的提交定位。请在包含完整历史的仓库中执行检查。
 - 如果既有指标的公式、输入或数值约定发生变化，指出受影响的指标与对旧结果的影响。数字、日期、资源名称和界面行为应与本次发布内容一致。
 - 发布前检查最新记录、以往记录的时间顺序，以及收录说明展开和旧锚点。普通访问或重建页面不会产生更新记录。 发布前可运行 `python3 scripts/check_updates.py --base HEAD`，线上检查会与此次发布前的版本比较。
 
@@ -51,9 +54,10 @@
 - `calendarVerifiedAt`：会议本轮核对日期，独立于其他资源的 `verifiedAt`，同时用于会议卡片与 ICS。`calendarNotes` 仅收录 ECCV 等届次说明，不混入 2027 A 类会议统计与下载。会议快捷导航先列 CVPR、ICCV、ECCV、AAAI、ACM MM、ICLR、NeurIPS，再列其他方向；点击会显示被筛选隐藏的目标、聚焦并滚动定位，兼容深链接和减少动效。事实来源与分类见 [会议日历核对记录](CALENDAR.md)。
 - `venues`：将官方 `scope` 与本站整理的 `fit` 建议分开。`ccf`、`ccfPage`、`ccfArea` 对应所参考目录，未收录条目使用 `未收录` 和空页码；数组按 A、B、C、未收录排列，同级为编辑组织顺序。`guide` 可为空，并用 `guideNote` 说明待公布；旧届指南必须用 `guideLabel` 明示年份。`aliases` 用于简称检索；`articleVenue` 若非空必须匹配现有文章分类，否则使用 `relatedQuery` 检索。`calendar` 可关联会议 ID。未核实的信息不填影响因子或录用率。分类与来源记录见 [投稿目录核对说明](VENUES.md)。
 - `datasets`：首页精选入口；`catalog` 使用 `datasets.html#dataset=条目ID`，链接站内完整档案。完整目录的维护见 [数据目录说明](DATASETS.md)。本站仅保存说明与示例图，不托管数据集本体。
-- 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件 合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。
+- 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。新增指标按模式追加到 `data/metric-columns.json`，保留既有 CSV 列的位置。
+- 按[指标覆盖说明](METRIC-COVERAGE.md)核对基准、公式、输入与测试样例。单图 BRISQUE 使用 `assets/brisque-live-4.11.bin`，程序在需要时从本站加载。模型读取失败仍可导出其他数值，随后可在评估台重试。融合模式不依赖这份模型。
 
-`data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。取色台支持色环、系统取色器和 HEX 输入，可复制或导出原色、对比色与邻近色三排色卡。中性色使用明度对比和冷暖中性色。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
+`data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。取色台通过二维色盘选择色相和饱和度，角度对应色相，半径对应饱和度。下方饱和度、明度滑块与盘面、系统取色器和 HEX 输入双向同步，可复制或导出原色、对比色与邻近色三排色卡。中性色使用明度对比和冷暖中性色。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
 
 构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图脚本在 `downloads/` 维护。
 

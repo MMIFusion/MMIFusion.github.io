@@ -153,22 +153,25 @@
   if (!studio) return;
   const control = name => studio.querySelector('[data-studio-' + name + ']');
   const picker = control('picker'), field = control('hex'), ring = control('ring');
-  const saturation = control('s'), lightness = control('l'), status = control('status');
+  const saturation = control('s'), brightness = control('l'), status = control('status');
   const copy = control('copy'), download = control('download'), match = control('match');
   const wrapHue = angle => ((angle % 360) + 360) % 360;
-  function hslOf(color, previousHue) {
+  function hsvOf(color, previous) {
     const [r,g,b] = rgb(color).map(v => v / 255);
-    const top = Math.max(r,g,b), bottom = Math.min(r,g,b), delta = top-bottom;
-    const l = (top+bottom)/2;
-    if (!delta) return {h:previousHue,s:0,l};
-    const sector = top===r ? (g-b)/delta : top===g ? (b-r)/delta+2 : (r-g)/delta+4;
-    return {h:wrapHue(60*sector),s:delta/(1-Math.abs(2*l-1)),l};
+    const high = Math.max(r,g,b), low = Math.min(r,g,b), chroma = high-low;
+    if (!chroma) return {h:previous.h,s:high===0 ? previous.s : 0,v:high};
+    const sector = high===r ? (g-b)/chroma : high===g ? (b-r)/chroma+2 : (r-g)/chroma+4;
+    return {h:wrapHue(60*sector),s:chroma/high,v:high};
   }
-  function colorAt(h, s, l) {
-    return hex([0,8,4].map(offset => {
-      const k = (offset + wrapHue(h)/30) % 12;
-      return 255*(l - s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)));
+  function colorAt(h, s, v) {
+    return hex([5,3,1].map(offset => {
+      const k = (offset + wrapHue(h)/60) % 6;
+      return 255*v*(1 - s*Math.max(0,Math.min(k,4-k,1)));
     }));
+  }
+  function toneLightness(color) {
+    const channels = rgb(color);
+    return (Math.min(...channels)+Math.max(...channels))/510;
   }
   function blend(color, target, weight) {
     const channels = rgb(target);
@@ -182,16 +185,17 @@
                      : blend(seed,'#000000',.78*(i-pivot)/(4-pivot));
     });
   }
-  function harmonyRows(seed, {h,s,l}) {
+  function harmonyRows(seed, {h,s,v}) {
+    const l = toneLightness(seed);
     const channels = rgb(seed), neutral = Math.max(...channels)-Math.min(...channels)<10;
     // Grays carry no reliable hue. Use a contrasting tone and a cool–warm series instead.
-    const opposite = neutral ? blend(seed,l>=.5?'#000000':'#FFFFFF',.75) : colorAt(h+180,s,l);
+    const opposite = neutral ? blend(seed,l>=.5?'#000000':'#FFFFFF',.75) : colorAt(h+180,s,v);
     return [
       {name:'原色色阶', guide:'由浅到深', colors:shadeRow(seed,l), anchor:seed, marker:'原色'},
-      {name:neutral?'明度对比':'对比色阶', guide:neutral?'拉开明暗差异':'互补色相 · 180°', colors:shadeRow(opposite,hslOf(opposite,h).l), anchor:opposite, marker:neutral?'对比':'互补'},
+      {name:neutral?'明度对比':'对比色阶', guide:neutral?'拉开明暗差异':'互补色相 · 180°', colors:shadeRow(opposite,toneLightness(opposite)), anchor:opposite, marker:neutral?'对比':'互补'},
       {name:neutral?'冷暖中性色':'邻近色组', guide:neutral?'冷灰 → 原色 → 暖灰':'相邻色相 · −40° 至 +40°',
        colors:neutral ? [blend(seed,'#849FBB',.50),blend(seed,'#849FBB',.25),seed,blend(seed,'#B89A79',.25),blend(seed,'#B89A79',.50)]
-                      : [-40,-20,0,20,40].map(offset => offset===0 ? seed : colorAt(h+offset,s,l)), anchor:seed, marker:'原色'}
+                      : [-40,-20,0,20,40].map(offset => offset===0 ? seed : colorAt(h+offset,s,v)), anchor:seed, marker:'原色'}
     ];
   }
   function groupView() {
@@ -210,26 +214,30 @@
     return {name,guide,copyRow,cells};
   }
   const groups = Array.from({length:3},groupView);
-  let seed, state = {h:0,s:0,l:.5}, rows;
+  let seed, state = {h:0,s:0,v:1}, rows;
   function showColor(value, syncField=true) {
     seed = value;
     field.setAttribute('aria-invalid','false');
     if (syncField) field.value = value;
-    status.textContent = '';
+    const hint = state.v===0 ? '当前明度为 0%，向右调节明度可显示色彩。' : '';
+    if (status.textContent!==hint) status.textContent = hint;
     picker.value = value;
     studio.style.setProperty('--studio-seed',value);
     studio.style.setProperty('--studio-ink',textContrast(rgb(value)).ink);
     const angle = Math.round(state.h)%360;
     ring.setAttribute('aria-valuenow',angle);
-    ring.setAttribute('aria-valuetext',angle+' 度');
-    studio.style.setProperty('--studio-angle',state.h+'deg');
-    saturation.value = Math.round(state.s*100); lightness.value = Math.round(state.l*100);
-    for (const [slider,label] of [[saturation,'s-value'],[lightness,'l-value']]) {
+    const rad = state.h*Math.PI/180;
+    ring.style.setProperty('--studio-x',(50+50*state.s*Math.sin(rad))+'%');
+    ring.style.setProperty('--studio-y',(50-50*state.s*Math.cos(rad))+'%');
+    ring.style.setProperty('--studio-shade',1-state.v);
+    saturation.value = Math.round(state.s*100); brightness.value = Math.round(state.v*100);
+    ring.setAttribute('aria-valuetext',angle+' 度，饱和度 '+saturation.value+'%，明度 '+brightness.value+'%，'+value);
+    for (const [slider,label] of [[saturation,'s-value'],[brightness,'l-value']]) {
       control(label).textContent = slider.value+'%';
       slider.setAttribute('aria-valuetext',slider.value+'%');
     }
-    saturation.style.setProperty('--studio-track','linear-gradient(90deg,'+colorAt(state.h,0,.5)+','+colorAt(state.h,1,.5)+')');
-    lightness.style.setProperty('--studio-track','linear-gradient(90deg,#000000,'+colorAt(state.h,state.s,.5)+',#FFFFFF)');
+    saturation.style.setProperty('--studio-track','linear-gradient(90deg,'+colorAt(state.h,0,state.v)+','+colorAt(state.h,1,state.v)+')');
+    brightness.style.setProperty('--studio-track','linear-gradient(90deg,#000000,'+colorAt(state.h,state.s,1)+')');
     rows = harmonyRows(value,state);
     rows.forEach((row,i) => {
       const view = groups[i];
@@ -254,7 +262,7 @@
   function setFromInput(value,syncField) {
     const color = parseHex(value);
     if (color) {
-      state = hslOf(color,state.h); showColor(color,syncField);
+      state = hsvOf(color,state); showColor(color,syncField);
     } else {
       field.setAttribute('aria-invalid','true');
       status.textContent = '请输入三位或六位 HEX 色值，如 #4978AE。';
@@ -264,31 +272,44 @@
   picker.addEventListener('input',() => setFromInput(picker.value,true));
   field.addEventListener('input',() => setFromInput(field.value,false));
   field.addEventListener('blur',() => { if (parseHex(field.value)) field.value = seed; });
-  function changeHue(angle) {
-    state.h = wrapHue(angle);
-    // A hue picked deliberately on a gray/black/white seed should become visible.
-    if (state.s < .035) state.s = .65;
-    if (state.l < .015 || state.l > .985) state.l = .50;
-    showColor(colorAt(state.h,state.s,state.l));
+  function updateSelection(h, s, v) {
+    state = {h:wrapHue(h),s:Math.max(0,Math.min(1,s)),v};
+    showColor(colorAt(state.h,state.s,state.v));
   }
-  function pointHue(event) {
+  function pointColor(event) {
     const box = ring.getBoundingClientRect();
-    const dx = event.clientX-box.left-box.width/2, dy = event.clientY-box.top-box.height/2;
-    if (dx || dy) changeHue(Math.round(Math.atan2(dx,-dy)*180/Math.PI));
+    const x = 2*(event.clientX-box.left)/box.width-1;
+    const y = 2*(event.clientY-box.top)/box.height-1;
+    const radius = Math.hypot(x,y);
+    // Snap the central CSS pixel to neutral. Keep the last hue for the next adjustment.
+    if (radius < 1/box.width) updateSelection(state.h,0,state.v);
+    else updateSelection(Math.atan2(x,-y)*180/Math.PI,radius,state.v);
   }
   ring.addEventListener('pointerdown',event => {
     if (!event.isPrimary || event.button!==0) return;
-    event.preventDefault(); ring.focus({preventScroll:true}); ring.setPointerCapture(event.pointerId); pointHue(event);
+    event.preventDefault(); ring.focus({preventScroll:true}); ring.setPointerCapture(event.pointerId); pointColor(event);
   });
-  ring.addEventListener('pointermove',event => { if (ring.hasPointerCapture(event.pointerId)) pointHue(event); });
+  ring.addEventListener('pointermove',event => {
+    if (ring.hasPointerCapture(event.pointerId)) pointColor(event);
+  });
   ring.addEventListener('keydown',event => {
-    const step = event.shiftKey ? 15 : 1, current = Math.round(state.h);
-    const angles = {ArrowRight:current+step,ArrowUp:current+step,ArrowLeft:current-step,ArrowDown:current-step,
-                    PageUp:current+15,PageDown:current-15,Home:0,End:359};
-    if (Object.hasOwn(angles,event.key)) {event.preventDefault();changeHue(angles[event.key]);}
+    const step = event.shiftKey ? 10 : 1;
+    let {h,s,v} = state;
+    switch (event.key) {
+      case 'ArrowRight': h+=step; break;
+      case 'ArrowLeft': h-=step; break;
+      case 'PageUp': h+=15; break;
+      case 'PageDown': h-=15; break;
+      case 'Home': h=0; break;
+      case 'End': h=359; break;
+      case 'ArrowUp': s+=step/100; break;
+      case 'ArrowDown': s-=step/100; break;
+      default: return;
+    }
+    event.preventDefault(); updateSelection(h,s,v);
   });
-  saturation.addEventListener('input',() => {state.s=Number(saturation.value)/100;showColor(colorAt(state.h,state.s,state.l));});
-  lightness.addEventListener('input',() => {state.l=Number(lightness.value)/100;showColor(colorAt(state.h,state.s,state.l));});
+  saturation.addEventListener('input',() => updateSelection(state.h,Number(saturation.value)/100,state.v));
+  brightness.addEventListener('input',() => updateSelection(state.h,state.s,Number(brightness.value)/100));
   match.addEventListener('click',() => document.querySelector('#basic-palettes').dispatchEvent(new CustomEvent('palette-match',{detail:seed})));
   download.addEventListener('click',() => {
     const blocks = rows.map((row,i) => {

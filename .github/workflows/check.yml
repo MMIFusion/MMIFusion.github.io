@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -41,6 +41,10 @@ jobs:
           node scripts/test_metrics_exposure.cjs
           node scripts/test_metrics_supplement.cjs
           node scripts/test_metrics_visual.cjs
+          node scripts/test_metrics_matrix.cjs
+          node scripts/test_metrics_fusion_audit.cjs
+          node scripts/test_metrics_natural.cjs
+          node scripts/test_metrics_brisque.cjs
           node scripts/test_single_supplement.cjs
           node scripts/test_metric_examples.cjs
       - name: Compare browser metrics with verified reference values

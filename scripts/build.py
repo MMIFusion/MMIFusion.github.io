@@ -181,15 +181,17 @@ def palette_studio():
     return '''<section class="wrap palette-studio" id="palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>
 <div class="studio-settings">
 <h2 id="studio-heading">用自己的颜色生成色阶</h2>
-<p id="studio-instructions">拖动色环选色相，点击圆心打开系统取色器。</p>
+<p id="studio-instructions">在盘内拖动取色，绕圆心切换色相，越靠中心颜色越淡。</p>
 <div class="studio-dial">
-  <div class="studio-ring" data-studio-ring role="slider" tabindex="0" aria-label="色相" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="studio-instructions"></div>
-  <div class="studio-indicator" aria-hidden="true"><i></i></div>
-  <label class="studio-core"><span>当前原色</span><strong>取色 ↗</strong><input type="color" value="#4978AE" data-studio-picker aria-label="打开系统取色器"></label>
+  <div class="studio-ring" data-studio-ring role="slider" tabindex="0" aria-label="色盘，色相与饱和度" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="studio-instructions studio-keys">
+    <i class="studio-indicator" aria-hidden="true"></i>
+  </div>
 </div>
+<span class="sr-only" id="studio-keys">左右方向键调整色相，上下方向键调整饱和度。按住 Shift 可增大步长。</span>
 <div class="studio-inputs">
-<label class="studio-hex">HEX 色值<input type="text" value="#4978AE" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="studio-validation" data-studio-hex></label>
-<div class="studio-sliders"><label>饱和度 <span data-studio-s-value></span><input type="range" min="0" max="100" data-studio-s></label><label>明度 <span data-studio-l-value></span><input type="range" min="0" max="100" data-studio-l></label></div>
+  <label class="studio-native">系统取色<span class="studio-native-trigger">取色 ↗<input type="color" value="#4978AE" data-studio-picker aria-label="打开系统取色器"></span></label>
+  <label class="studio-hex">HEX 色值<input type="text" value="#4978AE" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="studio-validation" data-studio-hex></label>
+  <div class="studio-sliders"><label>饱和度 <span data-studio-s-value></span><input type="range" min="0" max="100" data-studio-s></label><label>明度 <span data-studio-l-value></span><input type="range" min="0" max="100" data-studio-l></label></div>
 </div>
 <p class="studio-validation" id="studio-validation" role="status" data-studio-status></p>
 </div>
@@ -237,19 +239,45 @@ def community_members():
 
 def content_updates():
     updates = json.loads((ROOT/'data/updates.json').read_text())
-    def entry(item):
+    datasets = json.loads((ROOT/'data/dataset-updates.json').read_text())
+    dataset_repo = json.loads((ROOT/'data/datasets-provenance.json').read_text())['sourceRepository']
+
+    def entry(item, heading='h3', repository=SITE['repository']):
         date, clock = item['time'].split('T')
         points = ''.join(f'<li>{E(change)}</li>' for change in item['changes'])
-        return (f'<li class="update-entry"><time datetime="{E(item["time"])}">'
-                f'{E(date)} <span>{E(clock[:5])}</span></time>'
-                f'<div><h3>{E(item["title"])}</h3><ul>{points}</ul></div></li>')
+        source = ''
+        if item.get('commit'):
+            url = repository + '/commit/' + item['commit']
+            source = (f'<a class="update-source-link" href="{E(url)}" target="_blank" rel="noopener noreferrer" '
+                      f'aria-label="{E(item["title"])}，查看对应版本">查看改动 ↗</a>')
+        return (f'<li class="update-entry"><div class="update-stamp"><time datetime="{E(item["time"])}">'
+                f'{E(date)} <span>{E(clock[:8])}</span></time>{source}</div>'
+                f'<div><{heading}>{E(item["title"])}</{heading}><ul>{points}</ul></div></li>')
 
-    visible, older = updates[:3], updates[3:]
-    archive = (f'<details class="update-history"><summary>更早的更新（{len(older)} 条）</summary>'
-               f'<ol class="update-list">{"".join(entry(item) for item in older)}</ol></details>') if older else ''
+    def archive(items, prefix, label, summary, css_class, repository, description=''):
+        if not items:
+            return ''
+        by_day = {}
+        for item in items:
+            by_day.setdefault(item['time'][:10], []).append(item)
+        jumps = ''.join(f'<a href="#{prefix}-{day}">{day[5:]}</a>' for day in by_day)
+        days = ''.join(
+            f'<section class="update-day" id="{prefix}-{day}"><h3>{day} <small>{len(day_items)} 条</small></h3>'
+            f'<ol class="update-list">{"".join(entry(item, "h4", repository) for item in day_items)}</ol></section>'
+            for day, day_items in by_day.items())
+        intro = f'<p>{E(description)}</p>' if description else ''
+        return (f'<details class="{css_class}"><summary>{summary}（{len(items)} 条）</summary>{intro}'
+                f'<nav class="update-date-nav" aria-label="{label}">{jumps}</nav>{days}</details>')
+
+    visible = updates[:3]
+    site_archive = archive(updates[3:], 'updates-on', '按日期浏览主站更新', '更早的主站更新',
+                           'update-history', SITE['repository'])
+    dataset_archive = archive(datasets, 'dataset-updates-on', '按日期浏览数据资源独立站更新',
+                              '数据资源独立站与迁移', 'dataset-update-history', dataset_repo,
+                              '这里记录了并入主站前的 35 次更新，以及迁移后让旧链接继续可用的 1 次改动。')
     return f'''<section class="content-updates" id="updates" aria-labelledby="updates-heading">
-      <header class="update-heading"><h2 id="updates-heading">内容更新日志</h2><span>北京时间</span></header>
-      <ol class="update-list">{"".join(entry(item) for item in visible)}</ol>{archive}
+      <header class="update-heading"><h2 id="updates-heading">内容更新日志</h2><span>主站 {len(updates)} 条 · 数据资源旧站 {len(datasets)} 条 · 北京时间</span></header>
+      <ol class="update-list">{"".join(entry(item) for item in visible)}</ol>{site_archive}{dataset_archive}
       <details class="update-sources"><summary>资源收录与统计说明</summary><ul class="prose-list" id="sources"><li>当前文章索引已合并公众号导出表，更新于 {DATA['snapshotDate']}，共 {len(ARTICLES)} 条，最新文章日期为 {DATA['latestArticleDate']}。</li>
 <li>文章保留原始标题与发表日期。点击标题跳转公众号阅读原文；不同文章分别收录；经核对的重复文章合并，保留原有文章编号。</li>
 <li>研究方向与文章类型依据标题辅助归类，会议和期刊字段也来自标题，不代表本站另行核验了录用信息。欢迎提出分类或信息勘误。</li>

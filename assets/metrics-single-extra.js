@@ -54,14 +54,16 @@
   // Pool unit lattice offsets E, S, SE, SW before symmetrization and normalization.
   function texture(counts) {
     const metricIds = ['glcm-con','glcm-hom','glcm-asm','glcm-cor','glcm-en',
-      'glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom'];
+      'glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom',
+      'glcm-javg','glcm-jvar','glcm-diss','glcm-dvar','glcm-svar','glcm-sen','glcm-id','glcm-idn',
+      'glcm-idmn','glcm-auto','glcm-imc1','glcm-imc2'];
     let total = 0;
     for (const count of counts) total += 2 * count;
     if (!total) return Object.fromEntries(metricIds.map(key => [key,null]));
 
     const differences = new Float64Array(16), sums = new Float64Array(31), rows = new Float64Array(16);
     let contrast = 0, homogeneity = 0, asm = 0, entropy = 0, maxCount = 0, inverseVariance = 0;
-    let sumOfLevels = 0;
+    let sumOfLevels = 0, product = 0, grayCount = 0;
     for (let i = 0; i < 16; i++) {
       for (let j = 0; j < 16; j++) {
         const n = counts[i * 16 + j] + counts[j * 16 + i];
@@ -71,6 +73,8 @@
         sums[i+j] += n;
         differences[delta] += n;
         sumOfLevels += i * n;
+        grayCount = Math.max(grayCount,i+1);
+        product += n*(i+1)*(j+1);
         contrast += p * delta2;
         homogeneity += p / (1 + delta2);
         asm += p * p;
@@ -81,18 +85,36 @@
     }
     const mean = sumOfLevels/total;
     let variance = 0, covariance = 0, shade = 0, prominence = 0, differenceEntropy = 0;
+    let dissimilarity = 0, diffVariance = 0, inverseDiff = 0, inverseNorm = 0, inverseMomentNorm = 0;
+    let sumVar = 0, sumEntropy = 0, marginalEntropy = 0, mutual = 0;
     for (let i = 0; i < 16; i++) {
+      if (rows[i]) marginalEntropy += rows[i]/total*Math.log2(total/rows[i]);
       variance += rows[i]/total * (i-mean)**2;
       for (let j = 0; j < 16; j++) {
         const n = counts[i * 16 + j] + counts[j * 16 + i];
         covariance += n/total * (i-mean) * (j-mean);
+        // The generalized KL has the same sum as MI and preserves exact independence.
+        const expected = rows[i]*rows[j], observed = n*total;
+        if (!expected || expected===observed) continue;
+        if (!observed) {mutual+=expected;continue;}
+        const t=(observed-expected)/expected;
+        const term=Math.abs(t)<.001 ? t*t*(.5+t*(-1/6+t*(1/12-t/20))) : (1+t)*Math.log1p(t)-t;
+        mutual += expected*term;
       }
       const p = differences[i]/total;
       if (p) differenceEntropy -= p * Math.log2(p);
+      dissimilarity += p*i;
+      inverseDiff += p/(1+i);
+      inverseNorm += p/(1+i/grayCount);
+      inverseMomentNorm += p/(1+(i/grayCount)**2);
     }
+    mutual /= total*total*Math.LN2;
+    for (let k = 0; k < differences.length; k++) diffVariance+=differences[k]/total*(k-dissimilarity)**2;
     for (let k = 0; k < sums.length; k++) {
       if (!sums[k]) continue;
       const d = k - 2*mean, p = sums[k]/total;
+      sumVar += p*d*d;
+      sumEntropy -= p*Math.log2(p);
       shade += p * d**3;
       prominence += p * d**4;
     }
@@ -102,7 +124,12 @@
     return {'glcm-con': contrast, 'glcm-hom': homogeneity, 'glcm-asm': asm,
       'glcm-cor': variance ? Math.max(-1,Math.min(1,covariance/variance)) : null,
       'glcm-en': entropy, 'glcm-max': maxCount/total, 'glcm-den': differenceEntropy,
-      'glcm-iv': inverseVariance, 'glcm-shade': shade, 'glcm-prom': prominence};
+      'glcm-iv': inverseVariance, 'glcm-shade': shade, 'glcm-prom': prominence,
+      'glcm-javg':mean+1, 'glcm-jvar':variance, 'glcm-diss':dissimilarity, 'glcm-dvar':diffVariance,
+      'glcm-svar':sumVar, 'glcm-sen':sumEntropy, 'glcm-id':inverseDiff, 'glcm-idn':inverseNorm,
+      'glcm-idmn':inverseMomentNorm, 'glcm-auto':product/total,
+      'glcm-imc1':marginalEntropy ? -Math.min(1,mutual/marginalEntropy) : null,
+      'glcm-imc2':Math.sqrt(-Math.expm1(-2*mutual))};
   }
 
   function blockEnhancement(f, w, h) {

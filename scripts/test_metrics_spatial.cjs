@@ -28,8 +28,16 @@ const sparse=api.measure(Uint8Array.of(9),1,1);
 assert.ok(Object.values(sparse).every(v=>v===null));
 assert.throws(()=>api.measure(flat,2,2));
 // The IBSI first digital-phantom slice has 42, 14, 2, 1 runs of lengths 1..4.
-const phantom=Uint8Array.from([1,4,4,1,1, 1,4,6,1,1, 4,1,6,4,1, 4,4,6,4,1], n=>16*n);
+const phantom=Uint8Array.from([1,4,4,1,1, 1,4,6,1,1, 4,1,6,4,1, 4,4,6,4,1], n=>16*(n-1));
 const r=api.measure(phantom,5,4);
 near(r['glrlm-rp'],59/80); near(r['glrlm-sre'],0.776012241054614); near(r['glrlm-lre'],2.23728813559322);
 near(two['glrlm-rp'],10/16);
-console.log('PASS 13 spatial statistics, analytical Haar/blur/blockiness/DCT/run distributions and tiny/constant cases.');
+// All 16 GLRLM features use the same four-direction, merged matrix from IBSI.
+for(const [suffix,expected] of Object.entries({
+  lgre:.45386064030131823,hgre:13.033898305084747,srlge:.3301488282067378,srhge:10.912547080979284,
+  lrlge:1.1461864406779663,lrhge:25.6271186440678,glnu:22.050847457627125,glnun:.3737431772479174,
+  rlnu:33.30508474576273,rlnun:.5644929617925886,glv:3.6225222637173227,rlv:.39873599540361965,re:2.4669486710811035
+})) near(r['glrlm-'+suffix],expected);
+near(two['glrlm-glv'],0); near(two['glrlm-glnun'],1);
+near(two['glrlm-glnu'],10);
+console.log('PASS '+catalog.length+' spatial statistics, IBSI run-length matrix, analytical windows and tiny/constant cases.');

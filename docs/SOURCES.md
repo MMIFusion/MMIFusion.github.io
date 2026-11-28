@@ -31,7 +31,7 @@
 
 ## 图像与融合评估
 
-[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 54 项单图、61 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
+[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 128 项单图、70 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。[指标覆盖对照](METRIC-COVERAGE.md)列出 VIFB、MEFB、MFIFB、IBSI 纹理矩阵及自然图像质量模型。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
 
 [PIQE](https://www.mathworks.com/help/images/ref/piqe.html) 评估单张图像的感知质量。[NLPD](https://github.com/Valerolaparra/NLPD) 与 [PSNR-HVS / HVS-M](https://ponomarenko.info/psnrhvsm.htm) 分别与两路源图比较，聚合方式见每项公式。[MEF-SSIM](https://ece.uwaterloo.ca/~z70wang/publications/TIP_MEF_SSIM.pdf) 面向同一场景的不同曝光图像。
 

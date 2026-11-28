@@ -4,9 +4,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = ('single', 'fusion')
-EXTENSIONS = (('single','extra'), ('fusion','extra'), ('single','spatial'), ('fusion','perceptual'),
-              ('single','quality'), ('fusion','quality'), ('fusion','exposure'),
-              ('single','supplement'), ('fusion','supplement'), ('fusion','visual'))
+EXTENSIONS = (
+    ('single','extra'), ('fusion','extra'), ('single','spatial'), ('fusion','perceptual'),
+    ('single','quality'), ('fusion','quality'), ('fusion','exposure'),
+    ('single','supplement'), ('fusion','supplement'), ('fusion','visual'),
+    ('single','matrix'), ('fusion','audit'), ('single','natural'), ('single','brisque'),
+)
 
 
 def load_portal():
@@ -18,6 +21,14 @@ def load_portal():
     keys = [r['id'].casefold() for r in portal['metrics']]
     assert len(keys) == len(set(keys)), 'Metric IDs must also be unique in lowercase'
     return portal
+
+
+def export_columns(records, group):
+    ids = [row['id'] for row in records if row['group'] == group]
+    columns = json.loads((ROOT/'data/metric-columns.json').read_text())[group]
+    if set(ids) != set(columns) or len(columns) != len(ids):
+        raise ValueError(f'CSV columns and {group} metric catalogue differ. Append new IDs to data/metric-columns.json.')
+    return columns
 
 
 def build_browser_engine():

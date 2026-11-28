@@ -64,19 +64,20 @@
   }
 
   function runLengths(f,w,h) {
-    if (Math.min(w,h)<2) return {'glrlm-sre':null,'glrlm-lre':null,'glrlm-rp':null};
-    let count=0,long=0,short=0;
-    // Pool maximal runs in the four IBSI 2-D directions; a run of length 1 still counts.
+    const ids=['sre','lre','rp','lgre','hgre','srlge','srhge','lrlge','lrhge','glnu','glnun','rlnu','rlnun','glv','rlv','re'];
+    if (Math.min(w,h)<2) return Object.fromEntries(ids.map(id=>['glrlm-'+id,null]));
+    // Some valid input planes are extremely wide. Store occupied (level,length) pairs only.
+    const matrix=Array.from({length:16},()=>new Map());
     function line(i,stride,n) {
       let last=f[i]>>>4,length=1;
       for (let k=1;k<n;k++) {
         i+=stride;
         const level=f[i]>>>4;
         if (level===last) { length++; continue; }
-        count++;long+=length*length;short+=1/(length*length);
+        matrix[last].set(length,(matrix[last].get(length)||0)+1);
         last=level;length=1;
       }
-      count++;long+=length*length;short+=1/(length*length);
+      matrix[last].set(length,(matrix[last].get(length)||0)+1);
     }
     for (let y=0;y<h;y++) line(y*w,1,w);
     for (let x=0;x<w;x++) {
@@ -88,7 +89,35 @@
       const length=Math.min(w,h-y);
       line(y*w,w+1,length);line(y*w+w-1,w-1,length);
     }
-    return {'glrlm-sre':short/count,'glrlm-lre':long/count,'glrlm-rp':count/(4*w*h)};
+    let count=0,levelSum=0,lengthSum=0;
+    const byGray=new Uint32Array(16), byLength=new Map();
+    for(let i=0;i<16;i++) for(const [length,n] of matrix[i]) {
+      count+=n;levelSum+=(i+1)*n;lengthSum+=length*n;
+      byGray[i]+=n;byLength.set(length,(byLength.get(length)||0)+n);
+    }
+    let short=0,long=0,low=0,high=0,shortLow=0,shortHigh=0,longLow=0,longHigh=0,entropy=0;
+    let grayNonuniformity=0,lengthNonuniformity=0,grayVariance=0,lengthVariance=0;
+    for(let i=0;i<16;i++) {
+      const g=i+1, gg=g*g;
+      grayNonuniformity+=byGray[i]*byGray[i]/count;
+      grayVariance+=byGray[i]/count*(g-levelSum/count)**2;
+      for(const [length,n] of matrix[i]) {
+        const ll=length*length,p=n/count;
+        short+=p/ll;long+=p*ll;low+=p/gg;high+=p*gg;
+        shortLow+=p/(gg*ll);shortHigh+=p*gg/ll;longLow+=p*ll/gg;longHigh+=p*ll*gg;
+        entropy-=p*Math.log2(p);
+      }
+    }
+    for(const [length,n] of byLength) {
+      lengthNonuniformity+=n*n/count;
+      lengthVariance+=n/count*(length-lengthSum/count)**2;
+    }
+    return {'glrlm-sre':short,'glrlm-lre':long,'glrlm-rp':count/(4*w*h),
+      'glrlm-lgre':low,'glrlm-hgre':high,'glrlm-srlge':shortLow,'glrlm-srhge':shortHigh,
+      'glrlm-lrlge':longLow,'glrlm-lrhge':longHigh,'glrlm-glnu':grayNonuniformity,
+      'glrlm-glnun':grayNonuniformity/count,'glrlm-rlnu':lengthNonuniformity,
+      'glrlm-rlnun':lengthNonuniformity/count,'glrlm-glv':grayVariance,'glrlm-rlv':lengthVariance,
+      'glrlm-re':entropy};
   }
 
   function wavelets(f,w,h) {

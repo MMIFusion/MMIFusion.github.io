@@ -28,7 +28,7 @@
 - 趣味投稿日历、可点击的好运祝福和本机投稿检查清单；与真实会议日期分开。
 - 文章收藏保存在当前浏览器，可筛选“只看收藏”。
 - 会议日历收录 16 场会议、92 个已公布节点，提供按月份和节点类型查看的时间线、时区切换、单条与整组 ICS 下载。
-- 54 项单图指标、61 项三图融合指标，按用途分为两级，单图 20 个细类、融合对照 22 个细类，提供可展开的数学公式，内置 TNO · 农场、TNO · 行人及六组合成示例，可在均值与最大值间切换并对照行人融合原图，支持本地上传与 CSV 导出。
+- 128 项单图指标、70 项三图融合指标，按用途分为两级，单图 36 个细类、融合对照 25 个细类，提供可展开的数学公式，内置 TNO · 农场、TNO · 行人及六组合成示例，可在均值与最大值间切换并对照行人融合原图，支持本地上传与 CSV 导出。
 - 34 位研究者的独立团队卡片、官方长期招募条目、183 个会议期刊档案，可筛选并对比投稿方向。
 - 288 组从浅到深的基础色系、288 组组会配色，两类各覆盖 48 个色系 × 6 种风格，提供大色盘取色、HEX 输入与三排五色色卡，可复制色值及下载 SVG；支持独立搜索筛选、分页、HEX / RGB 复制、使用建议及建议字色，提供单卡 SVG / JSON、整库 CSV / JSON 与系列 ZIP 下载。另有可编辑融合框架图与 Matplotlib 绘图脚本。
 - 「关于我们」的「内容更新日志」按北京时间记录每次发布的具体变动，可展开查看早期记录及内容收录说明。
@@ -43,16 +43,8 @@
 ```sh
 python3 scripts/build.py
 python3 scripts/check.py
-node scripts/test_metrics.cjs
-node scripts/test_metrics_single_extra.cjs
-node scripts/test_metrics_fusion_extra.cjs
-node scripts/test_metrics_spatial.cjs
-node scripts/test_metrics_perceptual.cjs
-node scripts/test_metrics_noref.cjs
-node scripts/test_metrics_quality.cjs
-node scripts/test_metrics_exposure.cjs
-node scripts/test_metric_examples.cjs
-node scripts/test_community.cjs
+for suite in scripts/test*.cjs; do node "$suite" || exit 1; done
+python3 scripts/check_updates.py
 python3 -m http.server 8765 --directory dist
 ```
 

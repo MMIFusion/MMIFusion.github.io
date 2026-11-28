@@ -55,14 +55,16 @@
   // Pool unit lattice offsets E, S, SE, SW before symmetrization and normalization.
   function texture(counts) {
     const metricIds = ['glcm-con','glcm-hom','glcm-asm','glcm-cor','glcm-en',
-      'glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom'];
+      'glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom',
+      'glcm-javg','glcm-jvar','glcm-diss','glcm-dvar','glcm-svar','glcm-sen','glcm-id','glcm-idn',
+      'glcm-idmn','glcm-auto','glcm-imc1','glcm-imc2'];
     let total = 0;
     for (const count of counts) total += 2 * count;
     if (!total) return Object.fromEntries(metricIds.map(key => [key,null]));
 
     const differences = new Float64Array(16), sums = new Float64Array(31), rows = new Float64Array(16);
     let contrast = 0, homogeneity = 0, asm = 0, entropy = 0, maxCount = 0, inverseVariance = 0;
-    let sumOfLevels = 0;
+    let sumOfLevels = 0, product = 0, grayCount = 0;
     for (let i = 0; i < 16; i++) {
       for (let j = 0; j < 16; j++) {
         const n = counts[i * 16 + j] + counts[j * 16 + i];
@@ -72,6 +74,8 @@
         sums[i+j] += n;
         differences[delta] += n;
         sumOfLevels += i * n;
+        grayCount = Math.max(grayCount,i+1);
+        product += n*(i+1)*(j+1);
         contrast += p * delta2;
         homogeneity += p / (1 + delta2);
         asm += p * p;
@@ -82,18 +86,36 @@
     }
     const mean = sumOfLevels/total;
     let variance = 0, covariance = 0, shade = 0, prominence = 0, differenceEntropy = 0;
+    let dissimilarity = 0, diffVariance = 0, inverseDiff = 0, inverseNorm = 0, inverseMomentNorm = 0;
+    let sumVar = 0, sumEntropy = 0, marginalEntropy = 0, mutual = 0;
     for (let i = 0; i < 16; i++) {
+      if (rows[i]) marginalEntropy += rows[i]/total*Math.log2(total/rows[i]);
       variance += rows[i]/total * (i-mean)**2;
       for (let j = 0; j < 16; j++) {
         const n = counts[i * 16 + j] + counts[j * 16 + i];
         covariance += n/total * (i-mean) * (j-mean);
+        // The generalized KL has the same sum as MI and preserves exact independence.
+        const expected = rows[i]*rows[j], observed = n*total;
+        if (!expected || expected===observed) continue;
+        if (!observed) {mutual+=expected;continue;}
+        const t=(observed-expected)/expected;
+        const term=Math.abs(t)<.001 ? t*t*(.5+t*(-1/6+t*(1/12-t/20))) : (1+t)*Math.log1p(t)-t;
+        mutual += expected*term;
       }
       const p = differences[i]/total;
       if (p) differenceEntropy -= p * Math.log2(p);
+      dissimilarity += p*i;
+      inverseDiff += p/(1+i);
+      inverseNorm += p/(1+i/grayCount);
+      inverseMomentNorm += p/(1+(i/grayCount)**2);
     }
+    mutual /= total*total*Math.LN2;
+    for (let k = 0; k < differences.length; k++) diffVariance+=differences[k]/total*(k-dissimilarity)**2;
     for (let k = 0; k < sums.length; k++) {
       if (!sums[k]) continue;
       const d = k - 2*mean, p = sums[k]/total;
+      sumVar += p*d*d;
+      sumEntropy -= p*Math.log2(p);
       shade += p * d**3;
       prominence += p * d**4;
     }
@@ -103,7 +125,12 @@
     return {'glcm-con': contrast, 'glcm-hom': homogeneity, 'glcm-asm': asm,
       'glcm-cor': variance ? Math.max(-1,Math.min(1,covariance/variance)) : null,
       'glcm-en': entropy, 'glcm-max': maxCount/total, 'glcm-den': differenceEntropy,
-      'glcm-iv': inverseVariance, 'glcm-shade': shade, 'glcm-prom': prominence};
+      'glcm-iv': inverseVariance, 'glcm-shade': shade, 'glcm-prom': prominence,
+      'glcm-javg':mean+1, 'glcm-jvar':variance, 'glcm-diss':dissimilarity, 'glcm-dvar':diffVariance,
+      'glcm-svar':sumVar, 'glcm-sen':sumEntropy, 'glcm-id':inverseDiff, 'glcm-idn':inverseNorm,
+      'glcm-idmn':inverseMomentNorm, 'glcm-auto':product/total,
+      'glcm-imc1':marginalEntropy ? -Math.min(1,mutual/marginalEntropy) : null,
+      'glcm-imc2':Math.sqrt(-Math.expm1(-2*mutual))};
   }
 
   function blockEnhancement(f, w, h) {
@@ -579,19 +606,20 @@
   }
 
   function runLengths(f,w,h) {
-    if (Math.min(w,h)<2) return {'glrlm-sre':null,'glrlm-lre':null,'glrlm-rp':null};
-    let count=0,long=0,short=0;
-    // Pool maximal runs in the four IBSI 2-D directions; a run of length 1 still counts.
+    const ids=['sre','lre','rp','lgre','hgre','srlge','srhge','lrlge','lrhge','glnu','glnun','rlnu','rlnun','glv','rlv','re'];
+    if (Math.min(w,h)<2) return Object.fromEntries(ids.map(id=>['glrlm-'+id,null]));
+    // Some valid input planes are extremely wide. Store occupied (level,length) pairs only.
+    const matrix=Array.from({length:16},()=>new Map());
     function line(i,stride,n) {
       let last=f[i]>>>4,length=1;
       for (let k=1;k<n;k++) {
         i+=stride;
         const level=f[i]>>>4;
         if (level===last) { length++; continue; }
-        count++;long+=length*length;short+=1/(length*length);
+        matrix[last].set(length,(matrix[last].get(length)||0)+1);
         last=level;length=1;
       }
-      count++;long+=length*length;short+=1/(length*length);
+      matrix[last].set(length,(matrix[last].get(length)||0)+1);
     }
     for (let y=0;y<h;y++) line(y*w,1,w);
     for (let x=0;x<w;x++) {
@@ -603,7 +631,35 @@
       const length=Math.min(w,h-y);
       line(y*w,w+1,length);line(y*w+w-1,w-1,length);
     }
-    return {'glrlm-sre':short/count,'glrlm-lre':long/count,'glrlm-rp':count/(4*w*h)};
+    let count=0,levelSum=0,lengthSum=0;
+    const byGray=new Uint32Array(16), byLength=new Map();
+    for(let i=0;i<16;i++) for(const [length,n] of matrix[i]) {
+      count+=n;levelSum+=(i+1)*n;lengthSum+=length*n;
+      byGray[i]+=n;byLength.set(length,(byLength.get(length)||0)+n);
+    }
+    let short=0,long=0,low=0,high=0,shortLow=0,shortHigh=0,longLow=0,longHigh=0,entropy=0;
+    let grayNonuniformity=0,lengthNonuniformity=0,grayVariance=0,lengthVariance=0;
+    for(let i=0;i<16;i++) {
+      const g=i+1, gg=g*g;
+      grayNonuniformity+=byGray[i]*byGray[i]/count;
+      grayVariance+=byGray[i]/count*(g-levelSum/count)**2;
+      for(const [length,n] of matrix[i]) {
+        const ll=length*length,p=n/count;
+        short+=p/ll;long+=p*ll;low+=p/gg;high+=p*gg;
+        shortLow+=p/(gg*ll);shortHigh+=p*gg/ll;longLow+=p*ll/gg;longHigh+=p*ll*gg;
+        entropy-=p*Math.log2(p);
+      }
+    }
+    for(const [length,n] of byLength) {
+      lengthNonuniformity+=n*n/count;
+      lengthVariance+=n/count*(length-lengthSum/count)**2;
+    }
+    return {'glrlm-sre':short,'glrlm-lre':long,'glrlm-rp':count/(4*w*h),
+      'glrlm-lgre':low,'glrlm-hgre':high,'glrlm-srlge':shortLow,'glrlm-srhge':shortHigh,
+      'glrlm-lrlge':longLow,'glrlm-lrhge':longHigh,'glrlm-glnu':grayNonuniformity,
+      'glrlm-glnun':grayNonuniformity/count,'glrlm-rlnu':lengthNonuniformity,
+      'glrlm-rlnun':lengthNonuniformity/count,'glrlm-glv':grayVariance,'glrlm-rlv':lengthVariance,
+      'glrlm-re':entropy};
   }
 
   function wavelets(f,w,h) {
@@ -1855,7 +1911,13 @@
   }
   function frequency(i,n) {return (i<Math.ceil(n/2)?i:i-n)/(n-n%2);}
 
-  function constructBank(w,h) {
+  // The original Zhao toolbox uses fftshift and divides by the full axis
+  // length for its Butterworth window, including odd dimensions.
+  function zhaoLowCoordinate(i,n) {
+    const k=(i+n%2)%n;
+    return (k<Math.ceil(n/2)?k:k-n)/n;
+  }
+  function constructBank(w,h,zhao=false) {
     const n=w*h;
     const theta=new Float64Array(n);
     const radial=Array.from({length:4},()=>new Float64Array(n));
@@ -1864,13 +1926,14 @@
       const i=y*w+x,u=frequency(x,w),v=frequency(y,h),r=Math.sqrt(u*u+v*v);
       theta[i]=Math.atan2(-v,u);
       if(!r) continue;
-      const low=1/(1+(r/.45)**30);
-      for(let s=0;s<4;s++) radial[s][i]=low*Math.exp(-(Math.log(r*6*(2**s))**2)/radialDen);
+      const lowRadius=zhao?Math.hypot(zhaoLowCoordinate(x,w),zhaoLowCoordinate(y,h)):r;
+      const low=1/(1+(lowRadius/.45)**30);
+      for(let s=0;s<4;s++) radial[s][i]=low*Math.exp(-(Math.log(r*(zhao?3*2.1**s:6*2**s))**2)/radialDen);
     }
     return {theta,radial};
   }
-  function directedFilters(bank,w,h,angle) {
-    const n=w*h, den=2*(Math.PI/4/1.2)**2;
+  function directedFilters(bank,w,h,angle,orientations=4) {
+    const n=w*h, den=2*(Math.PI/orientations/1.2)**2;
     const filters=bank.radial.map(()=>new Float64Array(n)), total=new Float64Array(n);
     let firstPower=0;
     for(let i=0;i<n;i++) {
@@ -1952,8 +2015,735 @@
     const af=fsimPair(records.get(a),records.get(f)),bf=fsimPair(records.get(b),records.get(f));
     return {fsim:af===null||bf===null ? null : (af+bf)/2};
   }
-  root.MMIFusionVisual={measure,supportsTransform};
+  root.MMIFusionVisual={measure,supportsTransform,constructBank,directedFilters};
   if(typeof module==='object' && module.exports) module.exports=root.MMIFusionVisual;
+})(globalThis);
+
+;
+// IBSI 2-D texture descriptors. The full rectangular image is the region of interest.
+(function(root){
+  'use strict';
+  const matrix = () => Array.from({length:16},()=>new Map());
+
+  // Rows encode the one-based grey level. Column labels are actual positive
+  // sizes, distances or dependence counts; large flat zones need only one entry.
+  function describe(rows,kind,pixels) {
+    const columns=new Map(),levelCounts=new Float64Array(16);
+    let count=0,levelSum=0,columnSum=0;
+    for(let index=0;index<rows.length;index++){
+      for(const [j,n] of rows[index]){
+        columns.set(j,(columns.get(j)||0)+n);
+        levelCounts[index]+=n;count+=n;levelSum+=(index+1)*n;columnSum+=j*n;
+      }
+    }
+    const levelMean=levelSum/count,columnMean=columnSum/count;
+    let small=0,large=0,low=0,high=0,smallLow=0,smallHigh=0,largeLow=0,largeHigh=0;
+    let levelNu=0,columnNu=0,levelVar=0,columnVar=0,entropy=0,energy=0;
+    for(let index=0;index<rows.length;index++){
+      const i=index+1,ii=i*i;
+      levelNu+=levelCounts[index]**2/count;
+      levelVar+=levelCounts[index]/count*(i-levelMean)**2;
+      for(const [j,n] of rows[index]){
+        const jj=j*j,p=n/count;
+        small+=p/jj;large+=p*jj;low+=p/ii;high+=p*ii;
+        smallLow+=p/(ii*jj);smallHigh+=p*ii/jj;largeLow+=p*jj/ii;largeHigh+=p*ii*jj;
+        entropy-=p*Math.log2(p);energy+=p*p;
+      }
+    }
+    for(const [j,n] of columns){columnNu+=n*n/count;columnVar+=n/count*(j-columnMean)**2;}
+    const values={small,large,'small-low':smallLow,'small-high':smallHigh,'large-low':largeLow,
+      'large-high':largeHigh,nu:columnNu,nun:columnNu/count,var:columnVar,en:entropy};
+    // GLDZM & GLSZM have exactly the same zone counts and grey-level marginal.
+    if(kind!=='gldzm') Object.assign(values,{low,high,glnu:levelNu,glnun:levelNu/count,glv:levelVar});
+    if(kind==='glszm')values.zp=count/pixels;
+    if(kind==='ngldm')values.energy=energy;
+    return Object.fromEntries(Object.entries(values).map(([id,v])=>[kind+'-'+id,v]));
+  }
+
+  function tone(counts,diffs){
+    const n=counts.reduce((a,b)=>a+b,0);
+    if(!n)return {'ngtdm-coarse':null,'ngtdm-con':null,'ngtdm-busy':null,'ngtdm-cmplx':null,'ngtdm-str':null};
+    const levels=counts.map((count,i)=>count ? i+1 : 0).filter(Boolean);
+    let weighted=0,spread=0,busyDen=0,complexity=0,strength=0;
+    const sum=diffs.reduce((a,b)=>a+b,0);
+    for(const i of levels){
+      const ci=counts[i-1],p=ci/n,si=diffs[i-1];
+      weighted+=p*si;
+      for(const j of levels){
+        const cj=counts[j-1],delta=Math.abs(i-j),q=cj/n;
+        spread+=p*q*delta**2;
+        busyDen+=Math.abs(ci*i-cj*j)/n;
+        complexity+=delta*(ci*si+cj*diffs[j-1])/(ci+cj);
+        strength+=(p+q)*delta**2;
+      }
+    }
+    return {'ngtdm-coarse':weighted ? Math.min(1e6,1/weighted) : 1e6,
+      'ngtdm-con':levels.length>1 ? spread*sum/(levels.length*(levels.length-1)*n) : 0,
+      'ngtdm-busy':levels.length===1 ? 0 : busyDen ? weighted/busyDen : weighted ? Infinity : null,
+      'ngtdm-cmplx':complexity/n,'ngtdm-str':sum ? strength/sum : 0};
+  }
+
+  function measure(image,w,h){
+    if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||image.length!==w*h)throw Error('图像尺寸无效');
+    const size=matrix(),distance=matrix(),dependence=Array.from({length:16},()=>new Uint32Array(10));
+    const counts=new Uint32Array(16),diffs=new Float64Array(16),visited=new Uint8Array(image.length);
+    let stack=new Uint32Array(Math.min(4096,image.length));
+    for(let start=0;start<image.length;start++){
+      if(visited[start])continue;
+      const level=image[start]>>>4;
+      let area=0,depth=Math.max(w,h),top=1;
+      stack[0]=start;visited[start]=1;
+      while(top){
+        const pos=stack[--top],y=Math.floor(pos/w),x=pos-y*w;
+        area++;depth=Math.min(depth,x+1,w-x,y+1,h-y);
+        let neighbors=0,total=0,same=1;
+        for(let row=Math.max(0,y-1);row<=Math.min(h-1,y+1);row++){
+          for(let col=Math.max(0,x-1);col<=Math.min(w-1,x+1);col++){
+            const neighbor=row*w+col;
+            if(neighbor===pos)continue;
+            const gray=image[neighbor]>>>4;
+            neighbors++;total+=gray;
+            if(gray!==level)continue;
+            same++;
+            if(visited[neighbor])continue;
+            visited[neighbor]=1;
+            if(top===stack.length){
+              const larger=new Uint32Array(Math.min(image.length,2*top));
+              larger.set(stack);stack=larger;
+            }
+            stack[top++]=neighbor;
+          }
+        }
+        dependence[level][same]++;
+        if(neighbors){counts[level]++;diffs[level]+=Math.abs(neighbors*level-total)/neighbors;}
+      }
+      size[level].set(area,(size[level].get(area)||0)+1);
+      distance[level].set(depth,(distance[level].get(depth)||0)+1);
+    }
+    const entries=dependence.map(row=>Array.from(row.entries()).filter(([,n])=>n));
+    return {...describe(size,'glszm',image.length),...describe(distance,'gldzm',image.length),
+      ...describe(entries,'ngldm',image.length),...tone(counts,diffs)};
+  }
+  root.MMIFusionMatrix={measure};
+  if(typeof module==='object'&&module.exports)module.exports={measure,describe,tone};
+})(globalThis);
+
+;
+/* 8-bit grayscale fusion diagnostics. Formula editions and input conventions are in the catalogue. */
+(function(root){
+  'use strict';
+  const levels=256;
+  const supportsPhase=(w,h)=>Math.min(w,h)<2 || (w*h<=524288 && Math.max(w,h)<=4096);
+  function histogram(x){
+    const counts=new Uint32Array(levels);
+    for(const value of x) counts[value]++;
+    return counts;
+  }
+  function ranks(hist,n){
+    let prefix=0;
+    return Float64Array.from(hist,count=>{
+      const rank=(2*prefix+count-n)/n;
+      prefix+=count;
+      return rank;
+    });
+  }
+  function entropy(hist,n,order){
+    let value=0;
+    for(const count of hist) if(count){
+      const p=count/n;
+      value+=order===1?-p*Math.log2(p):p*Math.expm1((order-1)*Math.log(p))/(1-order);
+    }
+    return value;
+  }
+  const q=.1;
+  // Generalized KL generator, retaining near-independent signals without
+  // subtracting two sums which both round to one. Empty observed cells count.
+  function tsallisCell(observed,expected){
+    if(!observed) return expected;
+    const d=(observed-expected)/expected;
+    if(Math.abs(d)<.0001) return expected*q*d*d*(.5+(q-2)*d/6+(q-2)*(q-3)*d*d/24);
+    return expected*(q*d-Math.expm1(q*Math.log1p(d)))/(1-q);
+  }
+  function pair(a,b,ha,hb,onlyDivergence=false){
+    const n=a.length,joint=new Uint32Array(65536);
+    if(onlyDivergence){
+      for(let i=0;i<n;i++) joint[256*a[i]+b[i]]++;
+      let divergence=0;
+      for(let x=0;x<256;x++) if(ha[x]) for(let y=0;y<256;y++) if(hb[y]){
+        divergence+=tsallisCell(joint[x*256+y],ha[x]*hb[y]/n)/n;
+      }
+      return {divergence};
+    }
+    const difference=new Uint32Array(511);
+    for(let k=0;k<n;k++){
+      joint[a[k]*256+b[k]]++;
+      difference[a[k]-b[k]+255]++;
+    }
+    const ra=ranks(ha,n),rb=ranks(hb,n),previous=new Uint32Array(256);
+    let xy=0,xx=0,yy=0,kendall=0,seen=0,untiedA=0,untiedB=0;
+    let ks=0,cumulative=0,chi=0,hxy=0,hxx=0,hyy=0;
+    let arimotoExcess=0,navaDivergence=0;
+    for(let i=0;i<256;i++){
+      const x=ha[i],y=hb[i],dx=x-n/256,dy=y-n/256;
+      xx+=x*ra[i]**2; yy+=y*rb[i]**2;
+      untiedA+=x*(n-x)/2; untiedB+=y*(n-y)/2;
+      cumulative+=x-y;ks=Math.max(ks,Math.abs(cumulative)/n);
+      if(x+y) chi+=2*(x-y)**2/((x+y)*n);
+      hxy+=dx*dy;hxx+=dx*dx;hyy+=dy*dy;
+      if(!x) continue;
+      let less=0;
+      for(let j=0;j<256;j++){
+        const c=joint[256*i+j],expected=x*hb[j]/n;
+        if(expected){
+          // For alpha=3/2, r^alpha-1-alpha*(r-1)=(sqrt(r)-1)^2*(sqrt(r)+1/2).
+          const ratio=c/expected,rootRatio=Math.sqrt(ratio);
+          arimotoExcess+=expected/n*((ratio-1)/(rootRatio+1))**2*(rootRatio+.5);
+        }
+        if(expected) navaDivergence+=tsallisCell(c,expected)/n;
+        if(c){
+          xy+=c*ra[i]*rb[j];kendall+=c*(2*less+previous[j]-seen);
+        }
+        less+=previous[j];
+      }
+      for(let j=0;j<256;j++) previous[j]+=joint[256*i+j];
+      seen+=x;
+    }
+    return {spearman:xx&&yy?xy/Math.sqrt(xx*yy):null,
+      kendall:untiedA&&untiedB?kendall/Math.sqrt(untiedA*untiedB):null,
+      'hist-ks':ks,'hist-chi2':chi,'hist-cor':hxx&&hyy?hxy/Math.sqrt(hxx*hyy):null,
+      'diff-en':entropy(difference,n,1),
+      arimoto:3*Math.expm1((2/3)*Math.log1p(arimotoExcess)),
+      divergence:navaDivergence};
+  }
+  // Count a three-way histogram one F level at a time. Storage remains bounded
+  // (256² counters plus pixel indices), including for megapixel random inputs.
+  function tripleDivergence(a,b,f,ha,hb,hf){
+    const n=f.length,offset=new Uint32Array(257);
+    for(let i=0;i<256;i++) offset[i+1]=offset[i]+hf[i];
+    const next=offset.slice(),order=new Uint32Array(n),counts=new Uint32Array(65536);
+    const occupied=new Uint16Array(65536);
+    for(let i=0;i<n;i++) order[next[f[i]]++]=i;
+    let sum=0;
+    for(let k=0;k<256;k++){
+      let used=0;
+      for(let idx=offset[k];idx<offset[k+1];idx++){
+        const i=order[idx],cell=256*a[i]+b[i];
+        if(counts[cell]++===0) occupied[used++]=cell;
+      }
+      let missingPairMass=n*n;
+      for(let j=0;j<used;j++){
+        const cell=occupied[j],mass=ha[cell>>>8]*hb[cell&255];
+        missingPairMass-=mass;
+        sum+=tsallisCell(counts[cell],(mass/n)*(hf[k]/n))/n;
+        counts[cell]=0;
+      }
+      sum+=(missingPairMass/n)*(hf[k]/n)/n;
+    }
+    return sum;
+  }
+
+  // Zhao et al.'s three phase features, with the window, noise compensation
+  // and moment convention used in the Liu et al. benchmark implementation.
+  function accumulate(state,filters,fft2,angle){
+    const n=state.real.length,responses=[],even=new Float64Array(n),odd=new Float64Array(n);
+    const amp=new Float64Array(n),peak=new Float64Array(n),fine=new Float64Array(n);
+    for(let s=0;s<4;s++){
+      const re=new Float64Array(n),im=new Float64Array(n),filter=filters.filters[s];
+      for(let i=0;i<n;i++){re[i]=state.real[i]*filter[i];im[i]=state.imag[i]*filter[i];}
+      fft2(re,im,true);
+      responses.push({re,im});
+      for(let i=0;i<n;i++){
+        const power=re[i]*re[i]+im[i]*im[i],magnitude=Math.sqrt(power);
+        if(!s) fine[i]=power;
+        even[i]+=re[i];odd[i]+=im[i];amp[i]+=magnitude;
+        peak[i]=Math.max(peak[i],magnitude);
+      }
+    }
+    fine.sort();
+    const threshold=filters.noiseGain*Math.sqrt((fine[n>>1]+fine[(n-1)>>1])/2);
+    const cosine=Math.cos(angle),sine=Math.sin(angle);
+    for(let i=0;i<n;i++){
+      const e=even[i],o=odd[i];
+      let deviation=0;
+      for(const r of responses) deviation+=Math.abs(r.re[i]*o-r.im[i]*e);
+      const energy=Math.max(0,(e*e+o*o-deviation)/(Math.sqrt(e*e+o*o)+.0001)-threshold);
+      const width=amp[i]/(peak[i]+.0001)/4;
+      const weighted=energy/(1+Math.exp((.5-width)*10));
+      const pc=amp[i]?weighted/amp[i]:0;
+      state.pc[i]+=weighted;state.total[i]+=amp[i];
+      state.xx[i]+=(pc*cosine)**2;state.yy[i]+=(pc*sine)**2;state.xy[i]+=pc*pc*cosine*sine;
+    }
+  }
+  const gaussian=Float64Array.from({length:11},(_,i)=>Math.exp(-.5*((i-5)/1.5)**2));
+  const norm=gaussian.reduce((a,b)=>a+b);
+  for(let i=0;i<11;i++) gaussian[i]/=norm;
+  function blur(data,w,h){
+    const n=w*h,temp=new Float64Array(n),result=new Float64Array(n);
+    for(let d=-5;d<=5;d++){
+      const coefficient=gaussian[d+5],lo=Math.max(0,-d),hi=Math.min(w,w-d);
+      for(let y=0;y<h;y++) for(let i=y*w+lo,end=y*w+hi;i<end;i++) temp[i]+=coefficient*data[i+d];
+    }
+    for(let d=-5;d<=5;d++){
+      const coefficient=gaussian[d+5],offset=d*w;
+      for(let i=w*Math.max(0,-d),end=w*Math.min(h,h-d);i<end;i++) result[i]+=coefficient*temp[i+offset];
+    }
+    return result;
+  }
+  function featureCorrelation(a,b,f,masks,choose,w,h,count){
+    const n=f.length,mean=blur(f,w,h);
+    const variance=blur(f.map(v=>v*v),w,h);
+    for(let i=0;i<n;i++) variance[i]-=mean[i]*mean[i];
+    const best=new Float64Array(n).fill(-Infinity);
+    for(let j=0;j<3;j++){
+      const mask=masks[j],source=new Float64Array(n);
+      for(let i=0;i<n;i++) if(mask[i]) source[i]=j===0?a[i]:j===1?b[i]:choose[i]?a[i]:b[i];
+      const m=blur(source,w,h),square=blur(source.map(v=>v*v),w,h);
+      const cross=blur(source.map((v,i)=>v*f[i]),w,h);
+      for(let i=0;i<n;i++){
+        const covariance=cross[i]-m[i]*mean[i],v=square[i]-m[i]*m[i];
+        const value=mask[i]?(covariance+.0001)/(Math.sqrt(Math.abs(v*variance[i]))+.0001):0;
+        best[i]=Math.max(best[i],value);
+      }
+    }
+    return best.reduce((sum,value)=>sum+value,0)/count;
+  }
+  function phaseScore(a,b,f,w,h){
+    const n=w*h;
+    if(Math.min(w,h)<2 || !supportsPhase(w,h)) return null;
+    const states=new Map(),active=[];
+    for(const pixels of new Set([a,b,f])){
+      const state={pc:new Float64Array(n),xx:new Float64Array(n),yy:new Float64Array(n),xy:new Float64Array(n)};
+      states.set(pixels,state);
+      if(!pixels.every(v=>v===pixels[0])){
+        state.real=Float64Array.from(pixels);state.imag=new Float64Array(n);state.total=new Float64Array(n);
+        active.push(state);
+      }
+    }
+    if(!states.get(a).real && !states.get(b).real) return null;
+    const {fft2}=root.MMIFusionPerceptual.transforms(w,h);
+    for(const state of active) fft2(state.real,state.imag);
+    const bank=root.MMIFusionVisual.constructBank(w,h,true);
+    for(let k=0;k<6;k++){
+      const angle=k*Math.PI/6,filters=root.MMIFusionVisual.directedFilters(bank,w,h,angle,6);
+      for(const state of active) accumulate(state,filters,fft2,angle);
+    }
+    for(const state of states.values()){
+      for(let i=0;i<n;i++){
+        state.pc[i]/=(state.total?state.total[i]:0)+.0001;
+        const x=state.xx[i]/3,y=state.yy[i]/3,z=state.xy[i]/6;
+        const gap=Math.hypot(x-y,z)+.0001;
+        state.xx[i]=(x+y+gap)/2;state.yy[i]=(x+y-gap)/2;
+      }
+      // Correlation windows only need the three resulting feature maps.
+      state.real=null;state.imag=null;state.total=null;state.xy=null;
+    }
+    const A=states.get(a),B=states.get(b),F=states.get(f);
+    const choose=new Uint8Array(n),masks=Array.from({length:3},()=>new Uint8Array(n));
+    let count=0;
+    for(let i=0;i<n;i++){
+      choose[i]=A.pc[i]>B.pc[i];masks[0][i]=A.pc[i]>.1;masks[1][i]=B.pc[i]>.1;
+      count+=masks[2][i]=masks[0][i]||masks[1][i];
+    }
+    if(!count) return null;
+    return ['pc','xx','yy'].reduce((score,key)=>
+      score*featureCorrelation(A[key],B[key],F[key],masks,choose,w,h,count),1);
+  }
+  function measure(a,b,f,w,h,includePhase=true){
+    const ha=histogram(a),hb=histogram(b),hf=histogram(f),af=pair(a,f,ha,hf),bf=pair(b,f,hb,hf);
+    const values={};
+    for(const id of ['spearman','kendall','hist-ks','hist-chi2','hist-cor','diff-en']){
+      values[id]=af[id]===null||bf[id]===null?null:(af[id]+bf[id])/2;
+    }
+    const numerator=af.divergence+bf.divergence;
+    const denominator=[ha,hb,hf].reduce((total,hist)=>total+entropy(hist,f.length,q),0)-
+      pair(a,b,ha,hb,true).divergence-numerator+2*tripleDivergence(a,b,f,ha,hb,hf);
+    values['q-nava-2010']=denominator>1e-12?numerator/denominator:null;
+    values['q-arimoto']=af.arimoto+bf.arimoto;
+    if(includePhase) values.qp=phaseScore(a,b,f,w,h);
+    return values;
+  }
+  root.MMIFusionFusionAudit={measure,phaseScore,supportsPhase};
+  if(typeof module==='object' && module.exports) module.exports=root.MMIFusionFusionAudit;
+})(globalThis);
+
+;
+/* NIQE, Mittal, Soundararajan & Bovik, IEEE Signal Processing Letters (2013).
+   Original LIVE/CPS pristine-image model from https://github.com/utlive/niqe .
+   Full model copyright notice follows. The evaluation code is implemented here. */
+(function (root) {
+  'use strict';
+  /* -----------COPYRIGHT NOTICE STARTS WITH THIS LINE------------
+Copyright (c) 2011 The University of Texas at Austin
+All rights reserved.
+
+Permission is hereby granted, without written agreement and without license or royalty fees, to use, copy,
+modify, and distribute this code (the source files) and its documentation for
+any purpose, provided that the copyright notice in its entirety appear in all copies of this code, and the
+original source of this code, Laboratory for Image and Video Engineering (LIVE, http://live.ece.utexas.edu)
+and Center for Perceptual Systems (CPS, http://www.cps.utexas.edu) at the University of Texas at Austin (UT Austin,
+http://www.utexas.edu), is acknowledged in any publication that reports research using this code. The research
+is to be cited in the bibliography as:
+
+1) A. Mittal, R. Soundararajan and A. C. Bovik, "NIQE Software Release",
+URL: http://live.ece.utexas.edu/research/quality/niqe.zip, 2012.
+
+2) A. Mittal, R. Soundararajan and A. C. Bovik, "Making a Completely Blind Image Quality Analyzer", submitted to IEEE Signal Processing Letters, 2012.
+
+IN NO EVENT SHALL THE UNIVERSITY OF TEXAS AT AUSTIN BE LIABLE TO ANY PARTY FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL,
+OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OF THIS DATABASE AND ITS DOCUMENTATION, EVEN IF THE UNIVERSITY OF TEXAS
+AT AUSTIN HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+THE UNIVERSITY OF TEXAS AT AUSTIN SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE DATABASE PROVIDED HEREUNDER IS ON AN "AS IS" BASIS,
+AND THE UNIVERSITY OF TEXAS AT AUSTIN HAS NO OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+
+-----------COPYRIGHT NOTICE ENDS WITH THIS LINE------------% */
+  const pristineMean = [2.6013136801541448, 0.9057027215337194, 0.8120477842003849, 0.09042670962815831, 0.13873284540261047, 0.20603212080139155, 0.8189691714836221, 0.06246175650699272, 0.15332710571527475, 0.1959054912782752, 0.8264724470134901, -0.025526233199976243, 0.18857451774679893, 0.1657762499067487, 0.8242909441233147, -0.025360880512987453, 0.1872390501822555, 0.16505118428199864, 2.969494026974945, 0.9612335198899115, 0.8493514450867062, 0.08238296690039751, 0.16132154859263093, 0.22492399380541314, 0.8589468208092516, 0.05508419998339305, 0.17530713291278804, 0.21712827600497817, 0.8720774566473992, -0.03222065476468322, 0.2154897233289023, 0.1882128856895039, 0.8693988439306359, -0.03232601277817385, 0.21474491333565324, 0.18677777557293712];
+  // The symmetric covariance matrix is stored by its lower triangle, row by row.
+  const pristineCov = [
+    0.45347810202943506,
+    0.096101104144407, 0.03711171011171304,
+    0.08276324290811907, 0.0215529375708185, 0.01770712878749389,
+    0.015330236525807873, 0.0024079172041543587, 0.0029900030152168948, 0.003943995474310971,
+    0.036723743759175996, 0.014359295559740946, 0.00855846894207401, -0.0005034975552163451, 0.006769873354105055,
+    0.0632938668405873, 0.019342446403378392, 0.013748781927079234, 0.0031025931053358254, 0.007550235042795599, 0.01233278397415687,
+    0.0865019826886709, 0.0218755972679098, 0.01780846215217272, 0.004124793625353972, 0.008140689205179488, 0.014298678869174922, 0.019200101593569274,
+    -0.004057663424310008, -0.0010196513756552058, 5.393596282310981e-06, -0.0015366271423629732, 0.0002853118947128433, -0.0013064073591021505, -0.001100791847546518, 0.0038388037135741486,
+    0.050168517715681725, 0.016618502970904742, 0.010625302463783046, 0.002413846315857773, 0.00652811974073798, 0.010337464827804429, 0.011597887908142063, -0.0025977201837581007, 0.009667136165252551,
+    0.05241007920561689, 0.01750882321561172, 0.01180182289363615, 0.0010988549110694222, 0.007491646658010264, 0.010019604473033834, 0.01187002437590801, 0.0006501895578078535, 0.008051320194444088, 0.009557463360550116,
+    0.08688370101315769, 0.02137896952197831, 0.01717790416984206, 0.0035218003488320607, 0.007800819704492141, 0.01339935800685246, 0.017953743945937198, -0.0006066485441129263, 0.010502341646909143, 0.011283322650692314, 0.01911779212797281,
+    -0.0125133888858342, -0.005182566341669045, -0.002180781277756728, 5.429768938008096e-05, -0.002024568505182613, -0.0025125720371882996, -0.0024128177797937025, 0.0013637517662574133, -0.002833704802441297, -0.0019134245334668778, -0.0027702453459341604, 0.0030452358204875124,
+    0.05818690712972228, 0.019175152045110475, 0.012228314781449168, 0.0017506590979555676, 0.007815730163083479, 0.011209244927924803, 0.012670612829617468, -0.0012655300028501827, 0.009831741783460293, 0.009589301784779817, 0.01260012292503785, -0.003664028377996161, 0.011402633038929383,
+    0.04526111862114376, 0.014735804034877915, 0.009939386691834931, 0.0014080173823100594, 0.005999574164584655, 0.008639679258696728, 0.010104009146652255, -0.00014702339561092003, 0.007089479861086271, 0.007720875074683799, 0.009967139280377032, -0.0012528781016365848, 0.007990477698555746, 0.006781825596368088,
+    0.0855508632118287, 0.020963862684374786, 0.016911777148391937, 0.00355879937122383, 0.007609892095075345, 0.013229166977736585, 0.017698096096966022, -0.0006413841562997058, 0.010353338969159728, 0.011043946917180147, 0.018555752622399703, -0.0022857943248468433, 0.012100480103587705, 0.009887005840738997, 0.018937042150033497,
+    -0.009791460551834304, -0.004928826733406619, -0.0020412393536115535, -8.174648515541691e-05, -0.0021050306864571116, -0.0027418422819657628, -0.0022549705758850578, 0.0015151013522771903, -0.0031816035690809385, -0.0018771024594889264, -0.0020960766490148003, 0.0006223436545644944, -0.002686630464538096, -0.002124376723730967, -0.0026477246246650113, 0.003485404596662576,
+    0.057679678679908086, 0.01917794216378332, 0.012243103714137853, 0.001813679850069485, 0.00785837910914464, 0.011377468998590908, 0.012705741943651793, -0.0014431594347290788, 0.010071670086440014, 0.009573367962211494, 0.012368237281717633, -0.002587125549105533, 0.010943428460428542, 0.008448743380931505, 0.012629117289777897, -0.004151883977343098, 0.011882042428471701,
+    0.04422267542605418, 0.01435645542584672, 0.009617058335271472, 0.0013085313178218853, 0.005806068926400112, 0.008245629082227122, 0.009743934423624229, 3.219948377471579e-05, 0.006661621265055954, 0.0075107695639792275, 0.00971413456548576, -0.001949154221739, 0.00801030540035026, 0.006220096813993621, 0.00953895377760015, -0.0011108234733447654, 0.007670569610100379, 0.006392368389735508,
+    0.2928947031079578, 0.04405596099260778, 0.049865970987145375, 0.010797001175266427, 0.013439270271345389, 0.02960351847773354, 0.05218186874408559, 0.0009502738286305202, 0.02046989497811898, 0.025547960757929308, 0.05637403250691162, -0.0006134192106972356, 0.024967907924562712, 0.023400105539699248, 0.05555551465290436, -0.0005036684043466761, 0.024926383186278624, 0.0219159754046601, 0.808880474424602,
+    0.06635043739649077, 0.023911917330989272, 0.015125661335094326, 0.0030673914799664616, 0.008774738290148423, 0.012907013618359216, 0.01521234251153929, 0.0016651073710807027, 0.009735659700523792, 0.012132177979474927, 0.014760572839865736, -0.0013278426064181963, 0.011811341763924432, 0.010131827895464813, 0.014469916518600731, -0.0013501787088145364, 0.011663292215386617, 0.009941021791082146, 0.0739340699432181, 0.025150334825569064,
+    0.052328933663723765, 0.012425873355654184, 0.01122427965335746, 0.002080898018847208, 0.004750938915351898, 0.007977219294014055, 0.011287476528761348, 0.0009061711867345299, 0.005677849158837906, 0.007260946538637243, 0.011161377844380765, -0.00046797118062385883, 0.006857766326104449, 0.006101052546849206, 0.010969550755188722, -0.00032156246738776023, 0.00673929335877935, 0.005917756622917171, 0.09135637257031566, 0.015079173421370147, 0.01607342462686235,
+    0.0037797230606837124, -0.0005371243009851889, 0.0003509816554039331, 0.002591414598686198, -0.0013759421417541167, 0.0006498635613053907, 0.0014905715395575243, -0.0015043885418179418, 0.0006115119314118669, -0.0006198350072471369, 0.001253441714812091, 0.0001888562981811972, -5.1084636035358476e-05, -7.082450459814602e-05, 0.001308283851510402, 0.000428022602675221, -0.0001525028670894101, 8.308271446168082e-05, 0.005501053134124853, 0.0006246685508351651, 0.0007129584244979871, 0.003676066469996259,
+    0.033357772861103065, 0.01143961687114494, 0.007789708233044853, 0.00025928494549351213, 0.005054177808462398, 0.0062853288703550985, 0.007221821593187499, 0.0015502791062480988, 0.004568278989774945, 0.006479414198122774, 0.0070873014800003015, -0.0006620064377757899, 0.005909119391309961, 0.0051931478941299606, 0.006899927987496002, -0.0007922513167478326, 0.005894501649933837, 0.004957370156365952, 0.04097636068135475, 0.011427088934052835, 0.008402001096850773, -0.0016386226345891644, 0.007143448268132943,
+    0.04209232090942108, 0.012337661014469169, 0.009295171741041058, 0.00260992997270495, 0.004399922476167047, 0.007757011753533109, 0.009679964075497784, 0.0002929578318339305, 0.005788984684115127, 0.00669392179355257, 0.0093427570713524, -0.0006556901350149874, 0.006676233116552961, 0.0057739500165540514, 0.009168124577011612, -0.0005378341146014241, 0.006539044499126203, 0.0056810294910488186, 0.05445376793117445, 0.013432402091946018, 0.010670779430902264, 0.0015409027391470398, 0.006480583529698566, 0.008983436199772677,
+    0.052498000110971985, 0.012160874841319827, 0.011127056898311356, 0.003193142898489202, 0.004146401252176561, 0.00818849609688207, 0.011913353024543076, -3.396095395400817e-05, 0.0060007409664258275, 0.006914226319909177, 0.011444761063102488, -0.00038523547992899693, 0.006726437069244048, 0.006039097511796399, 0.011294037451923289, -0.0002789953585559659, 0.006630932433143072, 0.005853624897971495, 0.09417836475548286, 0.01496024336802652, 0.015058783153208154, 0.002496551416467336, 0.007184286112557973, 0.010799410713305367, 0.017787719607275126,
+    -0.004466795940517077, -0.0019955105128478257, -0.00043352862962162076, -0.0016655675550755445, -8.085783276410994e-05, -0.0016376126522687556, -0.0015281837399641145, 0.0025801814546233463, -0.0022845539068818634, -0.00017920098335678456, -0.0009374587459342431, 0.0010504424092564492, -0.0014634181737374764, -0.0005610421520235393, -0.0008504162408224942, 0.0008230988837611079, -0.0013631188187840705, -0.0005922781145838863, 0.004840364591270733, 0.00016568038899819458, 0.0010935973234447193, -0.0017823158892167781, 0.0011542628088508922, -0.0003284683853323101, -0.0002921164981430819, 0.0032434138941494824,
+    0.03779417525364965, 0.012190717547353482, 0.00820537659156532, 0.002514277667434901, 0.004330731326799127, 0.007523012843344168, 0.008915999201421792, -0.0006778116884996626, 0.006185256510772322, 0.006215659307075666, 0.008269338662890752, -0.001171146443381375, 0.006697886110131015, 0.005413842740755167, 0.008027108384360477, -0.0010115899573692223, 0.006529944315872794, 0.005307569706354986, 0.041183504213710656, 0.011600578318107879, 0.007932958434133358, 0.0014215907972557277, 0.005320124962085661, 0.0074230225497254445, 0.009103229292634409, -0.0016443230305644763, 0.007172847104922569,
+    0.038003697797889285, 0.011518243052990429, 0.008749993273206866, 0.0012572992288991552, 0.0046727988579197445, 0.006726209818291668, 0.00853379059387415, 0.0016460722746443662, 0.004606105586711792, 0.006718925927782248, 0.00836695597747872, -0.0002132294828797597, 0.00591509909715399, 0.005491392437102144, 0.008229385794340092, -0.00033017623746152717, 0.005896504484383239, 0.005294547910266694, 0.054560434980767195, 0.013051110079478363, 0.010233020027144824, -6.30110168667509e-05, 0.007161292735330752, 0.008025873113442439, 0.010493512418767195, 0.0012245308866827398, 0.006462115247393005, 0.008659450692287593,
+    0.05120999728230108, 0.010979492303371167, 0.010030837854809453, 0.0027309354708642637, 0.003581932902713445, 0.007136778974958088, 0.01052667316751418, 0.00021915009477279285, 0.005150594780278229, 0.006045561582168494, 0.01129868968317282, -0.0006736186710735794, 0.006299602611485969, 0.005374508892880633, 0.011074440832779961, -0.0005099894130001405, 0.006191379933280464, 0.005204265500362818, 0.10108095670801004, 0.014465835548481625, 0.01440145696204224, 0.0017455154872228734, 0.006993255285787386, 0.009836525781652537, 0.015111144058988954, 0.000555442958595617, 0.0076146474847634555, 0.009448200087124985, 0.017379258069087845,
+    -0.010759890622113527, -0.0037227549234178656, -0.0018699818816051389, -0.0004612377018253991, -0.0011793651340610226, -0.0019115144289059026, -0.002064839193713164, 0.000384877191811663, -0.0017109758013982394, -0.0015196743597847126, -0.0025136287905067607, 0.001803619201361132, -0.0024927835254344014, -0.0010426739705977756, -0.001901086408216782, -0.00022996014849843723, -0.001520065544266242, -0.0016207576080831166, -0.0017169266416000011, -0.002214362561406971, -0.00040721112841232254, -4.907113380495959e-05, -0.0008495524423440849, -0.001011705585186068, -0.0002552165203364963, 0.0008481280420016206, -0.001331183200396957, -0.0005144909915617947, -0.0010180163114161917, 0.0024673847326871015,
+    0.04313464635145862, 0.013177849301299479, 0.009101956013073873, 0.001994018702639341, 0.004840234754358732, 0.007701052969719688, 0.00932351250691201, 0.00045620394323152703, 0.005875903906911812, 0.006900280394489788, 0.0095461748429666, -0.0015231814359782923, 0.007309739567205353, 0.005753483140023414, 0.009060215225624623, -0.0005877990271015267, 0.006763247664633212, 0.0058727769575370285, 0.05248281804349989, 0.013473583267349501, 0.009341659205043255, 0.0005250064645653407, 0.00666936886454949, 0.008081088723975461, 0.0093152346630591, -0.00023460130075318334, 0.007035830155197867, 0.007613300517725962, 0.010002431769451542, -0.0022431118879168662, 0.008761669308068886,
+    0.030948926979248968, 0.009553122380828663, 0.00702151869700146, 0.001419341193235332, 0.0036860388861888888, 0.005680300102217512, 0.006995278678864494, 0.0008583994005144516, 0.004083693692470525, 0.005340771004752628, 0.006840142560978409, 7.26141962449679e-05, 0.004811165331046497, 0.004643852170837266, 0.006900852809493775, -0.0007332271396684642, 0.00514622361929403, 0.004241259441531194, 0.04773445045963805, 0.01104342902179715, 0.008448490378435293, 0.0003307478064817553, 0.005764667100947496, 0.006799931443211687, 0.008630617792007177, 0.0005714479326471238, 0.005535320082569908, 0.006942099128824082, 0.008512199154569583, -7.53966271360481e-05, 0.006394574530082002, 0.0061354081723781475,
+    0.04956395656940652, 0.010508623347942468, 0.00966633328579514, 0.0026768112782242317, 0.003431300045760283, 0.006883944290890874, 0.0101702513136139, 0.00015533226344742454, 0.004989453538201054, 0.005792590935034859, 0.010859239405297242, -0.00033440741404928634, 0.0059391023743301545, 0.0052561094324848675, 0.011092430560074158, -0.0009983033461815646, 0.006269741924205992, 0.004951070397993105, 0.09926437266078682, 0.013893787789685834, 0.014181110352480826, 0.0018651754785289712, 0.006631398612878754, 0.00959050655188298, 0.014830429468181352, 0.0004581672343212721, 0.007383738140022255, 0.009049566690952313, 0.016112436327050863, -0.000404770761047024, 0.009068893076215391, 0.008084214186508894, 0.017209134231508015,
+    -0.006853932864973301, -0.003233823975249656, -0.0016372755320894882, -0.0004930884417453473, -0.0011939587222846793, -0.0018932471153321592, -0.0016434248508514363, 0.0002002494090854502, -0.0016306323677098408, -0.001487635866570824, -0.0015290602387917922, -0.0005495145901874012, -0.0013324283256927404, -0.001709945440735866, -0.0021703133405807495, 0.0019521708796508318, -0.00255204646459767, -0.0009066049951773944, -0.005659020919692712, -0.0025719418386003843, -0.0008521471448798595, 0.0004146015487707577, -0.0015047549578736503, -0.0011857142212194456, -0.0009485515268882352, 0.00032809245324496444, -0.0013768098396531386, -0.001263349957587406, -0.0011570533672100292, -0.0005724122623696053, -0.0011356863276089087, -0.0015974499195184268, -0.0017024694445857513, 0.0027869869455145854,
+    0.04139473375929504, 0.012876565201134968, 0.00899320622679657, 0.002000014065611191, 0.004829151976941726, 0.007666566648639777, 0.009105978011585539, 0.0005523724015533266, 0.005791011732969575, 0.006867764829619931, 0.009072189247657299, -0.00035253965932813085, 0.006684656160611445, 0.0060848406150795535, 0.009305629737673947, -0.0016995633872089269, 0.007305889454705104, 0.005510075186523636, 0.05573567224351141, 0.013558063790410253, 0.009680040236798427, 0.0003127516455751347, 0.007026572625707917, 0.008189512067729693, 0.009804305020434407, 4.343403576963427e-05, 0.007040628362296775, 0.008038965830351623, 0.009857430839175282, -0.0007011749358838503, 0.008040975783250399, 0.007109147657068209, 0.010211498414925708, -0.002832067127019392, 0.009334438767314037,
+    0.03191596923110237, 0.009594761880180713, 0.006943487410937151, 0.00139500008580581, 0.003634041434702226, 0.005608809003528676, 0.007043708685638169, 0.0007166235367661573, 0.004118527836140645, 0.005248924147688503, 0.007025015840825153, -0.0008253795306004448, 0.005221597990880813, 0.004268243374406724, 0.0067036264743290976, -2.6148892882229614e-05, 0.004739422866811732, 0.004447852396695874, 0.043018059304112254, 0.010608050294024077, 0.007966654610290714, 0.0006243096735572144, 0.005181883677078969, 0.00655631723579131, 0.007936171589675522, 0.00021464904574346704, 0.005408316324125244, 0.0062541716987900816, 0.007758857462249892, -0.0011488496062133332, 0.006452944669815157, 0.0051281360289981105, 0.007693025970287693, -0.0003556354512922951, 0.00614234154454493, 0.005422492589150472
+  ];
+  const window = [0.012560200468474614, 0.07882796468173002, 0.2372960771171706, 0.34263151546524945, 0.2372960771171706, 0.07882796468173002, 0.012560200468474614];
+  const cubicHalf = [-3,-9,29,111,111,29,-9,-3].map(v=>v/256);
+
+  // Lanczos expansion for the gamma-function ratios in the published AGGD fit.
+  function logGamma(x) {
+    if(x<1) return logGamma(x+1)-Math.log(x);
+    const z=x-1, t=z+7.5;
+    const coeff=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,
+      12.507343278686905,-.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
+    let a=.99999999999980993;
+    for(let i=0;i<coeff.length;i++) a+=coeff[i]/(z+i+1);
+    return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(a);
+  }
+  let grid;
+  function shapeGrid() {
+    if(grid) return grid;
+    const ratio=new Float64Array(9801), betaScale=new Float64Array(9801), meanScale=new Float64Array(9801);
+    for(let i=0;i<ratio.length;i++) {
+      const a=1000/(200+i),one=logGamma(a),two=logGamma(2*a),three=logGamma(3*a);
+      ratio[i]=Math.exp(2*two-one-three);betaScale[i]=Math.exp((one-three)/2);
+      meanScale[i]=Math.exp(two-one);
+    }
+    return grid={ratio,betaScale,meanScale};
+  }
+  function nearestShape(value,ratios) {
+    if(!Number.isFinite(value)) return 0;
+    let lo=0,hi=ratios.length-1;
+    while(lo<hi) {
+      const mid=(lo+hi)>>1;
+      if(ratios[mid]<value) lo=mid+1; else hi=mid;
+    }
+    return lo && value-ratios[lo-1]<=ratios[lo]-value ? lo-1 : lo;
+  }
+
+  // MATLAB bicubic reduction by two. Coordinates are centred at 2k + 1/2;
+  // samples at the border use edge-inclusive symmetric extension.
+  function reflect(i,n) { return i<0 ? -i-1 : i<n ? i : 2*n-i-1; }
+  function reduce(input,stride,w,h) {
+    const out=new Float64Array(w*h/4), row=new Float64Array(w);
+    for(let y=0;y<h/2;y++) {
+      row.fill(0);
+      for(let k=0;k<8;k++) {
+        const src=reflect(2*y+k-3,h)*stride, weight=cubicHalf[k];
+        for(let x=0;x<w;x++) row[x]+=weight*input[src+x];
+      }
+      for(let x=0;x<w/2;x++) {
+        let value=0;
+        for(let k=0;k<8;k++) value+=row[reflect(2*x+k-3,w)]*cubicHalf[k];
+        out[y*w/2+x]=value;
+      }
+    }
+    return out;
+  }
+  // The Gaussian neighborhood spans block boundaries. Temporary buffers only
+  // hold a block and its halo, even on a multi-megapixel source.
+  function normalizedBlock(input,stride,w,h,x0,y0,size) {
+    const length=(size+6)*size, meanX=new Float64Array(length), sqX=new Float64Array(length);
+    for(let y=0;y<size+6;y++) {
+      const row=Math.min(h-1,Math.max(0,y0+y-3))*stride;
+      for(let x=0;x<size;x++) {
+        let mean=0,sq=0;
+        for(let k=0;k<7;k++) {
+          const v=input[row+Math.min(w-1,Math.max(0,x0+x+k-3))];
+          mean+=window[k]*v;sq+=window[k]*v*v;
+        }
+        meanX[y*size+x]=mean; sqX[y*size+x]=sq;
+      }
+    }
+    const block=new Float64Array(size*size);
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
+      const i=y*size+x;
+      let mean=0,sq=0;
+      for(let k=0;k<7;k++) {mean+=window[k]*meanX[i+k*size];sq+=window[k]*sqX[i+k*size];}
+      const delta=input[(y0+y)*stride+x0+x]-mean;
+      block[i]=Math.abs(delta)<1e-12 ? 0 : delta/(1+Math.sqrt(Math.abs(sq-mean*mean)));
+    }
+    return block;
+  }
+  const shifts=[[0,0],[0,1],[1,0],[1,1],[1,-1]];
+  function blockFeatures(block,size) {
+    const features=[], table=shapeGrid();
+    for(const [dy,dx] of shifts) {
+      let countLeft=0,countRight=0,sqLeft=0,sqRight=0,abs=0;
+      for(let y=0;y<size;y++) {
+        const prev=((y-dy+size)%size)*size;
+        for(let x=0;x<size;x++) {
+          let v=block[y*size+x];
+          if(dy||dx) v*=block[prev+(x-dx+size)%size];
+          if(v<0) {countLeft++;sqLeft+=v*v;}
+          if(v>0) {countRight++;sqRight+=v*v;}
+          abs+=Math.abs(v);
+        }
+      }
+      const left=Math.sqrt(sqLeft/countLeft),right=Math.sqrt(sqRight/countRight);
+      const g=left/right, moment=abs*abs/(block.length*(sqLeft+sqRight));
+      const ix=nearestShape(moment*(g**3+1)*(g+1)/(g*g+1)**2,table.ratio);
+      const bL=left*table.betaScale[ix],bR=right*table.betaScale[ix];
+      features.push((200+ix)/1000);
+      if(!dy&&!dx) features.push((bL+bR)/2);
+      else features.push((bR-bL)*table.meanScale[ix],bL,bR);
+    }
+    return features;
+  }
+
+  function distance(rows) {
+    const n=pristineMean.length, valid=rows.filter(row=>row.every(Number.isFinite));
+    if(valid.length<2) return null;
+    const means=new Float64Array(n), validMeans=new Float64Array(n);
+    for(let j=0;j<n;j++) {
+      let count=0;
+      for(const row of rows) if(Number.isFinite(row[j])) {means[j]+=row[j];count++;}
+      means[j]/=count;
+      for(const row of valid) validMeans[j]+=row[j]/valid.length;
+    }
+    // The released pristine covariance is positive definite, so half its sum
+    // with a positive semidefinite sample covariance admits a Cholesky solve.
+    const lower=Array.from({length:n},()=>new Float64Array(n)), solved=new Float64Array(n);
+    let index=0, squared=0;
+    for(let i=0;i<n;i++) {
+      for(let j=0;j<=i;j++) {
+        let sum=0;
+        for(const row of valid) sum+=(row[i]-validMeans[i])*(row[j]-validMeans[j]);
+        let value=(pristineCov[index++]+sum/(valid.length-1))/2;
+        for(let k=0;k<j;k++) value-=lower[i][k]*lower[j][k];
+        lower[i][j]=i===j ? Math.sqrt(value) : value/lower[j][j];
+      }
+      let rhs=means[i]-pristineMean[i];
+      for(let j=0;j<i;j++) rhs-=lower[i][j]*solved[j];
+      solved[i]=rhs/lower[i][i]; squared+=solved[i]**2;
+    }
+    return Math.sqrt(squared);
+  }
+  function measure(f,w,h) {
+    const width=w-w%96,height=h-h%96;
+    if(width*height<2*96*96 || !width || !height) return {niqe:null};
+    const half=reduce(f,w,width,height), rows=[];
+    for(let y=0;y<height;y+=96) for(let x=0;x<width;x+=96) {
+      const a=normalizedBlock(f,w,width,height,x,y,96);
+      const b=normalizedBlock(half,width/2,width/2,height/2,x/2,y/2,48);
+      rows.push([...blockFeatures(a,96),...blockFeatures(b,48)]);
+    }
+    return {niqe:distance(rows)};
+  }
+  root.MMIFusionNatural={measure,shapeGrid,nearestShape};
+  if(typeof module==='object' && module.exports) module.exports=root.MMIFusionNatural;
+})(globalThis);
+
+;
+/* Gray BRISQUE with the OpenCV 4.11 LIVE regression model. See BRISQUE-NOTICE.txt. */
+(function(root) {
+  'use strict';
+  const file='brisque-live-4.11.bin', weights=774;
+  const gauss=Array.from({length:7},(_,i)=>Math.exp(-.5*((i-3)/(7/6))**2));
+  const norm=gauss.reduce((a,b)=>a+b,0);
+  const f32=Math.fround;
+  for(let i=0;i<7;i++) gauss[i]=f32(gauss[i]/norm);
+  let model, pending;
+  function decode(bytes) {
+    if(bytes.byteLength!==117952 || String.fromCharCode(...bytes.subarray(0,8))!=='BRQ411v1') throw Error('invalid BRISQUE model');
+    const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let at=8;
+    function floats(n) {
+      return Float32Array.from({length:n},()=>{const v=data.getFloat32(at,true);at+=4;return v;});
+    }
+    const lo=floats(36),hi=floats(36),vectors=floats(weights*36);
+    const alpha=Float64Array.from({length:weights},()=>{const v=data.getFloat64(at,true);at+=8;return v;});
+    return {lo,hi,vectors,alpha,rho:data.getFloat64(at,true)};
+  }
+  function loadLocal() {
+    if(!model && typeof process==='object' && process.versions?.node && typeof require==='function') {
+      try{model=decode(require('node:fs').readFileSync(require('node:path').join(__dirname,file)));}catch{return false;}
+    }
+    return Boolean(model);
+  }
+  function loadModel() {
+    if(model || loadLocal()) return Promise.resolve(true);
+    if(typeof process==='object' && process.versions?.node) return Promise.resolve(false);
+    if(pending) return pending;
+    if(typeof fetch!=='function' || typeof AbortController!=='function') return Promise.resolve(false);
+    // This runs in the page or its worker; both resolve the identical on-site model.
+    const url=root.document ? new URL('assets/'+file,root.document.baseURI) : new URL(file,root.location.href);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    pending=Promise.resolve().then(()=>fetch(url,{signal:controller.signal})).then(async res=>{
+      if(!res.ok) return false;
+      model=decode(new Uint8Array(await res.arrayBuffer()));
+      return true;
+    }).catch(()=>false).finally(()=>{clearTimeout(timer);pending=null;});
+    return pending;
+  }
+
+  // OpenCV INTER_CUBIC uses Keys' cubic kernel with a=-0.75 and half-pixel centres.
+  function taps(index,original,size,offset,indices,weights){
+    const center=f32((index+.5)*(original/size)-.5),base=Math.floor(center);
+    const x=f32(center-base),u=f32(x+1),v=f32(1-x);
+    // Keys cubic coefficients at the half-pixel centre, rounded like float32.
+    const w0=f32(f32(f32(-.75*u+3.75)*u-6)*u+3);
+    const middle=t=>f32(f32(f32(1.25*t-2.25)*t)*t+1);
+    const w1=middle(x),w2=middle(v),w3=f32(f32(f32(1-w0)-w1)-w2);
+    weights.set([w0,w1,w2,w3],offset);
+    for(let j=0;j<4;j++) indices[offset+j]=Math.min(original-1,Math.max(0,base-1+j));
+  }
+  function reduce(input,w,h) {
+    const width=Math.floor(w/2),height=Math.floor(h/2),out=new Float32Array(width*height);
+    const block=Math.min(width,4096),idx=new Int32Array(4*block),kernel=new Float32Array(4*block);
+    const rows=new Int32Array(4),coeffs=new Float32Array(4);
+    for(let start=0;start<width;start+=block){
+      const size=Math.min(width-start,block);
+      for(let i=0;i<size;i++) taps(start+i,w,width,4*i,idx,kernel);
+      for(let y=0;y<height;y++){
+        taps(y,h,height,0,rows,coeffs);
+        for(let i=0;i<size;i++){
+          let sum=0;
+          const reverse=start+i<width-width%4;
+          for(let t=0;t<4;t++){
+            const j=reverse ? 3-t : t;
+            let line=0;
+            for(let k=4*i;k<4*i+4;k++) line=f32(line+kernel[k]*input[rows[j]*w+idx[k]]);
+            sum=f32(sum+coeffs[j]*line);
+          }
+          out[y*width+start+i]=sum;
+        }
+      }
+    }
+    return out;
+  }
+  function coefficients(input,w,h) {
+    const out=new Float32Array(w*h);
+    // OpenCV 4.11 uses float32, ordered horizontal taps, then symmetric vertical
+    // pairs. Tiny differences in flat regions can change an AGGD sign count.
+    const block=Math.min(w,4096), rowIds=new Int32Array(7);
+    const means=Array.from({length:7},()=>new Float32Array(block));
+    const squares=means.map(()=>new Float32Array(block));
+    for(let start=0;start<w;start+=block){
+      const tags=new Int32Array(7).fill(-1),width=Math.min(w-start,block);
+      for(let y=0;y<h;y++){
+        for(let k=0;k<7;k++){
+          const row=Math.max(0,Math.min(h-1,y+k-3)),slot=row%7;
+          rowIds[k]=slot;
+          if(tags[slot]===row) continue;
+          tags[slot]=row;
+          for(let i=0;i<width;i++){
+            let sum=0,sq=0;
+            for(let j=0;j<7;j++){
+              const x=Math.max(0,Math.min(w-1,start+i+j-3)),v=input[row*w+x];
+              sum=f32(sum+gauss[j]*v);sq=f32(sq+gauss[j]*f32(v*v));
+            }
+            means[slot][i]=sum;squares[slot][i]=sq;
+          }
+        }
+        for(let i=0;i<width;i++){
+          let mu=f32(gauss[3]*means[rowIds[3]][i]),sq=f32(gauss[3]*squares[rowIds[3]][i]);
+          for(let k=1;k<=3;k++){
+            const lo=rowIds[3-k],hi=rowIds[3+k];
+            mu=f32(mu+gauss[3-k]*f32(means[lo][i]+means[hi][i]));
+            sq=f32(sq+gauss[3-k]*f32(squares[lo][i]+squares[hi][i]));
+          }
+          const index=y*w+start+i, sigma=f32(Math.sqrt(f32(sq-f32(mu*mu))));
+          out[index]=f32(f32(input[index]-mu)/f32(sigma+f32(1/255)));
+        }
+      }
+    }
+    return out;
+  }
+  function features(input,w,h,natural) {
+    const plane=coefficients(input,w,h),features=[];
+    const grid=natural.shapeGrid();
+    for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1],[1,-1]]) {
+      let pos=0,neg=0,posSq=0,negSq=0,abs=0;
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+        const i=y*w+x;
+        const v=dx===0 && dy===0 ? plane[i] :
+          x+dx<w && y+dy>=0 && y+dy<h ? f32(plane[i]*plane[(y+dy)*w+x+dx]) : 0;
+        if(v>0){pos++;posSq+=v*v;abs+=v;}
+        else if(v<0){neg++;negSq+=v*v;abs-=v;}
+      }
+      if(!pos || !neg) return null;
+      const left=Math.sqrt(negSq/neg),right=Math.sqrt(posSq/pos),ratio=left/right;
+      const target=abs**2/((posSq+negSq)*plane.length)*(1+ratio**3)*(1+ratio)/(1+ratio**2)**2;
+      const index=natural.nearestShape(target,grid.ratio);
+      features.push((200+index)/1000);
+      if(!dx&&!dy) features.push((left*left+right*right)/2);
+      else features.push((right-left)*grid.betaScale[index]*grid.meanScale[index],left*left,right*right);
+    }
+    return features;
+  }
+  function measure(input,w,h) {
+    if(Math.min(w,h)<4) return {brisque:null};
+    if(!model && !loadLocal()) return {brisque:'model-unavailable'};
+    const natural=root.MMIFusionNatural;
+    if(input.every(v=>v===input[0])) return {brisque:null};
+    const gray=Float32Array.from(input,v=>v*f32(1/255));
+    const first=features(gray,w,h,natural);
+    if(!first) return {brisque:null};
+    const second=features(reduce(gray,w,h),Math.floor(w/2),Math.floor(h/2),natural);
+    if(!second) return {brisque:null};
+    const scaled=first.concat(second).map((v,j)=>f32(2*(f32(v)-model.lo[j])/(model.hi[j]-model.lo[j])-1));
+    let prediction=-model.rho;
+    for(let k=0;k<weights;k++){
+      let distance=0;
+      for(let d=0;d<36;d++) distance+=(scaled[d]-model.vectors[36*k+d])**2;
+      prediction+=model.alpha[k]*Math.exp(-.05*distance);
+    }
+    return {brisque:Math.min(100,Math.max(0,prediction))};
+  }
+  root.MMIFusionBrisque={measure,loadModel};
+  if(typeof module==='object' && module.exports) module.exports=root.MMIFusionBrisque;
 })(globalThis);
 
 ;
@@ -2213,14 +3003,29 @@
     }
     return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height,true)};
   }
-  function measureExtended(planes,width,height) {
+  function measureExtended(planes,width,height,includeFinal=true) {
     if(planes.length===1) {
       return {...root.MMIFusionSpatial.measure(planes[0],width,height),
-        ...root.MMIFusionNoRef.measure(planes[0],width,height), ...root.MMIFusionSingleSupplement.measure(planes[0],width,height)};
+        ...root.MMIFusionNoRef.measure(planes[0],width,height), ...root.MMIFusionSingleSupplement.measure(planes[0],width,height),
+        ...root.MMIFusionMatrix.measure(planes[0],width,height), ...root.MMIFusionNatural.measure(planes[0],width,height),
+        ...(includeFinal ? root.MMIFusionBrisque.measure(planes[0],width,height) : {})};
     }
     return {...root.MMIFusionPerceptual.measure(...planes,width,height),
       ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height),
-      ...root.MMIFusionSupplement.measure(...planes,width,height), ...root.MMIFusionVisual.measure(...planes,width,height)};
+      ...root.MMIFusionSupplement.measure(...planes,width,height), ...root.MMIFusionVisual.measure(...planes,width,height),
+      ...root.MMIFusionFusionAudit.measure(...planes,width,height,includeFinal)};
+  }
+  // Give the UI a chance to paint the other results before the final transform or model.
+  async function finishPage(planes,width,height,basic,onPartial,signal) {
+    const values={...basic,...measureExtended(planes,width,height,false)};
+    if(onPartial) onPartial(values);
+    if(root.document) await new Promise(resolve=>setTimeout(resolve,0));
+    if(signal?.aborted) throw Error('已切换图像');
+    if(planes.length===3) return {...values,qp:root.MMIFusionFusionAudit.phaseScore(...planes,width,height)};
+    if(Math.min(width,height)<4 || basic.sd===0) return {...values,brisque:null};
+    const available=await root.MMIFusionBrisque.loadModel();
+    if(signal?.aborted) throw Error('已切换图像');
+    return {...values,...(available ? root.MMIFusionBrisque.measure(planes[0],width,height) : {brisque:'model-unavailable'})};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};
@@ -2233,10 +3038,10 @@
   function evaluateImage(canvas,image) {
     const {en,sd,sf}=single(readGray(canvas,image),canvas.width,canvas.height);return {en,sd,sf};
   }
-  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended};
+  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended,finishPage};
   root.FusionMetrics=api;
   if(typeof DedicatedWorkerGlobalScope!=='undefined' && root instanceof DedicatedWorkerGlobalScope){
-    root.onmessage=({data})=>{
+    root.onmessage=async ({data})=>{
       if (!Array.isArray(data) && !data.images && !data.planes) {
         try {root.postMessage(evaluateImage(new OffscreenCanvas(data.width,data.height),data));}
         finally {data.close();}
@@ -2251,7 +3056,8 @@
         });
         const basic=measureBase(planes,width,height);
         if(data.progress) root.postMessage({partial:basic});
-        root.postMessage({values:{...basic,...measureExtended(planes,width,height)}});
+        const values=await finishPage(planes,width,height,basic,data.progress ? partial=>root.postMessage({partial}) : null);
+        root.postMessage({values});
       }catch(error){root.postMessage({error:error.message});}
       finally{images.forEach(image=>image.close());}
     };

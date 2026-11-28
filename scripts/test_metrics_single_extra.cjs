@@ -31,16 +31,20 @@ const pixel = measure(Uint8Array.of(7), 1, 1);
 assert.equal(pixel['glcm-asm'], null);
 assert.throws(()=>measure(new Uint8Array(2), 2, 2));
 // IBSI digital phantom, first xy slice (the ROI includes all 20 pixels).
-// Multiply by 16 to preserve its original levels under the site's quantizer.
+// Encode the original IBSI 1-based grey-level labels in the site's 16 bins.
 // Expected values are computed from the IBSI 2D merged matrix counts:
 // https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html
-const phantom = Uint8Array.from([1,4,4,1,1, 1,4,6,1,1, 4,1,6,4,1, 4,4,6,4,1], n=>16*n);
+const phantom = Uint8Array.from([1,4,4,1,1, 1,4,6,1,1, 4,1,6,4,1, 4,4,6,4,1], n=>16*(n-1));
 const scores = measure(phantom,5,4);
 for (const [id, target] of Object.entries({
   'glcm-con':6.309090909090909, 'glcm-hom':0.4569230769230769, 'glcm-en':2.9976480968773274,
   'glcm-asm':0.13619834710743803, 'glcm-cor':0.15442723909527908, 'glcm-max':0.2,
   'glcm-den':1.8670132228165333, 'glcm-iv':0.0887070707070707, 'glcm-shade':0.8015386927122385,
-  'glcm-prom':146.33511831159075
+  'glcm-prom':146.33511831159075,
+  'glcm-javg':3.1545454545454543, 'glcm-jvar':3.7306611570247936, 'glcm-diss':1.8727272727272726,
+  'glcm-dvar':2.8019834710743803, 'glcm-svar':8.613553719008266, 'glcm-sen':2.379466278695509,
+  'glcm-id':.543939393939394, 'glcm-idn':.7973829201101928, 'glcm-idmn':.8734724292101341,
+  'glcm-auto':10.527272727272727, 'glcm-imc1':-.017935250172999073, 'glcm-imc2':.22979290976300887
 })) near(scores[id],target,id);
 near(measure(Uint8Array.from(phantom,x=>255-x),5,4)['glcm-shade'],-scores['glcm-shade'],'signed cluster shade');
 for (const id of ['glcm-max','glcm-den','glcm-iv','glcm-shade','glcm-prom']) assert.equal(pixel[id],null);
@@ -51,4 +55,9 @@ const almostFlat = new Uint8Array(1000000).fill(240);
 almostFlat[500000] = 224;
 const rareCorrelation = measure(almostFlat, almostFlat.length, 1)['glcm-cor'];
 assert.ok(Math.abs(rareCorrelation + 1/(almostFlat.length-2)) < 1e-15);
-console.log('PASS 26 single-image descriptors, analytical fixtures, null cases and metadata agreement.');
+assert.equal(flat['glcm-imc1'],null);
+near(flat['glcm-imc2'],0,'constant information');
+near(two['glcm-javg'],8.5,'one-based ranks 1 and 16');
+near(two['glcm-imc1'],-1,'perfect prediction');
+near(two['glcm-imc2'],Math.sqrt(1-Math.exp(-2)),'perfect prediction in bits');
+console.log('PASS '+catalog.length+' single-image descriptors, analytical fixtures, IBSI matrix, null cases and metadata agreement.');

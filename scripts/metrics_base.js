@@ -254,14 +254,29 @@
     }
     return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height,true)};
   }
-  function measureExtended(planes,width,height) {
+  function measureExtended(planes,width,height,includeFinal=true) {
     if(planes.length===1) {
       return {...root.MMIFusionSpatial.measure(planes[0],width,height),
-        ...root.MMIFusionNoRef.measure(planes[0],width,height), ...root.MMIFusionSingleSupplement.measure(planes[0],width,height)};
+        ...root.MMIFusionNoRef.measure(planes[0],width,height), ...root.MMIFusionSingleSupplement.measure(planes[0],width,height),
+        ...root.MMIFusionMatrix.measure(planes[0],width,height), ...root.MMIFusionNatural.measure(planes[0],width,height),
+        ...(includeFinal ? root.MMIFusionBrisque.measure(planes[0],width,height) : {})};
     }
     return {...root.MMIFusionPerceptual.measure(...planes,width,height),
       ...root.MMIFusionQuality.measure(...planes,width,height), ...root.MMIFusionExposure.measure(...planes,width,height),
-      ...root.MMIFusionSupplement.measure(...planes,width,height), ...root.MMIFusionVisual.measure(...planes,width,height)};
+      ...root.MMIFusionSupplement.measure(...planes,width,height), ...root.MMIFusionVisual.measure(...planes,width,height),
+      ...root.MMIFusionFusionAudit.measure(...planes,width,height,includeFinal)};
+  }
+  // Give the UI a chance to paint the other results before the final transform or model.
+  async function finishPage(planes,width,height,basic,onPartial,signal) {
+    const values={...basic,...measureExtended(planes,width,height,false)};
+    if(onPartial) onPartial(values);
+    if(root.document) await new Promise(resolve=>setTimeout(resolve,0));
+    if(signal?.aborted) throw Error('已切换图像');
+    if(planes.length===3) return {...values,qp:root.MMIFusionFusionAudit.phaseScore(...planes,width,height)};
+    if(Math.min(width,height)<4 || basic.sd===0) return {...values,brisque:null};
+    const available=await root.MMIFusionBrisque.loadModel();
+    if(signal?.aborted) throw Error('已切换图像');
+    return {...values,...(available ? root.MMIFusionBrisque.measure(planes[0],width,height) : {brisque:'model-unavailable'})};
   }
   function measure(planes,width,height) {
     return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};
@@ -274,10 +289,10 @@
   function evaluateImage(canvas,image) {
     const {en,sd,sf}=single(readGray(canvas,image),canvas.width,canvas.height);return {en,sd,sf};
   }
-  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended};
+  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended,finishPage};
   root.FusionMetrics=api;
   if(typeof DedicatedWorkerGlobalScope!=='undefined' && root instanceof DedicatedWorkerGlobalScope){
-    root.onmessage=({data})=>{
+    root.onmessage=async ({data})=>{
       if (!Array.isArray(data) && !data.images && !data.planes) {
         try {root.postMessage(evaluateImage(new OffscreenCanvas(data.width,data.height),data));}
         finally {data.close();}
@@ -292,7 +307,8 @@
         });
         const basic=measureBase(planes,width,height);
         if(data.progress) root.postMessage({partial:basic});
-        root.postMessage({values:{...basic,...measureExtended(planes,width,height)}});
+        const values=await finishPage(planes,width,height,basic,data.progress ? partial=>root.postMessage({partial}) : null);
+        root.postMessage({values});
       }catch(error){root.postMessage({error:error.message});}
       finally{images.forEach(image=>image.close());}
     };
