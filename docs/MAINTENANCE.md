@@ -7,7 +7,7 @@
 | 首页 | 文章总数、最新文章、四种前十榜单、九个栏目入口 |
 | 论文阅读 | `data/articles.json` 全部文章 |
 | 数据资源 | `data/datasets.json` 完整站内目录、筛选、档案及原图 |
-| 评估指标 | 8 项单图统计与 13 项三图融合指标，支持实拍样例、上传和导出 |
+| 评估指标 | 29 项单图指标与 37 项三图融合指标，支持实拍样例、上传和导出 |
 | 融合团队 | `portal.json` 官方团队档案 |
 | 会议日历 | `portal.json` 官方日程、时区与 ICS |
 | 投稿推荐 | `portal.json` 官方范围、整理建议与对比 |
@@ -41,7 +41,7 @@
 - `calendarVerifiedAt`：会议本轮核对日期，独立于其他资源的 `verifiedAt`，同时用于会议卡片与 ICS。`calendarNotes` 仅收录 ECCV 等届次说明，不混入 2027 A 类会议统计与下载。会议快捷导航先列 CVPR、ICCV、ECCV、AAAI、ACM MM、ICLR、NeurIPS，再列其他方向；点击会显示被筛选隐藏的目标、聚焦并滚动定位，兼容深链接和减少动效。事实来源与分类见 [会议日历核对记录](CALENDAR.md)。
 - `venues`：将官方 `scope` 与本站整理的 `fit` 建议分开。`ccf`、`ccfPage`、`ccfArea` 对应所参考目录，未收录条目使用 `未收录` 和空页码；数组按 A、B、C、未收录排列，同级为编辑组织顺序。`guide` 可为空，并用 `guideNote` 说明待公布；旧届指南必须用 `guideLabel` 明示年份。`aliases` 用于简称检索；`articleVenue` 若非空必须匹配现有文章分类，否则使用 `relatedQuery` 检索。`calendar` 可关联会议 ID。未核实的信息不填影响因子或录用率。分类与来源记录见 [投稿目录核对说明](VENUES.md)。
 - `datasets`：首页精选入口；`catalog` 使用 `datasets.html#dataset=条目ID`，链接站内完整档案。完整目录的维护见 [数据目录说明](DATASETS.md)。本站仅保存说明与示例图，不托管数据集本体。
-- `metrics`：定义、公式、注意点；若改计算约定，须同步浏览器 `assets/metrics-core.js`、Python 下载脚本与分析样例测试。
+- 指标目录由 `data/portal.json` 的 `metrics` 与 `data/metrics-{single,fusion}-extra.json` 合成。每项提供分组、类别、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。
 
 `data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。可用取色器或 HEX 自定义五级色阶并导出 SVG。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
 
@@ -71,7 +71,7 @@
 
 ## 构建与发布
 
-页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标计算：`assets/metrics-core.js`。
+页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标基础实现位于 `scripts/metrics_base.js` 与 `scripts/fusion_metrics_base.py`，扩展分别位于 `assets/metrics-*-extra.js` 与 `scripts/metrics_*_extra.py`。`scripts/metric_catalog.py` 将其构建为可独立使用的 `assets/metrics-core.js` 与 `downloads/fusion_metrics.py`。
 
 构建输出 `dist/` 供本地预览，同时将生成的 HTML、robots.txt、sitemap.xml 和 `.nojekyll` 同步到仓库根目录，复用根目录的 `assets/` 与 `data/`。请修改源文件后重新构建，不要直接编辑生成页面。
 
@@ -80,6 +80,8 @@
 GitHub Pages 沿用 `main / (root)` 的分支发布；GitHub 自带发布流程会在推送后部署。`Check website content` 仅做一致性检查，不另行部署，避免两套发布流程相互覆盖。`dist/` 为本地构建产物，不提交到仓库。
 
 检查命令：`python3 scripts/check.py`、`node scripts/test_metrics.cjs`。检查文章标识、微信 URL、文章完整性、所有站内文件/锚点、页面标题层级与外链安全属性，并验证 ICS 的 UTC / 日期编码、资源关联及指标解析样例。
+
+如改动指标，请在安装 NumPy 和 Pillow 后运行 `python3 scripts/test_metric_parity.py`，比较浏览器引擎与 Python 下载版本的全部测量结果。
 
 更新内容后在浏览器检查受影响页面，至少查看手机和桌面宽度，验证搜索、分类、分页、收藏、日历下载、时区切换、图片计算与导出、会议期刊对比、投稿预览及外链目的地。
 

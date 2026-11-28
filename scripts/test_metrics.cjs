@@ -34,4 +34,12 @@ const allBlack=measure([tiny],1,1);
 assert.equal(allBlack.clip,100);assert.equal(allBlack.dr,0);
 assert.equal(allBlack.ei,null);assert.equal(allBlack.ag,null);
 assert.throws(()=>measure([tiny,ramp,tiny],1,1));
-console.log('PASS: eight single and thirteen comparative metrics, analytical identical and unequal sources, constant windows, undefined and infinite scores.');
+console.log('PASS: original single and comparative metrics, analytical identical and unequal sources, constant windows, undefined and infinite scores.');
+
+// Flat pairs have unit contrast at every scale, leaving only the coarsest luminance.
+const dim=161, flat=x=>new Uint8Array(dim*dim).fill(x);
+const luminance=(x,y)=>(2*x*y+6.5025)/(x*x+y*y+6.5025);
+const expected=(luminance(40,70)**.1333+luminance(100,70)**.1333)/2;
+near(measure([flat(40),flat(100),flat(70)],dim,dim)['ms-ssim'],expected);
+assert.equal(identity['ms-ssim'],null);
+console.log('PASS: five-scale MS-SSIM odd dimensions, cutoff and constant-image luminance.');

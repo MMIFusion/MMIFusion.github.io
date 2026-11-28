@@ -5,6 +5,14 @@
   const $=s=>lab.querySelector(s), all=s=>[...lab.querySelectorAll(s)];
   const select=$('#metric-example'), message=$('#metric-message'), info=$('#metric-image-info'), exporter=$('#metric-export');
   const files={}, selected={}, renders={};
+  const category=$('#metric-category');
+  const resultSections=all('.measure-result-section');
+  const categories=[...category.options].slice(1);
+  const filterResults=()=>resultSections.forEach(section=>{
+    section.hidden=section.dataset.mode!==mode || Boolean(category.value && section.dataset.category!==category.value);
+  });
+  $('.measure-result-tools').hidden=false;
+  category.addEventListener('change',filterResults);
   for(const card of all('[data-source]')) renders[card.dataset.source]={card,canvas:card.querySelector('canvas'),name:card.querySelector('[data-image-name]')};
   const names={farm:'TNO · 农场',bench:'TNO · 长椅',gradient:'渐变示例',checker:'棋盘示例',flat:'纯灰示例',custom:'自己的图片'};
   const keys=()=>mode==='single' ? ['fused'] : ['ir','vis','fused'];
@@ -115,7 +123,10 @@
       const fields=all('[data-result-group="'+mode+'"] strong').map(node=>[node,node.id.slice(7)]);
       for(const [node,key] of fields){
         const value=values[key];
-        node.textContent=value===null?'无定义':value===Infinity?'+∞':value.toFixed(4);
+        if(value===undefined || Number.isNaN(value)) throw Error('未能计算 '+key+'，请重试。');
+        if(value===null) node.textContent='无定义';
+        else if(!Number.isFinite(value)) node.textContent=value>0?'+∞':'−∞';
+        else node.textContent=value!==0 && (Math.abs(value)<0.0001 || Math.abs(value)>=1e7) ? value.toExponential(3) : value.toFixed(4);
       }
       latest={mode,example,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,example==='custom'?files[key].name:names[example]])),values};
       exporter.disabled=false;
@@ -131,13 +142,15 @@
     lab.dataset.mode=mode;
     const single=mode==='single';
     all('[data-metric-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metricMode===mode)));
-    all('[data-result-group]').forEach(c=>c.hidden=c.dataset.resultGroup!==mode);
+    category.replaceChildren(new Option('全部类别',''),...categories.filter(o=>o.dataset.mode===mode).map(o=>new Option(o.text,o.value)));
+    filterResults();
     for(const key of ['ir','vis']) renders[key].card.hidden=single;
     renders.fused.card.querySelector('strong').textContent=single?'评估图像':'融合图 F';
     renders.fused.card.querySelector('input').setAttribute('aria-label',single?'选择评估图像':'选择融合图 F');
     select.replaceChildren(...(single?['farm','bench','gradient','checker','flat','custom']:['farm','bench','custom']).map(k=>new Option(names[k],k)));
     example=selected[mode]||'farm';select.value=example;
-    $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 8 项统计。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后自动计算 13 项指标。';
+    const count=all('[data-result-group="'+mode+'"]').length;
+    $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 '+count+' 项指标。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后自动计算 '+count+' 项指标。';
     run();
   }
   all('[data-metric-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.metricMode;refreshMode();}));
@@ -149,17 +162,74 @@
     selected[mode]=example='custom';select.value='custom';run();
   }));
   $('#metric-retry').addEventListener('click',run);
-  for (const link of all('.measure-value a')) link.addEventListener('click',()=>{document.getElementById(link.hash.slice(1)).open=true;});
-  const reveal=()=>{const item=document.getElementById(location.hash.slice(1));if(item?.classList.contains('measure-definition')) item.open=true;};
-  reveal();addEventListener('hashchange',reveal);
+  const guide=document.getElementById('metric-guide');
+  const query=guide.querySelector('#metric-formula-query');
+  const guideMode=guide.querySelector('#metric-formula-mode');
+  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_/-]+/g,'');
+  const definitions=[...guide.querySelectorAll('.measure-definition')].map(item=>({
+    item, mode:item.closest('.definition-mode').dataset.mode,
+    text:normalize(item.querySelector('summary').textContent+item.closest('.definition-category').dataset.category)
+  }));
+  function filterDefinitions(){
+    const term=normalize(query.value);
+    let count=0;
+    for(const entry of definitions){
+      entry.item.hidden=Boolean((guideMode.value && entry.mode!==guideMode.value) || (term && !entry.text.includes(term)));
+      if(!entry.item.hidden) count++;
+    }
+    guide.querySelectorAll('.definition-category,.definition-mode').forEach(group=>{
+      group.hidden=!group.querySelector('.measure-definition:not([hidden])');
+    });
+    guide.querySelector('#metric-formula-count').textContent='共 '+count+' 项';
+    guide.querySelector('.definition-empty').hidden=count!==0;
+  }
+  function clearGuide(){
+    query.value='';guideMode.value='';filterDefinitions();
+  }
+  guide.querySelector('.definition-tools').hidden=false;
+  query.addEventListener('input',filterDefinitions);
+  guideMode.addEventListener('change',filterDefinitions);
+  guide.querySelector('#metric-formula-reset').addEventListener('click',()=>{clearGuide();query.focus();});
+  filterDefinitions();
+
+  // Only horizontally scrollable equations need their own keyboard stop.
+  function updateEquation(item){
+    if(!item.open) return;
+    const eq=item.querySelector('.measure-equation');
+    const wide=eq.scrollWidth>eq.clientWidth+1;
+    if(wide){
+      eq.tabIndex=0;
+      eq.setAttribute('role','region');
+      eq.setAttribute('aria-label',item.querySelector('summary').textContent+'公式，可横向滚动');
+    }else{
+      eq.removeAttribute('tabindex');eq.removeAttribute('role');eq.removeAttribute('aria-label');
+    }
+    eq.classList.toggle('equation-wide',wide);
+  }
+  guide.addEventListener('toggle',event=>{
+    if(event.target.matches('.measure-definition')) updateEquation(event.target);
+  },true);
+  if(window.ResizeObserver) new ResizeObserver(()=>{
+    for(const {item} of definitions) if(item.open && !item.hidden) updateEquation(item);
+  }).observe(guide);
+  function revealDefinition(hash, scroll=false){
+    const item=document.getElementById(hash.slice(1));
+    if(!item?.classList.contains('measure-definition')) return;
+    if(item.hidden) clearGuide();
+    item.open=true;
+    if(scroll) requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
+  }
+  for(const link of all('.measure-value a')) link.addEventListener('click',()=>revealDefinition(link.hash));
+  revealDefinition(location.hash,true);
+  addEventListener('hashchange',()=>revealDefinition(location.hash,true));
   exporter.addEventListener('click',()=>{
     if(!latest) return;
     const {values,width,height,inputs,mode}=latest;
     const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
     const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
-    const ids=all('[data-result-group="'+mode+'"] strong').map(el=>el.id.slice(7));
-    const cols=['mode','IR','VIS','F','width','height',...ids.map(k=>k.toUpperCase())];
-    const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(k=>values[k]===null?'NA':String(values[k]))];
+    const ids=all('[data-result-group="'+mode+'"]').map(el=>el.dataset.metricId);
+    const cols=['mode','IR','VIS','F','width','height',...ids];
+    const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>values[id.toLowerCase()]===null?'NA':String(values[id.toLowerCase()]))];
     const blob=new Blob(['\uFEFF'+[cols,row].map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='mmifusion-'+mode+'-metrics.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });

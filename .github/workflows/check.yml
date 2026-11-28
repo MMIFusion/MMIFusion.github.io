@@ -20,7 +20,14 @@ jobs:
       - name: Check optimized assets and complete search metadata
         run: python scripts/check_performance.py
       - name: Check image statistics against analytical fixtures
-        run: node scripts/test_metrics.cjs
+        run: |
+          node scripts/test_metrics.cjs
+          node scripts/test_metrics_single_extra.cjs
+          node scripts/test_metrics_fusion_extra.cjs
+      - name: Compare all browser metrics with the standalone Python download
+        run: |
+          python -m pip install numpy pillow
+          python scripts/test_metric_parity.py
       - name: Check calendar dates and playful cards
         run: node scripts/test_community.cjs
       - name: Check real deadline and date-only boundaries
@@ -28,4 +35,4 @@ jobs:
       - name: Check visit counter migration and offline fallback
         run: node scripts/test_visits.cjs
       - name: Check generated pages are up to date
-        run: git diff --exit-code -- '*.html' robots.txt sitemap.xml downloads data/resource-index.json assets/site.css assets/site.js
+        run: git diff --exit-code -- '*.html' robots.txt sitemap.xml downloads data/resource-index.json assets/site.css assets/site.js assets/metrics-core.js

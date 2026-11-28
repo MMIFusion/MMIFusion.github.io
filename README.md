@@ -28,7 +28,7 @@
 - 趣味投稿日历、可点击的好运祝福和本机投稿检查清单；与真实会议日期分开。
 - 文章收藏保存在当前浏览器，可筛选“只看收藏”。
 - 会议日历收录 16 场会议、92 个已公布节点，提供按月份和节点类型查看的时间线、时区切换、单条与整组 ICS 下载。
-- 8 项单图统计、13 项三图融合指标，内置 TNO 农场与长椅配准样例，支持本地上传、CSV 导出与 Python 复算。
+- 29 项单图指标、37 项三图融合指标，按 9 个用途分类，提供可展开的数学公式，内置 TNO 农场与长椅配准样例，支持本地上传、CSV 导出与 Python 复算。
 - 34 位研究者的独立团队卡片、官方长期招募条目、183 个会议期刊档案，可筛选并对比投稿方向。
 - 288 组从浅到深的基础色系、288 组组会配色，两类各覆盖 48 个色系 × 6 种风格，支持任意 HEX 原色生成五级色阶、复制及 SVG 下载；支持独立搜索筛选、分页、HEX / RGB 复制、使用建议及建议字色，提供单卡 SVG / JSON、整库 CSV / JSON 与系列 ZIP 下载。另有可编辑融合框架图与 Matplotlib 绘图脚本。
 - 资源推荐表单生成可复制草稿与预填 GitHub Issue；不会自动发送或保存投稿。
@@ -43,6 +43,8 @@
 python3 scripts/build.py
 python3 scripts/check.py
 node scripts/test_metrics.cjs
+node scripts/test_metrics_single_extra.cjs
+node scripts/test_metrics_fusion_extra.cjs
 node scripts/test_community.cjs
 python3 -m http.server 8765 --directory dist
 ```

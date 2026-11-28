@@ -6761,190 +6761,264 @@
       "id": "EN",
       "name": "信息熵",
       "unit": "bit",
-      "formula": "−Σ p(k) log₂ p(k)",
+      "formula": "H(F) = −Σₖ pₖ log₂(pₖ)，略过概率为零的灰度级。",
       "description": "灰度直方图携带的信息量，采用 256 个灰度级。",
       "caution": "噪声也会提高熵。",
-      "group": "single"
+      "group": "single",
+      "category": "灰度与分布",
+      "tex": "H(F)=-\\sum_{k=0}^{255}p_k\\log_2 p_k",
+      "source": "https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.shannon_entropy"
     },
     {
       "id": "SD",
       "name": "灰度标准差",
       "unit": "灰度",
-      "formula": "√mean[(F − μ)²]",
+      "formula": "σ(F) = √[Σᵢ(Fᵢ − μF)² / N]。",
       "description": "观察整幅图像的亮暗离散程度，采用总体标准差。",
       "caution": "较高值可来自较强对比度或少量异常亮点。",
-      "group": "single"
+      "group": "single",
+      "category": "对比度与曝光",
+      "tex": "\\sigma_F=\\sqrt{\\frac{1}{N}\\sum_i(F_i-\\mu_F)^2}",
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.std.html"
     },
     {
       "id": "SF",
       "name": "空间频率",
       "unit": "灰度",
-      "formula": "√(mean(Δx²) + mean(Δy²))",
+      "formula": "SF = √[mean(Δx²) + mean(Δy²)]，均值按方向分别计算。",
       "description": "衡量相邻像素在水平、垂直方向的变化强度。",
       "caution": "各方向按有效像素对归一化；没有邻点的方向记 0。",
-      "group": "single"
+      "group": "single",
+      "category": "纹理与空间变化",
+      "tex": "\\mathrm{SF}=\\sqrt{\\operatorname{mean}(\\Delta_x^2)+\\operatorname{mean}(\\Delta_y^2)}",
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
     },
     {
       "id": "AG",
       "name": "平均梯度",
       "unit": "灰度",
-      "formula": "mean √[(Δx² + Δy²)/2]",
+      "formula": "AG = mean(√[(Δx² + Δy²) / 2])。",
       "description": "在同时具有左、上邻点的像素处计算差分，描述局部细节。",
       "caution": "最小尺寸 2 × 2。",
-      "group": "single"
+      "group": "single",
+      "category": "纹理与空间变化",
+      "tex": "\\mathrm{AG}=\\operatorname{mean}\\left(\\sqrt{\\frac{\\Delta_x^2+\\Delta_y^2}{2}}\\right)",
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
     },
     {
       "id": "EI",
       "name": "边缘强度",
       "unit": "Sobel 幅值",
-      "formula": "mean √(Gx² + Gy²)",
+      "formula": "EI = mean(√[Gx² + Gy²])，Gx 与 Gy 为两个方向的 Sobel 响应。",
       "description": "对内部像素求未归一化的 3 × 3 Sobel 梯度幅值均值。",
       "caution": "最小尺寸 3 × 3。锐化会影响结果。",
-      "group": "single"
+      "group": "single",
+      "category": "清晰度与噪声",
+      "tex": "\\mathrm{EI}=\\operatorname{mean}\\left(\\sqrt{G_x^2+G_y^2}\\right)",
+      "source": "https://docs.opencv.org/4.x/d2/d2c/tutorial_sobel_derivatives.html"
     },
     {
       "id": "MEAN",
       "name": "平均亮度",
       "unit": "灰度",
-      "formula": "Σ F / N",
+      "formula": "μF = Σᵢ Fᵢ / N。",
       "description": "衡量全图整体亮度。",
       "caution": "亮暗偏好随传感器和场景而异。",
-      "group": "single"
+      "group": "single",
+      "category": "灰度与分布",
+      "tex": "\\mu_F=\\frac{1}{N}\\sum_i F_i",
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
     },
     {
       "id": "DR",
       "name": "灰度动态范围",
       "unit": "灰度",
-      "formula": "max(F) − min(F)",
+      "formula": "DR = max(F) − min(F)。",
       "description": "测量本图实际使用的最大与最小灰度之差。",
       "caution": "单个极端像素即可决定取值。",
-      "group": "single"
+      "group": "single",
+      "category": "对比度与曝光",
+      "tex": "\\mathrm{DR}=\\max(F)-\\min(F)",
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.ptp.html"
     },
     {
       "id": "CLIP",
       "name": "端点像素比例",
       "unit": "%",
-      "formula": "100 × [n(0) + n(255)] / N",
+      "formula": "端点像素百分比 = 100 × (纯黑像素数 + 纯白像素数) / N。",
       "description": "统计落在黑白端点上的像素，辅助检查裁剪与过曝。",
       "caution": "本身为纯黑或纯白的背景也会计入。",
-      "group": "single"
+      "group": "single",
+      "category": "对比度与曝光",
+      "tex": "\\mathrm{CLIP}=100\\,\\frac{n_0+n_{255}}{N}"
     },
     {
       "id": "MI",
       "name": "互信息",
       "unit": "bit",
-      "formula": "MI(A,F) + MI(B,F)",
+      "formula": "MI = [H(A) + H(F) − H(A,F)] + [H(B) + H(F) − H(B,F)]。",
       "description": "累加融合图与两源图的共享信息，使用 256 × 256 联合直方图。",
       "caution": "纹理与亮度依赖都可能贡献互信息。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "信息传递",
+      "tex": "\\mathrm{MI}=\\sum_{S\\in\\{A,B\\}}\\left[H(S)+H(F)-H(S,F)\\right]",
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
     },
     {
       "id": "NMI",
       "name": "归一化互信息",
       "unit": "比值",
-      "formula": "avg [(H(S) + H(F)) / H(S,F)]",
+      "formula": "NMI = ½ Σₛ [H(S) + H(F)] / H(S,F)，S 分别取 A、B。",
       "description": "使用 Studholme 定义，对 S = IR、VIS 的结果取均值。",
       "caution": "联合熵为零时无定义。部分工具采用另一种归一化。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "信息传递",
+      "tex": "\\mathrm{NMI}=\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{H(S)+H(F)}{H(S,F)}",
+      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.normalized_mutual_information"
     },
     {
       "id": "CC",
       "name": "相关系数",
       "unit": "相关系数",
-      "formula": "[corr(A,F) + corr(B,F)] / 2",
+      "formula": "CC = [corr(A,F) + corr(B,F)] / 2，其中 corr(S,F) = cov(S,F) / [σ(S) σ(F)]。",
       "description": "衡量融合图与两幅输入之间的全图线性相关。",
       "caution": "任一参与相关计算的图像为常量时无定义。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "结构与感知",
+      "tex": "\\mathrm{CC}=\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{\\sigma_{SF}}{\\sigma_S\\sigma_F}",
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html"
     },
     {
       "id": "SCD",
       "name": "差分相关系数和",
       "unit": "相关系数和",
-      "formula": "corr(A,F−B) + corr(B,F−A)",
+      "formula": "SCD = corr(A, F − B) + corr(B, F − A)。",
       "description": "衡量减去一种模态后剩余信号与另一种模态的相关性。",
       "caution": "差分保留负值；常量图或常量差分使相应相关系数无定义。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "结构与感知",
+      "tex": "\\mathrm{SCD}=\\operatorname{corr}(A,F-B)+\\operatorname{corr}(B,F-A)",
+      "source": "https://doi.org/10.1016/j.aeue.2015.09.004"
     },
     {
       "id": "Qabf",
       "name": "边缘保留度",
       "unit": "指数",
-      "formula": "Σ(GₐQₐ + GᵦQᵦ) / Σ(Gₐ + Gᵦ)",
-      "description": "Xydeas–Petrović 边缘强度与方向匹配，按源图 Sobel 幅值加权。",
+      "formula": "Qabf = Σᵢ(GAᵢ QAFᵢ + GBᵢ QBFᵢ) / Σᵢ(GAᵢ + GBᵢ)。",
+      "description": "G 为源图 Sobel 幅值，Q 为边缘强度与方向两项匹配分数之积。按源边缘幅值加权，分数较高通常表示保留更好。",
       "caution": "只取内部像素，方向按模 π 的最小夹角。两源无边缘时无定义。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "边缘与细节",
+      "tex": "Q^{AB/F}=\\frac{\\sum_i(G_{A,i}Q_{AF,i}+G_{B,i}Q_{BF,i})}{\\sum_i(G_{A,i}+G_{B,i})}",
+      "source": "https://doi.org/10.1049/el:20000267"
     },
     {
       "id": "SSIM",
       "name": "结构相似性",
       "unit": "指数",
-      "formula": "avg[SSIM(A,F), SSIM(B,F)]",
+      "formula": "SSIM(S,F) = [(2μS μF + C₁)(2cov(S,F) + C₂)] / [(μS² + μF² + C₁)(σS² + σF² + C₂)]。",
       "description": "在 8 × 8 滑动均匀窗比较亮度、对比度和结构，按窗与两源取均值。",
-      "caution": "总体协方差，L=255，K₁=0.01，K₂=0.03。与高斯窗实现的数值有差异。",
-      "group": "fusion"
+      "caution": "采用总体协方差，C₁ = (0.01 × 255)²，C₂ = (0.03 × 255)²。使用高斯窗会得到不同数值。",
+      "group": "fusion",
+      "category": "结构与感知",
+      "tex": "\\operatorname{SSIM}(S,F)=\\frac{(2\\mu_S\\mu_F+C_1)(2\\sigma_{SF}+C_2)}{(\\mu_S^2+\\mu_F^2+C_1)(\\sigma_S^2+\\sigma_F^2+C_2)}",
+      "source": "https://ece.uwaterloo.ca/~z70wang/research/ssim/"
     },
     {
       "id": "UIQI",
       "name": "通用图像质量指数",
       "unit": "指数",
-      "formula": "mean[Q(A,F) + Q(B,F)] / 2",
-      "description": "8 × 8 局部窗内将亮度项和对比度结构项相乘。",
+      "formula": "Q(S,F) = [2μS μF / (μS² + μF²)] × [2cov(S,F) / (σS² + σF²)]。",
+      "description": "8 × 8 滑动均匀窗内计算 Q，再对所有窗口和两路输入取均值。",
       "caution": "对应分母为零时，两个同为零的亮度或方差分量视作完全匹配。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "结构与感知",
+      "tex": "Q(S,F)=\\frac{2\\mu_S\\mu_F}{\\mu_S^2+\\mu_F^2}\\cdot\\frac{2\\sigma_{SF}}{\\sigma_S^2+\\sigma_F^2}",
+      "source": "https://doi.org/10.1109/97.995823"
     },
     {
       "id": "Qw",
       "name": "显著性加权融合质量",
       "unit": "指数",
-      "formula": "Σ c[λ Q(A,F) + (1−λ)Q(B,F)] / Σ c",
+      "formula": "Qw = Σⱼ cⱼ[λⱼ Q(A,F)ⱼ + (1 − λⱼ)Q(B,F)ⱼ] / Σⱼ cⱼ。",
       "description": "Piella 加权指数的方差版本。λ = vₐ/(vₐ+vᵦ)，c = max(vₐ,vᵦ)，使用 8 × 8 滑动窗。",
-      "caution": "仅使用两源存在局部方差的窗口；总权重为零时无定义。",
-      "group": "fusion"
+      "caution": "c 为两路源图局部方差的较大者。两路均无局部变化的窗口权重为零，总权重为零时无定义。",
+      "group": "fusion",
+      "category": "结构与感知",
+      "tex": "Q_w=\\frac{\\sum_j c_j\\left[\\lambda_j Q_{AF,j}+(1-\\lambda_j)Q_{BF,j}\\right]}{\\sum_j c_j}",
+      "source": "https://doi.org/10.1109/ICIP.2003.1247209"
     },
     {
       "id": "VIFp",
       "name": "像素域视觉信息保真度",
       "unit": "指数",
-      "formula": "avg[VIFp(A,F), VIFp(B,F)]",
-      "description": "四尺度像素域 VIF，使用 17、9、5、3 像素高斯窗和噪声方差 2。",
+      "formula": "VIFp(S,F) = Σ ln[1 + g²vS / (vr + 2)] / Σ ln[1 + vS / 2]。对尺度与局部窗口求和。",
+      "description": "在四个尺度上计算局部源方差 vS、线性增益 g 与残差方差 vr。使用 17、9、5、3 像素高斯窗及噪声方差 2，对两路源图的 VIFp 取均值。",
       "caution": "逐源取均值。最短边至少 41 像素，源信号信息量为零时无定义。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "结构与感知",
+      "tex": "\\operatorname{VIFp}(S,F)=\\frac{\\sum_{s,j}\\ln\\left(1+\\frac{g^2v_S}{v_r+2}\\right)}{\\sum_{s,j}\\ln\\left(1+\\frac{v_S}{2}\\right)}",
+      "source": "https://live.ece.utexas.edu/research/Quality/VIF.htm"
     },
     {
       "id": "MAE",
       "name": "平均绝对误差",
       "unit": "灰度",
-      "formula": "mean(|F−A| + |F−B|) / 2",
+      "formula": "MAE = Σᵢ(|Fᵢ − Aᵢ| + |Fᵢ − Bᵢ|) / (2N)。",
       "description": "按像素和两源平均绝对误差，便于解释灰度差异。",
       "caution": "红外与可见光亮度尺度不同，误差难以独立反映融合效果。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "像素误差",
+      "tex": "\\mathrm{MAE}=\\frac{1}{2N}\\sum_i\\left(|F_i-A_i|+|F_i-B_i|\\right)",
+      "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html"
     },
     {
       "id": "MSE",
       "name": "均方误差",
       "unit": "灰度²",
-      "formula": "mean[(F−A)² + (F−B)²] / 2",
+      "formula": "MSE = Σᵢ[(Fᵢ − Aᵢ)² + (Fᵢ − Bᵢ)²] / (2N)。",
       "description": "综合两路源图的像素平方误差。",
       "caution": "大幅度灰度差异的权重更高。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "像素误差",
+      "tex": "\\mathrm{MSE}=\\frac{1}{2N}\\sum_i\\left[(F_i-A_i)^2+(F_i-B_i)^2\\right]",
+      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.mean_squared_error"
     },
     {
       "id": "RMSE",
       "name": "均方根误差",
       "unit": "灰度",
-      "formula": "√MSE",
+      "formula": "RMSE = √MSE。",
       "description": "先对两路均方误差取均值，再开平方。",
       "caution": "聚合次序会影响跨工具比较。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "像素误差",
+      "tex": "\\mathrm{RMSE}=\\sqrt{\\mathrm{MSE}}",
+      "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html"
     },
     {
       "id": "PSNR",
       "name": "峰值信噪比",
       "unit": "dB",
-      "formula": "10 log₁₀(255² / MSE)",
+      "formula": "PSNR = 10 log₁₀(255² / MSE)。",
       "description": "用两源平均 MSE 计算 PSNR，8 位图像峰值为 255。",
       "caution": "三图完全相同时为 +∞。输入模态仅作为比较依据。",
-      "group": "fusion"
+      "group": "fusion",
+      "category": "像素误差",
+      "tex": "\\mathrm{PSNR}=10\\log_{10}\\!\\left(\\frac{255^2}{\\mathrm{MSE}}\\right)",
+      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.peak_signal_noise_ratio"
+    },
+    {
+      "id": "MS-SSIM",
+      "name": "多尺度结构相似性",
+      "unit": "指数",
+      "group": "fusion",
+      "category": "结构与感知",
+      "formula": "每个源图分别与 F 比较。前四尺度的平均 CS 与第五尺度的平均 SSIM 按权重连乘，最后对两源得分取均值。",
+      "tex": "M(S,F)=\\left(\\prod_{j=1}^{4}\\max(0,\\overline{CS}_j)^{w_j}\\right)\\max(0,\\overline{SSIM}_5)^{w_5}",
+      "description": "S 依次取红外 A 和可见光 B；CS 表示对比度与结构相似度，横线表示所有有效窗口的均值。两源得分取算术平均，越接近 1 表示多个尺度上越相似。",
+      "caution": "五级权重依次为 0.0448、0.2856、0.3001、0.2363、0.1333。采用 11×11 高斯窗（σ=1.5）、总体矩、K₁=0.01、K₂=0.03。尺度间按 2×2 均值降采样，奇数边长复制边缘，最短边至少 161 像素。负的尺度均值截为 0。",
+      "source": "https://www.cns.nyu.edu/pub/lcv/wang03b.pdf"
     }
   ],
   "metricSource": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion",

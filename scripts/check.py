@@ -5,10 +5,12 @@ import hashlib
 import csv
 import re
 import zipfile
+from metric_catalog import load_portal
 from collections import Counter
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, parse_qs
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist'
@@ -159,7 +161,19 @@ assert len([r for r in stats['records'] if r['reads'] is not None]) >= 10
 # Calendar files must encode real UTC instants or explicit all-day dates,
 # preserve Unicode folding, and agree with the source records.
 from datetime import datetime, timezone
-portal=json.loads((ROOT/'data/portal.json').read_text())
+portal=load_portal()
+metric_cards = pages['metrics.html'].ids
+for item in portal['metrics']:
+    assert item['category'] and item['tex'] and item['formula'] and item['description'] and item['caution'], item['id']
+    assert 'definition-'+item['id'] in metric_cards and 'metric-'+item['id'].lower() in metric_cards, item['id']
+metric_page = (OUT/'metrics.html').read_text()
+equations = re.findall(r'<math\b[^>]*>.*?</math>', metric_page, re.S)
+assert len(equations) == metric_page.count('class="formula-fallback"') == len(portal['metrics'])
+math_ns = '{http://www.w3.org/1998/Math/MathML}'
+for equation in equations:
+    node = ElementTree.fromstring(equation)
+    assert node.tag == math_ns+'math' and len(node) and '\\' not in ''.join(node.itertext())
+print(f'PASS: {len(equations)} structured mathematical formulas, readable fallbacks and result anchors.')
 event_ids=[]
 for conference in portal['conferences']:
     assert urlsplit(conference['source']).scheme == 'https'
@@ -249,6 +263,7 @@ for category, title, href, keywords in library:
         assert url.path in pages and (not url.fragment or unquote(url.fragment) in pages[url.path].ids), href
 assert sum(row[0]=='数据资源' for row in library)==len(datasets)
 assert sum(row[0]=='论文阅读' for row in library)==len(articles)
+assert sum(row[0]=='评估指标' for row in library)==len(portal['metrics'])
 print(f'PASS: {len(library)} searchable resources and destinations.')
 assert not errors, '\n'.join(errors)
 print(f'PASS: {len(pages)} pages, {len(articles)} unique WeChat articles, all local links and anchors.')

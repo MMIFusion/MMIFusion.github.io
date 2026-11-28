@@ -3,9 +3,10 @@ import html
 import json
 from pathlib import Path
 from urllib.parse import urlencode
+from metric_catalog import load_portal
 
 ROOT=Path(__file__).resolve().parents[1]
-P=json.loads((ROOT/'data/portal.json').read_text())
+P=load_portal()
 E=lambda value: html.escape(str(value),quote=True)
 def link(url,text,css='text-link'):
     return f'<a class="{css}" href="{E(url)}" target="_blank" rel="noopener noreferrer">{E(text)} ↗</a>'
@@ -156,31 +157,53 @@ def venues(articles):
     return f'''<section class="wrap section compact-top" data-directory="venues"><div class="venue-overview"><div><p class="eyebrow">FIND THE RIGHT VENUE</p><h2>{len(P['venues'])} 个会议期刊，按研究方向选。</h2><p>依次展示 CCF A、B、C 类与领域补充。同级按图像融合相关性组织，不构成同级排名；先看研究问题，再看分类。</p></div><div class="venue-totals">{counts}</div></div>{spotlight}{filterbar('venues','搜索简称、完整名称或研究方向',[('type','类型',['会议','期刊']),('ccf','分类',['A','B','C','未收录']),('focus','侧重',P['venueFocusOrder']),('topic','方向',sorted(set(t for v in P['venues'] for t in v['tags'])))])}<p class="small-note venue-reading-note">涵盖直接相关与跨领域投稿方向；应用、理论、检索和交互类条目需满足卡片中的贡献要求。“选刊思路”为本站建议，投稿前请核对当届征稿或最新作者指南。</p>{pagination}<div class="venue-grid">{''.join(cards)}</div>{empty()}{pagination}<details class="venue-basis" id="ccf-basis"><summary>分类依据与排序说明</summary><p>分类参考《{E(P['venueClassification']['title'])}》正式版 PDF。Information Fusion 等未收录条目不强行归入 A、B、C。会议和期刊跨领域的声誉不能仅由这一分类概括。</p><p>此版中的 TMM、ICLR 为 A 类，IJCAI 为 B 类，PRCV 为 C 类。投稿前也请核对所在单位采用的目录版本。{link(P['venueClassification']['source'],'CCF 第七版公示说明')}</p></details><div class="comparison-bar"><div><span id="compare-count" role="status">选择 2–3 个会议期刊进行对比</span><small id="compare-selection"></small></div><div class="comparison-actions"><button class="text-link" type="button" id="compare-clear" disabled>清空所选</button><button class="button secondary" id="compare-open" disabled>比较所选项目 →</button></div></div><dialog id="compare-dialog" class="portal-dialog" aria-labelledby="compare-title"><div class="dialog-heading"><h2 id="compare-title">会议期刊对比</h2><button type="button" data-close-dialog aria-label="关闭对比" autofocus>×</button></div><div id="compare-content"></div></dialog></section>'''
 
 def metrics():
+    from metric_formulas import render_metric_formula
+
     rows = P['metrics']
-    groups = [('single','单图统计','只需一张图'), ('fusion','融合对照','IR、VIS 与融合图')]
-    buttons = ''.join(f'<button type="button" data-metric-mode="{key}" aria-pressed="{str(key=="fusion").lower()}"><strong>{title}</strong><span>{subtitle}</span></button>' for key,title,subtitle in groups)
+    groups = [('single', '单图统计', '一张评估图'), ('fusion', '融合对照', 'IR、VIS 与融合图')]
+    counts = {key: sum(m['group'] == key for m in rows) for key, _, _ in groups}
+    buttons = ''.join(f'<button type="button" data-metric-mode="{key}" aria-pressed="{str(key=="fusion").lower()}"><strong>{title}</strong><span>{subtitle} · {counts[key]} 项</span></button>' for key,title,subtitle in groups)
     inputs = []
     for key,title in [('ir','输入 IR'),('vis','输入 VIS'),('fused','融合图 F')]:
         file_id = 'metric-file' if key == 'fused' else 'metric-file-' + key
         inputs.append(f'<div class="measure-source" data-source="{key}"><button type="button" class="measure-frame" data-enlarge="{key}" disabled aria-label="放大{title}" aria-haspopup="dialog" aria-controls="metric-preview"><canvas width="4" height="3" aria-hidden="true"></canvas><span aria-hidden="true">⤢</span></button><div class="measure-source-text"><strong>{title}</strong><span data-image-name>待选择</span></div><label class="measure-file">选择图片<input id="{file_id}" type="file" data-metric-file="{key}" aria-label="选择{title}" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div>')
-    cards = ''.join(f'<div class="measure-value" data-result-group="{m["group"]}"'+(' hidden' if m['group']=='single' else '')+f'><a href="#definition-{m["id"]}"><b>{E(m["id"])}</b> {E(m["name"])}</a><strong id="metric-{m["id"].lower()}">—</strong><small>{E(m["unit"])}</small></div>' for m in rows)
+    result_sections = []
+    category_options = []
     definitions = []
-    for key,title,_ in groups:
-        items = ''.join(f'<details id="definition-{m["id"]}" class="measure-definition"><summary><b>{E(m["id"])}</b> {E(m["name"])}</summary><code>{E(m["formula"])}</code><p>{E(m["description"])}</p><p>{E(m["caution"])}</p></details>' for m in rows if m['group']==key)
-        definitions.append(f'<section><h3>{title}</h3>{items}</section>')
+    for key, title, _ in groups:
+        group_rows = [m for m in rows if m['group'] == key]
+        categories = dict.fromkeys(m['category'] for m in group_rows)
+        definition_sections = []
+        for category in categories:
+            metrics = [m for m in group_rows if m['category'] == category]
+            cards, items = [], []
+            for m in metrics:
+                label = f'<b>{E(m["id"])}</b> {E(m["name"])}'
+                cards.append(f'<div class="measure-value" data-result-group="{key}" data-metric-id="{E(m["id"])}"><a href="#definition-{E(m["id"])}">{label}</a><strong id="metric-{E(m["id"].lower())}">—</strong><small>{E(m["unit"])}</small></div>')
+                ref = link(m['source'], m.get('sourceLabel', '定义参考')) if m.get('source') else ''
+                items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
+            hidden = ' hidden' if key == 'single' else ''
+            category_options.append(f'<option value="{E(category)}" data-mode="{key}"{hidden}>{E(category)} · {len(metrics)}</option>')
+            result_sections.append(f'<section class="measure-result-section" data-mode="{key}" data-category="{E(category)}"{hidden}><h4>{E(category)} <small>{len(metrics)} 项</small></h4><div class="measure-values">{"".join(cards)}</div></section>')
+            definition_sections.append(f'<section class="definition-category" data-category="{E(category)}"><h4>{E(category)}</h4>{"".join(items)}</section>')
+        definitions.append(f'<section class="definition-mode" data-mode="{key}"><h3>{title} <small>{counts[key]} 项</small></h3><div class="definition-columns">{"".join(definition_sections)}</div></section>')
     return f'''<section class="wrap section compact-top">
     <div class="metric-lab measure-lab" id="metric-lab" data-worker-src="assets/metrics-core.js">
-      <header class="measure-head"><div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选一组配准样例，或使用自己的图像，在浏览器内计算。</p></div><a class="text-link" href="downloads/fusion_metrics.py" download>下载 Python 实现 ↓</a></header>
+      <header class="measure-head"><div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div><a class="text-link" href="downloads/fusion_metrics.py" download>下载 Python 实现 ↓</a></header>
       <div class="measure-content"><div class="measure-modes" role="group" aria-label="评估模式">{buttons}</div>
       <div class="measure-toolbar"><label>实例图<select id="metric-example"><option value="farm">TNO · 农场</option><option value="bench">TNO · 长椅</option></select></label><small>本地上传支持 PNG、JPEG、WebP、BMP，每张最多 20 MB。</small></div>
       <div class="measure-sources">{''.join(inputs)}</div>
       <p class="measure-hint" id="metric-hint">三张图需完成配准，宽高一致。每张最多 400 万像素。</p>
-      <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>TNO 实拍样例由 Alexander Toet / TNO（Soesterberg, The Netherlands）公开。本站将配准输入转存为 PNG，以等权灰度均值并四舍五入生成演示融合图。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。IR 和 VIS 为源输入；评价强调信息保留、结构或误差，指标间可以给出不同结论。</p></details>
+      <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>TNO 实拍样例由 Alexander Toet / TNO（Soesterberg, The Netherlands）公开。本站将配准输入转存为 PNG，以等权灰度均值并四舍五入生成演示融合图。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。单图指标描述评估图的灰度、纹理或清晰度。融合对照指标把 IR 和 VIS 当作源输入。接近某一路输入的程度，应结合任务及另一模态的信息保留情况解读。</p></details>
       <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
-      <div class="measure-values">{cards}</div></div>
+      <div class="measure-result-tools" hidden><label>结果分类<select id="metric-category"><option value="">全部类别</option>{"".join(category_options)}</select></label><a class="text-link" href="#metric-guide">查找指标公式 ↓</a></div>
+      {"".join(result_sections)}</div>
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
-      <div class="section-heading measure-guide"><div><h2>指标计算说明</h2><p>F 表示融合图，A 表示红外图，B 表示可见光图。</p></div></div><div class="measure-definitions">{''.join(definitions)}</div>
-      <p class="measure-references">参考实现与定义　{link(P['metricSource'],'融合评估工具箱')}　{link('https://ece.uwaterloo.ca/~z70wang/research/ssim/','SSIM')}　{link('https://live.ece.utexas.edu/research/Quality/VIF.htm','VIF')}　{link('https://scikit-image.org/docs/stable/api/skimage.metrics.html','NMI 与误差指标')}</p>
+      <noscript><p class="note-box">启用 JavaScript 可用示例在线计算。也可<a class="text-link" href="downloads/fusion_metrics.py" download>下载 Python 实现</a>，在本地计算全部指标。</p></noscript>
+      <section class="measure-guide" id="metric-guide" aria-labelledby="metric-guide-title"><header class="section-heading"><div><h2 id="metric-guide-title">指标公式与计算说明</h2><p>F 为评估图或融合图，A 和 B 分别为红外与可见光输入，N 为像素数。点击指标可展开公式、计算约定与适用条件。</p></div></header>
+      <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或类别" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><p id="metric-formula-count" role="status"></p></div>
+      <p class="definition-empty" hidden>没有匹配的指标。<button class="text-link" type="button" id="metric-formula-reset">清除筛选</button></p>
+      <div class="measure-definitions">{''.join(definitions)}</div></section>
     </section>'''
 
 def downloads():

@@ -8,6 +8,7 @@ import design
 import community
 import performance
 import resource_search
+import metric_catalog
 import datasets as dataset_catalog
 import json
 import shutil
@@ -233,6 +234,7 @@ def about():
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
+    metric_catalog.build_engines(portal.P['metrics'])
     portal.build_downloads(COMMUNITY['palettes'],COMMUNITY['basicPalettes'])
     resource_search.write_index(ROOT/'data/resource-index.json', ARTICLES, dataset_catalog.ITEMS, portal.P, COMMUNITY)
     performance.bundles()
