@@ -14,6 +14,10 @@
 - 滚动渐入、悬停反馈、阅读进度和回到顶部；可暂停动效并记住选择，默认遵循系统减弱动画设置。
 - 无 JavaScript 时仍提供完整文章、主题阅读和资源链接。
 
+## 公众号投稿
+
+首页「关于我们」旁的「我要投稿」打开[投稿编辑台](https://mmifusion.github.io/submission.html)。支持 Markdown、公众号 HTML、图文预览和带原图的稿件包。编辑可重新打开投稿 ZIP，或通过本机助手将正文图片、公式和草稿保存到自己的微信公众号。使用与维护见[投稿台说明](docs/SUBMISSIONS.md)。
+
 ## 已有功能
 
 - 站内数据资源库：111 项资源、6 个方向、16 组任务，支持全文检索、分类、排序、完整档案、原图和条目分享。
@@ -43,7 +47,9 @@
 ```sh
 python3 scripts/build.py
 python3 scripts/check.py
-for suite in scripts/test*.cjs; do node "$suite" || exit 1; done
+for suite in scripts/test*.cjs; do
+  [ "$suite" = scripts/test_submission_browser.cjs ] || node "$suite" || exit 1
+done
 python3 scripts/check_updates.py
 python3 -m http.server 8765 --directory dist
 ```

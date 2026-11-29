@@ -21,7 +21,7 @@ FONT_SOURCES=[
 
 def main():
     CACHE.mkdir(parents=True,exist_ok=True); TARGET.mkdir(parents=True,exist_ok=True)
-    text=''.join(p.read_text() for name in ['scripts','assets','data'] for p in (ROOT/name).rglob('*') if p.suffix in ('.py','.js','.css','.json'))
+    text=''.join(p.read_text() for name in ['scripts','assets','data'] for p in (ROOT/name).rglob('*') if not any(part.startswith('submission-') and 'vendor' in part for part in p.parts) and p.suffix in ('.py','.js','.css','.json'))
     latin=''.join(chr(i) for i in range(32,128))+''.join(chr(i) for i in range(0xa0,0x180))+'→↗×−·'
     for family,folder,output in FONT_SOURCES:
         base=f'https://raw.githubusercontent.com/google/fonts/main/ofl/{folder}/'

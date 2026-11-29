@@ -7,6 +7,7 @@ import portal
 import design
 import community
 import performance
+import submission
 import resource_search
 import metric_catalog
 import datasets as dataset_catalog
@@ -69,7 +70,7 @@ def qr_dialog():
     return f'''<dialog class="qr-dialog" id="wechat-dialog" aria-labelledby="wechat-dialog-title" aria-describedby="wechat-dialog-help"><div class="qr-dialog-heading"><div><p class="eyebrow">MMIFUSION · STAY CONNECTED</p><h2 id="wechat-dialog-title">关注与交流</h2></div><button class="qr-dialog-close" type="button" data-qr-close aria-label="关闭扫码窗口" autofocus>×</button></div>{qr_cards()}<p class="qr-help" id="wechat-dialog-help">用微信扫一扫；手机端可点开原图，或保存后从微信相册识别。</p></dialog>'''
 
 def header(active, filename):
-    nav=[('home','index.html','首页'),('papers','papers.html','论文阅读'),('datasets',SITE['datasets'],'数据资源'),('resources','resources.html','学术资源'),('about','about.html','关于我们')]
+    nav=[('home','index.html','首页'),('papers','papers.html','论文阅读'),('datasets',SITE['datasets'],'数据资源'),('resources','resources.html','学术资源'),('about','about.html','关于我们'),('submission','submission.html','我要投稿')]
     links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{label}</a>' for key,url,label in nav)
     selected = {'fortune.html':'calendar.html'}.get(filename, filename)
     resource_links = ''.join(f'<a class="resource-item" href="{E(m[4])}"' + (' aria-current="page"' if selected == m[4] else '') + (' target="_blank" rel="noopener noreferrer"' if m[4].startswith('https:') else '') + f'>{m[1]}</a>' for m in MODULES)
@@ -317,6 +318,9 @@ def main():
     page('fortune.html','投稿日历',title_block('A LITTLE LUCK, A LOT OF PREPARATION','投稿日历','挑个好日子，带着底气出发。')+community.fortune_page())
     page('palettes.html','配色模板',palettes(),extras='<link rel="stylesheet" href="assets/palettes.css"><script src="assets/palettes.js" defer></script>')
     page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css">')
+    page('submission.html','我要投稿',submission.submission(),'submission',
+         description='为公众号多模态信息融合排版与投递稿件，支持 Markdown、公众号 HTML、图片、公式及完整投稿包。',
+         extras='<link rel="stylesheet" href="assets/submission.css"><script defer src="assets/submission-vendor/markdown-it.min.js"></script><script defer src="assets/submission-render.js"></script><script defer src="assets/submission-export.js"></script><script defer src="assets/submission-draft.js"></script><script defer src="assets/submission.js"></script>')
     page('404.html','页面未找到','<section class="wrap empty-feature"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>这一页暂时没有找到。</h1><p>回到资源目录，继续探索感兴趣的内容。</p><a class="button primary" href="/">返回首页 →</a></section>')
     (OUT/'.nojekyll').touch()
     (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+SITE['url']+'/sitemap.xml\n')

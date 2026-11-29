@@ -1,0 +1,15 @@
+Submission editor runtime dependencies
+
+markdown-it 15.0.3
+https://github.com/markdown-it/markdown-it
+https://registry.npmjs.org/markdown-it/-/markdown-it-15.0.3.tgz
+Package SHA-512 (base64): +Az7Ojz3iRGu8KYMvJ6xVhvrxP3eE+vEtJX75Ow88XBpcQNV/0lGX5ZynIIBftREo4DC2jsveAMDaeltmm8QvQ==
+The official dist/browser/markdown-it.umd.min.js is stored as markdown-it.min.js.
+See markdown-it.LICENSE.txt and markdown-it-third-party.txt.
+
+MathJax 3.2.2
+https://github.com/mathjax/MathJax/tree/3.2.2
+https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz
+Package SHA-512 (base64): Bt+SSVU8eBG27zChVewOicYs7Xsdt40qm4+UpHyX7k0/O9NliPc+x77k1/FEsPsjKPZGJvtRZM1vO+geW0OhGw==
+The official es5/tex-svg-full.js and es5/input/mml.js are loaded only for formulas.
+See MathJax.LICENSE.txt.

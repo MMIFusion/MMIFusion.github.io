@@ -13,6 +13,7 @@
 | 投稿推荐 | `portal.json` 官方范围、整理建议与对比 |
 | 导师招生 | `portal.json` 官方招募信息 |
 | 配色模板 | `community.json` 色板、原创下载模板与公众号文章 |
+| 我要投稿 | Markdown 与公众号 HTML 编辑、带图复制、稿件包投递与编辑微信草稿助手，见[投稿台说明](SUBMISSIONS.md) |
 | 关于我们 | 站点与团队介绍、`data/updates.json` 内容更新日志、收录与统计说明 |
 | 推荐资源 | 本地生成草稿，由访客确认后前往 GitHub 提交 |
 | 广告合作 | 合作类型与已有微信联系入口，不填写虚构客户、价格或承诺 |
@@ -61,7 +62,7 @@
 
 构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图脚本在 `downloads/` 维护。
 
-收藏仅存当前浏览器的 localStorage（键 `mmifusion-bookmarks-v1`），不跨设备同步。图片只在内存中计算，不上传、不持久保存。投稿表单只生成预览与 GitHub 链接，维护者在仓库 Issues 中审核后手动更新数据。
+收藏仅存当前浏览器的 localStorage（键 `mmifusion-bookmarks-v1`），不跨设备同步。图片只在内存中计算，不上传、不持久保存。推荐资源表单只生成预览与 GitHub 链接，维护者在仓库 Issues 中审核后手动更新数据。
 
 网站 PV 于 2026-11-17 从旧 JSONP 接口迁至 `https://bsz.saop.cc/api`（[公开 API 契约](https://github.com/AdingApkgg/bsz/blob/main/backend/README.md)）。用户确认最后看到的 1,100 次作为历史保留基数；迁移前已用只读 GET 确认新接口的 `site_pv` 为 0。页面显示 `1100 + site_pv`，不把缓存再叠加到基数上；接口验证和线上核验访问也会计入。基数存于 `scripts/community.py` 的 `data-visit-baseline`，不要随着发布递增。该保留值不是从旧服务完整导出的明细。
 
