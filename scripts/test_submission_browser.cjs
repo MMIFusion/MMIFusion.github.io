@@ -46,7 +46,7 @@ async function check(base) {
     p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>loaded.push(r.url()));
     p.on('dialog',d=>d.accept());
     const loc=s=>p.locator(s), action=name=>loc('[data-sub-action="'+name+'"]');
-    const ready=()=>p.waitForFunction(()=>!document.querySelector('[data-sub-action="copy"]').disabled);
+    const ready=()=>p.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
     const source=loc('#sub-source'), preview=loc('#sub-preview'), title=loc('#sub-title');
     const docTitle='投稿系统回归 · 融合图像';
     await p.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});
@@ -58,7 +58,8 @@ async function check(base) {
     const initialHTML=await (await ctx.request.get(new URL('submission.html',base).href)).text();
     assert.match(initialHTML,/<div class="sub-panes" inert/,'the static editor must be locked until the local draft has loaded');
     assert.match(initialHTML,/data-sub-action="copy" disabled/,'copy must wait for the first finished preview');
-    await nav.click();await ready();
+    await Promise.all([p.waitForURL(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'}),nav.click()]);
+    await ready();
 
     assert.equal(await loc('.resource-nav-shell + .daily-bar + main#main').count(),1,'the shared time and visits bar belongs above the manuscript');
     assert.equal(await loc('.daily-bar').count(),1);
