@@ -8,7 +8,7 @@ const path = require('node:path');
 const root=path.resolve(__dirname,'..');
 const JSZip=require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const context={window:{JSZip},document:{currentScript:{src:'https://mmifusion.github.io/assets/submission-export.js'}},
-  location:new URL('https://mmifusion.github.io/submit.html'),URL,Blob,Uint8Array,Uint32Array,DataView,TextDecoder,setTimeout};
+  location:new URL('https://mmifusion.github.io/submit.html'),URL,Blob,Uint8Array,Uint32Array,DataView,TextEncoder,TextDecoder,setTimeout};
 for(const name of ['submission-render.js','submission-export.js'])
   vm.runInNewContext(fs.readFileSync(path.join(root,'assets',name),'utf8'),context);
 const {importZip,run,wechatUrl}=context.window.SubmissionExport;
@@ -24,7 +24,9 @@ async function sample(overrides={}) {
 }
 (async()=>{
   const pkg=await sample(),draft=await importZip(pkg);
-  assert.ok(!('author' in draft));assert.equal(draft.theme,'journal');assert.equal(draft.mode,'markdown');
+  assert.equal(draft.author,'作者');assert.equal(draft.affiliation,'');assert.equal(draft.theme,'journal');assert.equal(draft.mode,'markdown');
+  const unsigned=await importZip(await sample({author:undefined}));
+  assert.equal(unsigned.author,'');assert.equal(unsigned.affiliation,'');
   const defaultType={font:'theme',size:'theme',color:'theme'};
   const defaultHeading={style:'theme',align:'theme',numbering:'theme',...defaultType};
   const asJSON=value=>JSON.parse(JSON.stringify(value));
@@ -64,26 +66,37 @@ async function sample(overrides={}) {
   context.document.createElement=()=>({click(){downloads++;},remove(){}});
   context.setTimeout=(fn,delay)=>setTimeout(fn,delay).unref();
   context.window.SubmissionRender.toMarkdown=()=>draft.source;
-  const portable={...draft,headingStyles,source:'便携稿件',element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
+  const portable={...draft,author:'林雨',affiliation:'材料学院',headingStyles,source:'便携稿件',element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
   for(const kind of ['markdown','html','zip','bridge']){
     const result=await run(kind,portable),bundle=await JSZip.loadAsync(await result.blob.arrayBuffer());
     const names=Object.keys(bundle.files),manifest=JSON.parse(await bundle.file('manifest.json').async('string'));
-    assert.ok(result.name.endsWith('.zip'));
+    assert.match(result.name,/^\d{8}-林雨-材料学院-投稿包\.zip$/);
     assert.ok(names.every(n=>/^[\w./-]+$/.test(n)));
     assert.ok(names.includes('README.txt') && names.includes('source.md'));
     assert.equal(names.includes('article.html'),kind!=='markdown');
     assert.equal(names.includes('article.md'),kind!=='html');
     assert.equal(manifest.bundle,['bridge','zip'].includes(kind)?'full':kind);
+    assert.equal(manifest.author,portable.author);assert.equal(manifest.affiliation,portable.affiliation);
     assert.deepEqual(manifest.headingStyles,headingStyles);
     assert.equal(manifest.assets[0].path,'media/upload-001.png');
     assert.equal(manifest.assets[0].name,'场景原始照片.png');
     const opened=await importZip(result.blob);
     assert.equal(opened.source,portable.source);
+    assert.equal(opened.author,portable.author);assert.equal(opened.affiliation,portable.affiliation);
     assert.deepEqual(asJSON(opened.headingStyles),headingStyles);
     assert.ok(opened.assets[0].aliases.includes('media/行人.png'));
     assert.deepEqual(Buffer.from(await opened.assets[0].blob.arrayBuffer()),png);
   }
   assert.equal(downloads,3);
+  // Reserved filename characters are only transformed in the public filename.
+  const tricky={...portable,author:'Warren/伟',affiliation:'视觉:融合?实验室'};
+  const escaped=await run('bridge',tricky);
+  assert.match(escaped.name,/^\d{8}-Warren.*伟-视觉.*融合.*实验室-投稿包\.zip$/);
+  assert.doesNotMatch(escaped.name,/[\\/:*?"<>|]/);
+  const originalByline=await importZip(escaped.blob);
+  assert.equal(originalByline.author,tricky.author);assert.equal(originalByline.affiliation,tricky.affiliation);
+  const long=await run('bridge',{...portable,author:'研究者'.repeat(50),affiliation:'联合实验室'.repeat(50)});
+  assert(Buffer.byteLength(long.name,'utf8')<=255);assert(long.name.endsWith('-投稿包.zip'));
   const incomplete={...portable,element:{...element,querySelectorAll:s=>s.includes('data-missing-image')?[{dataset:{missingImage:'模型图'}}]:[]}};
   for(const kind of ['markdown','html']) await assert.rejects(run(kind,incomplete),/模型图/);
   const partial=await run('bridge',incomplete);

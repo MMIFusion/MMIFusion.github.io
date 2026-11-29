@@ -30,7 +30,7 @@ async function check(base) {
   const origin = new URL(base).origin;
   const browser = await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
   try {
-    const ctx=await browser.newContext({viewport:{width:1366,height:880},reducedMotion:'reduce'});
+    const ctx=await browser.newContext({viewport:{width:1366,height:880},reducedMotion:'reduce',timezoneId:'America/Los_Angeles'});
     await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin});
     await ctx.route('https://bsz.saop.cc/**',route=>route.abort());
     await ctx.route('https://mmbiz.qpic.cn/qa/example.png',route=>route.fulfill({path:fixture,contentType:'image/png'}));
@@ -50,6 +50,11 @@ async function check(base) {
     const ready=()=>p.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
     const source=sourceField(p),preview=loc('#sub-preview'),title=loc('#sub-title');
     const docTitle='投稿系统回归 · 融合图像';
+    const author=loc('#sub-author'),affiliation=loc('#sub-affiliation');
+    const byline='汐萌',institution='视觉融合实验室';
+    // In Beijing it is already June 2, while the reader's local date is June 1.
+    await p.clock.setFixedTime(new Date('2030-06-01T16:05:00Z'));
+    const exportBase='20300602-'+byline+'-'+institution+'-投稿包';
     await p.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});
     const nav=loc('header a[href="submission.html"]').first();
     assert.equal((await nav.innerText()).trim(),'我要投稿');
@@ -73,7 +78,10 @@ async function check(base) {
     assert.ok(Math.abs(paneBoxes[0].height-paneBoxes[1].height)<=2);
     assert.ok(Math.abs(paneBoxes[0].width-paneBoxes[1].width)<=2);
     assert.ok(Math.abs(paneBoxes[0].x+paneBoxes[0].width-paneBoxes[1].x)<=2);
-    assert.equal(await loc('#sub-author,#sub-copy-scope').count(),0);
+    assert.equal(await loc('#sub-copy-scope').count(),0);
+    for(const input of [author,affiliation]){
+      assert(await input.evaluate(el=>el.required));assert.equal(await input.inputValue(),'');
+    }
     const [writingBox,readingBox,styleBox,copyBox]=await Promise.all(
       [source,preview,loc('#sub-theme'),action('copy')].map(el=>el.boundingBox()));
     for(const key of ['y','height','width']){
@@ -114,7 +122,22 @@ async function check(base) {
     // An imported Markdown title can be present in both the form and the source.
     await title.fill(docTitle);await source.fill('# '+docTitle+'\n\n论文作者列在正文。');await ready();
     assert.equal(await preview.locator('h1').count(),1);
+    await action('copy').click();
+    await p.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制'));
+    let blockedDownloads=0;
+    const onBlockedDownload=()=>{blockedDownloads++;};
+    p.on('download',onBlockedDownload);
+    await author.fill('   ');await ready();
+    for(const trigger of [topPackage,sharePackage,action('markdown'),action('html'),action('pdf')]){
+      await trigger.click();assert(await author.evaluate(el=>el===document.activeElement));
+    }
+    assert.equal(ctx.pages().length,1,'missing metadata must not open a PDF window');
+    await author.fill(byline);await ready();await sharePackage.click();
+    assert(await affiliation.evaluate(el=>el===document.activeElement));
+    await affiliation.fill(institution);await ready();
+    p.off('download',onBlockedDownload);assert.equal(blockedDownloads,0);
     const plainDownload=p.waitForEvent('download');await action('markdown').click();const simpleZip=await plainDownload;
+    assert.equal(simpleZip.suggestedFilename(),exportBase+'.zip');
     const simple=await JSZip.loadAsync(await fs.readFile(await simpleZip.path()));
     const md=await simple.file('article.md').async('string');assert.equal(md,await source.inputValue());
 
@@ -202,6 +225,7 @@ $$
     await p.waitForFunction(()=>document.querySelector('#sub-draft-state').textContent.includes('已保存'));
     await p.reload({waitUntil:'domcontentloaded'});await ready();
     assert.equal(await source.inputValue(),original);assert.equal(await title.inputValue(),docTitle);
+    assert.equal(await author.inputValue(),byline);assert.equal(await affiliation.inputValue(),institution);
     assert.equal(await loc('#sub-theme').inputValue(),chosenTheme);
     assert.equal(await preview.locator('h2').innerText(),headingText);
     await openHeading.click();await section('h2');
@@ -225,6 +249,7 @@ $$
     assert.ok(clipboard.images.every(x=>x.startsWith('data:image/png;base64,')));assert.ok(clipboard.plain);
     assert.equal(clipboard.privateLayout,false);
     assert.match(clipboard.text,/实验设计/);assert.equal(clipboard.text.split(docTitle).length,2,'full copy contains the title exactly once');
+    assert(!clipboard.text.includes(byline)&&!clipboard.text.includes(institution),'editor submission metadata is separate from article text');
     await p.evaluate(()=>{
       const box=document.createElement('div');box.id='clipboard-test-target';box.contentEditable='true';
       document.body.append(box);box.focus();
@@ -243,7 +268,7 @@ $$
     await pasted.evaluate(el=>el.remove());
     for(const name of ['markdown','html']){
       const promise=p.waitForEvent('download');await action(name).click();const file=await promise;
-      assert.ok(file.suggestedFilename().toLowerCase().endsWith('.zip'));
+      assert.equal(file.suggestedFilename(),exportBase+'.zip');
       const zipped=await fs.readFile(await file.path());
       const bundle=await p.evaluate(async ({b64,name})=>{
         // The exporter has already loaded the local JSZip implementation.
@@ -267,13 +292,32 @@ $$
     const printEvent=p.waitForEvent('popup');await action('pdf').click();const print=await printEvent;
     const printButton=print.locator('button[data-print]');
     await print.waitForFunction(()=>{const btn=document.querySelector('button[data-print]');return btn&&!btn.disabled;});
-    assert.equal(await print.title(),docTitle);assert.equal(await print.locator('article svg').count()>=2,true);assert.equal(await print.locator('article img').count(),1);
+    assert.equal(await print.title(),exportBase);assert.equal(await print.locator('article h1').first().innerText(),docTitle);
+    assert.equal(await print.locator('article svg').count()>=2,true);assert.equal(await print.locator('article img').count(),1);
     assert.equal(await print.locator('h2').innerText(),headingText);
     assert.equal(await print.locator('h2').evaluate(n=>n.style.textAlign),'center');
     assert.doesNotMatch(await print.locator('article').innerHTML(),/--sub-align-offset|data-source-(start|end)/);
     assert.notEqual(await print.evaluate(()=>document.documentElement.dataset.printRequested),'true');
     await printButton.click();await print.waitForFunction(()=>document.documentElement.dataset.printRequested==='true');
     assert.equal((await print.pdf({format:'A4'})).subarray(0,4).toString(),'%PDF');await print.close();
+
+    // With popups blocked, Chromium takes an iframe's suggested PDF name from its parent tab.
+    const originalPageTitle=await p.title();
+    await p.evaluate(()=>{const open=window.open;window.open=()=>{window.open=open;return null;};});
+    await action('pdf').click();
+    const frame=p.frameLocator('iframe[title="稿件打印预览"]'),framePrint=frame.locator('[data-print]:enabled');
+    await framePrint.evaluate(button=>{
+      const win=button.ownerDocument.defaultView;
+      win.print=()=>{button.dataset.parentTitleAtPrint=win.parent.document.title;};
+    });
+    assert.equal(await p.title(),originalPageTitle);
+    await framePrint.click();
+    assert.equal(await framePrint.getAttribute('data-parent-title-at-print'),exportBase);
+    await framePrint.evaluate(button=>button.ownerDocument.defaultView.dispatchEvent(new Event('afterprint')));
+    assert.equal(await p.title(),originalPageTitle);
+    await framePrint.click();await frame.locator('[data-close-print]').click();
+    assert.equal(await p.title(),originalPageTitle,'closing the frame without afterprint restores the site title');
+    assert(await p.evaluate(()=>document.getElementById('toast')?.isConnected),'closing the print preview preserves the shared notification');
 
     await p.emulateMedia({media:'print'});
     assert.equal(await loc('.experience-controls').isVisible(),false);
@@ -282,6 +326,8 @@ $$
     await p.emulateMedia({media:'screen'});
 
     const zipEvent=p.waitForEvent('download');await topPackage.click();const zip=await zipEvent;
+    assert.equal(zip.suggestedFilename(),exportBase+'.zip');
+    await p.waitForFunction(()=>document.querySelector('#toast')?.textContent.includes('已开始下载完整投稿包'));
     const zipData=await fs.readFile(await zip.path());
     const contents=await p.evaluate(async b64=>{
       const z=await JSZip.loadAsync(Uint8Array.from(atob(b64),s=>s.charCodeAt(0)));
@@ -313,9 +359,11 @@ $$
     assert.equal(await sharedZip.file(sharedManifest.assets[0].path).async('base64'),contents.img);
     assert.equal(await p.evaluate(()=>window.shareAttempts),0);
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
+    assert.equal(await author.inputValue(),'');assert.equal(await affiliation.inputValue(),'');
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
     assert.equal(await source.inputValue(),original);
+    assert.equal(await author.inputValue(),byline);assert.equal(await affiliation.inputValue(),institution);
     assert.equal(await loc('#sub-theme').inputValue(),chosenTheme,'complete ZIP restores the chosen preset');
     await openHeading.click();await section('h2');assert.equal(await selector('h2','numbering').inputValue(),'chinese');
     await loc('#sub-reset-current-style').click();await marked(selector('h2','style'),'theme',/跟随主题/,'下划线');
@@ -325,13 +373,18 @@ $$
     await p.keyboard.press('Escape');await ready();assert.equal(await preview.locator('h2').innerText(),presetHeading);
     const legacy=await JSZip.loadAsync(zipData);
     const oldManifest=JSON.parse(await legacy.file('manifest.json').async('string'));
-    assert.equal(oldManifest.author,'');  // Legacy v1 readers expect a string.
+    assert.equal(oldManifest.author,byline);assert.equal(oldManifest.affiliation,institution);
     oldManifest.author='旧版单独填写的署名';
+    delete oldManifest.affiliation;
     delete oldManifest.headingStyles;
     legacy.file('manifest.json',JSON.stringify(oldManifest));
     const legacyData=await legacy.generateAsync({type:'nodebuffer'});
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:legacyData});
+    await p.waitForFunction(()=>document.querySelector('#sub-author').value==='旧版单独填写的署名');
     await ready();assert.equal(await title.inputValue(),docTitle);assert.equal(await source.inputValue(),original);
+    assert.equal(await affiliation.inputValue(),'');await topPackage.click();
+    assert(await affiliation.evaluate(el=>el===document.activeElement));
+    await affiliation.fill(institution);await ready();
     assert.equal(await preview.locator('img[data-asset-id]').count(),1);
     assert.ok(!(await preview.innerText()).includes(oldManifest.author));
 

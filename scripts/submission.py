@@ -66,7 +66,11 @@ def submission():
     </section>
     <p class="sub-feedback" id="sub-status" role="status" aria-live="polite"></p>
     <div class="sub-draft-tools" inert>
-      <label class="sub-filename" for="sub-title">文章标题<input type="text" id="sub-title" placeholder="输入稿件标题" autocomplete="off" disabled></label>
+      <div class="sub-manuscript-fields">
+        <label class="sub-filename" for="sub-title">文章标题<input type="text" id="sub-title" placeholder="输入稿件标题" autocomplete="off" disabled></label>
+        <label class="sub-filename" for="sub-author"><span>署名<small aria-hidden="true">必填</small></span><input type="text" id="sub-author" placeholder="姓名或笔名" autocomplete="off" required disabled></label>
+        <label class="sub-filename" for="sub-affiliation"><span>单位<small aria-hidden="true">必填</small></span><input type="text" id="sub-affiliation" placeholder="学校或机构" autocomplete="organization" required disabled></label>
+      </div>
       <div class="sub-document-actions" role="group" aria-label="稿件操作">
         <label class="sub-file-action" title="打开投稿 ZIP、Markdown、HTML 或文本文件">打开稿件
           <input id="sub-file" type="file" accept=".zip,.md,.markdown,.txt,.html,.htm,application/zip,text/plain,text/markdown,text/html"></label>
@@ -171,7 +175,7 @@ def submission():
   </dialog>
   <section class="sub-delivery" id="sub-deliver" aria-labelledby="sub-deliver-heading">
     <div class="sub-delivery-copy"><h2 id="sub-deliver-heading">把稿件交给编辑</h2>
-      <p>下载完整投稿包，添加编辑微信 <strong>MMIFusion_</strong>，将 ZIP 文件发给编辑。可以在消息中附上你的署名与投稿方向，便于后续沟通。</p>
+      <p>填好署名和单位后下载完整投稿包，添加编辑微信 <strong>MMIFusion_</strong>，将 ZIP 文件发给编辑。可以在消息中注明投稿方向。</p>
       <div class="sub-delivery-links"><button type="button" class="sub-button sub-primary" data-sub-action="zip" title="下载完整投稿包后发送给编辑" disabled>分享投稿包</button><button type="button" class="sub-button" data-copy="MMIFusion_">复制微信号</button>
         <a class="sub-text-action" data-qr-open href="about.html#connect">打开二维码原图</a></div></div>
     <a class="sub-qr-box" data-qr-open href="about.html#connect" aria-label="打开编辑微信二维码">

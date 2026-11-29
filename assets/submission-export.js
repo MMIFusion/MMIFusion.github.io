@@ -56,7 +56,23 @@
     }).catch(error=>{zipLoader=null;throw error;});
     return zipLoader;
   }
-  const safeName = (value,fallback) => String(value||'').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'-').replace(/^\.+|[. ]+$/g,'').trim().slice(0,96) || fallback;
+  const bylineText = value => typeof value==='string'?value.trim():'';
+  const filenamePart = text => text.normalize('NFC').replace(/\s+/gu,' ')
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]+/gu,'-');
+  function submissionName(draft,when) {
+    const author=bylineText(draft.author),affiliation=bylineText(draft.affiliation);
+    if(!author || !affiliation)throw Error('请填写署名和单位后再导出稿件。');
+    const date=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Shanghai',calendar:'gregory',numberingSystem:'latn',
+      year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(when);
+    const {year,month,day}=Object.fromEntries(date.map(part=>[part.type,part.value]));
+    const encoder=new TextEncoder();
+    const authorBytes=encoder.encode(filenamePart(author)),unitBytes=encoder.encode(filenamePart(affiliation));
+    // Leave room for the date, suffix and extension on 255-byte filesystems.
+    // Short names give their unused byte budget to the other field.
+    const budget=224,authorLimit=Math.min(authorBytes.length,Math.max(budget/2,budget-unitBytes.length));
+    const fit=(bytes,limit)=>new TextDecoder().decode(bytes.subarray(0,limit),{stream:true}).trimEnd();
+    return year+month+day+'-'+fit(authorBytes,authorLimit)+'-'+fit(unitBytes,budget-authorLimit)+'-投稿包';
+  }
   const safePath = path => typeof path==='string' && path.length<=320 && !/[\\:\u0000-\u001f]/.test(path) && path.split('/').every(p=>p && p!=='.' && p!=='..');
   const escapeHtml = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const unique = values => [...new Set(values)];
@@ -161,7 +177,8 @@
     return window.SubmissionRender.toMarkdown(article,{includeHeadingNumbers:true});
   }
   function newManifest(draft) {
-    return {format:'mmifusion-submission',version:1,createdAt:new Date().toISOString(),title:draft.title||'',author:'',
+    return {format:'mmifusion-submission',version:1,createdAt:new Date().toISOString(),title:draft.title||'',
+      author:bylineText(draft.author),affiliation:bylineText(draft.affiliation),
       theme:draft.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(draft.headingStyles),mode:draft.mode,source:draft.mode==='html'?'source-html.txt':'source.md',
       meta:draft.meta||{},imageUrls:{},assets:[],illustrations:[],missing:[]};
   }
@@ -352,12 +369,12 @@
     catch {throw Error('图片复制未成功，请下载原图后在公众号素材库插入。');}
     return {warnings:[]};
   }
-  function printHost() {
+  function printHost(name) {
     let popup;
     try {popup=window.open('','_blank');} catch { /* restricted browser, use the in-page view */ }
     if (popup) {
       popup.opener=null;
-      return {view:popup,closed:()=>popup.closed,close:()=>popup.close()};
+      return {view:popup,closed:()=>popup.closed,close:()=>popup.close(),print:()=>popup.print()};
     }
     // Some mobile browsers block new windows. Keep the isolated print document
     // accessible in the current tab without navigating away from the editor.
@@ -366,9 +383,29 @@
     dialog.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:10px;width:min(960px,100%);max-width:100%;height:92%;max-height:100%;background:#fff;';
     frame.title='稿件打印预览';frame.style.cssText='display:block;border:0;width:100%;height:100%';
     dialog.append(frame);document.body.append(dialog);
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    let previousTitle;
+    function restoreTitle() {
+      if(previousTitle!==undefined && document.title===name)document.title=previousTitle;
+      previousTitle=undefined;
+    }
+    const close=()=>{
+      restoreTitle();
+      // Site notifications temporarily move their live region into the open dialog.
+      const toast=dialog.querySelector('#toast');
+      if(toast){toast.classList.remove('visible');document.body.append(toast);}
+      dialog.remove();
+    };
+    dialog.addEventListener('close',close,{once:true});
     if(typeof dialog.showModal==='function') dialog.showModal();else dialog.setAttribute('open','');
-    return {view:frame.contentWindow,closed:()=>!dialog.isConnected,close:()=>dialog.remove()};
+    const view=frame.contentWindow;
+    return {view,closed:()=>!dialog.isConnected,close,print(){
+      // Chromium uses the top-level title as the filename when printing a frame.
+      // Restore it after saving/cancelling, and also if the preview closes.
+      if(previousTitle===undefined)previousTitle=document.title;
+      document.title=name;
+      view.addEventListener('afterprint',restoreTitle,{once:true});
+      try {view.print();} catch(error){restoreTitle();throw error;}
+    }};
   }
   function imageReady(img) {
     if (img.complete && img.naturalWidth>0) return Promise.resolve(true);
@@ -381,9 +418,9 @@
       else if(img.complete) loaded();
     });
   }
-  async function printWindow(draft) {
-    const host=printHost(),view=host.view,doc=view.document;
-    doc.open();doc.write(pageHtml({outerHTML:''},draft.title||'稿件打印预览',draft));doc.close();
+  async function printWindow(draft,name) {
+    const host=printHost(name),view=host.view,doc=view.document;
+    doc.open();doc.write(pageHtml({outerHTML:''},name,draft));doc.close();
     const bar=doc.createElement('nav'),note=doc.createElement('output');
     bar.className='print-controls';bar.setAttribute('aria-label','打印设置');note.setAttribute('aria-live','polite');
     note.textContent='正在准备稿件与图片…';
@@ -423,7 +460,7 @@
       };
       print.onclick=()=>{
         if(print.disabled) return;
-        try {view.focus();view.print();}
+        try {view.focus();host.print();}
         catch {note.textContent='当前浏览器没有打开打印界面，请用系统浏览器打开投稿页后重试。';}
       };
       view.addEventListener('afterprint',()=>{note.textContent='系统打印界面已关闭。可以再次打印，或关闭预览返回稿件。';});
@@ -439,7 +476,10 @@
   }
   function bundleNotes(manifest,kind,hasMath) {
     const format=kind==='markdown'?'Markdown 图文包':kind==='html'?'HTML 图文包':'完整投稿包';
-    const lines=['多模态信息融合 · '+format,'','先解压到同一文件夹，保持正文和图片目录的相对位置。'];
+    const lines=['多模态信息融合 · '+format,''];
+    if(manifest.author)lines.push('署名：'+manifest.author);
+    if(manifest.affiliation)lines.push('单位：'+manifest.affiliation);
+    lines.push('','先解压到同一文件夹，保持正文和图片目录的相对位置。');
     if(kind!=='markdown') lines.push('打开 article.html 可离线阅读排版稿。');
     if(kind!=='html'){
       lines.push('article.md 保留可编辑的 Markdown 与 LaTeX 数学公式。');
@@ -454,10 +494,14 @@
   async function run(kind,draft) {
     if (!draft?.element || typeof draft.source!=='string' || !['html','markdown'].includes(draft.mode)) throw Error('稿件还没有生成预览。');
     if (kind==='copy') return createClip(draft);
-    if (kind==='pdf') return printWindow(draft);
     const transfer=kind==='bridge';if (transfer) kind='zip';
-    if (!['zip','markdown','html'].includes(kind)) throw Error('未知的导出格式。');
-    const title=safeName(draft.title,'公众号投稿');
+    if (!['zip','markdown','html','pdf'].includes(kind)) throw Error('未知的导出格式。');
+    // The existing internal bridge transfers a blob and also accepts older drafts.
+    const baseName=transfer && (!bylineText(draft.author)||!bylineText(draft.affiliation))
+      ? (filenamePart(bylineText(draft.title)).replace(/^\.+|[. ]+$/g,'').slice(0,96)||'公众号投稿')+'-投稿包'
+      : submissionName(draft,new Date());
+    if (kind==='pdf') return printWindow(draft,baseName);
+    const title=draft.title||'公众号投稿';
     const {article,files,manifest,warnings,markdown,imageMarkdown}=await prepare(draft,kind);
     const ZIP=await getZip(),zip=new ZIP(),items=[];
     const text=(path,value)=>items.push([path,new Blob([value],{type:'text/plain;charset=utf-8'}),true]);
@@ -469,13 +513,16 @@
       if(imageMarkdown) text('article-images.md',imageMarkdown);
     }
     if(kind!=='markdown') text('article.html',pageHtml(article,title,draft));
-    text('manifest.json',JSON.stringify(manifest,null,2));text('README.txt',bundleNotes(manifest,kind,Boolean(imageMarkdown)));
+    const manifestFile=new Blob([JSON.stringify(manifest,null,2)],{type:'application/json;charset=utf-8'});
+    if(manifestFile.size>MiB)throw Error('投稿包清单超过 1 MiB，请精简稿件信息或减少附件后再导出。');
+    items.push(['manifest.json',manifestFile,true]);
+    text('README.txt',bundleNotes(manifest,kind,Boolean(imageMarkdown)));
     for(const [path,blob] of files) items.push([path,blob,false]);
     if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file) || items[0][1].size>limits.source) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
     for(const [path,blob,compress] of items) zip.file(path,await blob.arrayBuffer(),{compression:compress?'DEFLATE':'STORE',createFolders:false});
     const file=await zip.generateAsync({type:'blob',mimeType:'application/zip',compressionOptions:{level:5}});
     if (file.size>limits.zip) throw Error('投稿包超过 64 MiB，请缩小图片后再导出。');
-    const name=title+'-'+({markdown:'Markdown',html:'HTML',zip:'投稿包'}[kind])+'.zip';
+    const name=baseName+'.zip';
     if (!transfer) download(file,name);
     return {warnings,name,blob:file};
   }
@@ -567,7 +614,8 @@
     }
     const mappings=Object.create(null);
     for (const [k,v] of Object.entries(manifest.imageUrls||{})) if(k.length<=16000 && wechatUrl(v)) mappings[k]=wechatUrl(v);
-    return {source,title:manifest.title,theme:manifest.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(manifest.headingStyles),mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
+    return {source,title:manifest.title,author:bylineText(manifest.author),affiliation:bylineText(manifest.affiliation),
+      theme:manifest.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(manifest.headingStyles),mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
   }
   window.SubmissionExport={run,importZip,copyImage,copyText,wechatUrl};
 })();

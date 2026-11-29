@@ -4,6 +4,8 @@
   if(!studio) return;
   const $=s=>studio.querySelector(s), all=s=>Array.from(studio.querySelectorAll(s));
   const source=$('#sub-source'), title=$('#sub-title'), theme=$('#sub-theme');
+  const author=$('#sub-author'), affiliation=$('#sub-affiliation');
+  const byline=[[author,'署名'],[affiliation,'单位']];
   const preview=$('#sub-preview'), draftState=$('#sub-draft-state'), status=$('#sub-status');
   const materials=$('#sub-material-dialog');
   const selection=()=>editor?.active()?editor.selection():{start:source.selectionStart,end:source.selectionEnd};
@@ -15,7 +17,7 @@
   const example={
     title:'论文解读投稿模板',mode:'markdown',theme:'journal',
     source:[
-      '> 投稿用法：填入文章标题，按以下七节撰写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
+      '> 投稿用法：填写文章标题、署名和单位，按以下七节撰写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
       '## 一句话总结',
       '用一句话说清楚：这篇论文针对什么问题，提出了什么方法，最值得读者关注的结果是什么？',
       '## 论文信息',
@@ -39,7 +41,7 @@
   };
   const empty={mode:'markdown',source:'',title:'',theme:'journal'};
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
-  let version=0, rendered=-1, saved=0, loading=true, writable=false, touched=false, preparing=false;
+  let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0;
   source.maxLength=MAX_SOURCE;
   title.maxLength=200;
@@ -52,23 +54,28 @@
   }
   function report(error){feedback(error.message||'操作未完成，请重试。',true);}
   function snapshot() {
-    return {mode,source:source.value,title:title.value,theme:theme.value,headingStyles:styles.get(),
+    return {mode,source:source.value,title:title.value,author:author.value.trim(),affiliation:affiliation.value.trim(),
+      theme:theme.value,headingStyles:styles.get(),
       sources:{...sources,[mode]:source.value},assets:assets.slice(),imageUrls:{...imageUrls}};
   }
   function storeDraft() {
     clearTimeout(saveTimer);
-    if(!writable||saved===version) return;
-    const at=version;
+    if(!writable||saved===draftRevision) return;
+    const at=draftRevision;
     SubmissionDraft.save(snapshot()).then(()=>{
       if(at>=saved)saved=at;
-      if(saved===version)draftState.textContent='已保存到本机';
+      if(saved===draftRevision)draftState.textContent='已保存到本机';
     }).catch(error=>{draftState.textContent='本机保存失败';feedback(error.message);});
   }
-  function flagEdit(invalidateOther=false) {
-    version++;touched=true;
-    if(invalidateOther){sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];}
+  function markDraftChanged() {
+    draftRevision++;touched=true;
     draftState.textContent=writable?'正在保存…':'建议下载投稿包备份';
     clearTimeout(saveTimer);saveTimer=setTimeout(storeDraft,480);
+  }
+  function flagEdit(invalidateOther=false) {
+    version++;
+    if(invalidateOther){sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];}
+    markDraftChanged();
     scheduleRender();
   }
   function cleanPath(value){
@@ -138,15 +145,18 @@
     for(const a of assets)URL.revokeObjectURL(a.src);
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
     mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';
+    author.value=typeof data.author==='string'?data.author:'';
+    affiliation.value=typeof data.affiliation==='string'?data.affiliation:'';
+    for(const [field] of byline){field.removeAttribute('aria-invalid');field.setCustomValidity('');}
     theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:'journal';
     styles.set(data.headingStyles);
     editor?.refresh();
     imageUrls={...data.imageUrls};sources={...data.sources,[mode]:source.value};
     current=null;rendered=-1;formulaKey='';setModeControls();showAssets();
-    if(isEdited)flagEdit();else{version++;saved=version;scheduleRender();}
+    if(isEdited)flagEdit();else{version++;saved=++draftRevision;scheduleRender();}
   }
   function canReplace(){
-    return !touched||(!source.value.trim()&&!title.value.trim()&&!assets.length)||window.confirm('替换当前稿件？需要保留现稿时，请先下载投稿包。');
+    return !touched||(!source.value.trim()&&!title.value.trim()&&!author.value.trim()&&!affiliation.value.trim()&&!assets.length)||window.confirm('替换当前稿件？需要保留现稿时，请先下载投稿包。');
   }
   function stableBody(){
     const body=SubmissionRender.toEditableBody(current);
@@ -285,7 +295,7 @@
   async function importFile(file){
     if(!file)return;
     if(!canReplace())return;
-    const start=version;
+    const start=draftRevision;
     let data;
     if(/\.zip$/i.test(file.name)){
       feedback('正在打开投稿包与原图…');data=await SubmissionExport.importZip(file);
@@ -297,7 +307,7 @@
       const layout=isHTML?SubmissionRender.layoutFromHtml(content):null;
       data={...empty,...layout,title:titleFrom(content,format),mode:format,source:content};
     }
-    if(start!==version&&!canReplace())return;
+    if(start!==draftRevision&&!canReplace())return;
     replaceDraft(data,data.assets||[]);switchPane('edit');feedback('稿件已打开，可以继续编辑。',true);
   }
   function paste(event){
@@ -329,6 +339,15 @@
   }
   async function exportAction(action){
     if(preparing||rendered!==version||!current)return;
+    if(action!=='copy'){
+      const missing=byline.find(([field])=>!field.value.trim());
+      if(missing){
+        const [field,label]=missing, message='请填写'+label+'后再导出稿件。';
+        field.setCustomValidity(message);field.setAttribute('aria-invalid','true');
+        feedback(message);field.focus({preventScroll:true});
+        field.scrollIntoView({block:'center',behavior:'instant'});field.reportValidity();return;
+      }
+    }
     preparing=true;setButtons();
     try{
       const result=await SubmissionExport.run(action,{...snapshot(),element:current});
@@ -349,6 +368,12 @@
   $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
   for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
   for(const el of [title,theme])el.addEventListener(el===theme?'change':'input',()=>flagEdit());
+  for(const [field] of byline)field.addEventListener('input',()=>{
+    if(field.hasAttribute('aria-invalid')&&field.value.trim()){
+      field.removeAttribute('aria-invalid');field.setCustomValidity('');feedback('');
+    }
+    markDraftChanged();
+  });
   source.addEventListener('input',()=>flagEdit(true));source.addEventListener('paste',paste);
   $('#sub-file').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';importFile(file).catch(report);});
   $('#sub-images').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';addPictures(files).catch(report);});
@@ -370,7 +395,7 @@
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!loading)storeDraft();});
   window.addEventListener('pagehide',()=>{if(!loading)storeDraft();});
-  window.addEventListener('beforeunload',e=>{if(touched&&version!==saved){e.preventDefault();e.returnValue='';}});
+  window.addEventListener('beforeunload',e=>{if(touched&&draftRevision!==saved){e.preventDefault();e.returnValue='';}});
   async function start(){
     studio.inert=true;studio.setAttribute('aria-busy','true');
     try{
@@ -383,7 +408,8 @@
       loading=false;
       const panes=$('.sub-panes');
       panes.inert=false;panes.removeAttribute('aria-busy');
-      title.disabled=false;$('.sub-draft-tools').inert=false;
+      for(const field of [title,author,affiliation])field.disabled=false;
+      $('.sub-draft-tools').inert=false;
       studio.inert=false;studio.removeAttribute('aria-busy');setButtons();
     }
   }

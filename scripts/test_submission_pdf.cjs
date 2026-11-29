@@ -45,7 +45,7 @@ async function main(){
       const table=['| Case | Measurement |','| --- | --- |',...Array.from({length:rows},(_,i)=>'| ROW'+String(i).padStart(3,'0')+' | Preserved across table and page boundaries. |')].join('\n');
       const para=Array.from({length:35},(_,i)=>'Paragraph '+i+' — Typical academic copy wraps naturally. The discussion continues with the method, its limitations and the model results.').join('\n\n');
       const source=[para,'## 不同尺度的融合','$$F = \\frac{I+V}{2}$$','![Model diagram](https://submission.test/assets/submission-model.png)',table,para,'ENDMARKER'].join('\n\n');
-      const draft={mode:'markdown',theme:'journal',title:'论文解读 / Print margin test',source};
+      const draft={mode:'markdown',theme:'journal',title:'论文解读 / Print margin test',author:'汐萌',affiliation:'视觉融合实验室',source};
       const rendered=await SubmissionRender.render(draft);
       if(rendered.warnings.length) throw Error(rendered.warnings.join(' '));
       draft.element=rendered.element;
