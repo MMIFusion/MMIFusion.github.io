@@ -366,7 +366,12 @@
       touched=Boolean(draft);draftState.textContent=draft?'已恢复本机草稿':'示例稿 · 可直接编辑';
     }catch(e){
       replaceDraft(example,[],false);draftState.textContent='本机存储不可用';feedback('仍可编辑。离开前请下载投稿包。');
-    }finally{loading=false;studio.inert=false;studio.removeAttribute('aria-busy');setButtons();}
+    }finally{
+      loading=false;
+      const panes=$('.sub-panes');
+      panes.inert=false;panes.removeAttribute('aria-busy');
+      studio.inert=false;studio.removeAttribute('aria-busy');setButtons();
+    }
   }
   start();
 })();

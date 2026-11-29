@@ -52,6 +52,9 @@ async function check(base) {
     assert.equal((await nav.innerText()).trim(),'我要投稿');
     assert.match(await nav.evaluate(a=>a.previousElementSibling?.textContent||''),/关于我们/);
     assert.equal(loaded.some(url=>/\/assets\/submission(?:[.-]|\/)/.test(url)),false,'home must not fetch editor assets');
+    const initialHTML=await (await ctx.request.get(new URL('submission.html',base).href)).text();
+    assert.match(initialHTML,/<div class="sub-panes" inert/,'the static editor must be locked until the local draft has loaded');
+    assert.match(initialHTML,/data-sub-action="copy" disabled/,'copy must wait for the first finished preview');
     await nav.click();await ready();
 
     const markdown=String.raw`## 实验设计
@@ -177,4 +180,11 @@ $$
     const base=(process.env.BASE_URL||local.url).replace(/\/?$/,'/');
     await check(base);
   } finally { if(local)await new Promise(resolve=>local.server.close(resolve)); }
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(error=>{
+  console.error(error);
+  if(process.env.GITHUB_ACTIONS){
+    const message=String(error.stack||error).replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');
+    console.error('::error title=Manuscript browser regression::'+message);
+  }
+  process.exitCode=1;
+});

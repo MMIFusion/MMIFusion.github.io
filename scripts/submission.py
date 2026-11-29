@@ -14,10 +14,10 @@ def submission():
     <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
     <button type="button" data-editor-pane="preview" aria-controls="sub-preview-pane" aria-pressed="false">查看预览</button>
   </div>
-  <div class="sub-panes">
+  <div class="sub-panes" inert aria-busy="true">
     <section class="sub-panel sub-edit" id="sub-edit-pane" aria-labelledby="sub-edit-heading">
       <header class="sub-panel-head"><div><span class="sub-section-mark" aria-hidden="true"></span><h2 id="sub-edit-heading">原稿编辑</h2></div>
-        <span class="sub-draft" id="sub-draft-state" role="status">本机草稿</span></header>
+        <span class="sub-draft" id="sub-draft-state" role="status">正在打开本机草稿…</span></header>
       <div class="sub-edit-body">
         <div class="sub-meta">
           <label for="sub-title">文章标题<input type="text" id="sub-title" placeholder="输入稿件标题" autocomplete="off"></label>
@@ -61,7 +61,7 @@ def submission():
     </section>
     <section class="sub-panel sub-preview-pane" id="sub-preview-pane" aria-labelledby="sub-preview-heading">
       <header class="sub-panel-head"><div><span class="sub-section-mark" aria-hidden="true"></span><h2 id="sub-preview-heading">图文预览</h2></div>
-        <button type="button" class="sub-button sub-primary sub-copy" data-sub-action="copy">复制到公众号</button></header>
+        <button type="button" class="sub-button sub-primary sub-copy" data-sub-action="copy" disabled>复制到公众号</button></header>
       <div class="sub-preview-controls"><label for="sub-theme">排版样式</label><div class="sub-style-select"><i aria-hidden="true"></i>
         <select id="sub-theme"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option></select></div>
         <label class="sub-copy-scope">复制范围<select id="sub-copy-scope"><option value="body">仅正文</option><option value="all">含标题与署名</option></select></label></div>
@@ -74,10 +74,10 @@ def submission():
   </div>
   <div class="sub-actions" aria-labelledby="sub-export-heading">
     <div class="sub-export-copy"><h2 id="sub-export-heading">导出稿件</h2><p>投稿包收齐正文、排版稿和本地图片。</p></div>
-    <div class="sub-export-buttons"><button type="button" class="sub-button" data-sub-action="markdown">Markdown</button>
-      <button type="button" class="sub-button" data-sub-action="html">HTML</button>
-      <button type="button" class="sub-button" data-sub-action="pdf">保存 PDF</button>
-      <button type="button" class="sub-button sub-primary" data-sub-action="zip">下载投稿包 <span aria-hidden="true">↓</span></button></div>
+    <div class="sub-export-buttons"><button type="button" class="sub-button" data-sub-action="markdown" disabled>Markdown</button>
+      <button type="button" class="sub-button" data-sub-action="html" disabled>HTML</button>
+      <button type="button" class="sub-button" data-sub-action="pdf" disabled>保存 PDF</button>
+      <button type="button" class="sub-button sub-primary" data-sub-action="zip" disabled>下载投稿包 <span aria-hidden="true">↓</span></button></div>
   </div>
   <p class="sub-feedback" id="sub-status" role="status" aria-live="polite"></p>
   <section class="sub-delivery" id="sub-deliver" aria-labelledby="sub-deliver-heading">
@@ -92,7 +92,7 @@ def submission():
   <section class="sub-official" id="sub-draft-sync" aria-labelledby="sub-sync-heading">
     <header><h2 id="sub-sync-heading">同步到微信草稿箱</h2><p>供持有公众号接口权限的编辑使用。助手运行在编辑电脑，把插图、公式和稿件直接送到微信。</p></header>
     <div class="sub-official-actions">
-      <button class="sub-button sub-primary" type="button" data-sub-action="bridge">将当前稿件交给本机助手</button>
+      <button class="sub-button sub-primary" type="button" data-sub-action="bridge" disabled>将当前稿件交给本机助手</button>
       <a class="sub-button" href="downloads/wechat-draft-assistant.py" download>下载编辑助手 ↓</a>
       <a class="sub-text-action" href="http://127.0.0.1:8765/" target="_blank" rel="noopener noreferrer">打开本机助手 ↗</a>
     </div>
