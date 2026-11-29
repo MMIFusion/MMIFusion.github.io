@@ -2,7 +2,7 @@
    measurable source lines and layout widgets without writing them into it. */
 (() => {
   'use strict';
-  let field,host,cm,enabled=false,programmatic=false;
+  let field,host,cm,codeRows,enabled=false,programmatic=false;
   const widgets=[];
   const active=()=>enabled && Boolean(cm);
   function selection(){
@@ -66,6 +66,7 @@
     cm=window.CodeMirror(host,{value:field.value,lineWrapping:true,mode:null,tabSize:4,indentUnit:4,
       viewportMargin:10,screenReaderLabel:field.getAttribute('aria-label')||'原稿正文',spellcheck:false,
       extraKeys:{Tab:false,'Shift-Tab':false}});
+    codeRows=cm.getWrapperElement().querySelector('.CodeMirror-code');
     cm.getInputField().setAttribute('aria-label',field.getAttribute('aria-label')||'原稿正文');
     // Detect font or user text-size changes even when the column width and
     // the preview's natural height happen to stay exactly the same.
@@ -107,7 +108,15 @@
     if(active()){cm.replaceSelection(insert,'end','+input');return;}
     field.setRangeText(insert,start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}));
   }
-  const lineTop=line=>active()?cm.charCoords({line,ch:0},'window').top:null;
+  function lineTop(line){
+    if(!active())return null;
+    // In whole-page mode every source row is mounted. Read the text box
+    // below its widgets: CodeMirror's caret math rounds widget heights at
+    // CSS zoom levels such as 125%, even when the actual boxes are exact.
+    const row=codeRows.children[line-cm.getViewport().from];
+    const text=row?.matches('pre')?row:row?.querySelector('pre.CodeMirror-line');
+    return text?text.getBoundingClientRect().top:cm.charCoords({line,ch:0},'window').top;
+  }
   window.SubmissionSource={
     init(node){field=node;},active,setActive,selection,setSelection,focus,refresh,setValue,getValue:()=>field.value,replaceSelection,
     scrollElement:()=>active()?cm.getScrollerElement():field,

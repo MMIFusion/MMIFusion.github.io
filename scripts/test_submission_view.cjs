@@ -24,25 +24,25 @@ async function testSubmissionView(browser,base){
     const frames=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
     const fill=async value=>{await source.fill(value);await ready();await frames();};
     async function aligned(minimum){
-      // Read CodeMirror character coordinates independently of the synchronizer;
-      // test every anchor, including those below the visible viewport.
+      // Compare rendered text boxes on both sides, including offscreen rows.
+      // A caret estimate alone can hide widget rounding errors under zoom.
       const started=Date.now();
       function inspect({minimum,diagnostics}){
         const preview=document.querySelector('#sub-preview'),cm=document.querySelector('#sub-code-editor .CodeMirror')?.CodeMirror;
         const seen=new Set(),blocks=[...preview.querySelectorAll('[data-source-start]')].filter(el=>{
           const line=el.dataset.sourceStart;if(seen.has(line))return false;seen.add(line);return true;
         });
-        const rows=[];
+        const rows=[],lines=cm?.getWrapperElement().querySelectorAll('.CodeMirror-code pre.CodeMirror-line');
         for(const el of blocks){
           if(!cm)break;
-          const line=Number(el.dataset.sourceStart),sourceY=cm.charCoords({line,ch:0},'window').top;
+          const line=Number(el.dataset.sourceStart),sourceY=lines[line-cm.getViewport().from]?.getBoundingClientRect().top;
           const previewY=el.getBoundingClientRect().top,delta=previewY-sourceY;
-          if(!diagnostics&&Math.abs(delta)>=2)return false;
-          if(diagnostics)rows.push({line:line+1,tag:el.tagName,sourceY,previewY,delta,offset:el.style.getPropertyValue('--sub-align-offset')});
+          if(!diagnostics&&(!Number.isFinite(delta)||Math.abs(delta)>=2))return false;
+          if(diagnostics)rows.push({line:line+1,tag:el.tagName,sourceY,previewY,delta,caretY:cm.charCoords({line,ch:0},'window').top,offset:el.style.getPropertyValue('--sub-align-offset')});
         }
         if(!diagnostics)return Boolean(cm)&&preview.getAttribute('aria-busy')!=='true'&&blocks.length>=minimum;
         const font=el=>{if(!el)return null;const s=getComputedStyle(el);return {family:s.fontFamily,size:s.fontSize,lineHeight:s.lineHeight};};
-        const scroller=cm?.getScrollerElement(), firstBad=rows.find(row=>Math.abs(row.delta)>=2);
+        const scroller=cm?.getScrollerElement(), firstBad=rows.find(row=>!Number.isFinite(row.delta)||Math.abs(row.delta)>=2);
         return {msSinceNavigation:Math.round(performance.now()),minimum,markers:blocks.length,lines:cm?.lineCount(),
           busy:preview.getAttribute('aria-busy'),fonts:document.fonts.status,editorFont:font(cm?.getWrapperElement()),
           previewFont:font(preview.querySelector('[data-source-start]')),viewport:[innerWidth,innerHeight,devicePixelRatio],
@@ -74,7 +74,7 @@ async function testSubmissionView(browser,base){
     for(const width of [1090,desktop.width]){
       await p.setViewportSize({width,height:900});await frames();await aligned(60);
     }
-    for(const zoom of [.9,1.25,1]){
+    for(const zoom of [.8,.9,1.25,1.5,1]){
       await p.evaluate(scale=>{document.documentElement.style.zoom=String(scale);},zoom);
       await frames();await aligned(60);
     }

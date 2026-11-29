@@ -67,8 +67,8 @@
         if(article!==currentArticle||mode!=='page'||printing.matches||!editor.active()||preview.getAttribute('aria-busy')==='true')return;
         const positions=new Map(),sourceZoom=cssZoom(editor.scrollElement()),previewZoom=cssZoom(preview);
         let worst=0;
-        // Read both columns in a single layout state. charCoords() can settle
-        // to a different value after CodeMirror commits wrapping and widgets.
+        // Read both columns in a single layout state. Line boxes can settle
+        // to a different position after CodeMirror commits wrapping and widgets.
         for(const [el,line] of anchors){
           const left=editor.lineTop(line),right=el.getBoundingClientRect().top;
           worst=Math.max(worst,Math.abs(left-right));
