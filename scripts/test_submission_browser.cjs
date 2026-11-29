@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const testSubmissionView = require('./test_submission_view.cjs');
 const JSZip = require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const root = path.resolve(__dirname, '..');
 const fixture = path.join(root, 'assets/favicon.png');
@@ -48,7 +49,7 @@ async function check(base) {
     const ready=()=>p.waitForFunction(()=>!document.querySelector('[data-sub-action="copy"]').disabled);
     const source=loc('#sub-source'), preview=loc('#sub-preview'), title=loc('#sub-title');
     const docTitle='投稿系统回归 · 融合图像';
-    await p.goto(new URL('index.html',base).href,{waitUntil:'load'});
+    await p.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});
     const nav=loc('header a[href="submission.html"]').first();
     assert.equal((await nav.innerText()).trim(),'我要投稿');
     assert.deepEqual(await loc('#primary-nav a').allTextContents(),['首页','我要投稿','学术资源','关于我们']);
@@ -79,10 +80,24 @@ async function check(base) {
     for(const part of ['一句话总结','论文信息','论文摘要','核心创新','主要方法','实验结果','总结']){
       assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
     }
-    await preview.locator('img[src*="submission-model.png"]').evaluate(img=>img.decode());
+    assert.equal(await preview.locator('img').count(),0,'the starter manuscript has no illustration');
+    assert.ok(await preview.locator('[data-formula] svg').count()>0,'the sample equation is rendered');
+    assert.equal(loaded.some(url=>url.includes('submission-model.png')),false);
+    assert.equal(await loc('.sub-more-tools').count(),0);
+    assert.equal(await loc('[data-source-insert]').count(),8);
+    const storage=loc('#sub-storage-dialog'),openStorage=loc('#sub-open-storage');
+    await openStorage.click();assert.ok(await storage.isVisible());
+    assert.match(await storage.innerText(),/当前浏览器/);assert.match(await storage.innerText(),/MMIFusion_/);
+    await p.keyboard.press('Escape');assert.ok(await openStorage.evaluate(el=>document.activeElement===el));
+    const qrDialog=loc('#wechat-dialog');
+    for(const trigger of [loc('header [data-qr-open]').first(),loc('.sub-delivery-links [data-qr-open]'),loc('.sub-qr-box')]){
+      await trigger.click();assert.ok(await qrDialog.isVisible());
+      assert.deepEqual(await qrDialog.locator('.qr-image > img').evaluateAll(images=>images.map(img=>img.getAttribute('src'))),
+        ['assets/qr/wechat-official.png','assets/qr/wechat-contact.png']);
+      await p.keyboard.press('Escape');assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+    }
     for(const level of [1,2,3,4]){
       await source.fill('');const headingButton=loc('[data-source-insert="h'+level+'"]');
-      if(!(await headingButton.isVisible()))await loc('.sub-more-tools > summary').click();
       await headingButton.click();
       await ready();assert.match(await source.inputValue(),new RegExp('^#{'+level+'} ','m'));
       assert.equal(await preview.locator('[data-submission-body] h'+level).count(),1);
@@ -128,10 +143,11 @@ $$
     await openMaterials.click();
     await loc('#sub-images').setInputFiles({name:'实验图.png',mimeType:'image/png',buffer:await fs.readFile(fixture)});
     await preview.locator('img[data-asset-id]').waitFor();await ready();
+    assert.equal(await materials.locator('input[type="url"],.sub-image-url').count(),0);
     if(await materials.isVisible())await p.keyboard.press('Escape');
     const original=await source.inputValue();
     await p.waitForFunction(()=>document.querySelector('#sub-draft-state').textContent.includes('已保存'));
-    await p.reload();await ready();
+    await p.reload({waitUntil:'domcontentloaded'});await ready();
     assert.equal(await source.inputValue(),original);assert.equal(await title.inputValue(),docTitle);
     assert.equal(await loc('#sub-theme').inputValue(),'forest');
     await preview.locator('img[data-asset-id]').evaluate(img=>img.decode());
@@ -247,6 +263,8 @@ $$
       if(await toggle.isVisible()){await toggle.click();assert.ok(await preview.isVisible());await loc('[data-editor-pane="edit"]').click();assert.ok(await source.isVisible());}
     }
     assert.deepEqual(errors,[]);
+    await ctx.close();
+    await testSubmissionView(browser,base);
     console.log('PASS: article rendering and import, clipboard images, PDF/HTML/Markdown/ZIP, original attachments, saved drafts, responsive layout and page-only assets.');
   } finally { await browser.close(); }
 }

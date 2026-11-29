@@ -8,8 +8,8 @@
   const materials=$('#sub-material-dialog');
   const actions=['copy','markdown','html','pdf','zip'];
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
-  const diagram='assets/submission-model.png';
-  const bundledImages=new Set([diagram,'assets/metric-samples/entrance-fused.png']);
+  // Older local drafts can still reference the original built-in illustrations.
+  const bundledImages=new Set(['assets/submission-model.png','assets/metric-samples/entrance-fused.png']);
   const example={
     title:'论文解读投稿模板',mode:'markdown',theme:'journal',
     source:[
@@ -24,9 +24,7 @@
       '1. **已有方法的局限**：说明在什么场景下会出现什么问题。\n2. **本文的改进**：指出作者改变了哪个环节，哪项实验能验证它的作用。',
       '## 主要方法',
       '### 模型结构',
-      '参照下图介绍自己论文的模型：两路输入分别编码，特征在融合模块中汇合，再由解码器重建图像。投稿时请替换为对应论文的模型图，并说明箭头和关键模块的含义。',
-      '![双分支模型结构：红外和可见光分别编码，经过特征融合与解码器，重建融合图像。]('+diagram+')',
-      '*图 1　双分支融合模型示意。输入缩略图取自 Alexander Toet 的 [TNO 数据集](https://doi.org/10.6084/m9.figshare.1008029.v2)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）；融合缩略图由本站提供，仅用于说明图中位置。*',
+      '按输入、特征提取、融合和输出的顺序介绍模型。指出两路信息在哪里汇合，结合论文说明这一设计解决了什么问题。',
       '### 关键公式',
       '以加权融合为例，$A$ 和 $B$ 表示两个分支的特征，权重 $w$ 取值为 0 到 1。下式展示了两路特征如何组合：',
       '$$\nF = w A + (1-w) B\n$$',
@@ -216,17 +214,11 @@
     if(inserts.length)replaceSelection('\n'+inserts.map(markup).join('\n\n')+'\n');else flagEdit();
     feedback('已添加 '+pending.length+' 张原图。');
   }
-  function wxURL(raw){
-    const value=raw.trim();if(!value)return '';
-    const url=SubmissionRender.wechatImageUrl(value);
-    if(!url)throw Error('请填写完整的微信公众号素材图片地址。');
-    return url;
-  }
   function btn(label,fn){
     const b=textNode('button',label,'sub-text-action');b.type='button';
     b.addEventListener('click',()=>{try{Promise.resolve(fn()).catch(report);}catch(e){report(e);}});return b;
   }
-  function imageRow({name,src,alt='',copy,copyTex,insert,remove,mapped='',onMap,download}){
+  function imageRow({name,src,alt='',copy,copyTex,insert,remove,download}){
     const row=textNode('div','',src?'sub-asset-row':'sub-asset-row sub-formula-row');
     if(src){
       const img=document.createElement('img');
@@ -238,19 +230,14 @@
     if(copyTex)tools.append(btn('复制 LaTeX',copyTex));
     if(insert)tools.append(btn('插入正文',insert));tools.append(btn(copyTex?'复制 PNG':'复制单图',copy));
     if(download)tools.append(btn(copyTex?'保存 PNG':'保存图片',download));if(remove)tools.append(btn('移除',remove));
-    info.append(tools);const mapping=document.createElement('details');mapping.className='sub-image-url';
-    mapping.append(textNode('summary',mapped?'已关联微信素材':'关联微信素材地址'));
-    const field=document.createElement('input');field.type='url';field.placeholder='https://mmbiz.qpic.cn/…';field.setAttribute('aria-label',name+'的微信素材地址');field.value=mapped;
-    field.addEventListener('change',()=>{try{const v=wxURL(field.value);onMap(v);mapped=v;field.value=v;mapping.querySelector('summary').textContent=v?'已关联微信素材':'关联微信素材地址';}catch(e){field.value=mapped;report(e);}});
-    mapping.append(field);info.append(mapping);row.append(info);return row;
+    info.append(tools);row.append(info);return row;
   }
   function directDownload(src,name) {const a=document.createElement('a');a.href=src;a.download=name;a.click();}
   async function copyOne(value){await SubmissionExport.copyImage(value);feedback('已复制图片，可直接粘贴到微信正文。',true);}
   function showAssets(){
     const el=$('#sub-assets');el.replaceChildren();
     for(const a of assets)el.append(imageRow({name:a.name,src:a.src,copy:()=>copyOne(a.blob),download:()=>directDownload(a.src,a.name),
-      insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();source.focus();},mapped:a.wechatUrl,
-      onMap:v=>{a.wechatUrl=v;flagEdit();},
+      insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();source.focus();},
       remove:()=>{
         if(source.value.includes(a.path)||Array.from(preview.querySelectorAll('img')).some(img=>img.dataset.assetId===a.id)){feedback('请先从正文中删除这张图，再移除素材。',true);return;}
         URL.revokeObjectURL(a.src);assets=assets.filter(item=>item!==a);showAssets();flagEdit();
@@ -272,11 +259,7 @@
       list.append(imageRow({name:'公式 '+number+' · '+tex,
         copyTex:async()=>{await SubmissionExport.copyText(tex);feedback('已复制公式的 LaTeX 源码。',true);},
         copy:()=>copyOne(bitmap().then(image=>image.src)),
-        download:async()=>directDownload((await bitmap()).src,'formula-'+number+'.png'),
-        mapped:imageUrls[tex],onMap:value=>{
-          if(value)imageUrls[tex]=value;else delete imageUrls[tex];
-          flagEdit();
-        }}));
+        download:async()=>directDownload((await bitmap()).src,'formula-'+number+'.png')}));
     }
   }
   function switchPane(pane){
@@ -348,21 +331,10 @@
   }
   for(const el of all('[data-editor-pane]'))el.addEventListener('click',()=>switchPane(el.dataset.editorPane));
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
-  const moreTools=$('.sub-more-tools');
-  document.addEventListener('click',event=>{
-    if(moreTools.open&&!moreTools.contains(event.target))moreTools.open=false;
-  });
-  moreTools.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&moreTools.open){
-      moreTools.open=false;moreTools.querySelector('summary').focus();event.preventDefault();
-    }
-  });
+  SubmissionView.init(studio);
   $('#sub-open-materials').addEventListener('click',()=>materials.showModal());
-  for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>{
-    const menu=el.closest('details');
-    if(menu)menu.open=false;
-    toolbar(el.dataset.sourceInsert);
-  });
+  $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
+  for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
   for(const el of [title,theme])el.addEventListener(el===theme?'change':'input',()=>flagEdit());
   source.addEventListener('input',()=>flagEdit(true));source.addEventListener('paste',paste);
   $('#sub-file').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';importFile(file).catch(report);});
