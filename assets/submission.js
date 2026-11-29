@@ -7,15 +7,39 @@
   const preview=$('#sub-preview'), draftState=$('#sub-draft-state'), status=$('#sub-status');
   const actions=['copy','markdown','html','pdf','zip'];
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
-  const screenshot='assets/metric-samples/entrance-fused.png';
+  const diagram='assets/submission-model.png';
+  const bundledImages=new Set([diagram,'assets/metric-samples/entrance-fused.png']);
   const example={
-    title:'红外与可见光融合，怎样看懂一张结果图？',author:'多模态信息融合 · 排版示例',mode:'markdown',theme:'journal',
-    source:['一张融合图里，哪些细节来自可见光，哪些目标由红外呈现？可以从下面三个位置读起。','','## 从行人走向背景','先看行人的轮廓，再看远处的门框，最后检查地面。把源图放在一起，比较这些区域在融合前后发生了什么变化。','','![TNO 行人场景的融合示例]('+screenshot+')','','*输入图来自 Alexander Toet / TNO 的 [TNO Image Fusion Dataset](https://doi.org/10.6084/m9.figshare.1008029.v2)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），场景为 Kaptein_1123。融合结果由本站提供。*','','## 用均值建立对照','令 $I$ 和 $V$ 表示配准后的两幅灰度图。逐像素均值可写为','','$$','F(x,y)=\\frac{I(x,y)+V(x,y)}{2}.','$$','','### 记录观察','| 区域 | 观察重点 |','| --- | --- |','| 行人 | 边缘与背景的分界 |','| 门框 | 结构与细线是否连续 |','','> 写下你的观察，并附上论文、代码或数据集的原始链接，方便读者复核。'].join('\n')
+    title:'论文解读投稿模板',author:'',mode:'markdown',theme:'journal',
+    source:[
+      '> 投稿用法：把文章标题和署名换成自己的，按以下七节填写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
+      '## 一句话总结',
+      '用一句话说清楚：这篇论文针对什么问题，提出了什么方法，最值得读者关注的结果是什么？',
+      '## 论文信息',
+      '| 项目 | 请填写 |\n| --- | --- |\n| 中文题目 / 英文题目 | 论文全称 |\n| 作者 / 单位 | 按原文顺序填写 |\n| 会议或期刊 / 年份 | 发表信息 |\n| 论文 / 代码 | DOI、论文链接及公开仓库 |',
+      '## 论文摘要',
+      '用自己的话概括研究背景、方法和结论。若直接引用原文，请标明出处。',
+      '## 核心创新',
+      '1. **已有方法的局限**：说明在什么场景下会出现什么问题。\n2. **本文的改进**：指出作者改变了哪个环节，哪项实验能验证它的作用。',
+      '## 主要方法',
+      '### 模型结构',
+      '参照下图介绍自己论文的模型：两路输入分别编码，特征在融合模块中汇合，再由解码器重建图像。投稿时请替换为对应论文的模型图，并说明箭头和关键模块的含义。',
+      '![双分支模型结构：红外和可见光分别编码，经过特征融合与解码器，重建融合图像。]('+diagram+')',
+      '*图 1　双分支融合模型示意。输入缩略图取自 Alexander Toet 的 [TNO 数据集](https://doi.org/10.6084/m9.figshare.1008029.v2)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）；融合缩略图由本站提供，仅用于说明图中位置。*',
+      '### 关键公式',
+      '以加权融合为例，$A$ 和 $B$ 表示两个分支的特征，权重 $w$ 取值为 0 到 1。下式展示了两路特征如何组合：',
+      '$$\nF = w A + (1-w) B\n$$',
+      '## 实验结果',
+      '| 数据集 | 指标与方向 | 对照方法 | 本文结果 |\n| --- | --- | --- | --- |\n| 填写名称 | 填写单位及升降方向 | 原文数值 | 原文数值 |',
+      '说明最重要的对比，注明对应的图号或表号，并指出结果适用的实验条件。',
+      '## 总结',
+      '概括论文最有价值的一点，以及一个仍值得验证的问题。附上必要的参考文献、图片出处或作者授权说明。'
+    ].join('\n\n')
   };
   const empty={mode:'markdown',source:'',title:'',author:'',theme:'journal'};
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null, sharedFile=null;
   let version=0, rendered=-1, saved=0, loading=true, writable=false, touched=false, preparing=false;
-  let saveTimer,renderTimer, formulaKey='',draftSession=0,closeBridgeListener=()=>{};
+  let saveTimer,renderTimer, formulaKey='',draftSession=0;
   source.maxLength=MAX_SOURCE;
   title.maxLength=200;author.maxLength=120;
   function textNode(tag,value,cls) {
@@ -61,7 +85,7 @@
   function resolveImage(src,node) {
     const file=attachment(src,node);
     if(file)return {src:file.src,id:file.id};
-    if(cleanPath(src)===screenshot)return new URL(screenshot,document.baseURI).href;
+    if(bundledImages.has(cleanPath(src)))return new URL(cleanPath(src),document.baseURI).href;
     return undefined;
   }
   function setModeControls() {
@@ -71,7 +95,7 @@
   function setButtons(){
     const ready=rendered===version&&Boolean(source.value.trim())&&current&&!preparing;
     for(const el of all('[data-sub-action]')){
-      if(actions.includes(el.dataset.subAction)||el.dataset.subAction==='bridge')el.disabled=!ready;
+      if(actions.includes(el.dataset.subAction))el.disabled=!ready;
     }
   }
   function showWarnings(messages){
@@ -108,7 +132,7 @@
     for(const a of assets)URL.revokeObjectURL(a.src);
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
     mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';author.value=data.author||'';
-    theme.value=['journal','ink','forest'].includes(data.theme)?data.theme:'journal';
+    theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:'journal';
     imageUrls={...data.imageUrls};sources={...data.sources,[mode]:source.value};
     current=null;rendered=-1;formulaKey='';setModeControls();showAssets();
     if(isEdited)flagEdit();else{version++;saved=version;scheduleRender();}
@@ -145,9 +169,15 @@
   }
   function toolbar(kind) {
     const selection=source.value.slice(source.selectionStart,source.selectionEnd);
-    const value=selection||({h2:'小节标题',bold:'重点文字',quote:'引用文字',math:'F=\\frac{I+V}{2}',link:'链接文字'}[kind]);
-    const plain={h2:'\n## '+value+'\n',bold:'**'+value+'**',quote:'\n> '+value.replace(/\n/g,'\n> ')+'\n',math:'\n$$\n'+value+'\n$$\n',link:'['+value+'](https://example.org)'};
-    const html={h2:'<h2>'+value+'</h2>',bold:'<strong>'+value+'</strong>',quote:'<blockquote>'+value+'</blockquote>',math:'<p>$$'+esc(value)+'$$</p>',link:'<a href="https://example.org">'+value+'</a>'};
+    const headings={h1:'一级标题',h2:'二级标题',h3:'三级标题',h4:'四级标题'};
+    if(Object.hasOwn(headings,kind)){
+      const value=(selection||headings[kind]).trim();
+      const heading=mode==='html'?'<'+kind+'>'+esc(value)+'</'+kind+'>':'#'.repeat(Number(kind[1]))+' '+value;
+      replaceSelection('\n'+heading+'\n');source.focus();return;
+    }
+    const value=selection||({bold:'重点文字',quote:'引用文字',math:'F=wA+(1-w)B',link:'链接文字'}[kind]);
+    const plain={bold:'**'+value+'**',quote:'\n> '+value.replace(/\n/g,'\n> ')+'\n',math:'\n$$\n'+value+'\n$$\n',link:'['+value+'](https://example.org)'};
+    const html={bold:'<strong>'+esc(value)+'</strong>',quote:'<blockquote>'+esc(value)+'</blockquote>',math:'<p>$$'+esc(value)+'$$</p>',link:'<a href="https://example.org">'+esc(value)+'</a>'};
     replaceSelection((mode==='html'?html:plain)[kind]);source.focus();
   }
   async function identify(blob){
@@ -187,26 +217,31 @@
   }
   function wxURL(raw){
     const value=raw.trim();if(!value)return '';
-    let u;try{u=new URL(value);}catch{throw Error('请输入完整的微信图片地址。');}
-    if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port||!(/^(?:mmbiz(?:-qpic)?\.qpic\.cn|mmbiz\.qlogo\.cn)$/i.test(u.hostname)))throw Error('请填写微信素材的 mmbiz.qpic.cn 或 mmbiz.qlogo.cn 图片地址。');
-    u.protocol='https:';return u.href;
+    const url=SubmissionRender.wechatImageUrl(value);
+    if(!url)throw Error('请填写完整的微信公众号素材图片地址。');
+    return url;
   }
   function btn(label,fn){
     const b=textNode('button',label,'sub-text-action');b.type='button';
     b.addEventListener('click',()=>{try{Promise.resolve(fn()).catch(report);}catch(e){report(e);}});return b;
   }
-  function imageRow({name,src,alt='',copy,insert,remove,mapped='',onMap,download}){
-    const row=textNode('div','','sub-asset-row'),img=document.createElement('img');
-    img.className='sub-asset-thumb';img.alt=alt;img.loading='lazy';img.referrerPolicy='no-referrer';img.src=src;
+  function imageRow({name,src,alt='',copy,copyTex,insert,remove,mapped='',onMap,download}){
+    const row=textNode('div','',src?'sub-asset-row':'sub-asset-row sub-formula-row');
+    if(src){
+      const img=document.createElement('img');
+      img.className='sub-asset-thumb';img.alt=alt;img.loading='lazy';img.referrerPolicy='no-referrer';img.src=src;
+      row.append(img);
+    }
     const info=textNode('div','','sub-asset-meta');info.append(textNode('strong',name));
     const tools=textNode('div','','sub-asset-actions');
-    if(insert)tools.append(btn('插入正文',insert));tools.append(btn('复制单图',copy));
-    if(download)tools.append(btn('保存图片',download));if(remove)tools.append(btn('移除',remove));
+    if(copyTex)tools.append(btn('复制 LaTeX',copyTex));
+    if(insert)tools.append(btn('插入正文',insert));tools.append(btn(copyTex?'复制 PNG':'复制单图',copy));
+    if(download)tools.append(btn(copyTex?'保存 PNG':'保存图片',download));if(remove)tools.append(btn('移除',remove));
     info.append(tools);const mapping=document.createElement('details');mapping.className='sub-image-url';
     mapping.append(textNode('summary',mapped?'已关联微信素材':'关联微信素材地址'));
     const field=document.createElement('input');field.type='url';field.placeholder='https://mmbiz.qpic.cn/…';field.setAttribute('aria-label',name+'的微信素材地址');field.value=mapped;
-    field.addEventListener('change',()=>{try{const v=wxURL(field.value);onMap(v);field.value=v;mapping.querySelector('summary').textContent=v?'已关联微信素材':'关联微信素材地址';}catch(e){field.value=mapped;report(e);}});
-    mapping.append(field);info.append(mapping);row.append(img,info);return row;
+    field.addEventListener('change',()=>{try{const v=wxURL(field.value);onMap(v);mapped=v;field.value=v;mapping.querySelector('summary').textContent=v?'已关联微信素材':'关联微信素材地址';}catch(e){field.value=mapped;report(e);}});
+    mapping.append(field);info.append(mapping);row.append(info);return row;
   }
   function directDownload(src,name) {const a=document.createElement('a');a.href=src;a.download=name;a.click();}
   async function copyOne(value){await SubmissionExport.copyImage(value);feedback('已复制图片，可直接粘贴到微信正文。',true);}
@@ -222,13 +257,25 @@
   }
   function showFormulaRows(){
     const panel=$('#sub-formulas'),list=$('#sub-formula-list');if(!panel||!list)return;
-    const formulas=new Map();for(const img of current?.querySelectorAll('img[data-tex]')||[])formulas.set(img.dataset.tex,img);
+    const formulas=new Map();
+    for(const node of current?.querySelectorAll('[data-formula]')||[]){
+      if(node.dataset.formula&&!formulas.has(node.dataset.formula))formulas.set(node.dataset.formula,node);
+    }
     const key=JSON.stringify([...formulas.keys()])+theme.value;
-    if(key===formulaKey)return;formulaKey=key;list.replaceChildren();panel.hidden=!formulas.size;
-    let n=0;for(const [tex,img] of formulas){
-      const name='公式 '+(++n),filename='formula-'+n+'.png';
-      list.append(imageRow({name:name+' · '+tex,src:img.src,copy:()=>copyOne(img),download:()=>directDownload(img.src,filename),mapped:imageUrls[tex],
-        onMap:value=>{if(value)imageUrls[tex]=value;else delete imageUrls[tex];flagEdit();}}));
+    if(key===formulaKey)return;
+    formulaKey=key;list.replaceChildren();panel.hidden=!formulas.size;
+    let n=0;
+    for(const [tex,node] of formulas){
+      const number=++n;
+      const bitmap=()=>SubmissionRender.formulaBitmap(node);
+      list.append(imageRow({name:'公式 '+number+' · '+tex,
+        copyTex:async()=>{await SubmissionExport.copyText(tex);feedback('已复制公式的 LaTeX 源码。',true);},
+        copy:()=>copyOne(bitmap().then(image=>image.src)),
+        download:async()=>directDownload((await bitmap()).src,'formula-'+number+'.png'),
+        mapped:imageUrls[tex],onMap:value=>{
+          if(value)imageUrls[tex]=value;else delete imageUrls[tex];
+          flagEdit();
+        }}));
     }
   }
   function switchPane(pane){
@@ -296,39 +343,13 @@
         const button=$('[data-sub-action="share"]');
         if(button)button.hidden=!navigator.canShare?.({files:[sharedFile]});
       }
-      const msg={copy:'排版正文已复制，请粘贴到公众号正文区。',pdf:'已打开打印版，选择「另存为 PDF」。',zip:'已生成投稿包，可发送给编辑。',html:'已导出排版 HTML。',markdown:'已导出 Markdown。'};
+      const msg={copy:'排版正文已复制，请粘贴到公众号正文区。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已生成投稿包，可发送给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
       const notes=result.warnings||[];
-      if(result.manual)feedback('请在复制窗口中选择正文并复制。');
+      if(result.cancelled)feedback('已关闭打印预览，可随时重新打开。');
+      else if(result.manual)feedback('请在复制窗口中选择正文并复制。');
       else feedback(msg[action]+(notes.length?' '+notes.join(' '):''),true);
       if(notes.length)showWarnings(notes);
     }finally{preparing=false;setButtons();}
-  }
-  function openBridge(){
-    if(!current||rendered!==version||preparing)return;
-    const origin='http://127.0.0.1:8765';
-    const win=window.open(origin+'/','mmifusion-editor-assistant');
-    if(!win){feedback('浏览器阻止了新窗口。请下载投稿包，再在本机助手里打开。',true);return;}
-    closeBridgeListener();
-    const draft={...snapshot(),element:current};
-    let timeout,pending=false;
-    const receiver=async event=>{
-      if(event.source!==win||event.origin!==origin)return;
-      if(event.data?.type==='mmifusion-manuscript-received'&&pending){
-        stop();feedback('助手已接收当前稿件，请在助手窗口核对并选择生成复制稿或存入草稿箱。',true);return;
-      }
-      if(event.data?.type!=='mmifusion-assistant-ready'||pending)return;
-      pending=true;clearTimeout(timeout);
-      try{
-        const result=await SubmissionExport.run('bridge',draft);
-        if(win.closed)throw Error('助手窗口已关闭，可重新打开。');
-        win.postMessage({type:'mmifusion-manuscript',file:new File([result.blob],result.name,{type:'application/zip'})},origin);
-        timeout=setTimeout(failed,10000);
-      }catch(e){stop();report(e);}
-    };
-    function stop(){clearTimeout(timeout);window.removeEventListener('message',receiver);}
-    function failed(){stop();feedback('未收到助手确认。请先按说明启动本机助手，或下载投稿包并手动打开。',true);}
-    closeBridgeListener=stop;window.addEventListener('message',receiver);
-    timeout=setTimeout(failed,15000);feedback('正在连接此电脑上的编辑助手…');
   }
   for(const el of all('[data-editor-pane]'))el.addEventListener('click',()=>switchPane(el.dataset.editorPane));
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
@@ -347,7 +368,6 @@
   });
   for(const el of all('[data-sub-action]'))el.addEventListener('click',()=>{
     const action=el.dataset.subAction;
-    if(action==='bridge'){openBridge();return;}
     if(actions.includes(action)){exportAction(action).catch(report);return;}
     if(action==='share'&&sharedFile){navigator.share({files:[sharedFile],title:title.value||'多模态信息融合投稿'}).catch(e=>{if(e.name!=='AbortError')report(e);});return;}
     if(!['example','new'].includes(action)||!canReplace())return;

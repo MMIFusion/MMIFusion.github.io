@@ -70,7 +70,7 @@ def qr_dialog():
     return f'''<dialog class="qr-dialog" id="wechat-dialog" aria-labelledby="wechat-dialog-title" aria-describedby="wechat-dialog-help"><div class="qr-dialog-heading"><div><p class="eyebrow">MMIFUSION · STAY CONNECTED</p><h2 id="wechat-dialog-title">关注与交流</h2></div><button class="qr-dialog-close" type="button" data-qr-close aria-label="关闭扫码窗口" autofocus>×</button></div>{qr_cards()}<p class="qr-help" id="wechat-dialog-help">用微信扫一扫；手机端可点开原图，或保存后从微信相册识别。</p></dialog>'''
 
 def header(active, filename):
-    nav=[('home','index.html','首页'),('papers','papers.html','论文阅读'),('datasets',SITE['datasets'],'数据资源'),('resources','resources.html','学术资源'),('about','about.html','关于我们'),('submission','submission.html','我要投稿')]
+    nav=[('home','index.html','首页'),('submission','submission.html','我要投稿'),('resources','resources.html','学术资源'),('about','about.html','关于我们')]
     links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{label}</a>' for key,url,label in nav)
     selected = {'fortune.html':'calendar.html'}.get(filename, filename)
     resource_links = ''.join(f'<a class="resource-item" href="{E(m[4])}"' + (' aria-current="page"' if selected == m[4] else '') + (' target="_blank" rel="noopener noreferrer"' if m[4].startswith('https:') else '') + f'>{m[1]}</a>' for m in MODULES)
@@ -78,7 +78,7 @@ def header(active, filename):
 <header class="site-header"><div class="header-inner wrap">
 <a class="brand" href="index.html" aria-label="多模态信息融合首页"><img src="assets/avatar.png" width="46" height="46" alt="多模态信息融合公众号头像"><span><strong>多模态信息融合</strong><small>MMIFUSION · OPEN RESEARCH</small></span></a>
 <button class="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="primary-nav">菜单 <span>☰</span></button>
-<nav id="primary-nav" aria-label="主导航">{links}<a class="nav-scan" href="about.html#connect" data-qr-open>关注与交流</a></nav>
+<nav id="primary-nav" aria-label="主导航">{links}</nav>
 <a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div>{community.daily_bar()}'''
 
 def footer(filename, title):

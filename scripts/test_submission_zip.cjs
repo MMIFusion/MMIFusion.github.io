@@ -10,7 +10,7 @@ const JSZip=require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const context={window:{JSZip},document:{currentScript:{src:'https://mmifusion.github.io/assets/submission-export.js'}},
   location:new URL('https://mmifusion.github.io/submit.html'),URL,Blob,Uint8Array,Uint32Array,DataView,TextDecoder,setTimeout};
 vm.runInNewContext(fs.readFileSync(path.join(root,'assets/submission-export.js'),'utf8'),context);
-const {importZip}=context.window.SubmissionExport;
+const {importZip,run,wechatUrl}=context.window.SubmissionExport;
 const png=fs.readFileSync(path.join(root,'assets/favicon.png'));
 async function sample(overrides={}) {
   const zip=new JSZip();
@@ -31,5 +31,52 @@ async function sample(overrides={}) {
   assert.equal(draft.imageUrls.a,'https://mmbiz.qpic.cn/mmbiz_png/sample/640');
   await assert.rejects(importZip(await sample({version:100})),/版本|内容/);
   await assert.rejects(importZip(pkg.slice(0,-8)),/ZIP|不完整/);
-  console.log('PASS submission ZIP: restores original source, local images, downloaded remote assets, WeChat links and metadata; detects incomplete or unknown packages.');
+  const corrupted=Buffer.from(await pkg.arrayBuffer());
+  let entry=corrupted.readUInt32LE(corrupted.length-22+16);
+  while(corrupted.readUInt32LE(entry)===0x02014b50){
+    const nameSize=corrupted.readUInt16LE(entry+28);
+    const name=corrupted.toString('utf8',entry+46,entry+46+nameSize);
+    if(name==='media/a.png'){corrupted[entry+16]^=1;break;}
+    entry+=46+nameSize+corrupted.readUInt16LE(entry+30)+corrupted.readUInt16LE(entry+32);
+  }
+  await assert.rejects(importZip(new Blob([corrupted])),/校验/);
+
+  // Drive the real export paths with an image-free body and one original upload.
+  // A local image name containing Chinese must survive in metadata, but never
+  // require a filename encoding convention from the user's unzip utility.
+  const element={attributes:[],outerHTML:'<article>便携稿件</article>',querySelector:()=>null,querySelectorAll:()=>[]};
+  let downloads=0;
+  context.document.implementation={createHTMLDocument:()=>({importNode:e=>e})};
+  context.document.body={append(){}};
+  context.document.createElement=()=>({click(){downloads++;},remove(){}});
+  context.setTimeout=(fn,delay)=>setTimeout(fn,delay).unref();
+  context.window.SubmissionRender={toMarkdown:()=>draft.source};
+  const portable={...draft,source:'便携稿件',element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
+  for(const kind of ['markdown','html','zip','bridge']){
+    const result=await run(kind,portable),bundle=await JSZip.loadAsync(await result.blob.arrayBuffer());
+    const names=Object.keys(bundle.files),manifest=JSON.parse(await bundle.file('manifest.json').async('string'));
+    assert.ok(result.name.endsWith('.zip'));
+    assert.ok(names.every(n=>/^[\w./-]+$/.test(n)));
+    assert.ok(names.includes('README.txt') && names.includes('source.md'));
+    assert.equal(names.includes('article.html'),kind!=='markdown');
+    assert.equal(names.includes('article.md'),kind!=='html');
+    assert.equal(manifest.bundle,['bridge','zip'].includes(kind)?'full':kind);
+    assert.equal(manifest.assets[0].path,'media/upload-001.png');
+    assert.equal(manifest.assets[0].name,'场景原始照片.png');
+    const opened=await importZip(result.blob);
+    assert.equal(opened.source,portable.source);
+    assert.ok(opened.assets[0].aliases.includes('media/行人.png'));
+    assert.deepEqual(Buffer.from(await opened.assets[0].blob.arrayBuffer()),png);
+  }
+  assert.equal(downloads,3);
+  const incomplete={...portable,element:{...element,querySelectorAll:s=>s.includes('data-missing-image')?[{dataset:{missingImage:'模型图'}}]:[]}};
+  for(const kind of ['markdown','html']) await assert.rejects(run(kind,incomplete),/模型图/);
+  const partial=await run('bridge',incomplete);
+  const partialZip=await JSZip.loadAsync(await partial.blob.arrayBuffer());
+  assert.equal(JSON.parse(await partialZip.file('manifest.json').async('string')).missing[0].label,'模型图');
+  assert.match(await partialZip.file('README.txt').async('string'),/图片待补充 模型图/);
+  assert.equal(downloads,3);
+  assert.equal(wechatUrl('https://mmbiz-qpic.qpic.cn/example/640'),'https://mmbiz-qpic.qpic.cn/example/640');
+  assert.equal(wechatUrl('https://mmbiz-qpic.qpic.cn.example.com/example/640'),'');
+  console.log('PASS submission ZIP: all three export formats, bridge transfer, relative ASCII media paths, Chinese original names, v1 import, missing-image handling and CRC validation.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

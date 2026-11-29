@@ -50,12 +50,29 @@ async function check(base) {
     await p.goto(new URL('index.html',base).href,{waitUntil:'load'});
     const nav=loc('header a[href="submission.html"]').first();
     assert.equal((await nav.innerText()).trim(),'我要投稿');
-    assert.match(await nav.evaluate(a=>a.previousElementSibling?.textContent||''),/关于我们/);
+    assert.deepEqual(await loc('#primary-nav a').allTextContents(),['首页','我要投稿','学术资源','关于我们']);
+    for(const label of ['论文阅读','数据资源']) assert.equal(await loc('.resource-nav').getByRole('link',{name:label,exact:true}).count(),1);
     assert.equal(loaded.some(url=>/\/assets\/submission(?:[.-]|\/)/.test(url)),false,'home must not fetch editor assets');
     const initialHTML=await (await ctx.request.get(new URL('submission.html',base).href)).text();
     assert.match(initialHTML,/<div class="sub-panes" inert/,'the static editor must be locked until the local draft has loaded');
     assert.match(initialHTML,/data-sub-action="copy" disabled/,'copy must wait for the first finished preview');
     await nav.click();await ready();
+
+    assert.equal(await loc('[data-sub-action="bridge"], #sub-draft-sync').count(),0);
+    assert.equal(await loc('[data-sub-action="zip"]').evaluate(button=>Boolean(button.compareDocumentPosition(document.querySelector('.sub-panes'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+    const paneBoxes=await Promise.all([loc('#sub-edit-pane').boundingBox(),loc('#sub-preview-pane').boundingBox()]);
+    assert.ok(Math.abs(paneBoxes[0].height-paneBoxes[1].height)<=2);
+    assert.ok(Math.abs(paneBoxes[0].width-paneBoxes[1].width)<=2);
+    assert.ok(Math.abs(paneBoxes[0].x+paneBoxes[0].width-paneBoxes[1].x)<=2);
+    for(const part of ['一句话总结','论文信息','论文摘要','核心创新','主要方法','实验结果','总结']){
+      assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
+    }
+    await preview.locator('img[src*="submission-model.png"]').evaluate(img=>img.decode());
+    for(const level of [1,2,3,4]){
+      await source.fill('');await loc('[data-source-insert="h'+level+'"]').click();
+      await ready();assert.match(await source.inputValue(),new RegExp('^#{'+level+'} ','m'));
+      assert.equal(await preview.locator('[data-submission-body] h'+level).count(),1);
+    }
 
     const markdown=String.raw`## 实验设计
 
@@ -79,9 +96,9 @@ $$
     assert.equal(await preview.locator('h2').innerText(),'实验设计');assert.equal(await preview.locator('h3').innerText(),'均值对照');
     assert.equal(await preview.locator('table tr').count(),2);
     assert.equal(await preview.locator('strong').innerText(),'边缘');
-    const formula=preview.locator('img[data-display="block"]');
-    assert.ok((await formula.getAttribute('src')).startsWith('data:image/png;base64,'));
-    assert.match(await formula.getAttribute('data-tex'),/\\begin\{aligned\}/);
+    const formula=preview.locator('[data-formula][display="true"]');
+    assert.ok(await formula.locator('path').count());
+    assert.match(await formula.getAttribute('data-formula'),/\\begin\{aligned\}/);
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).textAlign),'justify');
     const old=await preview.locator('h2').evaluate(n=>getComputedStyle(n).color);
     await loc('#sub-theme').selectOption('forest');await ready();
@@ -94,7 +111,7 @@ $$
     await p.reload();await ready();
     assert.equal(await source.inputValue(),original);assert.equal(await title.inputValue(),docTitle);
     assert.equal(await loc('#sub-theme').inputValue(),'forest');
-    assert.equal(await preview.locator('img[data-asset-id]').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+    await preview.locator('img[data-asset-id]').evaluate(img=>img.decode());
 
     await p.bringToFront();await action('copy').click();
     try {await p.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制'),null,{timeout:8000});}
@@ -106,10 +123,22 @@ $$
       const template=document.createElement('template');template.innerHTML=html;
       return {images:[...template.content.querySelectorAll('img')].map(i=>i.getAttribute('src')),text:template.content.textContent,plain:item.types.includes('text/plain')};
     });
-    assert.equal(clipboard?.images.length,3);
+    assert.equal(clipboard?.images.length,1);
     assert.ok(clipboard.images.every(x=>x.startsWith('data:image/png;base64,')));assert.ok(clipboard.plain);
     assert.match(clipboard.text,/实验设计/);assert.ok(!clipboard.text.includes(docTitle),'body-only copy omits the separate title field');
-    await loc('#sub-copy-scope').selectOption('all');await action('copy').click();
+    await p.evaluate(()=>{
+      const box=document.createElement('div');box.id='clipboard-test-target';box.contentEditable='true';
+      document.body.append(box);box.focus();
+    });
+    await p.keyboard.press(process.platform==='darwin'?'Meta+v':'Control+v');
+    const pasted=loc('#clipboard-test-target');
+    await pasted.locator('[data-formula] svg').first().waitFor({state:'attached'});
+    assert.equal(await pasted.locator('[data-formula] svg').count(),2);
+    assert.equal(await pasted.locator('img').count(),1);
+    assert.equal(await pasted.locator('img').getAttribute('data-w'),String(await preview.locator('img[data-asset-id]').evaluate(i=>i.naturalWidth)));
+    assert.equal(await pasted.locator('[data-formula] svg').first().evaluate(el=>el.querySelectorAll('path').length>0),true);
+    await pasted.evaluate(el=>el.remove());
+    await loc('#sub-copy-scope').selectOption('all');await action('copy').click();await ready();
     const copiedScope=includeTitle=>p.waitForFunction(async ({title,includeTitle})=>{
       const item=(await navigator.clipboard.read()).find(i=>i.types.includes('text/html'));
       if(!item)return false;
@@ -118,15 +147,30 @@ $$
       return text.includes('实验设计') && text.includes(title)===includeTitle && text.includes('测试署名')===includeTitle;
     },{title:docTitle,includeTitle});
     await copiedScope(true);
-    await loc('#sub-copy-scope').selectOption('body');await action('copy').click();await copiedScope(false);
+    await loc('#sub-copy-scope').selectOption('body');await action('copy').click();await ready();await copiedScope(false);
     for(const name of ['markdown','html']){
       const promise=p.waitForEvent('download');await action(name).click();const file=await promise;
-      const content=await fs.readFile(await file.path(),'utf8');
-      assert.match(content,/实验设计/);assert.ok(content.includes(name==='html'?'data:image/png;base64,':'\\begin{aligned}'));
+      assert.ok(file.suggestedFilename().toLowerCase().endsWith('.zip'));
+      const zipped=await fs.readFile(await file.path());
+      const bundle=await p.evaluate(async ({b64,name})=>{
+        // The exporter has already loaded the local JSZip implementation.
+        const z=await JSZip.loadAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+        const source=await z.file(name==='html'?'article.html':'article.md').async('string');
+        const manifest=JSON.parse(await z.file('manifest.json').async('string'));
+        return {source,names:Object.keys(z.files),original:await z.file(manifest.assets[0].path).async('base64')};
+      },{b64:zipped.toString('base64'),name});
+      assert.equal(bundle.original,(await fs.readFile(fixture)).toString('base64'));
+      assert.match(bundle.source,/实验设计/);assert.ok(!bundle.source.includes('src="blob:'));
+      if(name==='markdown')assert.ok(bundle.source.includes('\\begin{aligned}'));
+      assert.ok(bundle.names.some(x=>x.startsWith('formulas/')));
+      assert.ok(bundle.source.includes('media/'));
     }
     const printEvent=p.waitForEvent('popup');await action('pdf').click();const print=await printEvent;
-    await print.waitForFunction(()=>document.documentElement.dataset.printRequested==='true');
-    assert.equal(await print.title(),docTitle);assert.equal(await print.locator('article img').count(),3);
+    const printButton=print.locator('button[data-print]');
+    await print.waitForFunction(()=>{const btn=document.querySelector('button[data-print]');return btn&&!btn.disabled;});
+    assert.equal(await print.title(),docTitle);assert.equal(await print.locator('article svg').count()>=2,true);assert.equal(await print.locator('article img').count(),1);
+    assert.notEqual(await print.evaluate(()=>document.documentElement.dataset.printRequested),'true');
+    await printButton.click();await print.waitForFunction(()=>document.documentElement.dataset.printRequested==='true');
     assert.equal((await print.pdf({format:'A4'})).subarray(0,4).toString(),'%PDF');await print.close();
 
     const zipEvent=p.waitForEvent('download');await action('zip').click();const zip=await zipEvent;
@@ -157,7 +201,7 @@ $$
     assert.equal(await loc('[data-source-mode="html"]').getAttribute('aria-pressed'),'true');
     assert.ok(!(await preview.innerText()).includes('网页外围'));assert.equal(await preview.locator('strong').innerText(),'保留');
     assert.equal(await preview.locator('img[alt="远程插图"]').getAttribute('src'),'https://mmbiz.qpic.cn/qa/example.png');
-    assert.equal(await preview.locator('img[data-tex="a+b"]').count(),1);
+    assert.equal(await preview.locator('[data-formula="a+b"]').count(),1);
     assert.ok((await preview.locator('img[alt="内嵌矢量图"]').getAttribute('src')).startsWith('data:image/png;base64,'));
     await loc('[data-source-mode="markdown"]').click();await ready();assert.match(await source.inputValue(),/## 公众号来稿/);
     assert.match(await source.inputValue(),/\$a\+b\$/);await loc('[data-source-mode="html"]').click();await ready();

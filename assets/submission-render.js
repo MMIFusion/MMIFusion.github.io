@@ -5,7 +5,11 @@
   const themes = {
     journal: {ink:'#202d42', accent:'#245990', pale:'#edf4fa', line:'#b4cbdf', heading:'sans-serif'},
     ink: {ink:'#292721', accent:'#735443', pale:'#f5f1ec', line:'#cfc2b5', heading:'"Songti SC","Noto Serif CJK SC",serif'},
-    forest: {ink:'#243930', accent:'#246550', pale:'#edf5ef', line:'#a8c9b5', heading:'sans-serif'}
+    forest: {ink:'#243930', accent:'#246550', pale:'#edf5ef', line:'#a8c9b5', heading:'sans-serif'},
+    iris: {ink:'#342f40', accent:'#6746a0', pale:'#f3eef9', line:'#c9bcdd', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'underline'},
+    vermilion: {ink:'#3c2e2c', accent:'#923e35', pale:'#fcf1ed', line:'#dcb8ab', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'double'},
+    ocean: {ink:'#253841', accent:'#146676', pale:'#edf6f7', line:'#a5cbd1', heading:'sans-serif', motif:'band'},
+    amber: {ink:'#3b3329', accent:'#815311', pale:'#fbf4df', line:'#d8c48d', heading:'sans-serif', motif:'rule'}
   };
   const blockTags = new Set('address article aside blockquote dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main ol p pre section table ul'.split(' '));
   const contentTags = new Set('a abbr article b blockquote br caption code dd del div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img kbd li mark ol p pre s section small span strong sub sup table tbody td th thead tr u ul'.split(' '));
@@ -15,12 +19,21 @@
     try { const url=new URL(value); return url.protocol==='https:'&&!url.username&&!url.password ? url.href : ''; }
     catch { return ''; }
   };
+  function wechatImageUrl(raw) {
+    if(typeof raw!=='string')return '';
+    try{
+      const url=new URL(raw);
+      if(!/^https?:$/.test(url.protocol)||url.username||url.password||url.port||!/^mmbiz(?:\d*\.(?:qpic|qlogo)|-qpic\.qpic)\.cn$/i.test(url.hostname))return '';
+      url.protocol='https:';return url.href;
+    }catch{return '';}
+  }
   const safeImage = (raw, trustedLocal=false) => {
     if (!raw) return '';
     const value=String(raw).trim();
     if (rasterPrefix.test(value)) return value;
     if (trustedLocal && value.startsWith('blob:') && new URL(value).origin===location.origin) return value;
-    const remote=https(value.replace(/^http:\/\/(mmbiz\.(?:qpic\.cn|qlogo\.cn))\//i,'https://$1/').replace(/^\/\//,'https://'));
+    const normalized=value.replace(/^\/\//,'https://');
+    const remote=wechatImageUrl(normalized)||https(normalized);
     if (remote) return remote;
     if(trustedLocal && !value.startsWith('#')) {
       try {
@@ -44,12 +57,14 @@
       if(!delimiter) return false;
       const [open,close,display]=delimiter,begin=pos+open.length;
       if(open==='$' && /\s/.test(src[begin]||' ')) return false;
-      let end=endAt(src,close,begin);
-      if(open==='$') {
-        while(end!==-1 && (end===begin || /\s/.test(src[end-1]) || /\d/.test(src[end+1]||''))) end=endAt(src,close,end+1);
-      }
-      if(end<0 || (!display && src.slice(begin,end).includes('\n'))) return false;
-      return {tex:src.slice(begin,end), display, next:end+close.length};
+      const end=endAt(src,close,begin);
+      if(end<0)return false;
+      const tex=src.slice(begin,end);
+      if(!display && tex.includes('\n'))return false;
+      // An unmatched currency sign must not jump across a price, a code span
+      // or the opening delimiter of the next real formula.
+      if(open==='$' && (!tex || /\s/.test(tex.at(-1)) || /\d/.test(src[end+1]||'') || tex.includes('`')))return false;
+      return {tex, display, next:end+close.length};
     }
   // Parse math as a token so Markdown emphasis and escaping do not alter TeX.
   let markdown;
@@ -163,8 +178,7 @@
     return dst;
   }
 
-  async function pixels(svg) {
-    const copy=svg.cloneNode(true);
+  function vectorSize(svg) {
     const vb=(svg.getAttribute('viewBox')||'').trim().split(/[ ,]+/).map(Number);
     const intrinsic=(key,index)=>{
       const raw=svg.getAttribute(key)||'',v=parseFloat(raw);
@@ -175,6 +189,12 @@
     const w=intrinsic('width',2),h=intrinsic('height',3);
     if(!(w>0 && h>0 && Number.isFinite(w+h)))throw Error('公式或矢量图缺少有效尺寸');
     const width=Math.max(1,Math.ceil(w)),height=Math.max(1,Math.ceil(h));
+    const align=svg.style.verticalAlign,offset=parseFloat(align)||0;
+    const baseline=Math.max(-height,Math.min(0,offset*(align.endsWith('ex')?8.3:align.endsWith('em')?17:1)));
+    return {width,height,baseline};
+  }
+  async function pixels(svg) {
+    const copy=svg.cloneNode(true),{width,height,baseline}=vectorSize(svg);
     copy.setAttribute('width',String(width));copy.setAttribute('height',String(height));
     copy.setAttribute('color','#1e2634');copy.removeAttribute('style');
     const scale=Math.min(3,6144/width,6144/height,Math.sqrt(8e6/(width*height)));
@@ -183,7 +203,7 @@
     try{
       const image=new Image();image.src=url;await image.decode();
       const ctx=c.getContext('2d');ctx.drawImage(image,0,0,c.width,c.height);
-      return {src:c.toDataURL('image/png'),width,height,baseline:Math.max(-height,Math.min(0,parseFloat(svg.style.verticalAlign)||0))*8.3};
+      return {src:c.toDataURL('image/png'),width,height,baseline,pixelWidth:c.width};
     } finally{URL.revokeObjectURL(url);c.width=c.height=1;}
   }
   const memo=new Map();
@@ -200,11 +220,25 @@
       const component=kind==='mml'?await mj.mathml2svgPromise(key,options):await mj.tex2svgPromise(key,options);
       const svg=component.querySelector('svg');
       if(!svg || svg.querySelector('[data-mml-node="merror"]'))throw Error('无法解析公式');
-      return pixels(svg);
+      const {width,height,baseline}=vectorSize(svg);
+      const clean=safeSvg(svg);
+      // The portal's icon stylesheet sizes all SVGs. MathJax's inner canvases
+      // for numbered equations need their full viewport for both text and label.
+      for(const inner of clean.querySelectorAll('svg')){
+        inner.style.width=inner.getAttribute('width')||'100%';
+        inner.style.height=inner.getAttribute('height')||'100%';
+      }
+      // Numbered equations use a responsive outer SVG without a viewBox. Give
+      // that canvas its own coordinate system so the equation scales as a unit.
+      if(!clean.hasAttribute('viewBox'))clean.setAttribute('viewBox','0 0 '+width+' '+height);
+      clean.setAttribute('width',width);clean.setAttribute('height',height);
+      clean.setAttribute('role','img');clean.setAttribute('stroke','currentColor');clean.setAttribute('fill','currentColor');
+      clean.style.cssText='display:inline-block;width:'+(width/16)+'em;max-width:100%;height:auto;vertical-align:'+baseline+'px;overflow:visible;';
+      return new XMLSerializer().serializeToString(clean);
     });
     mathQueue=job.catch(()=>{});
     const entry=job.then(value=>{
-      entry.weight=value.src.length;memoSize+=entry.weight;
+      entry.weight=value.length;memoSize+=entry.weight;
       while(memoSize>memoLimit && memo.size){
         const oldest=memo.keys().next().value,old=memo.get(oldest);
         if(!old.weight)break;
@@ -223,6 +257,13 @@
       n.style.cssText='font:700 '+[0,25,21,18,17,16,15][level]+'px/1.48 '+t.heading+';color:'+t.accent+
         ';margin:'+(level<=2?'28px':'20px')+' 0 12px;text-align:left;overflow-wrap:anywhere;'+
         (level===1?'padding-bottom:8px;border-bottom:2px solid '+t.accent:level===2?'padding-left:11px;border-left:4px solid '+t.accent:'');
+      if(level===2 && t.motif){
+        n.style.border='0';n.style.padding='0';
+        if(t.motif==='underline'){n.style.borderBottom='1px solid '+t.line;n.style.paddingBottom='6px';}
+        if(t.motif==='double'){n.style.borderTop='3px double '+t.line;n.style.paddingTop='9px';}
+        if(t.motif==='band'){n.style.backgroundColor=t.pale;n.style.padding='6px 12px';n.style.borderLeft='3px solid '+t.accent;}
+        if(t.motif==='rule'){n.style.borderBottom='2px solid '+t.line;n.style.paddingBottom='5px';n.style.letterSpacing='0.04em';}
+      }
       return;
     }
     const styles={
@@ -259,7 +300,7 @@
       const val=css.getPropertyValue(prop);
       if(safeColor(val))to.style.setProperty(prop,val);
     }
-    if(/^(?:left|right|center|justify|start|end)$/.test(css.textAlign))to.style.textAlign=css.textAlign;
+    if(/^(?:left|right|center|justify)$/.test(css.textAlign))to.style.textAlign=css.textAlign;
     if(/^(?:bold|normal|[1-9]00)$/.test(css.fontWeight))to.style.fontWeight=css.fontWeight;
     if(/^(?:italic|oblique|normal)$/.test(css.fontStyle))to.style.fontStyle=css.fontStyle;
     if(/^(?:none|underline|line-through|overline)(?: (?:underline|line-through|overline))*$/.test(css.textDecorationLine))to.style.textDecorationLine=css.textDecorationLine;
@@ -276,7 +317,7 @@
     if(!css.color && from.tagName==='FONT' && safeColor(from.getAttribute('color')||''))to.style.color=from.getAttribute('color');
   }
   function putBitmap(img,data,display) {
-    img.src=data.src;img.width=data.width;img.style.cssText='max-width:100%;height:auto;width:'+data.width+'px;'+
+    img.src=data.src;img.dataset.w=String(data.pixelWidth);img.style.cssText='max-width:100%;height:auto;width:'+(data.width/16)+'em;'+
       (display?'display:inline-block;vertical-align:middle;':'display:inline-block;vertical-align:'+data.baseline.toFixed(2)+'px;');
   }
   async function render({mode='markdown',source='',theme='journal',resolveImage,title='',author=''}={}) {
@@ -286,10 +327,10 @@
     // A paste of a whole WeChat article often includes the surrounding site chrome.
     const input=template.content.querySelector('#js_content')||template.content;
     const article=document.createElement('article');
-    article.style.cssText='font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
+    article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
     article.lang='zh-CN';
     const body=document.createElement('section');body.dataset.submissionBody='';
-    body.style.cssText='color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
+    body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
     if(title||author){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
       if(title){
@@ -304,15 +345,22 @@
       n.textContent=label;return n;
     }
     function equation(tex,display,kind='tex') {
-      const holder=document.createElement('span');holder.style.cssText=display?'display:block;text-align:center;margin:17px 0;':'display:inline;';
-      tasks.push(formula(tex,display,kind).then(data=>{
-        const img=document.createElement('img');putBitmap(img,data,display);
-        if(kind==='tex')img.dataset.tex=tex;
-        img.dataset.display=display?'block':'inline';
-        img.alt=kind==='tex'?tex:'数学公式';holder.replaceChildren(img);
+      const holder=document.createElement('span');
+      holder.dataset.submissionEquation='';
+      holder.style.cssText=display?'display:block;max-width:100%;text-align:center;margin:17px 0;':'display:inline;';
+      tasks.push(formula(tex,display,kind).then(xml=>{
+        const math=document.createElement('span');
+        if(kind==='tex')math.dataset.formula=tex;else math.dataset.mathml=tex;
+        if(display)math.setAttribute('display','true');
+        const svg=document.importNode(new DOMParser().parseFromString(xml,'image/svg+xml').documentElement,true);
+        const label=kind==='tex'?tex:'数学公式 '+new DOMParser().parseFromString(tex,'application/xml').documentElement.textContent;
+        svg.setAttribute('aria-label',label);
+        const title=document.createElementNS(SVGNS,'title');title.textContent=label;svg.prepend(title);
+        math.append(svg);holder.append(math);
       }).catch(()=>{
         warnings.add('有公式未能排版，原式已在预览中标出。请检查括号、命令和分隔符。');
         const raw=placeholder(kind==='tex'?'公式待修正：'+tex:'MathML 公式待修正');
+        raw.dataset.invalidFormula=kind==='tex'?tex:'MathML 公式';
         if(kind==='tex'){raw.dataset.tex=tex;raw.dataset.display=display?'block':'inline';}
         holder.replaceChildren(raw);
       }));
@@ -362,8 +410,15 @@
       const sources=Array.from(new Set(['data-src','data-original','src'].map(k=>from.getAttribute(k)).filter(Boolean)));
       const rawTex=from.getAttribute('data-tex')||from.getAttribute('data-latex');
       if(rawTex)return equation(rawTex,from.dataset.display==='block');
+      const declared=from.getAttribute('data-w')||'';
+      if(/^[1-9]\d{0,5}$/.test(declared))img.dataset.w=declared;
       const sw=from.style.width||from.getAttribute('width')||'';
-      if(/^\d+(?:\.\d+)?(?:px|%)?$/.test(sw)&&parseFloat(sw)>0)img.style.width=/[a-z%]$/.test(sw)?sw:sw+'px';
+      const value=parseFloat(sw);
+      if(/^\d+(?:\.\d+)?%$/.test(sw)&&value>0)img.style.width=Math.min(value,100)+'%';
+      else if(/^\d+(?:\.\d+)?(?:px)?$/.test(sw)&&value>0)img.style.width=value<=48?value/16+'em':Math.min(100,Math.round(value/677*1000)/10)+'%';
+      else img.style.width='100%';
+      // naturalWidth takes precedence over stale metadata in pasted HTML.
+      img.addEventListener('load',()=>{if(img.naturalWidth)img.dataset.w=String(img.naturalWidth);},{once:true});
       tasks.push(Promise.resolve().then(async()=>{
         for(const src of sources){
           if(/^data:image\/svg\+xml[;,]/i.test(src)){
@@ -376,10 +431,14 @@
           const final=safeImage(typeof resolved==='string'?resolved:resolved?.src,true) || safeImage(src);
           if(!final)continue;
           if(resolved?.id)img.dataset.assetId=resolved.id;
-          img.setAttribute('src',final);return;
+          img.setAttribute('src',final);
+          if(/^(blob:|data:)/i.test(final)){
+            try{await img.decode();if(img.naturalWidth)img.dataset.w=String(img.naturalWidth);}catch{}
+          }
+          return;
         }
         warnings.add('有图片缺少可读取的地址，请在素材区添加原图并替换引用。');
-        img.replaceWith(placeholder('图片待补充'+(alt?' · '+alt:'')));
+        const missing=placeholder('图片待补充'+(alt?' · '+alt:''));missing.dataset.missingImage=alt||'未命名插图';img.replaceWith(missing);
       }));
       return img;
     }
@@ -402,6 +461,20 @@
       const tag=from.localName.toLowerCase();
       if(tag==='input'&&from.type==='checkbox')return document.createTextNode(from.checked?'☑ ':'☐ ');
       if(omit.has(tag)||from.hidden||from.style?.display==='none')return null;
+      if(from.hasAttribute('data-submission-equation')){
+        const core=from.querySelector('[data-formula],[data-mathml]');
+        if(core)return copy(core,depth+1);
+      }
+      if(from.hasAttribute('data-formula') || from.hasAttribute('data-mathml')){
+        const display=['true','block'].includes(from.getAttribute('display')) || from.dataset.display==='block';
+        const tex=from.getAttribute('data-formula');
+        if(tex)return equation(tex,display);
+        const xml=from.getAttribute('data-mathml')||'';
+        if(xml.length<=20000 && !/<!DOCTYPE|<!ENTITY/i.test(xml)){
+          const cleaned=safeMathml(new DOMParser().parseFromString(xml,'application/xml').documentElement);
+          if(cleaned)return equation(new XMLSerializer().serializeToString(cleaned),display,'mml');
+        }
+      }
       if(from.hasAttribute('data-mmif-equation') && /^\d+$/.test(from.getAttribute('data-mmif-equation'))){
         const f=equations[Number(from.dataset.mmifEquation)];if(f)return equation(f.tex,f.display);
       }
@@ -416,7 +489,8 @@
       if(tag==='svg'){
         const img=document.createElement('img');img.alt=from.querySelector('title')?.textContent||'矢量图';img.style.maxWidth='100%';
         tasks.push(rasterVector(from).then(data=>putBitmap(img,data,false)).catch(()=>{
-          warnings.add('有一张矢量图未能转成图片，请添加对应的 PNG 原图。');img.replaceWith(placeholder('矢量图待补充'));
+          warnings.add('有一张矢量图未能转成图片，请添加对应的 PNG 原图。');
+          const missing=placeholder('矢量图待补充');missing.dataset.missingImage=img.alt;img.replaceWith(missing);
         }));return img;
       }
       const destTag=contentTags.has(tag)?tag:tag==='font'?'span':blockTags.has(tag)?'section':null;
@@ -437,7 +511,14 @@
       return n;
     }
     for(const child of input.childNodes){const safe=copy(child);if(safe)body.append(safe);}
-    if(title && body.firstElementChild?.tagName==='H1' && body.firstElementChild.textContent.trim()===title.trim())body.firstElementChild.remove();
+    if(title){
+      // Pasted WeChat and exported HTML often have transparent section wrappers.
+      // Only remove a heading if it is the first meaningful node in the body.
+      let first=body;
+      while(first && /^(SECTION|ARTICLE|DIV)$/.test(first.tagName))
+        first=[...first.childNodes].find(n=>n.nodeType===1 || n.textContent.trim());
+      if(first?.nodeName==='H1' && first.textContent.trim()===title.trim())first.remove();
+    }
     await Promise.all(tasks);
     return {element:article,warnings:[...warnings]};
   }
@@ -465,10 +546,11 @@
       if(n.nodeType===3)return escapeMd(n.textContent.replace(/[\t\n\r ]+/g,' '));
       if(n.nodeType!==1)return '';
       const tag=n.tagName.toLowerCase(),text=n.textContent;
-      if(n.hasAttribute('data-tex')){
-        const tex=n.getAttribute('data-tex');
-        return n.dataset.display==='block'?block('$$\n'+tex+'\n$$'):'$'+tex+'$';
+      if(n.hasAttribute('data-formula')||n.hasAttribute('data-tex')){
+        const tex=n.getAttribute('data-formula')??n.getAttribute('data-tex');
+        return n.getAttribute('display')==='true'||n.dataset.display==='block'?block('$$\n'+tex+'\n$$'):'$'+tex+'$';
       }
+      if(n.hasAttribute('data-mathml'))return n.getAttribute('data-mathml');
       if(tag==='img'){
         const src=n.getAttribute('src');if(!src)return escapeMd(n.alt||'');
         return '!['+escapeMd(n.alt||'')+']('+target(src)+')';
@@ -511,5 +593,30 @@
       return ++empty<=1;
     }).join('\n').trim()+'\n';
   }
-  window.SubmissionRender={render,toMarkdown};
+  // Preview and rich clipboard retain scalable outlines. Rasterization is used
+  // for offline image assets and the explicit image-copy fallback only.
+  async function formulaBitmap(node) {
+    const svg=node.querySelector('svg');
+    if(!svg)throw Error('未找到可转换的公式，请重新预览。');
+    try{return await pixels(svg);}
+    catch{throw Error('当前浏览器未能生成公式图片，请刷新后再试。');}
+  }
+  async function prepareFormulas(article,{format='wechat',imageUrls={}}={}) {
+    for(const node of article.querySelectorAll('[data-formula],[data-mathml]')){
+      if(!node.querySelector('svg'))continue;
+      const tex=node.getAttribute('data-formula'),display=node.getAttribute('display')==='true';
+      const mapped=wechatImageUrl(tex && imageUrls[tex]);
+      if(format==='wechat'&&!mapped)continue;
+      const img=article.ownerDocument.createElement('img');
+      if(format==='wechat'){
+        const svg=node.querySelector('svg');
+        img.setAttribute('src',mapped);img.style.cssText=svg.style.cssText;
+      } else putBitmap(img,await formulaBitmap(node),display);
+      img.alt=tex||node.querySelector('svg').getAttribute('aria-label')||'数学公式';
+      if(tex!==null)img.dataset.tex=tex;else img.dataset.mathml=node.dataset.mathml;
+      img.dataset.display=display?'block':'inline';
+      node.replaceWith(img);
+    }
+  }
+  window.SubmissionRender={render,toMarkdown,formulaBitmap,prepareFormulas,wechatImageUrl};
 })();

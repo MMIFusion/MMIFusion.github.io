@@ -1,24 +1,33 @@
 # 公众号投稿台
 
-投稿台在 GitHub Pages 上运行。读者的稿件和添加的图片保存在当前浏览器，可下载 ZIP 并通过编辑微信 MMIFusion_ 私下投递。其他浏览器、设备及编辑均可在「打开稿件」中重新导入。站内「推荐资源」继续用于提交公开的资源线索。
+从主导航进入[我要投稿](https://mmifusion.github.io/submission.html)。稿件和添加的图片保存在当前浏览器。交稿时下载完整投稿包，通过编辑微信 MMIFusion_ 发送。
 
-## 作者与编辑的操作
+## 写作与预览
 
-1. 在左栏输入 Markdown，或选择「公众号 HTML」后粘贴源码、复制的富文本。设置文章标题、署名与样式，在右栏检查标题、图表和公式。可直接添加 PNG、JPEG、WebP 或 GIF。
-2. 点击「复制到公众号」，在微信图文编辑器正文区粘贴。默认复制正文，标题和署名可单独填入微信对应栏位。在「复制范围」也可选择「含标题与署名」。编辑器能读取 HTML 与纯文本剪贴板。浏览器限制自动复制时，页面提供手动选择后的复制方式。请在微信预览里检查图片和公式。
-3. ZIP 适合交稿。包内有作者原稿、排版 HTML、Markdown、上传原图、已生成的公式 PNG 和清单。可读取的远程配图也会归档。遇到外部网站禁止读取原图时，导出会列出相应图片，作者可添加本地原图补齐。
-4. 「保存 PDF」使用浏览器的打印排版，选择“另存为 PDF”即可得到可分页的稿件。标题、署名和正文进入打印版，工具栏不进入正文。
+- 首次进入会看到一篇论文解读模板，包含一句话总结、论文信息、论文摘要、核心创新、主要方法、实验结果和总结。替换模板文字、模型图和署名即可开始写稿。
+- 桌面并排编辑和预览。手机在「编辑原稿」与「查看预览」间切换。原稿支持 Markdown，也可以切换到公众号 HTML，粘贴源码或从编辑器复制的富文本。
+- 工具栏可插入一至四级标题。使用 `$F$` 输入行内公式，使用独占一行的 `$$` 包住多行 LaTeX。预览中的公式根据源码排版。更换排版样式或修改公式后可以再次复制。
+- 图片可以上传、拖入或粘贴。模型示例的输入缩略图来自 Alexander Toet 的 TNO 数据集，按 CC BY 4.0 使用，融合结果由本站提供。投稿时请保留实际图片的来源。[数据来源](https://doi.org/10.6084/m9.figshare.1008029.v2) · [许可](https://creativecommons.org/licenses/by/4.0/)
 
-## 微信图片与草稿接口
+## 复制到微信
 
-站内预览、复制和微信后台最终保存是三个环节。预览使用统一排版，复制写入内联样式，公式转为可携带的图像。微信后台仍会处理粘贴的样式及图片。已有微信图文图片地址时，可在图片或公式的素材行关联地址。未经微信入库的图片若在粘贴后缺失，可以复制单图、从包内补图，或使用编辑助手生成带微信图片地址的复制稿。
+点「复制到公众号」，在微信图文正文区粘贴。默认只复制正文，也可选择含标题和署名。公式以带源码的矢量排版进入富文本，正文图片随复制内容携带；已关联的微信素材地址优先使用。
 
-微信的新增草稿接口要求正文图片来自其指定的上传接口，过滤正文里的外部图链。正文图片接口接受 JPEG、PNG，并对文件大小有限制。接口规则和手工粘贴的编辑器行为需分别验证。[新增草稿](https://developers.weixin.qq.com/doc/subscription/api/draftbox/draftmanage/api_draft_add.html) · [上传正文图片](https://developers.weixin.qq.com/doc/subscription/api/material/permanent/api_uploadimage.html) · [新增永久素材](https://developers.weixin.qq.com/doc/subscription/api/material/permanent/api_addmaterial.html)
+在微信预览里核对不同屏幕上的图表和公式。如果微信清理了某个元素，可从公式素材复制单图，或从导出包补图。微信对跨屏宽度、图片原始宽度和矢量公式的深色显示有单独说明。[微信排版规范](https://developers.weixin.qq.com/doc/service/guide/product/plugin_spec.html#_1-4-width)
 
-在投稿页的微信草稿箱区域可下载本机编辑助手。助手使用公众号自己的 API 权限和出口 IP，通过本机页面接收稿件。密钥只在助手所在机器配置，不进入主站、ZIP 或前端脚本。编辑核对文章和封面后可以创建微信草稿。此操作没有群发步骤。微信账号的授权、IP 白名单或接口配额异常时，以助手返回的信息为准。
+## 导出与投递
+
+| 顶部操作 | 使用方式 |
+| --- | --- |
+| 完整投稿包 | 包含作者原稿、排版 HTML、Markdown、上传原图、公式和清单。发送给编辑，对方可在「打开稿件」中恢复。 |
+| Markdown 版 | 下载 ZIP 后完整解压，在支持 Markdown 的编辑器中打开 article.md。插图使用相对路径，公式保留 LaTeX。含公式时，article-images.md 可在没有数学插件的阅读器中显示同一公式。 |
+| HTML 版 | 下载 ZIP 后完整解压，在浏览器打开 article.html，正文、配图和公式可离线查看。 |
+| 保存 PDF | 先看独立打印预览，图文就绪后点「打印 / 保存为 PDF」，在系统打印界面选择另存为 PDF。公式使用矢量排版。 |
+
+部分网络图片禁止第三方读取。便携包导出遇到无法打包的配图时，可按提示替换为本地原图后再次导出。
 
 ## 维护与验证
 
-静态界面位于 scripts/submission.py，交互、草稿、排版、导出各自在 assets/submission*.js 中。本地托管的 Markdown、MathJax 和 JSZip 随相应许可提供。重新构建使用 scripts/build.py。普通页面只链接投稿入口，排版库在投稿页使用，公式和 ZIP 的组件按需加载。
+静态界面位于 scripts/submission.py。交互、草稿、渲染和导出各自在 assets/submission*.js 中。Markdown、MathJax 和 JSZip 随站提供，公式和 ZIP 的组件按需加载。构建使用 scripts/build.py。
 
-在本机或 CI 运行 scripts/test_submission_zip.cjs、scripts/test_submission_browser.cjs 与 scripts/test_wechat_draft_assistant.py。后者以模拟微信响应验证接口请求、内容替换和失败处理。真实公众号的草稿回执必须由已授权账号获取。
+使用 scripts/test_submission_browser.cjs 在 Chrome 回归编辑、预览、粘贴和导出。scripts/test_submission_zip.cjs 验证投稿包结构与旧稿兼容。

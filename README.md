@@ -16,7 +16,7 @@
 
 ## 公众号投稿
 
-首页「关于我们」旁的「我要投稿」打开[投稿编辑台](https://mmifusion.github.io/submission.html)。支持 Markdown、公众号 HTML、图文预览和带原图的稿件包。编辑可重新打开投稿 ZIP，或通过本机助手将正文图片、公式和草稿保存到自己的微信公众号。使用与维护见[投稿台说明](docs/SUBMISSIONS.md)。
+主导航「我要投稿」打开[投稿编辑台](https://mmifusion.github.io/submission.html)。支持 Markdown 与公众号 HTML 双栏编排、公式、图文复制、离线素材包和 PDF 打印。读者将完整投稿包交给编辑，编辑可重新打开继续校稿。使用与维护见[投稿台说明](docs/SUBMISSIONS.md)。
 
 ## 已有功能
 
@@ -48,7 +48,8 @@
 python3 scripts/build.py
 python3 scripts/check.py
 for suite in scripts/test*.cjs; do
-  [ "$suite" = scripts/test_submission_browser.cjs ] || node "$suite" || exit 1
+  case "$suite" in scripts/test_submission_browser.cjs|scripts/test_submission_render.cjs) continue;; esac
+  node "$suite" || exit 1
 done
 python3 scripts/check_updates.py
 python3 -m http.server 8765 --directory dist

@@ -6,17 +6,37 @@
   const limits = { zip: 64*MiB, expanded: 128*MiB, file: 16*MiB, source: 4*MiB, count: 512 };
   const mimeExt = { 'image/png':'png', 'image/jpeg':'jpg', 'image/gif':'gif', 'image/webp':'webp', 'image/avif':'avif', 'image/bmp':'bmp' };
   const printStyles = `
-    *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#18212c}
+    *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#18212c;color-scheme:light}
     body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
-    main{max-width:780px;margin:auto;padding:32px 24px}img{max-width:100%;height:auto}
-    .print-controls{position:sticky;top:0;display:flex;justify-content:center;gap:12px;padding:12px;background:#f4f5fa;z-index:1}
-    .print-controls button{font:inherit;padding:7px 16px;cursor:pointer}
-    @page{size:A4;margin:18mm 16mm}
-    @media print{html,body,main{padding:0;margin:0;max-width:none}.print-controls{display:none}
-      article,section,p,li,td,th{overflow:visible!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      h1,h2,h3,h4,h5,h6{break-after:avoid-page}img,figure,tr{break-inside:avoid}
-      pre,code{white-space:pre-wrap!important;overflow-wrap:anywhere}p{orphans:2;widows:2}
-      table{width:100%!important;max-width:100%}img{max-width:100%!important}thead{display:table-header-group}}
+    main{width:100%;max-width:720px;margin:auto;padding:28px clamp(12px,4vw,30px);overflow-wrap:anywhere}
+    main article,main section,main figure,main pre{min-width:0;max-width:100%;box-sizing:border-box}
+    main img,main svg{max-width:100%;height:auto}main img{object-fit:contain}main figure{margin-inline:0}
+    main table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
+    main th,main td,main pre,main code{overflow-wrap:anywhere;word-break:break-word}
+    .print-controls{position:sticky;top:0;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;
+      padding:12px max(14px,calc((100% - 690px)/2));border-bottom:1px solid #dadde8;background:#f8f9fc}
+    .print-controls output{flex:1 1 220px;font-size:14px;line-height:1.55;color:#4a5266}
+    .print-controls button{min-height:40px;padding:7px 13px;font-weight:600;font-size:14px;line-height:1.3;font-family:inherit;border:1px solid #cdd2df;
+      background:white;color:#263140;border-radius:8px;cursor:pointer}
+    .print-controls button[data-print]{background:#35528a;border-color:#35528a;color:#fff}
+    .print-controls button:disabled{opacity:.54;cursor:wait}
+    @page{size:A4;margin:17mm 16mm 18mm}
+    @media print{
+      html,body,main{width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important}
+      .print-controls{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      main article,main section,main figure,main pre,main blockquote{min-width:0!important;max-width:100%!important;
+        height:auto!important;overflow:visible!important}
+      main article{width:100%!important;margin:0!important}
+      main p,main li,main td,main th{overflow-wrap:anywhere!important;min-width:0!important;max-width:100%!important}
+      main h1,main h2,main h3,main h4,main h5,main h6{break-after:avoid-page}
+      main figure,main tr,main img,main svg{break-inside:avoid-page}
+      main img,main svg{max-width:100%!important;max-height:240mm!important;height:auto!important;object-fit:contain}
+      main pre,main code{white-space:pre-wrap!important;word-break:break-word!important;overflow-wrap:anywhere!important}
+      main pre,main blockquote,main table,main tbody{break-inside:auto}main p{orphans:2;widows:2}
+      main table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
+      main th,main td{white-space:normal!important;word-break:break-word!important}
+      main thead{display:table-header-group}main tfoot{display:table-footer-group}
+    }
   `;
   let zipLoader;
   function getZip() {
@@ -38,7 +58,7 @@
   }
   function wechatUrl(value) {
     const url=webUrl(value);
-    if (!url || !/^(?:mmbiz\d*\.(?:qpic|qlogo)\.cn|mmbiz\.qpic\.cn)$/i.test(url.hostname) || url.port) return '';
+    if (!url || !/^mmbiz(?:\d*\.(?:qpic|qlogo)|-qpic\.qpic)\.cn$/i.test(url.hostname) || url.port) return '';
     url.protocol='https:';return url.href;
   }
   function validOriginal(row) {
@@ -46,11 +66,14 @@
     if (!row.id || typeof row.id!=='string' || row.id.length>180) throw Error('图片标识无效，请重新添加这张图。');
   }
   function fileFromAssets(row,index,existing) {
-    const ext=mimeExt[row.blob.type], piece=safeName(row.name,'image.'+ext).replace(/\.[a-z\d]{1,8}$/i,'');
+    const ext=mimeExt[row.blob.type];
     const preferred=row.path||row.sourcePath;
-    let path=safePath(preferred) && /^media\//.test(preferred) ? preferred : 'media/'+safeName(row.id,String(index+1)).replace(/\.[a-z\d]{1,6}$/i,'')+'.'+ext;
-    if (existing.has(path)) path='media/upload-'+(index+1)+'-'+piece+'.'+ext;
-    if (existing.has(path)) throw Error('图片名称冲突，请重新添加附件。');
+    const portable=typeof preferred==='string' && /^media\/[a-z\d_-]+\.[a-z\d]+$/i.test(preferred)
+      && !/^media\/(?:con|prn|aux|nul|com\d|lpt\d)\./i.test(preferred);
+    const used=new Set([...existing.keys()].map(p=>p.toLowerCase()));
+    if (portable && !used.has(preferred.toLowerCase())) return preferred;
+    let n=index+1,path;
+    do { path='media/upload-'+String(n++).padStart(3,'0')+'.'+ext; } while(used.has(path));
     return path;
   }
   function dataUrl(blob) {
@@ -99,8 +122,16 @@
     return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
   }
   function clean(element,keepSections=false) {
+    const metadata=new Set(['data-submission-body','data-submission-meta','data-tex','data-display','data-mathml']);
     for (const node of [element,...element.querySelectorAll('*')]) {
-      for (const attr of [...node.attributes]) if ((attr.name.startsWith('data-') && !(keepSections && ['data-submission-body','data-submission-meta','data-tex','data-display'].includes(attr.name))) || ['id','class','contenteditable','tabindex','loading','srcset','sizes','crossorigin'].includes(attr.name)) node.removeAttribute(attr.name);
+      if(!keepSections && node.namespaceURI!=='http://www.w3.org/2000/svg') node.style?.removeProperty('font-family');
+      for (const attr of [...node.attributes]) {
+        if (attr.name==='data-formula' || attr.name==='data-w') continue;
+        if (attr.name.startsWith('data-') && !(keepSections && metadata.has(attr.name)) ||
+            ['id','class','contenteditable','tabindex','loading','srcset','sizes','crossorigin'].includes(attr.name)) {
+          node.removeAttribute(attr.name);
+        }
+      }
     }
     return element;
   }
@@ -120,14 +151,20 @@
   async function prepare(draft,kind) {
     const inert=document.implementation.createHTMLDocument(''), article=inert.importNode(draft.element,true);
     const manifest=newManifest(draft), files=new Map(),lookup=new Map(),derived=new Map(),warnings=[];
-    const archive=kind==='zip', copying=kind==='copy', printing=kind==='pdf';
+    const copying=kind==='copy', printing=kind==='pdf',archive=!copying&&!printing;
     const picked=draft.assets||[],mapped=draft.imageUrls||{};
+    // PDF uses the preview's vector equations directly. Clipboard and
+    // archives have different requirements for mapped or offline images.
+    if (!printing && window.SubmissionRender.prepareFormulas) {
+      await window.SubmissionRender.prepareFormulas(article,{format:copying?'wechat':'png',imageUrls:mapped});
+    }
     for (const [key,url] of Object.entries(mapped)) if (key.length<=16000 && wechatUrl(url)) manifest.imageUrls[key]=wechatUrl(url);
     for (const [index,asset] of picked.entries()) {
       validOriginal(asset);
       const path=fileFromAssets(asset,index,files);
       files.set(path,asset.blob);
-      const aliases=unique([path,asset.path,asset.sourcePath,asset.src,asset.id,...(asset.aliases||[])].filter(Boolean));
+      const paths=[path,asset.path,asset.sourcePath].filter(v=>typeof v==='string' && v);
+      const aliases=unique([...paths,...paths.map(p=>encodeURI(p)),asset.src,asset.id,...(asset.aliases||[])].filter(Boolean));
       const row={id:asset.id,name:String(asset.name||asset.id),path,mime:asset.blob.type,size:asset.blob.size,
         aliases:aliases.filter(a=>typeof a==='string' && !/^(blob:|data:)/i.test(a) && a.length<=320),
         wechatUrl:wechatUrl(asset.wechatUrl)||''};
@@ -145,11 +182,7 @@
       let url=src;
       if (/^(?!\/\/)[^:]+$/.test(src) && src) url=new URL(src,document.baseURI).href;
       const original=webUrl(url)?.href||'';
-      if (copying && (wx || original && !asset)) {
-        if (!wx) externalLinks++;
-        img.setAttribute('src',wx||original);return;
-      }
-      if (printing && original && !asset) {img.setAttribute('src',original);return;}
+      if (copying && wx) {img.setAttribute('src',wx);return;}
       const reference=img.alt || (tex!==undefined ? '公式' : '插图');
       let blob;
       try {
@@ -159,6 +192,13 @@
           blob=await sourceCache.get(src);
         }
       } catch {
+        // A print view can run in an isolated, initially blank window. Embed
+        // readable images first so a second network request cannot lose them.
+        // An image host blocking CORS may still allow ordinary <img> display.
+        if ((printing || copying) && original && !asset) {
+          if (copying) externalLinks++;
+          img.setAttribute('src',original);return;
+        }
         const label=reference.slice(0,80), warning=(original?'无法打包外链图片':'无法读取图片')+'「'+label+'」';
         warnings.push(warning);manifest.missing.push({label,source:original||src.slice(0,180),wechat:Boolean(wechatUrl(original))});
         if (original) {
@@ -174,7 +214,7 @@
       if (!archive) {img.setAttribute('src',await inline(blob));return;}
       let path=asset?.row.path||derived.get(src);
       if (!path) {
-        const isFormula=tex!==undefined;
+        const isFormula=tex!==undefined || img.hasAttribute('data-display');
         const index=isFormula?++formulaCount:++imageCount;
         path=(isFormula?'formulas/formula-':'images/image-')+String(index).padStart(3,'0')+'.'+mimeExt[blob.type];
         expandedSize+=blob.size;
@@ -189,8 +229,26 @@
     await Promise.all(Array.from({length:Math.min(4,images.length)},worker));
     if (embedded) warnings.push(embedded+' 处本地图片或公式已嵌入，请在公众号草稿中核对；若缺图，可单独粘贴或从投稿包补入。');
     if (externalLinks) warnings.push(externalLinks+' 处图片使用外部链接。请在微信草稿中核对显示，也可换成公众号素材链接后再复制。');
-    const markdown=!copying&&!printing?sourceMarkdown(draft,article):'';
-    return {article:clean(article,!copying),files,manifest,warnings:unique(warnings),markdown};
+    for(const node of article.querySelectorAll('[data-missing-image],[data-invalid-formula]')) {
+      const label=node.dataset.missingImage||node.dataset.invalidFormula||'未完成的图片或公式';
+      const reason=node.dataset.invalidFormula!==undefined?'公式待修正':'图片待补充';
+      warnings.push(reason+'「'+label.slice(0,64)+'」');
+      manifest.missing.push({label,reason,source:''});
+    }
+    if ((kind==='markdown' || kind==='html') && manifest.missing.length) {
+      const labels=unique(manifest.missing.map(m=>m.label)).slice(0,4).map(x=>'「'+x.slice(0,64)+'」');
+      throw Error('离线包尚缺 '+labels.join('、')+'。请在素材区补入原图或修正公式后再导出。');
+    }
+    const markdown=archive?sourceMarkdown(draft,article):'';
+    let imageMarkdown='';
+    if (archive && article.querySelector('img[data-tex],img[data-display]')) {
+      const readable=article.cloneNode(true);
+      for(const img of readable.querySelectorAll('img[data-tex],img[data-display]')) {
+        img.removeAttribute('data-tex');img.removeAttribute('data-display');img.removeAttribute('data-mathml');
+      }
+      imageMarkdown=window.SubmissionRender.toMarkdown(readable);
+    }
+    return {article:clean(article,!copying),files,manifest,warnings:unique(warnings),markdown,imageMarkdown};
   }
   function selectContents(el) {
     const range=document.createRange();range.selectNodeContents(el);
@@ -221,6 +279,10 @@
     const prepared=prepare(draft,'copy');
     const plain=prepared.then(p=>{
       const text=p.article.cloneNode(true);
+      for(const formula of text.querySelectorAll('[data-formula]')) {
+        const fence=formula.getAttribute('display')==='true'?'$$':'$';
+        formula.replaceWith(fence+formula.getAttribute('data-formula')+fence);
+      }
       for(const img of text.querySelectorAll('img')) img.replaceWith(img.alt?'['+img.alt+']':'');
       for(const br of text.querySelectorAll('br')) br.replaceWith('\n');
       for(const block of text.querySelectorAll('p,div,section,h1,h2,h3,h4,h5,h6,li,tr,pre,blockquote')) block.append('\n');
@@ -255,6 +317,7 @@
     if (!legacyCopy(span,text)) throw Error('浏览器未允许复制，请长按或选中后复制。');
   }
   async function asPng(input) {
+    input=await input;
     const blob=input instanceof Blob ? input : await readImage(input?.currentSrc||input?.src||String(input));
     if (blob.type==='image/png') return blob;
     const url=URL.createObjectURL(blob),img=new Image();
@@ -272,46 +335,105 @@
     catch {throw Error('图片复制未成功，请下载原图后在公众号素材库插入。');}
     return {warnings:[]};
   }
-  function printWindow(draft) {
-    const popup=window.open('','_blank');if (!popup) throw Error('打印窗口被拦截，请允许此站点打开打印窗口后重试。');
-    popup.opener=null;popup.document.title='打印稿件';popup.document.body.textContent='正在准备打印稿…';
-    return (async()=>{
-      try {
-        const out=await prepare(draft,'pdf');
-        if (popup.closed) throw Error('打印窗口已关闭。');
-        const doc=popup.document;
-        doc.open();doc.write(pageHtml(out.article,draft.title||'投稿稿件'));doc.close();
-        const bar=doc.createElement('div');bar.className='print-controls';
-        const button=doc.createElement('button');button.textContent='打印 / 保存为 PDF';button.onclick=()=>popup.print();
-        const close=doc.createElement('button');close.textContent='关闭窗口';close.onclick=()=>popup.close();
-        bar.append(button,close);doc.body.prepend(bar);
-        const figures=[...doc.images],failed=new Set();
-        await Promise.all(figures.map(async img=>{
-          let timer;
-          try {await Promise.race([img.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),8000);})]);}
-          catch {failed.add(img.alt||'插图');} finally {clearTimeout(timer);}
-        }));
-        if (failed.size) {
-          const note=doc.createElement('span');note.textContent='下列图片未就绪，请核对后打印：'+[...failed].join('、');
-          bar.append(note);out.warnings.push(note.textContent);
-        } else if (!popup.closed) {
-          if (doc.fonts) await doc.fonts.ready;
-          popup.focus();popup.print();
-        }
-        return {warnings:out.warnings};
-      } catch(e) {if(!popup.closed) popup.close();throw e;}
-    })();
+  function printHost() {
+    let popup;
+    try {popup=window.open('','_blank');} catch { /* restricted browser, use the in-page view */ }
+    if (popup) {
+      popup.opener=null;
+      return {view:popup,closed:()=>popup.closed,close:()=>popup.close()};
+    }
+    // Some mobile browsers block new windows. Keep the isolated print document
+    // accessible in the current tab without navigating away from the editor.
+    const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
+    dialog.setAttribute('aria-label','稿件打印预览');
+    dialog.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:10px;width:min(960px,100%);max-width:100%;height:92%;max-height:100%;background:#fff;';
+    frame.title='稿件打印预览';frame.style.cssText='display:block;border:0;width:100%;height:100%';
+    dialog.append(frame);document.body.append(dialog);
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    if(typeof dialog.showModal==='function') dialog.showModal();else dialog.setAttribute('open','');
+    return {view:frame.contentWindow,closed:()=>!dialog.isConnected,close:()=>dialog.remove()};
   }
-  const bundleNotes = manifest => [
-    '多模态信息融合 · 投稿包',
-    '',
-    '继续编辑：打开主站「我要投稿」，选择「导入」，载入整个 ZIP 即可恢复原稿和上传的图片。',
-    '阅读与校对：先完整解压，再打开 article.html。article.md 包含可编辑的正文和相对图片路径。',
-    manifest.source+' 是作者输入的原稿。media/ 保存上传原图；formulas/ 保存公式 PNG；images/ 保存可读取的外链插图。',
-    '公众号排版：在投稿系统中打开此包，使用「复制到公众号」粘贴正文，保存草稿后核对每张图及公式。缺图时从对应目录上传到公众号素材库。复制单图时可直接粘贴在对应位置。',
-    'manifest.json 记录原图名称、相对路径、署名、原稿信息和未能打包的外链图片。',
-    ...(manifest.missing.length?['','需补充的图片',...manifest.missing.map(m=>m.label+' '+m.source)]:[])
-  ].join('\n');
+  function imageReady(img) {
+    if (img.complete && img.naturalWidth>0) return Promise.resolve(true);
+    return new Promise(resolve=>{
+      const done=ok=>{clearTimeout(timeout);img.removeEventListener('load',loaded);img.removeEventListener('error',failed);resolve(ok);};
+      const loaded=()=>done(img.naturalWidth>0),failed=()=>done(false);
+      const timeout=setTimeout(failed,10000);
+      img.addEventListener('load',loaded);img.addEventListener('error',failed);
+      if(img.decode) img.decode().then(loaded,()=>{if(img.complete) done(img.naturalWidth>0);});
+      else if(img.complete) loaded();
+    });
+  }
+  async function printWindow(draft) {
+    const host=printHost(),view=host.view,doc=view.document;
+    doc.open();doc.write(pageHtml({outerHTML:''},draft.title||'稿件打印预览'));doc.close();
+    const bar=doc.createElement('nav'),note=doc.createElement('output');
+    bar.className='print-controls';bar.setAttribute('aria-label','打印设置');note.setAttribute('aria-live','polite');
+    note.textContent='正在准备稿件与图片…';
+    const button=(key,title)=>{
+      const el=doc.createElement('button');el.type='button';el.setAttribute(key,'');el.textContent=title;return el;
+    };
+    const print=button('data-print','打印 / 保存为 PDF'),retry=button('data-retry-print','重新载入图片'),close=button('data-close-print','关闭预览');
+    print.disabled=true;retry.hidden=true;close.onclick=host.close;
+    bar.append(note,print,retry,close);doc.body.prepend(bar);
+    const main=doc.querySelector('main');main.setAttribute('aria-busy','true');
+    try {
+      const out=await prepare(draft,'pdf');
+      if(host.closed()) return {cancelled:true,warnings:[]};
+      main.append(doc.importNode(out.article,true));
+      const images=[...main.querySelectorAll('img')];
+      let failures=[];
+      async function checkImages() {
+        print.disabled=true;retry.hidden=true;
+        note.textContent='正在检查正文、图片与公式…';
+        const results=await Promise.all(images.map(imageReady));
+        if (doc.fonts) await doc.fonts.ready;
+        if(host.closed()) return;
+        failures=images.filter((_,index)=>!results[index]);
+        // Flush layout before exposing print, including formulas and intrinsic image sizes.
+        main.getBoundingClientRect();main.removeAttribute('aria-busy');
+        if (failures.length) {
+          note.textContent='有 '+failures.length+' 张图片未就绪：'+failures.slice(0,3).map(img=>img.alt||'未命名插图').join('、')+'。请重试或返回编辑补图。';
+          retry.hidden=false;
+        } else {
+          print.disabled=false;
+          note.textContent='预览已就绪。点击打印，在系统界面选择保存为 PDF。';
+        }
+      }
+      retry.onclick=()=>{
+        for(const img of failures){const src=img.src;img.removeAttribute('src');img.src=src;}
+        checkImages();
+      };
+      print.onclick=()=>{
+        if(print.disabled) return;
+        try {view.focus();view.print();}
+        catch {note.textContent='当前浏览器没有打开打印界面，请用系统浏览器打开投稿页后重试。';}
+      };
+      view.addEventListener('afterprint',()=>{note.textContent='系统打印界面已关闭。可以再次打印，或关闭预览返回稿件。';});
+      await checkImages();
+      if(host.closed()) return {cancelled:true,warnings:[]};
+      if(failures.length) out.warnings.push(note.textContent);
+      return {opened:true,warnings:out.warnings};
+    } catch(error) {
+      if(host.closed()) return {cancelled:true,warnings:[]};
+      main.removeAttribute('aria-busy');note.textContent=error.message||'无法准备稿件，请关闭预览后重试。';
+      throw error;
+    }
+  }
+  function bundleNotes(manifest,kind,hasMath) {
+    const format=kind==='markdown'?'Markdown 图文包':kind==='html'?'HTML 图文包':'完整投稿包';
+    const lines=['多模态信息融合 · '+format,'','先解压到同一文件夹，保持正文和图片目录的相对位置。'];
+    if(kind!=='markdown') lines.push('打开 article.html 可离线阅读排版稿。');
+    if(kind!=='html'){
+      lines.push('article.md 保留可编辑的 Markdown 与 LaTeX 数学公式。');
+      if(hasMath) lines.push('article-images.md 以本地图片显示相同的公式，适用于未安装数学插件的 Markdown 阅读器。');
+    }
+    lines.push('media/ 中是上传的原图，formulas/ 中是公式图，images/ 中是下载的插图。只有实际使用的目录才会出现。',
+      '继续编辑时，在主站「我要投稿」打开整个 ZIP，即可恢复原稿、上传图片及素材链接。',
+      manifest.source+' 是原始输入。manifest.json 记录署名、原图名称和文件对应关系。');
+    if(manifest.missing.length) lines.push('','待补图片或待修正公式',...manifest.missing.map(m=>[m.reason,m.label,m.source].filter(Boolean).join(' ')));
+    return lines.join('\n');
+  }
   async function run(kind,draft) {
     if (!draft?.element || typeof draft.source!=='string' || !['html','markdown'].includes(draft.mode)) throw Error('稿件还没有生成预览。');
     if (kind==='copy') return createClip(draft);
@@ -319,22 +441,24 @@
     const transfer=kind==='bridge';if (transfer) kind='zip';
     if (!['zip','markdown','html'].includes(kind)) throw Error('未知的导出格式。');
     const title=safeName(draft.title,'公众号投稿');
-    const result=await prepare(draft,kind),{article,files,manifest,warnings,markdown}=result;
-    let file,name;
-    if (kind==='zip') {
-      const ZIP=await getZip(),zip=new ZIP(),items=[];
-      const text=(p,value)=>items.push([p,new Blob([value],{type:'text/plain;charset=utf-8'}),true]);
-      // Keep the original HTML as inert text, separate from the sanitized reading copy.
-      text(manifest.source,draft.source);text('article.md',markdown);text('article.html',pageHtml(article,title));
-      text('manifest.json',JSON.stringify(manifest,null,2));text('使用说明.txt',bundleNotes(manifest));
-      for(const [path,blob] of files) items.push([path,blob,false]);
-      if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file) || items[0][1].size>limits.source) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
-      for(const [p,blob,compress] of items) zip.file(p,await blob.arrayBuffer(),{compression:compress?'DEFLATE':'STORE',createFolders:false});
-      file=await zip.generateAsync({type:'blob',mimeType:'application/zip',compressionOptions:{level:5}});
-      if (file.size>limits.zip) throw Error('投稿包超过 64 MiB，请缩小图片后再导出。');
-      name=title+'-投稿包.zip';
-    } else if (kind==='markdown') {file=new Blob([markdown],{type:'text/markdown;charset=utf-8'});name=title+'.md';}
-    else {file=new Blob([pageHtml(article,title)],{type:'text/html;charset=utf-8'});name=title+'.html';}
+    const {article,files,manifest,warnings,markdown,imageMarkdown}=await prepare(draft,kind);
+    const ZIP=await getZip(),zip=new ZIP(),items=[];
+    const text=(path,value)=>items.push([path,new Blob([value],{type:'text/plain;charset=utf-8'}),true]);
+    // Keep every ZIP importable, including files previously exported with the v1 manifest.
+    manifest.bundle=kind==='zip'?'full':kind;
+    text(manifest.source,draft.source);
+    if(kind!=='html'){
+      text('article.md',markdown);
+      if(imageMarkdown) text('article-images.md',imageMarkdown);
+    }
+    if(kind!=='markdown') text('article.html',pageHtml(article,title));
+    text('manifest.json',JSON.stringify(manifest,null,2));text('README.txt',bundleNotes(manifest,kind,Boolean(imageMarkdown)));
+    for(const [path,blob] of files) items.push([path,blob,false]);
+    if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file) || items[0][1].size>limits.source) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
+    for(const [path,blob,compress] of items) zip.file(path,await blob.arrayBuffer(),{compression:compress?'DEFLATE':'STORE',createFolders:false});
+    const file=await zip.generateAsync({type:'blob',mimeType:'application/zip',compressionOptions:{level:5}});
+    if (file.size>limits.zip) throw Error('投稿包超过 64 MiB，请缩小图片后再导出。');
+    const name=title+'-'+({markdown:'Markdown',html:'HTML',zip:'投稿包'}[kind])+'.zip';
     if (!transfer) download(file,name);
     return {warnings,name,blob:file};
   }
