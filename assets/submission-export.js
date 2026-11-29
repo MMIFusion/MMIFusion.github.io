@@ -421,6 +421,10 @@
   async function printWindow(draft,name) {
     const host=printHost(name),view=host.view,doc=view.document;
     doc.open();doc.write(pageHtml({outerHTML:''},name,draft));doc.close();
+    // Keyboard events inside the frame do not reach its outer dialog.
+    if(view.frameElement)doc.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && !event.isComposing){event.preventDefault();host.close();}
+    });
     const bar=doc.createElement('nav'),note=doc.createElement('output');
     bar.className='print-controls';bar.setAttribute('aria-label','打印设置');note.setAttribute('aria-live','polite');
     note.textContent='正在准备稿件与图片…';
