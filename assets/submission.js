@@ -6,6 +6,8 @@
   const source=$('#sub-source'), title=$('#sub-title'), theme=$('#sub-theme');
   const preview=$('#sub-preview'), draftState=$('#sub-draft-state'), status=$('#sub-status');
   const materials=$('#sub-material-dialog');
+  const selection=()=>editor?.active()?editor.selection():{start:source.selectionStart,end:source.selectionEnd};
+  const focusEditor=()=>editor?.active()?editor.focus():source.focus();
   const actions=['copy','markdown','html','pdf','zip'];
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   // Older local drafts can still reference the original built-in illustrations.
@@ -50,7 +52,7 @@
   }
   function report(error){feedback(error.message||'操作未完成，请重试。',true);}
   function snapshot() {
-    return {mode,source:source.value,title:title.value,theme:theme.value,
+    return {mode,source:source.value,title:title.value,theme:theme.value,headingStyles:styles.get(),
       sources:{...sources,[mode]:source.value},assets:assets.slice(),imageUrls:{...imageUrls}};
   }
   function storeDraft() {
@@ -103,6 +105,10 @@
     el.hidden=!messages.length;
   }
   function scheduleRender(){
+    const paint=SubmissionRender.paperPaint(styles.get(),theme.value);
+    for(const [key,value] of Object.entries({color:paint.backgroundColor,image:paint.backgroundImage,size:paint.backgroundSize})){
+      document.body.style.setProperty('--sub-paper-'+key,value);
+    }
     clearTimeout(renderTimer);setButtons();preview.setAttribute('aria-busy','true');
     renderTimer=setTimeout(()=>draw(version),160);
   }
@@ -118,7 +124,9 @@
       current=result.element;rendered=at;
       preview.replaceChildren(current);showWarnings(result.warnings||[]);
       const body=current.querySelector('[data-submission-body]')||current;
-      const txt=body.textContent.replace(/\s/g,'');$('#sub-word-count').textContent=txt.length.toLocaleString()+' 字';
+      const countText=node=>node.textContent.replace(/\s/g,'').length;
+      const generated=[...body.querySelectorAll('[data-heading-number]')].reduce((sum,node)=>sum+countText(node),0);
+      $('#sub-word-count').textContent=(countText(body)-generated).toLocaleString()+' 字';
       showFormulaRows();
     }catch(error){
       if(at!==version)return;
@@ -132,6 +140,8 @@
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
     mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';
     theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:'journal';
+    styles.set(data.headingStyles);
+    editor?.refresh();
     imageUrls={...data.imageUrls};sources={...data.sources,[mode]:source.value};
     current=null;rendered=-1;formulaKey='';setModeControls();showAssets();
     if(isEdited)flagEdit();else{version++;saved=version;scheduleRender();}
@@ -140,7 +150,7 @@
     return !touched||(!source.value.trim()&&!title.value.trim()&&!assets.length)||window.confirm('替换当前稿件？需要保留现稿时，请先下载投稿包。');
   }
   function stableBody(){
-    const body=(current.querySelector('[data-submission-body]')||current).cloneNode(true);
+    const body=SubmissionRender.toEditableBody(current);
     for(const img of body.querySelectorAll('img')){
       const a=attachment(img.getAttribute('src'),img);
       if(a)img.setAttribute('src',a.path);
@@ -156,10 +166,11 @@
       sources[next]=next==='html'?body.innerHTML:SubmissionRender.toMarkdown(body);
     }
     sources[mode]=source.value;mode=next;source.value=sources[mode]||'';
-    setModeControls();flagEdit();
+    setModeControls();editor?.refresh();flagEdit();
   }
-  function replaceSelection(value,from=source.selectionStart,to=source.selectionEnd){
-    source.setRangeText(value,from,to,'end');flagEdit(true);
+  function replaceSelection(value){
+    if(editor?.active()){editor.replaceSelection(value);return;}
+    source.setRangeText(value,source.selectionStart,source.selectionEnd,'end');flagEdit(true);
   }
   const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function markup(a){
@@ -167,17 +178,17 @@
       '!['+a.name.replace(/[[\]\\]/g,'\\$&')+']('+a.path+')';
   }
   function toolbar(kind) {
-    const selection=source.value.slice(source.selectionStart,source.selectionEnd);
-    const headings={h1:'一级标题',h2:'二级标题',h3:'三级标题',h4:'四级标题'};
+    const {start,end}=selection(), selected=source.value.slice(start,end);
+    const headings={h1:'一级标题',h2:'二级标题',h3:'三级标题'};
     if(Object.hasOwn(headings,kind)){
-      const value=(selection||headings[kind]).trim();
+      const value=(selected||headings[kind]).trim();
       const heading=mode==='html'?'<'+kind+'>'+esc(value)+'</'+kind+'>':'#'.repeat(Number(kind[1]))+' '+value;
-      replaceSelection('\n'+heading+'\n');source.focus();return;
+      replaceSelection('\n'+heading+'\n');focusEditor();return;
     }
-    const value=selection||({bold:'重点文字',quote:'引用文字',math:'F=wA+(1-w)B',link:'链接文字'}[kind]);
+    const value=selected||({bold:'重点文字',quote:'引用文字',math:'F=wA+(1-w)B',link:'链接文字'}[kind]);
     const plain={bold:'**'+value+'**',quote:'\n> '+value.replace(/\n/g,'\n> ')+'\n',math:'\n$$\n'+value+'\n$$\n',link:'['+value+'](https://example.org)'};
     const html={bold:'<strong>'+esc(value)+'</strong>',quote:'<blockquote>'+esc(value)+'</blockquote>',math:'<p>$$'+esc(value)+'$$</p>',link:'<a href="https://example.org">'+esc(value)+'</a>'};
-    replaceSelection((mode==='html'?html:plain)[kind]);source.focus();
+    replaceSelection((mode==='html'?html:plain)[kind]);focusEditor();
   }
   async function identify(blob){
     const h=new Uint8Array(await blob.slice(0,12).arrayBuffer());
@@ -237,7 +248,7 @@
   function showAssets(){
     const el=$('#sub-assets');el.replaceChildren();
     for(const a of assets)el.append(imageRow({name:a.name,src:a.src,copy:()=>copyOne(a.blob),download:()=>directDownload(a.src,a.name),
-      insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();source.focus();},
+      insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();focusEditor();},
       remove:()=>{
         if(source.value.includes(a.path)||Array.from(preview.querySelectorAll('img')).some(img=>img.dataset.assetId===a.id)){feedback('请先从正文中删除这张图，再移除素材。',true);return;}
         URL.revokeObjectURL(a.src);assets=assets.filter(item=>item!==a);showAssets();flagEdit();
@@ -284,7 +295,8 @@
       const content=(await file.text()).replace(/^\uFEFF/,'');
       const isHTML=/\.html?$/i.test(file.name)||/^\s*(?:<!doctype html|<html\b)/i.test(content);
       const format=isHTML?'html':'markdown';
-      data={...empty,title:titleFrom(content,format),mode:format,source:content};
+      const layout=isHTML?SubmissionRender.layoutFromHtml(content):null;
+      data={...empty,...layout,title:titleFrom(content,format),mode:format,source:content};
     }
     if(start!==version&&!canReplace())return;
     replaceDraft(data,data.assets||[]);switchPane('edit');feedback('稿件已打开，可以继续编辑。',true);
@@ -297,12 +309,17 @@
       event.preventDefault();addPictures(files).catch(report);return;
     }
     const rawHTML=/^\s*(?:<!doctype\s+html|<(?:section|article|html|div|p|h[1-6]|table|img)\b)/i.test(plain);
-    const whole=!source.value.trim()||(source.selectionStart===0&&source.selectionEnd===source.value.length);
+    const {start,end}=selection();
+    const whole=!source.value.trim()||(start===0&&end===source.value.length);
     const wechat=/(?:id=["']js_content|rich_media_content|data-src=["'][^"']*mmbiz\.)/i.test(html);
     if(mode==='html'||(whole&&(rawHTML||wechat))){
       const content=rawHTML?plain:html || esc(plain).split(/\r?\n/).map(s=>'<p>'+s+'</p>').join('');
       if(!content)return;
       event.preventDefault();if(content.length>MAX_SOURCE){report(Error('粘贴内容超过 4 MB，请按段导入。'));return;}
+      if(whole){
+        const layout=SubmissionRender.layoutFromHtml(content);
+        if(layout){theme.value=layout.theme;styles.set(layout.headingStyles);}
+      }
       if(whole&&(!touched||!title.value.trim())){
         title.value=titleFrom(content,'html');
       }
@@ -332,6 +349,8 @@
   for(const el of all('[data-editor-pane]'))el.addEventListener('click',()=>switchPane(el.dataset.editorPane));
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
   SubmissionView.init(studio);
+  const editor=window.SubmissionSource;
+  const styles=SubmissionStyle.init(studio,()=>flagEdit());
   $('#sub-open-materials').addEventListener('click',()=>materials.showModal());
   $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
   for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));

@@ -125,13 +125,20 @@
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
-  function pageHtml(element,title) {
-    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
+  function pageHtml(element,title,draft) {
+    const paint=window.SubmissionRender.paperPaint(draft.headingStyles,draft.theme);
+    // Paint the document canvas once. Its background covers the full paper on
+    // every printed sheet, including margins outside the manuscript column.
+    const paperCSS='html{background-color:'+paint.backgroundColor+';background-image:'+paint.backgroundImage+
+      ';background-size:'+paint.backgroundSize+';-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:transparent}main>article{background:transparent!important}';
+    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+paperCSS+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
   }
   function clean(element,keepSections=false) {
-    const metadata=new Set(['data-submission-body','data-submission-meta','data-tex','data-display','data-mathml']);
+    const metadata=new Set(['data-submission-layout','data-submission-body','data-submission-meta','data-tex','data-display','data-mathml',
+      'data-heading-number','data-heading-badge','data-heading-layout']);
     for (const node of [element,...element.querySelectorAll('*')]) {
-      if(!keepSections && node.namespaceURI!=='http://www.w3.org/2000/svg') node.style?.removeProperty('font-family');
+      node.style?.removeProperty('--sub-align-offset');
+      if(!keepSections && !node.hasAttribute?.('data-submission-font') && node.namespaceURI!=='http://www.w3.org/2000/svg') node.style?.removeProperty('font-family');
       for (const attr of [...node.attributes]) {
         if (attr.name==='data-formula' || attr.name==='data-w') continue;
         if (attr.name.startsWith('data-') && !(keepSections && metadata.has(attr.name)) ||
@@ -143,17 +150,19 @@
     return element;
   }
   function sourceMarkdown(draft,article) {
-    if (draft.mode==='markdown' && !article.querySelector('img')) {
+    if (draft.mode==='markdown' && !article.querySelector('img,[data-heading-number]')) {
       if(article.querySelector('[data-source-has-title]'))return draft.source;
       const header=article.querySelector('[data-submission-meta]');
       const prefix=header && window.SubmissionRender.toMarkdown(header).trim();
       return (prefix?prefix+'\n\n':'')+draft.source;
     }
-    return window.SubmissionRender.toMarkdown(article);
+    // toMarkdown normally omits generated labels when switching editor modes.
+    // Include their actual text in the reader's copy, leaving source.md intact.
+    return window.SubmissionRender.toMarkdown(article,{includeHeadingNumbers:true});
   }
   function newManifest(draft) {
     return {format:'mmifusion-submission',version:1,createdAt:new Date().toISOString(),title:draft.title||'',author:'',
-      theme:draft.theme,mode:draft.mode,source:draft.mode==='html'?'source-html.txt':'source.md',
+      theme:draft.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(draft.headingStyles),mode:draft.mode,source:draft.mode==='html'?'source-html.txt':'source.md',
       meta:draft.meta||{},imageUrls:{},assets:[],illustrations:[],missing:[]};
   }
   async function prepare(draft,kind) {
@@ -254,7 +263,7 @@
       for(const img of readable.querySelectorAll('img[data-tex],img[data-display]')) {
         img.removeAttribute('data-tex');img.removeAttribute('data-display');img.removeAttribute('data-mathml');
       }
-      imageMarkdown=window.SubmissionRender.toMarkdown(readable);
+      imageMarkdown=window.SubmissionRender.toMarkdown(readable,{includeHeadingNumbers:true});
     }
     return {article:clean(article,!copying),files,manifest,warnings:unique(warnings),markdown,imageMarkdown};
   }
@@ -374,7 +383,7 @@
   }
   async function printWindow(draft) {
     const host=printHost(),view=host.view,doc=view.document;
-    doc.open();doc.write(pageHtml({outerHTML:''},draft.title||'稿件打印预览'));doc.close();
+    doc.open();doc.write(pageHtml({outerHTML:''},draft.title||'稿件打印预览',draft));doc.close();
     const bar=doc.createElement('nav'),note=doc.createElement('output');
     bar.className='print-controls';bar.setAttribute('aria-label','打印设置');note.setAttribute('aria-live','polite');
     note.textContent='正在准备稿件与图片…';
@@ -438,7 +447,7 @@
     }
     lines.push('media/ 中是上传的原图，formulas/ 中是公式图，images/ 中是下载的插图。只有实际使用的目录才会出现。',
       '继续编辑时，在主站「我要投稿」打开整个 ZIP，即可恢复原稿、上传图片及素材链接。',
-      manifest.source+' 是原始输入。manifest.json 记录署名、原图名称和文件对应关系。');
+      manifest.source+' 保留原始输入。manifest.json 记录主题、各级标题样式、原图名称和文件对应关系。');
     if(manifest.missing.length) lines.push('','待补图片或待修正公式',...manifest.missing.map(m=>[m.reason,m.label,m.source].filter(Boolean).join(' ')));
     return lines.join('\n');
   }
@@ -459,7 +468,7 @@
       text('article.md',markdown);
       if(imageMarkdown) text('article-images.md',imageMarkdown);
     }
-    if(kind!=='markdown') text('article.html',pageHtml(article,title));
+    if(kind!=='markdown') text('article.html',pageHtml(article,title,draft));
     text('manifest.json',JSON.stringify(manifest,null,2));text('README.txt',bundleNotes(manifest,kind,Boolean(imageMarkdown)));
     for(const [path,blob] of files) items.push([path,blob,false]);
     if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file) || items[0][1].size>limits.source) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
@@ -558,7 +567,7 @@
     }
     const mappings=Object.create(null);
     for (const [k,v] of Object.entries(manifest.imageUrls||{})) if(k.length<=16000 && wechatUrl(v)) mappings[k]=wechatUrl(v);
-    return {source,title:manifest.title,theme:manifest.theme,mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
+    return {source,title:manifest.title,theme:manifest.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(manifest.headingStyles),mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
   }
   window.SubmissionExport={run,importZip,copyImage,copyText,wechatUrl};
 })();

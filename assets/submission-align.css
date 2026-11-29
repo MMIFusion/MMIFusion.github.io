@@ -1,0 +1,18 @@
+.sub-studio #sub-code-editor { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
+.sub-studio :is(#sub-code-editor,#sub-source)[hidden] { display: none !important; }
+#sub-code-editor .CodeMirror {
+  height: 100%; width: 100%; color: #2d293d; background: white;
+  font: 16px/1.85 ui-monospace,SFMono-Regular,Consolas,"PingFang SC","Microsoft YaHei",monospace;
+}
+#sub-code-editor .CodeMirror-lines { padding: clamp(12px,1.3vw,19px) 0; }
+#sub-code-editor :is(pre.CodeMirror-line,pre.CodeMirror-line-like) { padding-inline: clamp(12px,1.3vw,19px); }
+#sub-code-editor .CodeMirror-scroll { overscroll-behavior: auto; }
+#sub-code-editor .sub-source-gap { width: 1px; pointer-events: none; }
+#sub-code-editor .sub-source-font-probe { position: absolute; visibility: hidden; pointer-events: none; white-space: pre; font: inherit; }
+@media screen {
+  .sub-studio[data-scroll-mode="page"] #sub-code-editor { align-self: stretch; height: auto; min-height: var(--sub-paper-min); overflow: visible; }
+  .sub-studio[data-scroll-mode="page"] #sub-code-editor .CodeMirror { height: auto; }
+  .sub-studio[data-scroll-mode="page"] #sub-preview [style*="--sub-align-offset:"] { translate: 0 var(--sub-align-offset); }
+  .sub-studio[data-scroll-mode="page"] #sub-preview::after { content: ""; display: block; height: var(--sub-preview-trailing-gap,0px); }
+}
+@media print { #sub-code-editor { display:none!important; } }

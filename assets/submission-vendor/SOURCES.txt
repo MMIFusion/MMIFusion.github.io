@@ -13,3 +13,10 @@ https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz
 Package SHA-512 (base64): Bt+SSVU8eBG27zChVewOicYs7Xsdt40qm4+UpHyX7k0/O9NliPc+x77k1/FEsPsjKPZGJvtRZM1vO+geW0OhGw==
 The official es5/tex-svg-full.js and es5/input/mml.js are loaded only for formulas.
 See MathJax.LICENSE.txt.
+
+CodeMirror 5.65.21
+https://github.com/codemirror/codemirror5
+https://registry.npmjs.org/codemirror/-/codemirror-5.65.21.tgz
+Package SHA-512 (base64): 6teYk0bA0nR3QP0ihGMoxuKzpl5W80FpnHpBJpgy66NK3cZv5b/d/HY8PnRvfSsCG1MTfr92u2WUl+wT0E40mQ==
+The editor uses lib/codemirror.css with trailing whitespace trimmed. Its lib/codemirror.js
+is minified with terser -c -m. See CodeMirror-LICENSE.txt.

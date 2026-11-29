@@ -9,8 +9,55 @@
     iris: {ink:'#342f40', accent:'#6746a0', pale:'#f3eef9', line:'#c9bcdd', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'underline'},
     vermilion: {ink:'#3c2e2c', accent:'#923e35', pale:'#fcf1ed', line:'#dcb8ab', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'double'},
     ocean: {ink:'#253841', accent:'#146676', pale:'#edf6f7', line:'#a5cbd1', heading:'sans-serif', motif:'band'},
-    amber: {ink:'#3b3329', accent:'#815311', pale:'#fbf4df', line:'#d8c48d', heading:'sans-serif', motif:'rule'}
+    amber: {ink:'#3b3329', accent:'#815311', pale:'#fbf4df', line:'#d8c48d', heading:'sans-serif', motif:'rule'},
+    cobalt: {ink:'#243145', accent:'#244bab', pale:'#edf2ff', line:'#b7c8ed', heading:'sans-serif', sectionStyle:'sidebar', sectionNumber:'decimal'},
+    plum: {ink:'#3e303a', accent:'#843e71', pale:'#faeff6', line:'#dfbed3', heading:'"Songti SC","Noto Serif CJK SC",serif', sectionStyle:'badge', sectionAlign:'center'},
+    graphite: {ink:'#2e343a', accent:'#374553', pale:'#f0f3f5', line:'#b9c4cc', heading:'sans-serif', sectionStyle:'underline', sectionNumber:'chinese'}
   };
+  const headingChoices = {
+    style:['theme','plain','underline','sidebar','band','badge'],
+    align:['theme','left','center','right'],
+    numbering:['theme','none','decimal','chinese']
+  };
+  const typefaces={
+    sans:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',
+    serif:'"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif',
+    kai:'"Kaiti SC","STKaiti","KaiTi","Songti SC",serif',
+    mono:'ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace'
+  };
+  const colorSetting=value=>typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value)?value.toLowerCase():'theme';
+  function typography(input,maxSize) {
+    const raw=input?.size, size=typeof raw==='string' && /^\d{2}$/.test(raw)?Number(raw):raw;
+    return {font:typeof input?.font==='string' && Object.hasOwn(typefaces,input.font)?input.font:'theme',
+      size:Number.isInteger(size)&&size>=12&&size<=maxSize?size:'theme',color:colorSetting(input?.color)};
+  }
+  function normalizeHeadingStyles(input) {
+    const result={};
+    for(const level of ['h1','h2','h3','h4']){
+      const settings={};
+      for(const [key,choices] of Object.entries(headingChoices)){
+        const value=input?.[level]?.[key];
+        settings[key]=choices.includes(value)?value:'theme';
+      }
+      result[level]={...settings,...typography(input?.[level],48)};
+    }
+    result.body=typography(input?.body,28);
+    const paper=input?.paper;
+    result.paper={pattern:['plain','tint','grid','dots','ruled'].includes(paper?.pattern)?paper.pattern:'theme',color:colorSetting(paper?.color)};
+    return result;
+  }
+  function paperPaint(styles,theme='journal') {
+    const {pattern,color}=normalizeHeadingStyles(styles).paper;
+    if(pattern==='plain'||pattern==='theme')return {backgroundColor:'#ffffff',backgroundImage:'none',backgroundSize:'auto'};
+    const ink=color==='theme'?(Object.hasOwn(themes,theme)?themes[theme]:themes.journal).accent:color;
+    const channel=i=>parseInt(ink.slice(i,i+2),16);
+    const shade=amount=>'rgb('+[1,3,5].map(i=>Math.round(255+(channel(i)-255)*amount)).join(',')+')';
+    const line=shade(.23),rule='linear-gradient(to bottom,'+line+' 1px,transparent 1px)';
+    const patterns={grid:rule+',linear-gradient(to right,'+line+' 1px,transparent 1px)',ruled:rule,
+      dots:'radial-gradient(circle at 2px 2px,'+line+' 1.2px,transparent 1.4px)',tint:'none'};
+    return {backgroundColor:shade(pattern==='tint'?.10:.035),backgroundImage:patterns[pattern],
+      backgroundSize:pattern==='dots'?'14px 14px':pattern==='grid'?'20px 20px':pattern==='ruled'?'100% 28px':'auto'};
+  }
   const blockTags = new Set('address article aside blockquote dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main ol p pre section table ul'.split(' '));
   const contentTags = new Set('a abbr article b blockquote br caption code dd del div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img kbd li mark ol p pre s section small span strong sub sup table tbody td th thead tr u ul'.split(' '));
   const omit = new Set('applet audio base button canvas embed fieldset form frame frameset head iframe input link meta noscript object option picture-script script select source style template textarea track video'.split(' '));
@@ -118,6 +165,130 @@
       return '<span data-mmif-equation="'+index+'"></span>';
     };
     markdown=md;return md;
+  }
+
+  // Use markdown-it's block ranges before HTML sanitization. Rendering the
+  // complete document into one template preserves HTML spanning several tokens.
+  function markdownSource(template,source,equations) {
+    const md=parser(), env={equations}, tokens=md.parse(source,env);
+    const prefix='mmif-'+Math.random().toString(36).slice(2)+':', blocks=[], output=[];
+    for(let i=0;i<tokens.length;){
+      const token=tokens[i];let end=i+1;
+      if(token.nesting===1){
+        while(end<tokens.length && !(tokens[end].nesting===-1 && tokens[end].level===token.level))end++;
+        if(end<tokens.length)end++;
+      }
+      const html=md.renderer.render(tokens.slice(i,end),md.options,env);
+      if(token.map){
+        const id=blocks.push({start:token.map[0],end:token.map[1],
+          heading:token.type==='heading_open'?tokens[i+1]?.content:undefined})-1;
+        output.push('<!--'+prefix+id+'-->',html,'<!--'+prefix+'end-->');
+      }else output.push(html);
+      i=end;
+    }
+    template.innerHTML=output.join('');
+    const ranges=new Map();let active;
+    function marker(comment){
+      if(!comment.data.startsWith(prefix))return;
+      const id=comment.data.slice(prefix.length);
+      active=id==='end'?undefined:blocks[Number(id)];
+    }
+    for(const node of template.content.childNodes){
+      if(node.nodeType===8){marker(node);continue;}
+      let first=active,last=active;
+      if(node.nodeType===1){
+        const comments=document.createTreeWalker(node,NodeFilter.SHOW_COMMENT);
+        for(let c=comments.nextNode();c;c=comments.nextNode()){
+          marker(c);if(active){first??=active;last=active;}
+        }
+      }
+      if(first)ranges.set(node,{start:first.start,end:last.end,heading:first.heading});
+    }
+    return ranges;
+  }
+  // HTML fragments may have several blocks on one line or a whole article
+  // inside one wrapper. Locate only complete, stand-alone top-level elements
+  // with a distinct opening and closing source line. The second parse checks
+  // boundaries; its marked-up DOM is never used as the author's content.
+  function htmlSourceRanges(input,source) {
+    // Keep every author-supplied wrapper. Transparent single-child wrappers
+    // may expose more useful source rows without introducing extra anchors.
+    function anchorParent(node){
+      while(node.childElementCount===1){
+        const child=node.firstElementChild;
+        if(!['DIV','SECTION'].includes(child.tagName) || child.attributes.length ||
+           [...node.childNodes].some(n=>n.nodeType===3 && n.textContent.trim()))break;
+        node=child;
+      }
+      return node;
+    }
+    const ranges=new Map(), elements=[...anchorParent(input).children];
+    const block=/^(?:H[1-6]|P|BLOCKQUOTE|UL|OL|TABLE|FIGURE|PRE|HR|IMG)$/;
+    if(!elements.some(n=>block.test(n.tagName)))return ranges;
+    const prefix='mmif-html-'+Math.random().toString(36).slice(2)+':';
+    // Mark genuine tag boundaries only. Tag-like strings inside comments,
+    // quoted attributes and raw-text elements must not affect other blocks.
+    const rawText=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes']);
+    const output=[], breaks=/\r\n|[\r\n]/g;
+    let copied=0,at=0,start=0,row=0,nextBreak=breaks.exec(source),bounds;
+    // Compact HTML can contain thousands of elements on one line; an
+    // indented manuscript can contain thousands of blank lines. Locate
+    // printable bounds once per visited line and discard them as we advance.
+    function lineAt(offset){
+      while(nextBreak && nextBreak.index+nextBreak[0].length<=offset){
+        start=nextBreak.index+nextBreak[0].length;row++;bounds=null;nextBreak=breaks.exec(source);
+      }
+      if(!bounds){
+        const line=source.slice(start,nextBreak?.index??source.length);
+        bounds={row,first:start+line.length-line.trimStart().length,end:start+line.trimEnd().length};
+      }
+      return bounds;
+    }
+    const mark=(offset,edge,line)=>{output.push(source.slice(copied,offset),'<!--'+prefix+edge+line+'-->');copied=offset;};
+    const tag=/<(\/?)([a-z][a-z0-9:-]*)(?=[\s/>])/iy;
+    while((at=source.indexOf('<',at))!==-1){
+      if(source.startsWith('<!--',at)){const close=source.indexOf('-->',at+4);if(close<0)break;at=close+3;continue;}
+      tag.lastIndex=at;const match=tag.exec(source);
+      if(!match){at++;continue;}
+      const name=match[2].toLowerCase(),close=Boolean(match[1]);
+      let next=tag.lastIndex,quote='';
+      for(;next<source.length;next++){
+        const ch=source[next];
+        if(quote){if(ch===quote)quote='';}
+        else if(ch==='>')break;
+        else if(ch==='"' || ch==="'")quote=ch;
+      }
+      if(next===source.length)break;
+      if(block.test(name.toUpperCase())){
+        const a=lineAt(at),b=lineAt(next);
+        if(!close && at===a.first)mark(at,'s',a.row);
+        if((close||name==='hr'||name==='img') && next+1===b.end)mark(next+1,'e',b.row+1);
+      }
+      at=next+1;
+      if(!close && rawText.has(name)){
+        const ending=new RegExp('</'+name+'(?=[\\s/>])','ig');ending.lastIndex=at;
+        const found=ending.exec(source);if(!found)break;at=found.index;
+      }else if(!close && name==='plaintext')break;
+    }
+    output.push(source.slice(copied));const html=output.join('');
+    const check=document.createElement('template');check.innerHTML=html;
+    const marked=[...anchorParent(htmlContent(check.content)).children];if(marked.length!==elements.length)return ranges;
+    const edge=(el,back)=>{
+      let n=back?el.previousSibling:el.nextSibling;
+      while(n?.nodeType===3 && !n.textContent.trim())n=back?n.previousSibling:n.nextSibling;
+      const tag=prefix+(back?'s':'e');
+      return n?.nodeType===8 && n.data.startsWith(tag)?Number(n.data.slice(tag.length)):null;
+    };
+    for(let i=0;i<marked.length;i++){
+      const el=marked[i],original=elements[i];if(!block.test(original.tagName))continue;
+      const start=edge(el,true),end=edge(el,false);
+      if(!Number.isInteger(start)||!Number.isInteger(end)||end<=start)continue;
+      const walker=document.createTreeWalker(el,NodeFilter.SHOW_COMMENT), remove=[];
+      for(let c=walker.nextNode();c;c=walker.nextNode())if(c.data.startsWith(prefix))remove.push(c);
+      remove.forEach(n=>n.remove());
+      if(el.isEqualNode(original))ranges.set(original,{start,end});
+    }
+    return ranges;
   }
 
   let mathStartup;
@@ -250,6 +421,65 @@
   }
 
   const baseFont='-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+  function chineseNumber(value,shortTen=true) {
+    const digits='零一二三四五六七八九';
+    if(value<10)return digits[value];
+    for(const [scale,unit] of [[10000,'万'],[1000,'千'],[100,'百'],[10,'十']]){
+      if(value<scale)continue;
+      const n=Math.floor(value/scale),remainder=value%scale;
+      const leading=shortTen && scale===10 && n===1?'':chineseNumber(n,shortTen);
+      return leading+unit+(remainder?(remainder<scale/10?'零':'')+chineseNumber(remainder,false):'');
+    }
+  }
+  const alreadyNumbered=/^\s*(?:第[零〇一二三四五六七八九十百千万\d]+[章篇回节]|[（(][零〇一二三四五六七八九十百千万\d]+[)）]|[零〇一二三四五六七八九十百千万]+[、．.]|\d+(?:[、)）．]|\.\s)|\d+(?:\.\d+)+(?:\s|[、:：]))/;
+  function styleHeadings(article,theme,settings) {
+    const counts=[0,0,0,0];
+    for(const h of article.querySelectorAll('h1,h2,h3,h4')){
+      const level=Number(h.tagName[1]), own=settings['h'+level], section=level===2;
+      const style=own.style==='theme'?(section && theme.sectionStyle):own.style;
+      const accent=own.color==='theme'?theme.accent:own.color;
+      const align=own.align==='theme'?(section && theme.sectionAlign):own.align;
+      const numbers=own.numbering==='theme'?(section && theme.sectionNumber):own.numbering;
+      const isTitle=Boolean(h.closest('[data-submission-meta]'));
+      if(!isTitle){counts[level-1]++;counts.fill(0,level);}
+      if(style){
+        h.style.border='0';h.style.padding='0';h.style.backgroundColor='transparent';
+        if(style==='underline'){h.style.borderBottom='2px solid '+accent;h.style.paddingBottom='6px';}
+        if(style==='sidebar'){h.style.borderLeft='4px solid '+accent;h.style.paddingLeft='12px';}
+        if(style==='band'){h.style.backgroundColor=theme.pale;h.style.padding='6px 12px';}
+      }
+      if(align)h.style.textAlign=align;
+      applyType(h,own);
+      if(own.size!=='theme'||own.color!=='theme'||own.font!=='theme')inheritType(h,own,false);
+      let label=h;
+      if(style==='badge'){
+        label=document.createElement('span');label.dataset.headingBadge='';
+        label.style.cssText='display:inline-block;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;padding:3px 10px;border-radius:5px;background:'+theme.pale+';border:1px solid '+theme.line+';color:'+accent;
+        while(h.firstChild)label.append(h.firstChild);
+        h.append(label);
+      }
+      if(!isTitle && (numbers==='decimal'||numbers==='chinese') && !alreadyNumbered.test(label.textContent)){
+        const number=document.createElement('span');number.dataset.headingNumber='';
+        number.textContent=numbers==='decimal'?counts[level-1]+'.\u00a0':chineseNumber(counts[level-1])+'、';
+        label.prepend(number);
+      }
+      if(!h.hasAttribute('data-heading-layout'))h.dataset.headingLayout='';
+    }
+  }
+  function applyType(node,settings) {
+    if(settings.font!=='theme'){node.style.fontFamily=typefaces[settings.font];node.dataset.submissionFont='';}
+    if(settings.size!=='theme')node.style.fontSize=settings.size+'px';
+    if(settings.color!=='theme')node.style.color=settings.color;
+  }
+  function inheritType(root,settings,body) {
+    for(const node of root.querySelectorAll('section[style],div[style],p[style],li[style],b[style],strong[style],i[style],em[style],u[style],span[style]')){
+      if(node.closest('svg,[data-formula],[data-mathml],a,code,pre,kbd,mark') ||
+          body && node.closest('h1,h2,h3,h4,h5,h6,figcaption,caption'))continue;
+      if(settings.font!=='theme')node.style.removeProperty('font-family');
+      if(settings.size!=='theme')node.style.removeProperty('font-size');
+      if(settings.color!=='theme')node.style.removeProperty('color');
+    }
+  }
   function decorate(n,tag,t) {
     const heading=/^h([1-6])$/.exec(tag);
     if(heading){
@@ -320,30 +550,47 @@
     img.src=data.src;img.dataset.w=String(data.pixelWidth);img.style.cssText='max-width:100%;height:auto;width:'+(data.width/16)+'em;'+
       (display?'display:inline-block;vertical-align:middle;':'display:inline-block;vertical-align:'+data.baseline.toFixed(2)+'px;');
   }
-  async function render({mode='markdown',source='',theme='journal',resolveImage,title=''}={}) {
-    const t=themes[theme]||themes.journal, warnings=new Set(), tasks=[],equations=[];
+  // Only our complete, top-level article envelope carries editable settings.
+  // A pasted fragment or an arbitrary embedded article remains ordinary prose.
+  function standaloneArticle(fragment) {
+    const top=[...fragment.children].filter(el=>!['META','TITLE','STYLE','LINK'].includes(el.tagName));
+    const root=top.length===1 && top[0];
+    const own=root?.tagName==='MAIN' && root.childElementCount===1?root.firstElementChild:root;
+    if(own?.tagName!=='ARTICLE' || !own.lastElementChild?.matches('section[data-submission-body]'))return null;
+    return own.childElementCount===1 || (own.childElementCount===2 && own.firstElementChild.matches('section[data-submission-meta]'))?own:null;
+  }
+  function htmlContent(fragment) {
+    return fragment.querySelector('#js_content') || standaloneArticle(fragment)?.lastElementChild || fragment;
+  }
+  function layoutFromHtml(source) {
+    if(typeof source!=='string' || !source.includes('data-submission-layout'))return null;
+    const template=document.createElement('template');template.innerHTML=source;
+    const encoded=standaloneArticle(template.content)?.dataset.submissionLayout;
+    if(!encoded || encoded.length>4000)return null;
+    try{
+      const data=JSON.parse(encoded);
+      if(!data || data.version!==1 || typeof data.theme!=='string' || !Object.hasOwn(themes,data.theme))return null;
+      return {theme:data.theme,headingStyles:normalizeHeadingStyles(data.headingStyles)};
+    }catch{return null;}
+  }
+
+  async function render({mode='markdown',source='',theme='journal',headingStyles,resolveImage,title=''}={}) {
+    const t=Object.hasOwn(themes,theme)?themes[theme]:themes.journal,settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
-    template.innerHTML=mode==='html'?String(source):parser().render(String(source),{equations});
+    let sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
+    if(mode==='html')template.innerHTML=String(source);
     // A paste of a whole WeChat article often includes the surrounding site chrome.
     const fragment=template.content;
-    let input=fragment.querySelector('#js_content')||fragment;
-    if(mode==='html'&&input===fragment){
-      // A standalone HTML export from this editor separates the article from
-      // its title and (in old files) byline. A nested article is still prose.
-      const top=[...fragment.children].filter(el=>!['META','TITLE','STYLE','LINK'].includes(el.tagName));
-      const root=top.length===1&&top[0];
-      const own=root?.tagName==='MAIN'&&root.childElementCount===1?root.firstElementChild:root;
-      const meta=own?.firstElementChild,content=own?.lastElementChild;
-      if(own?.tagName==='ARTICLE'&&own.childElementCount===2&&
-          meta.matches('section[data-submission-meta]')&&content.matches('section[data-submission-body]')){
-        input=content;
-      }
-    }
+    const input=mode==='html'?htmlContent(fragment):fragment;
+    if(mode==='html')sourceRanges=htmlSourceRanges(input,String(source));
     const article=document.createElement('article');
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
     article.lang='zh-CN';
+    article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:'journal',headingStyles:settings});
+    Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
     const body=document.createElement('section');body.dataset.submissionBody='';
     body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
+    applyType(body,settings.body);
     if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
       const h=document.createElement('h1');decorate(h,'h1',t);
@@ -354,6 +601,12 @@
     function placeholder(label) {
       const n=document.createElement('span');n.style.cssText='font-size:14px;color:#825411;background:#fff4d3;overflow-wrap:anywhere;';
       n.textContent=label;return n;
+    }
+    function replacePreservingRange(from,to) {
+      if(from.hasAttribute('data-source-start')){
+        to.dataset.sourceStart=from.dataset.sourceStart;to.dataset.sourceEnd=from.dataset.sourceEnd;
+      }
+      from.replaceWith(to);
     }
     function equation(tex,display,kind='tex') {
       const holder=document.createElement('span');
@@ -449,12 +702,21 @@
           return;
         }
         warnings.add('有图片缺少可读取的地址，请在素材区添加原图并替换引用。');
-        const missing=placeholder('图片待补充'+(alt?' · '+alt:''));missing.dataset.missingImage=alt||'未命名插图';img.replaceWith(missing);
+        const missing=placeholder('图片待补充'+(alt?' · '+alt:''));missing.dataset.missingImage=alt||'未命名插图';replacePreservingRange(img,missing);
       }));
       return img;
     }
     let nodeCount=0;
     function copy(from,depth=0) {
+      const safe=copyContent(from,depth);
+      // A mapped HTML block may live inside an original neutral wrapper.
+      if(mode==='html' && safe?.nodeType===1){
+        const range=sourceRanges.get(from);
+        if(range){safe.dataset.sourceStart=String(range.start);safe.dataset.sourceEnd=String(range.end);}
+      }
+      return safe;
+    }
+    function copyContent(from,depth) {
       if(++nodeCount>90000||depth>120)throw Error('正文结构过大，请分段导入。');
       if(from.nodeType===3){
         const txt=from.nodeValue;
@@ -472,6 +734,14 @@
       const tag=from.localName.toLowerCase();
       if(tag==='input'&&from.type==='checkbox')return document.createTextNode(from.checked?'☑ ':'☐ ');
       if(omit.has(tag)||from.hidden||from.style?.display==='none')return null;
+      if(tag==='span'&&from.closest('h1,h2,h3,h4')){
+        if(from.hasAttribute('data-heading-number'))return null;
+        if(from.hasAttribute('data-heading-badge')){
+          const children=document.createDocumentFragment();
+          for(const child of from.childNodes){const safe=copy(child,depth+1);if(safe)children.append(safe);}
+          return children;
+        }
+      }
       if(from.hasAttribute('data-submission-equation')){
         const core=from.querySelector('[data-formula],[data-mathml]');
         if(core)return copy(core,depth+1);
@@ -501,14 +771,25 @@
         const img=document.createElement('img');img.alt=from.querySelector('title')?.textContent||'矢量图';img.style.maxWidth='100%';
         tasks.push(rasterVector(from).then(data=>putBitmap(img,data,false)).catch(()=>{
           warnings.add('有一张矢量图未能转成图片，请添加对应的 PNG 原图。');
-          const missing=placeholder('矢量图待补充');missing.dataset.missingImage=img.alt;img.replaceWith(missing);
+          const missing=placeholder('矢量图待补充');missing.dataset.missingImage=img.alt;replacePreservingRange(img,missing);
         }));return img;
       }
       const destTag=contentTags.has(tag)?tag:tag==='font'?'span':blockTags.has(tag)?'section':null;
       const n=destTag?document.createElement(destTag):document.createDocumentFragment();
       if(destTag){
         decorate(n,destTag,t);
-        if(mode==='html')importStyle(from,n);
+        if(mode==='html'){
+          if(/^h[1-4]$/.test(tag)){
+            // Keep the author's safe formatting separate from generated theme
+            // styles so switching a converted HTML draft back to “theme” works.
+            let original=from;
+            if(from.hasAttribute('data-heading-layout')){
+              original=document.createElement('span');original.style.cssText=from.dataset.headingLayout.slice(0,3000);
+            }
+            const clean=document.createElement('span');importStyle(original,clean);
+            n.dataset.headingLayout=clean.style.cssText;importStyle(clean,n);
+          }else importStyle(from,n);
+        }
         if(tag==='a'){
           const h=from.getAttribute('href')||'',url=https(h)||(/^(?:http:\/\/|mailto:)/i.test(h)&&!/[\u0000-\u001f]/.test(h)?h:'');
           if(url){n.href=url;n.rel='noopener noreferrer';}else n.style.textDecoration='none';
@@ -521,25 +802,53 @@
       for(const child of from.childNodes){const safe=copy(child,depth+1);if(safe)n.append(safe);}
       return n;
     }
-    for(const child of input.childNodes){const safe=copy(child);if(safe)body.append(safe);}
+    const sourceHeadings=new WeakMap();
+    for(const child of input.childNodes){
+      if(child.nodeType===8)continue;
+      let safe=copy(child);if(!safe)continue;
+      const range=sourceRanges.get(child);
+      if(range && (safe.nodeType===1 || safe.textContent.trim())){
+        if(safe.nodeType!==1){const wrapper=document.createElement('span');wrapper.append(safe);safe=wrapper;}
+        safe.dataset.sourceStart=String(range.start);safe.dataset.sourceEnd=String(range.end);
+        if(range.heading!==undefined)sourceHeadings.set(safe,range.heading);
+      }
+      body.append(safe);
+    }
+    await Promise.all(tasks);
     if(title){
       // Pasted WeChat and exported HTML often have transparent section wrappers.
       // Only remove a heading if it is the first meaningful node in the body.
       let first=body;
       while(first && /^(SECTION|ARTICLE|DIV)$/.test(first.tagName))
         first=[...first.childNodes].find(n=>n.nodeType===1 || n.textContent.trim());
-      if(first?.nodeName==='H1' && first.textContent.trim()===title.trim()){
-        body.dataset.sourceHasTitle='';first.remove();
+      if(first?.nodeName==='H1' && (first.textContent.trim()===title.trim()||sourceHeadings.get(first)?.trim()===title.trim())){
+        body.dataset.sourceHasTitle='';
+        const metaHeading=article.querySelector('[data-submission-meta] h1');
+        if(first.hasAttribute('data-source-start')){
+          metaHeading.dataset.sourceStart=first.dataset.sourceStart;metaHeading.dataset.sourceEnd=first.dataset.sourceEnd;
+        }
+        metaHeading.replaceChildren();
+        while(first.firstChild)metaHeading.append(first.firstChild);
+        first.remove();
       }
     }
-    await Promise.all(tasks);
+    if(mode==='html' && Object.values(settings.body).some(v=>v!=='theme'))inheritType(body,settings.body,true);
+    styleHeadings(article,t,settings);
     return {element:article,warnings:[...warnings]};
+  }
+  function toEditableBody(article) {
+    const body=(article.querySelector('[data-submission-body]')||article).cloneNode(true);
+    for(const number of body.querySelectorAll('[data-heading-number]'))number.remove();
+    for(const node of [body,...body.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
+      node.removeAttribute('data-source-start');node.removeAttribute('data-source-end');node.style?.removeProperty('--sub-align-offset');
+    }
+    return body;
   }
 
   const escapeMd=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/([\\\[\]*_`~$])/g,'\\$1').replace(/^(\s*)([#>])/gm,'$1\\$2').replace(/^(\s*)([-+])(?=\s)/gm,'$1\\$2');
   const fenced=(s,ch='`')=>ch.repeat(Math.max(3,...[...s.matchAll(ch==='~'?/~+/g:/`+/g)].map(m=>m[0].length+1)));
   const target=url=>'<'+url.replace(/</g,'%3C').replace(/>/g,'%3E').replace(/[\r\n]/g,'')+'>';
-  function toMarkdown(root) {
+  function toMarkdown(root,{includeHeadingNumbers=false}={}) {
     const children=n=>[...n.childNodes].map(convert).join('');
     const block=s=>s.trim()?'\n\n'+s.trim()+'\n\n':'';
     function list(node,indent=''){
@@ -559,6 +868,7 @@
       if(n.nodeType===3)return escapeMd(n.textContent.replace(/[\t\n\r ]+/g,' '));
       if(n.nodeType!==1)return '';
       const tag=n.tagName.toLowerCase(),text=n.textContent;
+      if(n.hasAttribute('data-heading-number'))return includeHeadingNumbers?text:'';
       if(n.hasAttribute('data-formula')||n.hasAttribute('data-tex')){
         const tex=n.getAttribute('data-formula')??n.getAttribute('data-tex');
         return n.getAttribute('display')==='true'||n.dataset.display==='block'?block('$$\n'+tex+'\n$$'):'$'+tex+'$';
@@ -631,5 +941,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={render,toMarkdown,formulaBitmap,prepareFormulas,wechatImageUrl};
+  window.SubmissionRender={render,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,normalizeHeadingStyles,paperPaint};
 })();

@@ -9,7 +9,8 @@ const root=path.resolve(__dirname,'..');
 const JSZip=require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const context={window:{JSZip},document:{currentScript:{src:'https://mmifusion.github.io/assets/submission-export.js'}},
   location:new URL('https://mmifusion.github.io/submit.html'),URL,Blob,Uint8Array,Uint32Array,DataView,TextDecoder,setTimeout};
-vm.runInNewContext(fs.readFileSync(path.join(root,'assets/submission-export.js'),'utf8'),context);
+for(const name of ['submission-render.js','submission-export.js'])
+  vm.runInNewContext(fs.readFileSync(path.join(root,'assets',name),'utf8'),context);
 const {importZip,run,wechatUrl}=context.window.SubmissionExport;
 const png=fs.readFileSync(path.join(root,'assets/favicon.png'));
 async function sample(overrides={}) {
@@ -24,6 +25,18 @@ async function sample(overrides={}) {
 (async()=>{
   const pkg=await sample(),draft=await importZip(pkg);
   assert.ok(!('author' in draft));assert.equal(draft.theme,'journal');assert.equal(draft.mode,'markdown');
+  const defaultType={font:'theme',size:'theme',color:'theme'};
+  const defaultHeading={style:'theme',align:'theme',numbering:'theme',...defaultType};
+  const asJSON=value=>JSON.parse(JSON.stringify(value));
+  const defaults={h1:defaultHeading,h2:defaultHeading,h3:defaultHeading,h4:defaultHeading,body:defaultType,paper:{pattern:'theme',color:'theme'}};
+  assert.deepEqual(asJSON(draft.headingStyles),defaults,'an older package follows its theme');
+  const headingStyles={h1:{style:'underline',align:'center',numbering:'none',font:'serif',size:37,color:'#342c62'},
+    h2:{...defaultType,style:'sidebar',align:'left',numbering:'chinese'},h3:{...defaultType,style:'band',align:'right',numbering:'decimal'},
+    h4:{...defaultType,style:'badge',align:'theme',numbering:'none'},body:{font:'sans',size:19,color:'#115522'},paper:{pattern:'dots',color:'#227799'}};
+  const malformed=await importZip(await sample({headingStyles:{h2:{style:'url(fake)',align:'right',numbering:[],size:'200',color:'url(unsafe)'},
+    h4:null,h5:{style:'plain'},paper:{color:'red',pattern:'url(fake)'},body:{font:'constructor',size:false}}}));
+  assert.deepEqual(asJSON(malformed.headingStyles),{...defaults,h2:{...defaultHeading,align:'right'}});
+  const missing=await importZip(await sample({headingStyles:42}));assert.deepEqual(asJSON(missing.headingStyles),defaults);
   assert.equal(draft.source,'## 实验\n![图](media/a.png)\n$x^2$');
   assert.equal(draft.assets[0].path,'media/a.png');assert.equal(draft.assets[0].name,'实验原图.png');
   assert.equal(draft.assets[0].blob.type,'image/png');assert.deepEqual(Buffer.from(await draft.assets[0].blob.arrayBuffer()),png);
@@ -50,8 +63,8 @@ async function sample(overrides={}) {
   context.document.body={append(){}};
   context.document.createElement=()=>({click(){downloads++;},remove(){}});
   context.setTimeout=(fn,delay)=>setTimeout(fn,delay).unref();
-  context.window.SubmissionRender={toMarkdown:()=>draft.source};
-  const portable={...draft,source:'便携稿件',element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
+  context.window.SubmissionRender.toMarkdown=()=>draft.source;
+  const portable={...draft,headingStyles,source:'便携稿件',element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
   for(const kind of ['markdown','html','zip','bridge']){
     const result=await run(kind,portable),bundle=await JSZip.loadAsync(await result.blob.arrayBuffer());
     const names=Object.keys(bundle.files),manifest=JSON.parse(await bundle.file('manifest.json').async('string'));
@@ -61,10 +74,12 @@ async function sample(overrides={}) {
     assert.equal(names.includes('article.html'),kind!=='markdown');
     assert.equal(names.includes('article.md'),kind!=='html');
     assert.equal(manifest.bundle,['bridge','zip'].includes(kind)?'full':kind);
+    assert.deepEqual(manifest.headingStyles,headingStyles);
     assert.equal(manifest.assets[0].path,'media/upload-001.png');
     assert.equal(manifest.assets[0].name,'场景原始照片.png');
     const opened=await importZip(result.blob);
     assert.equal(opened.source,portable.source);
+    assert.deepEqual(asJSON(opened.headingStyles),headingStyles);
     assert.ok(opened.assets[0].aliases.includes('media/行人.png'));
     assert.deepEqual(Buffer.from(await opened.assets[0].blob.arrayBuffer()),png);
   }

@@ -5,6 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('playwright');
 const testSubmissionView = require('./test_submission_view.cjs');
+const {sourceField} = require('./submission_test_source.cjs');
 const JSZip = require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const root = path.resolve(__dirname, '..');
 const fixture = path.join(root, 'assets/favicon.png');
@@ -47,7 +48,7 @@ async function check(base) {
     p.on('dialog',d=>d.accept());
     const loc=s=>p.locator(s), action=name=>loc('[data-sub-action="'+name+'"]');
     const ready=()=>p.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
-    const source=loc('#sub-source'), preview=loc('#sub-preview'), title=loc('#sub-title');
+    const source=sourceField(p),preview=loc('#sub-preview'),title=loc('#sub-title');
     const docTitle='投稿系统回归 · 融合图像';
     await p.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});
     const nav=loc('header a[href="submission.html"]').first();
@@ -57,7 +58,7 @@ async function check(base) {
     assert.equal(loaded.some(url=>/\/assets\/submission(?:[.-]|\/)/.test(url)),false,'home must not fetch editor assets');
     const initialHTML=await (await ctx.request.get(new URL('submission.html',base).href)).text();
     assert.match(initialHTML,/<div class="sub-panes" inert/,'the static editor must be locked until the local draft has loaded');
-    assert.match(initialHTML,/data-sub-action="copy" disabled/,'copy must wait for the first finished preview');
+    assert.match(initialHTML,/<button\b(?=[^>]*data-sub-action="copy")(?=[^>]*\bdisabled\b)[^>]*>/,'copy must wait for the first finished preview');
     await Promise.all([p.waitForURL(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'}),nav.click()]);
     await ready();
 
@@ -87,7 +88,7 @@ async function check(base) {
     assert.ok(await preview.locator('[data-formula] svg').count()>0,'the sample equation is rendered');
     assert.equal(loaded.some(url=>url.includes('submission-model.png')),false);
     assert.equal(await loc('.sub-more-tools').count(),0);
-    assert.equal(await loc('[data-source-insert]').count(),8);
+    assert.equal(await loc('[data-source-insert]').count(),7);
     const storage=loc('#sub-storage-dialog'),openStorage=loc('#sub-open-storage');
     await openStorage.click();assert.ok(await storage.isVisible());
     assert.match(await storage.innerText(),/当前浏览器/);assert.match(await storage.innerText(),/MMIFusion_/);
@@ -99,7 +100,8 @@ async function check(base) {
         ['assets/qr/wechat-official.png','assets/qr/wechat-contact.png']);
       await p.keyboard.press('Escape');assert.ok(await trigger.evaluate(el=>document.activeElement===el));
     }
-    for(const level of [1,2,3,4]){
+    assert.equal(await loc('[data-source-insert="h4"]').count(),0);
+    for(const level of [1,2,3]){
       await source.fill('');const headingButton=loc('[data-source-insert="h'+level+'"]');
       await headingButton.click();
       await ready();assert.match(await source.inputValue(),new RegExp('^#{'+level+'} ','m'));
@@ -142,7 +144,33 @@ $$
     const old=await preview.locator('h2').evaluate(n=>getComputedStyle(n).color);
     await loc('#sub-theme').selectOption('forest');await ready();
     assert.notEqual(await preview.locator('h2').evaluate(n=>getComputedStyle(n).color),old);
-    await source.evaluate(n=>n.setSelectionRange(n.value.length,n.value.length));
+    const originalCount=await loc('#sub-word-count').textContent();
+    const openHeading=loc('#sub-open-heading-styles'),headingDialog=loc('#sub-heading-dialog');
+    const selector=(level,field)=>headingDialog.locator('select[data-heading-level="'+level+'"][data-heading-property="'+field+'"]');
+    const section=key=>headingDialog.locator('[data-style-tab="'+key+'"]').click();
+    await openHeading.click();assert(await headingDialog.isVisible());
+    await section('h2');
+    assert.equal(await headingDialog.locator('[data-heading-level="h4"]').count(),0);
+    const customH2={style:'sidebar',align:'center',numbering:'chinese',font:'serif',size:'24'};
+    for(const [field,value] of Object.entries(customH2))await selector('h2',field).selectOption(value);
+    await section('h3');await selector('h3','numbering').selectOption('decimal');
+    await section('body');await selector('body','size').selectOption('18');
+    await selector('body','color').selectOption('custom');
+    await headingDialog.locator('[data-color-for="body"]').fill('#304862');
+    await section('paper');await selector('paper','pattern').selectOption('grid');
+    await p.keyboard.press('Escape');await ready();
+    assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).fontSize),'18px');
+    assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).color),'rgb(48, 72, 98)');
+    assert.match(await preview.evaluate(n=>getComputedStyle(n).backgroundImage),/gradient/);
+    assert.equal(await loc('#sub-word-count').textContent(),originalCount);
+    assert.ok(await openHeading.evaluate(n=>n===document.activeElement));
+    const label=await preview.locator('h2 [data-heading-number]').textContent();
+    const headingText=await preview.locator('h2').innerText();
+    assert(label.includes('一') && headingText.includes('实验设计'));
+    assert.equal(await preview.locator('h2').evaluate(n=>n.style.textAlign),'center');
+    assert.equal(await preview.locator('h3 [data-heading-number]').count(),1);
+    assert(!markdown.includes(headingText),'generated label must not be in source');
+    await p.evaluate(()=>{const end=document.querySelector('#sub-source').value.length;SubmissionSource.setSelection(end,end);});
     await openMaterials.click();
     await loc('#sub-images').setInputFiles({name:'实验图.png',mimeType:'image/png',buffer:await fs.readFile(fixture)});
     await preview.locator('img[data-asset-id]').waitFor();await ready();
@@ -153,9 +181,13 @@ $$
     await p.reload({waitUntil:'domcontentloaded'});await ready();
     assert.equal(await source.inputValue(),original);assert.equal(await title.inputValue(),docTitle);
     assert.equal(await loc('#sub-theme').inputValue(),'forest');
+    assert.equal(await preview.locator('h2').innerText(),headingText);
+    await openHeading.click();await section('h2');
+    for(const [field,value] of Object.entries(customH2))assert.equal(await selector('h2',field).inputValue(),value);
+    await p.keyboard.press('Escape');
     await preview.locator('img[data-asset-id]').evaluate(img=>img.decode());
 
-    await p.bringToFront();await source.evaluate(n=>{n.focus();n.setSelectionRange(0,3);});await action('copy').click();
+    await p.bringToFront();await p.evaluate(()=>SubmissionSource.setSelection(0,3));await action('copy').click();
     try {await p.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制'),null,{timeout:8000});}
     catch(error){throw Error('复制正文未完成：'+await loc('#sub-status').textContent()+' · '+error.message);}
     const clipboard=await p.evaluate(async()=>{
@@ -163,10 +195,12 @@ $$
       if(!item)return null;
       const html=await (await item.getType('text/html')).text();
       const template=document.createElement('template');template.innerHTML=html;
-      return {images:[...template.content.querySelectorAll('img')].map(i=>i.getAttribute('src')),text:template.content.textContent,plain:item.types.includes('text/plain')};
+      return {images:[...template.content.querySelectorAll('img')].map(i=>i.getAttribute('src')),text:template.content.textContent,
+        privateLayout:/--sub-align-offset|data-source-(start|end)/.test(html),plain:item.types.includes('text/plain')};
     });
     assert.equal(clipboard?.images.length,1);
     assert.ok(clipboard.images.every(x=>x.startsWith('data:image/png;base64,')));assert.ok(clipboard.plain);
+    assert.equal(clipboard.privateLayout,false);
     assert.match(clipboard.text,/实验设计/);assert.equal(clipboard.text.split(docTitle).length,2,'full copy contains the title exactly once');
     await p.evaluate(()=>{
       const box=document.createElement('div');box.id='clipboard-test-target';box.contentEditable='true';
@@ -180,6 +214,8 @@ $$
     assert.equal(await pasted.locator('img').getAttribute('data-w'),String(await preview.locator('img[data-asset-id]').evaluate(i=>i.naturalWidth)));
     assert.equal(await pasted.locator('[data-formula] svg').first().evaluate(el=>el.querySelectorAll('path').length>0),true);
     assert.equal(await pasted.locator('h1').innerText(),docTitle);
+    assert.equal(await pasted.locator('h2').innerText(),headingText);
+    assert.equal(await pasted.locator('h2').evaluate(n=>getComputedStyle(n).textAlign),'center');
     assert.ok(!(await pasted.innerText()).includes('图文预览'));
     await pasted.evaluate(el=>el.remove());
     for(const name of ['markdown','html']){
@@ -191,11 +227,16 @@ $$
         const z=await JSZip.loadAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
         const source=await z.file(name==='html'?'article.html':'article.md').async('string');
         const manifest=JSON.parse(await z.file('manifest.json').async('string'));
-        return {source,names:Object.keys(z.files),original:await z.file(manifest.assets[0].path).async('base64')};
+        return {source,names:Object.keys(z.files),headingStyles:manifest.headingStyles,original:await z.file(manifest.assets[0].path).async('base64')};
       },{b64:zipped.toString('base64'),name});
       assert.equal(bundle.original,(await fs.readFile(fixture)).toString('base64'));
+      assert.deepEqual(bundle.headingStyles.h2,{...customH2,size:24,color:'theme'});
+      assert.equal(bundle.headingStyles.body.size,18);
+      assert.equal(bundle.headingStyles.body.color.toLowerCase(),'#304862');
+      assert.equal(bundle.headingStyles.paper.pattern,'grid');
       assert.match(bundle.source,/实验设计/);assert.ok(!bundle.source.includes('src="blob:'));
-      if(name==='markdown')assert.ok(bundle.source.includes('\\begin{aligned}'));
+      if(name==='markdown'){assert.ok(bundle.source.includes('\\begin{aligned}'));assert.ok(bundle.source.includes(label.trim()));}
+      else{assert.ok(bundle.source.includes('data-heading-number'));assert.doesNotMatch(bundle.source,/--sub-align-offset|data-source-(start|end)/);}
       assert.ok(bundle.names.some(x=>x.startsWith('formulas/')));
       assert.ok(bundle.source.includes('media/'));
     }
@@ -203,6 +244,9 @@ $$
     const printButton=print.locator('button[data-print]');
     await print.waitForFunction(()=>{const btn=document.querySelector('button[data-print]');return btn&&!btn.disabled;});
     assert.equal(await print.title(),docTitle);assert.equal(await print.locator('article svg').count()>=2,true);assert.equal(await print.locator('article img').count(),1);
+    assert.equal(await print.locator('h2').innerText(),headingText);
+    assert.equal(await print.locator('h2').evaluate(n=>n.style.textAlign),'center');
+    assert.doesNotMatch(await print.locator('article').innerHTML(),/--sub-align-offset|data-source-(start|end)/);
     assert.notEqual(await print.evaluate(()=>document.documentElement.dataset.printRequested),'true');
     await printButton.click();await print.waitForFunction(()=>document.documentElement.dataset.printRequested==='true');
     assert.equal((await print.pdf({format:'A4'})).subarray(0,4).toString(),'%PDF');await print.close();
@@ -226,10 +270,17 @@ $$
     assert.ok(!contents.html.includes('src="blob:') && contents.html.includes('src="media/'));
     assert.ok(contents.md.includes('\\begin{aligned}') && contents.md.includes('media/'));
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
+    await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
+    await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
+    assert.equal(await source.inputValue(),original);
+    await openHeading.click();await section('h2');assert.equal(await selector('h2','numbering').inputValue(),'chinese');
+    await loc('#sub-reset-heading-styles').click();assert.equal(await selector('h2','numbering').inputValue(),'theme');
+    await p.keyboard.press('Escape');await ready();assert.equal(await preview.locator('h2').innerText(),'实验设计');
     const legacy=await JSZip.loadAsync(zipData);
     const oldManifest=JSON.parse(await legacy.file('manifest.json').async('string'));
     assert.equal(oldManifest.author,'');  // Legacy v1 readers expect a string.
     oldManifest.author='旧版单独填写的署名';
+    delete oldManifest.headingStyles;
     legacy.file('manifest.json',JSON.stringify(oldManifest));
     const legacyData=await legacy.generateAsync({type:'nodebuffer'});
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:legacyData});
@@ -238,12 +289,14 @@ $$
     assert.ok(!(await preview.innerText()).includes(oldManifest.author));
 
     // WeChat supplies text/html on copy. The stripped workspace shell must never enter the manuscript.
-    await source.evaluate(n=>{
-      n.focus();n.select();const data=new DataTransfer();
+    await p.bringToFront();
+    await p.evaluate(async()=>{
       const vector='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#285"/></svg>');
-      data.setData('text/html','<section><p>网页外围</p><section id="js_content"><h2>公众号来稿</h2><p style="color:rgb(24, 66, 108)">格式<strong>保留</strong></p><p>\\(a+b\\)</p><img data-src="https://mmbiz.qpic.cn/qa/example.png" alt="远程插图"><img alt="内嵌矢量图" src="'+vector+'"></section></section>');
-      data.setData('text/plain','公众号来稿');n.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));
+      const html='<section><p>网页外围</p><section id="js_content"><h2>公众号来稿</h2><p style="color:rgb(24, 66, 108)">格式<strong>保留</strong></p><p>\\(a+b\\)</p><img data-src="https://mmbiz.qpic.cn/qa/example.png" alt="远程插图"><img alt="内嵌矢量图" src="'+vector+'"></section></section>';
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob(['公众号来稿'],{type:'text/plain'})})]);
+      SubmissionSource.setSelection(0,document.querySelector('#sub-source').value.length);
     });
+    await p.keyboard.press(process.platform==='darwin'?'Meta+v':'Control+v');
     await p.waitForFunction(()=>document.querySelector('#sub-preview h2')?.textContent==='公众号来稿');
     assert.equal(await loc('[data-source-mode="html"]').getAttribute('aria-pressed'),'true');
     assert.ok(!(await preview.innerText()).includes('网页外围'));assert.equal(await preview.locator('strong').innerText(),'保留');
@@ -253,6 +306,13 @@ $$
     await loc('[data-source-mode="markdown"]').click();await ready();assert.match(await source.inputValue(),/## 公众号来稿/);
     assert.match(await source.inputValue(),/\$a\+b\$/);await loc('[data-source-mode="html"]').click();await ready();
     assert.ok((await source.inputValue()).includes('id="js_content"'));
+
+    // Standalone HTML from this editor also reopens with its controls matching the manuscript.
+    await loc('#sub-file').setInputFiles({name:'article.html',mimeType:'text/html',buffer:Buffer.from(contents.html)});
+    await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
+    assert.equal(await loc('#sub-theme').inputValue(),'forest');
+    await openHeading.click();await section('paper');assert.equal(await selector('paper','pattern').inputValue(),'grid');
+    await section('body');assert.equal(await selector('body','size').inputValue(),'18');await p.keyboard.press('Escape');
 
     const oldHtml='<main><article><section data-submission-meta><h1>旧 HTML 标题</h1><p>独立旧署名</p></section><section data-submission-body><p>论文作者写在正文中</p></section></article></main>';
     await loc('#sub-file').setInputFiles({name:'article.html',mimeType:'text/html',buffer:Buffer.from(oldHtml)});

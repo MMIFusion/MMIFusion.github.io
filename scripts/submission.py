@@ -1,6 +1,48 @@
 """Reader manuscript workspace for the MMIFusion public account."""
 
 
+def style_controls():
+    levels = [('h1', 'H1', '一级标题'), ('h2', 'H2', '二级标题'), ('h3', 'H3', '三级标题'),
+              ('body', '正文', '正文'), ('paper', '纸张', '纸张')]
+    names = dict(font='字体', size='字号', color='颜色', align='对齐方式', style='装饰样式',
+                 numbering='标题编号', pattern='纸面纹理')
+    choices = {
+        'font': [('sans', '黑体'), ('serif', '宋体'), ('kai', '楷体'), ('mono', '等宽')],
+        'align': [('left', '左对齐'), ('center', '居中'), ('right', '右对齐')],
+        'style': [('plain', '素标题'), ('underline', '下划线'), ('sidebar', '侧边线'), ('band', '色带'), ('badge', '标签')],
+        'numbering': [('none', '无编号'), ('decimal', '阿拉伯数字'), ('chinese', '中文序号')],
+        'pattern': [('plain', '白纸'), ('tint', '浅色'), ('grid', '方格'), ('dots', '点阵'), ('ruled', '横线')],
+        'color': [('custom', '自定义')],
+    }
+    tabs, panels = [], []
+    for level, code, name in levels:
+        first = level == 'h1'
+        tab_id, panel_id = 'sub-tab-' + level, 'sub-settings-' + level
+        tab_text = f'<b>{code}</b><span>{name}</span>' if level.startswith('h') else name
+        tabs.append(f'<button type="button" id="{tab_id}" role="tab" data-style-tab="{level}" aria-label="{name}" aria-selected="{str(first).lower()}" aria-controls="{panel_id}" tabindex="{0 if first else -1}">{tab_text}</button>')
+        props = ('font', 'size', 'color', 'align', 'style', 'numbering')
+        if level == 'body':
+            props = ('font', 'size', 'color')
+        elif level == 'paper':
+            props = ('pattern', 'color')
+        fields = []
+        for prop in props:
+            label = '纸面颜色' if level == 'paper' and prop == 'color' else names[prop]
+            values = ([(str(n), f'{n} px') for n in range(12, 29 if level == 'body' else 49)]
+                      if prop == 'size' else choices[prop])
+            options = ''.join(f'<option value="{v}">{text}</option>' for v, text in values)
+            field_id = f'sub-setting-{level}-{prop}'
+            select = f'<select id="{field_id}" data-heading-level="{level}" data-heading-property="{prop}" aria-label="{name}的{label}"><option value="theme">跟随主题</option>{options}</select>'
+            if prop == 'color':
+                select = f'<div class="sub-color-setting">{select}<input type="color" data-color-for="{level}" aria-label="选择{name}的自定义颜色" title="选择自定义颜色"></div>'
+            fields.append(f'<div class="sub-style-field"><label for="{field_id}">{label}</label>{select}</div>')
+        hint = '<p class="sub-style-hint">选择颜色可调出浅色纸面；方格、点阵与横线也使用这组颜色。</p>' if level == 'paper' else ''
+        hidden = '' if first else ' hidden'
+        panels.append(f'<section role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" data-style-panel="{level}"{hidden}><div class="sub-style-fields">{"".join(fields)}</div>{hint}</section>')
+    return ('<div class="sub-style-tabs" role="tablist" aria-label="设置对象">' + ''.join(tabs)
+            + '</div><div class="sub-style-panels">' + ''.join(panels) + '</div>')
+
+
 def submission():
     return '''<div class="wrap sub-studio" id="submission-studio" data-pane="edit" data-scroll-mode="page">
   <header class="sub-intro">
@@ -36,54 +78,67 @@ def submission():
     </div>
     <div class="sub-panes" inert aria-busy="true">
       <section class="sub-panel sub-edit" id="sub-edit-pane" aria-labelledby="sub-edit-heading">
-        <header class="sub-panel-head">
-          <h2 id="sub-edit-heading"><span class="sub-section-mark" aria-hidden="true"></span>原稿编辑</h2>
-          <select class="sub-scroll-mode" id="sub-scroll-mode" aria-label="原稿和预览的滚动方式" aria-controls="sub-source sub-preview" title="选择整页滚动，或让两栏独立、同步滚动">
-            <option value="page">整页滚动</option><option value="independent">独立滚动</option><option value="linked">同步滚动</option>
-          </select>
-          <button class="sub-storage-button" id="sub-open-storage" type="button" aria-haspopup="dialog" aria-controls="sub-storage-dialog" title="查看本机草稿保存说明"><span id="sub-draft-state" role="status">正在打开本机草稿…</span><i aria-hidden="true">i</i><span class="sub-visually-hidden">查看本机草稿保存说明</span></button>
-          <button class="sub-view-button sub-restore" id="sub-restore-preview" type="button" aria-controls="sub-preview-pane" aria-expanded="false" hidden><i aria-hidden="true"></i>恢复预览</button>
-        </header>
-        <div class="sub-tool-row sub-toolbar-band">
-          <div class="sub-editor-tools" id="sub-tool-strip" role="group" tabindex="0" aria-label="排版工具；窄屏可左右滑动或用方向键滚动">
-            <div class="sub-segment" role="group" aria-label="原稿格式">
-              <button type="button" data-source-mode="markdown" aria-label="Markdown" aria-pressed="true"><span class="sub-mode-full">Markdown</span><span class="sub-mode-short">MD</span></button>
-              <button type="button" data-source-mode="html" aria-label="公众号 HTML" aria-pressed="false"><span class="sub-mode-full">公众号 HTML</span><span class="sub-mode-short">HTML</span></button>
+        <div class="sub-panel-bar">
+          <header class="sub-panel-head">
+            <h2 id="sub-edit-heading"><span class="sub-section-mark" aria-hidden="true"></span>原稿编辑</h2>
+            <div class="sub-view-options" role="group" aria-label="编辑视图">
+              <button class="sub-scroll-mode" id="sub-scroll-mode" type="button" data-mode="page" aria-label="整页滚动，切换为独立滚动" aria-controls="sub-source sub-preview" title="整页滚动，切换为独立滚动"><i aria-hidden="true"></i><span class="sub-scroll-label">整页滚动</span></button>
+              <button class="sub-view-button" id="sub-expand-editor" type="button" aria-label="收起预览" aria-expanded="true" aria-controls="sub-preview-pane" title="收起预览，使用整栏编辑"><i aria-hidden="true"></i>收起<span class="sub-view-suffix">预览</span></button>
+              <button class="sub-view-button sub-restore" id="sub-restore-preview" type="button" aria-controls="sub-preview-pane" aria-expanded="false" hidden><i aria-hidden="true"></i>恢复预览</button>
             </div>
-            <div class="sub-format" role="group" aria-label="插入标题">
-              <button type="button" data-source-insert="h1" aria-label="插入一级标题" title="一级标题">H1</button>
-              <button type="button" data-source-insert="h2" aria-label="插入二级标题" title="二级标题">H2</button>
-              <button type="button" data-source-insert="h3" aria-label="插入三级标题" title="三级标题">H3</button>
-              <button type="button" data-source-insert="h4" aria-label="插入四级标题" title="四级标题">H4</button>
+            <button class="sub-storage-button" id="sub-open-storage" type="button" aria-haspopup="dialog" aria-controls="sub-storage-dialog" title="查看本机草稿保存说明"><span id="sub-draft-state" role="status">正在打开本机草稿…</span><i aria-hidden="true">i</i><span class="sub-visually-hidden">查看本机草稿保存说明</span></button>
+          </header>
+          <div class="sub-tool-row sub-toolbar-band">
+            <div class="sub-editor-tools" id="sub-tool-strip" role="group" tabindex="0" aria-label="排版工具；窄屏可左右滑动或用方向键滚动">
+              <div class="sub-segment" role="group" aria-label="原稿格式">
+                <button type="button" data-source-mode="markdown" aria-label="Markdown" aria-pressed="true"><span class="sub-mode-full">Markdown</span><span class="sub-mode-short">MD</span></button>
+                <button type="button" data-source-mode="html" aria-label="公众号 HTML" aria-pressed="false"><span class="sub-mode-full">公众号 HTML</span><span class="sub-mode-short">HTML</span></button>
+              </div>
+              <div class="sub-format" role="group" aria-label="插入标题">
+                <button type="button" data-source-insert="h1" aria-label="插入一级标题" title="一级标题">H1</button>
+                <button type="button" data-source-insert="h2" aria-label="插入二级标题" title="二级标题">H2</button>
+                <button type="button" data-source-insert="h3" aria-label="插入三级标题" title="三级标题">H3</button>
+              </div>
+              <div class="sub-format sub-inline-format" role="group" aria-label="正文排版">
+                <button type="button" data-source-insert="bold" title="插入粗体">粗体</button>
+                <button type="button" data-source-insert="quote" title="插入引用">引用</button>
+                <button type="button" data-source-insert="math" title="插入公式">公式</button>
+                <button type="button" data-source-insert="link" title="插入链接">链接</button>
+              </div>
+              <button class="sub-material-button" id="sub-open-materials" type="button" aria-haspopup="dialog" aria-controls="sub-material-dialog" aria-label="打开图片与公式素材" title="打开图片与公式素材"><i aria-hidden="true"></i><span class="sub-material-long">图片与公式</span><span class="sub-material-short">素材</span></button>
             </div>
-            <div class="sub-format sub-inline-format" role="group" aria-label="正文排版">
-              <button type="button" data-source-insert="bold" title="插入粗体">粗体</button>
-              <button type="button" data-source-insert="quote" title="插入引用">引用</button>
-              <button type="button" data-source-insert="math" title="插入公式">公式</button>
-              <button type="button" data-source-insert="link" title="插入链接">链接</button>
-            </div>
-            <button class="sub-material-button" id="sub-open-materials" type="button" aria-haspopup="dialog" aria-controls="sub-material-dialog" aria-label="打开图片与公式素材" title="打开图片与公式素材"><i aria-hidden="true"></i><span class="sub-material-long">图片与公式</span><span class="sub-material-short">素材</span></button>
+            <span class="sub-swipe-hint" aria-hidden="true"><b>↔</b>滑动</span>
           </div>
-          <span class="sub-swipe-hint" aria-hidden="true"><b>↔</b>滑动</span>
         </div>
         <textarea class="sub-writing-surface" id="sub-source" aria-label="原稿正文" spellcheck="false" placeholder="从这里开始写正文，或粘贴已有原稿…"></textarea>
       </section>
       <section class="sub-panel sub-preview-pane" id="sub-preview-pane" aria-labelledby="sub-preview-heading">
-        <header class="sub-panel-head">
-          <h2 id="sub-preview-heading"><span class="sub-section-mark" aria-hidden="true"></span>图文预览</h2>
-          <div class="sub-preview-controls">
-            <button class="sub-view-button" id="sub-expand-editor" type="button" aria-label="收起预览" aria-expanded="true" aria-controls="sub-preview-pane" title="收起预览，使用整栏编辑"><i aria-hidden="true"></i>收起<span class="sub-view-suffix">预览</span></button>
-            <label for="sub-theme" class="sub-theme-label">排版样式</label>
-            <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option><option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option><option value="amber">琥珀简报</option></select></div>
-            <button type="button" class="sub-button sub-copy" data-sub-action="copy" disabled>复制到公众号</button>
-          </div>
-        </header>
-        <div class="sub-tool-row sub-read-info"><span>整篇复制，含标题、图文和公式</span><span id="sub-word-count">0 字</span></div>
+        <div class="sub-panel-bar">
+          <header class="sub-panel-head">
+            <h2 id="sub-preview-heading"><span class="sub-section-mark" aria-hidden="true"></span>图文预览</h2>
+            <div class="sub-preview-controls">
+              <label for="sub-theme" class="sub-theme-label">排版样式</label>
+              <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option><option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option><option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option></select></div>
+              <button type="button" class="sub-view-button sub-heading-trigger" id="sub-open-heading-styles" aria-label="自定义样式" aria-haspopup="dialog" aria-controls="sub-heading-dialog" title="设置三级标题、正文和纸张"><span class="sub-heading-suffix">自定义</span>样式</button>
+              <button type="button" class="sub-button sub-copy" data-sub-action="copy" aria-label="复制到公众号" disabled>复制<span class="sub-copy-suffix">到公众号</span></button>
+            </div>
+          </header>
+          <div class="sub-tool-row sub-read-info"><span>整篇复制，含标题、图文和公式</span><span id="sub-word-count">0 字</span></div>
+        </div>
         <div class="sub-writing-surface sub-paper-bed sub-preview-paper" id="sub-preview" role="region" tabindex="0" aria-label="排版后的稿件"><p class="sub-empty-preview">写下正文后，在这里查看排版。</p></div>
       </section>
     </div>
     <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
   </div>
+  <dialog class="sub-studio-dialog sub-heading-dialog" id="sub-heading-dialog" aria-labelledby="sub-heading-title" aria-describedby="sub-heading-note">
+    <header><h2 id="sub-heading-title">自定义样式</h2><form method="dialog"><button class="sub-button sub-primary" type="submit">完成</button></form></header>
+    <div class="sub-heading-body">
+      <p id="sub-heading-note">选择要调整的部分。设置会立即应用到稿件，「跟随主题」沿用当前主题的排版。</p>
+      ''' + style_controls() + '''
+      <div class="sub-specimen"><h3>排版示例</h3><div id="sub-style-sample"></div></div>
+    </div>
+    <footer><button id="sub-reset-current-style" class="sub-button" type="button">重置一级标题</button><button id="sub-reset-heading-styles" class="sub-button" type="button">全部恢复默认</button></footer>
+  </dialog>
   <dialog class="sub-studio-dialog sub-storage-dialog" id="sub-storage-dialog" aria-labelledby="sub-storage-heading">
     <header><h2 id="sub-storage-heading">本机草稿保存说明</h2><form method="dialog"><button class="sub-button" type="submit" autofocus>关闭</button></form></header>
     <div class="sub-storage-body">

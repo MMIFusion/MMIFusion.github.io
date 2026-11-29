@@ -14,7 +14,7 @@ async function test() {
     await page.route('**/*',route=>{
       const dest = new URL(route.request().url());
       if (dest.origin!==new URL(url).origin) return route.abort();
-      if (dest.pathname==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/submission-vendor/markdown-it.min.js"></script><script src="/assets/submission-render.js"></script><div id="sink" contenteditable="true"></div>'});
+      if (dest.pathname==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/submission-vendor/markdown-it.min.js"></script><script src="/assets/submission-render.js"></script><script src="/assets/submission-export.js"></script><div id="sink" contenteditable="true"></div>'});
       return route.fulfill({path:path.join(root,dest.pathname)});
     });
     await page.goto(url);
@@ -76,7 +76,7 @@ $$
       document.body.append(numbered.element);
       const numberedCanvases=[...numbered.element.querySelectorAll('svg svg')];
       const themes=[];
-      for(const theme of ['journal','ink','forest','iris','vermilion','ocean','amber']){
+      for(const theme of ['journal','ink','forest','iris','vermilion','ocean','amber','cobalt','plum','graphite']){
         const v=await SubmissionRender.render({source:'## 章节',theme});themes.push(v.element.querySelector('h2').style.color);
       }
       return {mml:r.element.querySelectorAll('[data-mathml] svg').length,editor:r.element.querySelector('[data-formula]')?.dataset.formula,
@@ -89,8 +89,73 @@ $$
     assert.equal(checks.imageWidth,'100%');assert.equal(checks.original,'1080');assert.match(checks.md,/<mfrac>/);
     assert.equal(checks.invalid,1);assert.equal(checks.missing,1);assert.deepEqual(checks.currency,['x']);
     assert.equal(checks.numbered.length,2);assert.ok(checks.numbered.every(w=>w!=='24px'));
-    assert.equal(new Set(checks.themes).size,7);
-    console.log('Submission rendering, editable SVG clipboard, PNG fallback, theme and WeChat import checks passed.');
+    assert.equal(new Set(checks.themes).size,10);
+    const layout=await page.evaluate(async()=>{
+      const S=SubmissionRender;
+      const source=['# **稿件**','','## 景深','','### 分支','','#### 对照','','## 融合策略','','### 3. 手写编号','',
+        '| A | B |','| --- | --- |','| 1 | 2 |','','$$','F=A+B','$$','','```js','f()','```','','> 注','','- 项'].join('\n');
+      const choices={h1:{style:'plain',align:'center',numbering:'decimal',font:'kai',size:38,color:'#665544'},
+        h2:{style:'badge',align:'center',numbering:'chinese',font:'serif',size:'26',color:'#754897'},
+        h3:{style:'sidebar',align:'right',numbering:'decimal'},h4:{style:'underline',align:'left',numbering:'none'},
+        body:{font:'sans',size:19,color:'#204060'},paper:{pattern:'grid',color:'#164C77'}};
+      const opts={source,headingStyles:choices,theme:'plum',title:'稿件',mode:'markdown'};
+      const article=(await S.render(opts)).element;document.body.append(article);
+      const body=article.querySelector('[data-submission-body]'),title=article.querySelector('h1');
+      const headings=[...body.querySelectorAll('h2,h3,h4')];
+      const ranges=[...article.querySelectorAll('[data-source-start]')].map(n=>[n.tagName,+n.dataset.sourceStart,+n.dataset.sourceEnd]);
+      headings[0].style.setProperty('--sub-align-offset','330px');
+      const edited=S.toEditableBody(article);
+      const converted=(await S.render({...opts,mode:'html',source:edited.innerHTML})).element;
+      const markdown=S.toMarkdown(body), read=S.toMarkdown(body,{includeHeadingNumbers:true});
+      const html=['<!--','<h2>假的锚点</h2>','-->','<script>',"const x = '<p>跳过</p>';",
+        '</script>','<h2 title=">">一</h2>','','<p data-name=">">','真实段落','</p>','<p>A</p><p>B</p>',
+        '<p',' title=">">末段</p>','<img src="missing-local.png">'].join('\n');
+      const htmlResult=(await S.render({source:html,mode:'html'})).element;
+      const wechat=['<div class="page">','<nav><p>导航</p></nav>','<section id="js_content" class="rich_media_content">',
+        '<section>','<div>','<h2>真实章节</h2>','<p>真实正文</p>','</div>','</section>','</section>','<footer>页脚</footer>','</div>'].join('\n');
+      const own=['<main>','<article>','<section data-submission-meta><h1>题目</h1></section>','<section data-submission-body>',
+        '<p>投稿包第一段</p>','<blockquote>摘录</blockquote>','</section>','</article>','</main>'].join('\n');
+      async function contentRanges(source){
+        const out=(await S.render({mode:'html',source})).element;
+        return {ranges:[...out.querySelectorAll('[data-source-start]')].map(n=>[n.tagName,+n.dataset.sourceStart,+n.dataset.sourceEnd]),
+          paragraphs:out.querySelectorAll('section section div > p').length,text:out.textContent};
+      }
+      const publicRanges=await contentRanges(wechat),exportedRanges=await contentRanges(own);
+      const standalone=S.layoutFromHtml('<main>'+article.outerHTML+'</main>');
+      const foreign=S.layoutFromHtml('<section>'+article.outerHTML+'</section>');
+      await SubmissionExport.run('copy',{...opts,element:article});
+      const items=await navigator.clipboard.read();const frag=document.createElement('template');
+      frag.innerHTML=await(await items.find(i=>i.types.includes('text/html')).getType('text/html')).text();
+      const clipboard=frag.content.querySelector('article');
+      return {ranges,publicRanges,exportedRanges,htmlRanges:[...htmlResult.querySelectorAll('[data-source-start]')].map(n=>[n.tagName,+n.dataset.sourceStart,+n.dataset.sourceEnd]),
+        title:title.textContent,titleEmphasis:!!title.querySelector('strong'),titleFont:title.style.fontFamily,
+        heading:headings.map(n=>n.textContent),align:headings[0].style.textAlign,size:headings[0].style.fontSize,
+        headingColor:headings[0].style.color,sidebar:headings[1].style.borderLeftWidth,underline:headings[2].style.borderBottomWidth,
+        bodyColor:body.style.color,bodySize:body.style.fontSize,bodyFont:body.style.fontFamily,
+        paper:article.style.backgroundImage,normalized:S.normalizeHeadingStyles(choices),standalone,foreign,
+        edited:edited.outerHTML,converted:[...converted.querySelectorAll('h2,h3,h4')].map(n=>n.textContent),markdown,read,
+        copied:{font:clipboard.querySelector('h2').style.fontFamily,text:clipboard.querySelector('h2').textContent,paper:clipboard.style.backgroundImage,
+          meta:clipboard.outerHTML.includes('data-source-start')||clipboard.outerHTML.includes('--sub-align-offset')||clipboard.outerHTML.includes('data-submission-layout')},
+        invalid:S.normalizeHeadingStyles({h1:{color:'url(file)',font:'url(unknown)',size:88},paper:{color:'#abcd',pattern:'anything'}})};
+    });
+    assert.deepEqual(layout.ranges.map(r=>r.slice(1)),[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,15],[16,19],[20,23],[24,25],[26,27]]);
+    assert.deepEqual(layout.htmlRanges,[['H2',6,7],['P',8,11],['P',12,14],['SPAN',14,15]]);
+    assert.deepEqual(layout.publicRanges.ranges,[['H2',5,6],['P',6,7]]);
+    assert.equal(layout.publicRanges.paragraphs,1);assert(!/导航|页脚/.test(layout.publicRanges.text));
+    assert.deepEqual(layout.exportedRanges.ranges,[['P',4,5],['BLOCKQUOTE',5,6]]);
+    assert.equal(layout.title,'稿件');assert(layout.titleEmphasis);assert.match(layout.titleFont,/Kaiti/i);
+    assert.deepEqual(layout.heading,['一、景深','1.\u00a0分支','对照','二、融合策略','3. 手写编号']);assert.deepEqual(layout.converted,layout.heading);
+    assert.equal(layout.align,'center');assert.equal(layout.size,'26px');assert.equal(layout.headingColor,'rgb(117, 72, 151)');
+    assert.equal(layout.sidebar,'4px');assert.equal(layout.underline,'2px');assert.equal(layout.bodyColor,'rgb(32, 64, 96)');assert.equal(layout.bodySize,'19px');
+    assert.match(layout.bodyFont,/sans-serif/);assert.match(layout.paper,/linear-gradient/);
+    assert.equal(layout.foreign,null);assert.equal(layout.standalone.theme,'plum');assert.deepEqual(layout.standalone.headingStyles,layout.normalized);
+    assert.equal(layout.normalized.paper.color,'#164c77');assert.equal(layout.normalized.h2.size,26);
+    assert.equal(layout.invalid.h1.font,'theme');assert.equal(layout.invalid.h1.color,'theme');assert.equal(layout.invalid.h1.size,'theme');
+    assert.deepEqual(layout.invalid.paper,{pattern:'theme',color:'theme'});
+    assert(!/data-heading-number|data-source-start|data-source-end|--sub-align-offset/.test(layout.edited));
+    assert.match(layout.markdown,/## 景深/);assert.match(layout.read,/## 一、景深/);
+    assert.match(layout.copied.font,/serif/);assert.match(layout.copied.paper,/linear-gradient/);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
+    console.log('Submission rendering, clipboard formulas, ten themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');
   } finally {await browser.close();}
 }
 test().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,207 +1,170 @@
-// Also called by test_submission_browser.cjs. To test a deployment, set BASE_URL
-// to its root. CHROME_PATH can select an installed Chrome binary.
-const assert = require('node:assert/strict');
+// Browser layout and editing regression; no access to the system clipboard.
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const {sourceField}=require('./submission_test_source.cjs');
 
-async function testSubmissionView(browser, base) {
-  const desktop = {width: 1440, height: 900};
-  const mobile = {width: 390, height: 844};
-  const context = await browser.newContext({viewport: desktop, reducedMotion: 'reduce'});
-  const delayedImage = 'https://mmbiz.qpic.cn/qa/mmifusion-view-delay.png';
-  let releaseImage;
-  const imageGate = new Promise(resolve => { releaseImage = resolve; });
-  try {
-    await context.route('https://bsz.saop.cc/**', route => route.abort());
-    // A real browser image load, delayed until after the first layout. Both local
-    // and production runs get the same intrinsic size without a network fixture.
-    await context.route(delayedImage, async route => {
-      await imageGate;
-      await route.fulfill({
-        contentType: 'image/svg+xml',
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="1440"><rect width="240" height="1440" fill="#47758b"/></svg>'
-      });
+async function testSubmissionView(browser,base){
+  const desktop={width:1440,height:900},phone={width:390,height:844};
+  const ctx=await browser.newContext({viewport:desktop,reducedMotion:'reduce'});
+  const imageUrl='https://mmbiz.qpic.cn/qa/mmifusion-view-delay.png';
+  let release;
+  const pending=new Promise(r=>{release=r;});
+  try{
+    await ctx.route('https://bsz.saop.cc/**',r=>r.abort());
+    await ctx.route(imageUrl,async r=>{
+      await pending;
+      await r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="540" height="890"><rect width="540" height="890" fill="#485f8b"/></svg>'});
     });
-    const page = await context.newPage();
-    const source = page.locator('#sub-source'), preview = page.locator('#sub-preview');
-    const studio = page.locator('#submission-studio'), mode = page.locator('#sub-scroll-mode');
-    const expand = page.locator('#sub-expand-editor'), restore = page.locator('#sub-restore-preview');
-    const ready = () => page.waitForFunction(() => document.querySelector('[data-sub-action="copy"]')?.disabled === false);
-    const frames = () => page.evaluate(() => new Promise(resolve =>
-      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
-    const setText = async (text, marker) => {
-      await source.fill(text);
-      await preview.getByText(marker, {exact: true}).waitFor({state: 'attached'});
-      await ready();
-    };
-    // Check only visible panels: the inactive mobile tab intentionally has no box.
-    async function waitForPageFit({min = 1, max = Number.MAX_SAFE_INTEGER} = {}) {
-      await page.waitForFunction(({min,max}) => {
-        const visible = ['sub-source','sub-preview'].map(id => document.getElementById(id)).filter(n => n?.clientHeight);
-        return visible.length > 0 && visible.every(n => {
-          const h = n.getBoundingClientRect().height;
-          return n.scrollHeight - n.clientHeight <= 3 && h >= min && h <= max;
-        }) && (visible.length === 1 || Math.abs(visible[0].clientHeight - visible[1].clientHeight) <= 2);
-      }, {min,max}, {timeout: 10000});
-      await frames();
+    const p=await ctx.newPage(),source=sourceField(p),preview=p.locator('#sub-preview');
+    const button=p.locator('#sub-scroll-mode'),expand=p.locator('#sub-expand-editor'),restore=p.locator('#sub-restore-preview');
+    const studio=p.locator('#submission-studio'),input=p.locator('#sub-code-editor .CodeMirror textarea').first();
+    p.on('dialog',d=>d.accept());
+    const ready=()=>p.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
+    const frames=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+    const fill=async value=>{await source.fill(value);await ready();await frames();};
+    async function aligned(minimum){
+      // Read CodeMirror character coordinates independently of the synchronizer;
+      // test every anchor, including those below the visible viewport.
+      await p.waitForFunction(n=>{
+        const cm=document.querySelector('#sub-code-editor .CodeMirror')?.CodeMirror;
+        if(!cm||document.querySelector('#sub-preview').getAttribute('aria-busy')==='true')return false;
+        const seen=new Set(),blocks=[...document.querySelectorAll('#sub-preview [data-source-start]')].filter(el=>{
+          const l=el.dataset.sourceStart;if(seen.has(l))return false;seen.add(l);return true;
+        });
+        return blocks.length>=n && blocks.every(el=>Math.abs(el.getBoundingClientRect().top-cm.charCoords({line:Number(el.dataset.sourceStart),ch:0},'window').top)<2);
+      },minimum,{timeout:10000});
     }
-    const scroll = (panel, ratio) => panel.evaluate((n, r) => { n.scrollTop = r * (n.scrollHeight - n.clientHeight); }, ratio);
-    const progress = panel => panel.evaluate(n => n.scrollTop / Math.max(1,n.scrollHeight - n.clientHeight));
-    const waitProgress = (id, ratio) => page.waitForFunction(({id,ratio}) => {
-      const node = document.getElementById(id), range = node.scrollHeight - node.clientHeight;
-      return range > 0 && Math.abs(node.scrollTop / range - ratio) < .012;
-    }, {id,ratio}, {timeout: 8000});
-    async function selectMode(value) {
-      await mode.selectOption(value);
-      await frames();
-      assert.equal(await mode.inputValue(),value);
+    await p.goto(new URL('submission.html',base).href);await ready();
+    assert.equal(await p.evaluate(()=>SubmissionSource.active()),true);
+    assert.equal(await studio.getAttribute('data-scroll-mode'),'page');
+    const paragraph='两路传感器经过对齐后，再比较局部纹理和全局结构。';
+    const blocks=['# 行坐标验收','## 第一章','初始段落。','![延迟载入]('+imageUrl+')','## 图后标题',
+      '$$\nF = \\frac{A+B}{2}\n$$','| 模型 | 结果 |\n| --- | --- |\n| A | 1 |\n| B | 2 |',
+      '- 列表项一\n- 列表项二','```text\nraw line 1\nraw line 2\n```'];
+    for(let i=0;i<28;i++)blocks.push('### 章节 '+i,paragraph.repeat(3+i%5));
+    blocks.push('长稿尾段标记。');const manuscript=blocks.join('\n\n');
+    await p.locator('#sub-title').fill('行坐标验收');await fill(manuscript);await aligned(60);
+    const before=await preview.locator('h2').last().evaluate(n=>n.getBoundingClientRect().top+scrollY);
+    release();await preview.locator('img[alt="延迟载入"]').evaluate(n=>n.decode());
+    await aligned(60);
+    const after=await preview.locator('h2').last().evaluate(n=>n.getBoundingClientRect().top+scrollY);
+    assert(after-before>350);
+    for(const width of [1090,desktop.width]){
+      await p.setViewportSize({width,height:900});await frames();await aligned(60);
     }
-    async function wheelOver(panel) {
-      const pointer = await panel.evaluate(n => {
-        const top = n.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({top: top + 100, behavior: 'instant'});
-        const rect = n.getBoundingClientRect();
-        return {x: rect.left + rect.width/2, y: window.innerHeight/2, start: window.scrollY};
-      });
-      await page.mouse.move(pointer.x,pointer.y);
-      await page.mouse.wheel(0,260);
-      await page.waitForFunction(start => window.scrollY > start + 100,pointer.start,{timeout:8000});
-      assert.ok(await panel.evaluate(n => n.scrollTop <= 2), 'a wheel over the manuscript should move the document');
-    }
-    async function reachEndWithDocument(marker) {
-      // Move only the document. scrollIntoView() would silently scroll nested
-      // panes as well and could incorrectly pass with a clipped reading surface.
-      const observed = await preview.getByText(marker, {exact: true}).evaluate(n => {
-        const bottom = n.getBoundingClientRect().bottom + window.scrollY;
-        window.scrollTo({top: bottom - window.innerHeight + 65, behavior: 'instant'});
-        const rect = n.getBoundingClientRect();
-        return {
-          pageTop: window.scrollY, top: rect.top, bottom: rect.bottom, viewport: window.innerHeight,
-          innerOffset: document.getElementById('sub-preview').scrollTop
-        };
-      });
-      assert.ok(observed.pageTop > 1000, 'the browser page should carry a long manuscript');
-      assert.ok(observed.top >= 0 && observed.bottom <= observed.viewport, 'the manuscript ending should enter the viewport');
-      assert.ok(observed.innerOffset <= 2, 'reading the ending must not require scrolling inside the preview');
-    }
-
-    const manuscriptUrl = new URL('submission.html',base.replace(/\/?$/, '/'));
-    await page.goto(manuscriptUrl.href,{waitUntil:'domcontentloaded'});
-    await ready();
-    assert.equal(await mode.inputValue(),'page');
-    assert.deepEqual((await mode.locator('option').evaluateAll(ns => ns.map(n => n.value))).sort(), ['independent','linked','page']);
-    await setText('短稿基线。','短稿基线。');
-    await waitForPageFit();
-    const shortHeight = (await source.boundingBox()).height;
-    // At 1440 × 900 the former desktop writing area was about 594 CSS pixels.
-    assert.ok(shortHeight > 1000, 'the empty writing area should retain the enlarged baseline');
-
-    const prose = '两路传感器经过对齐后，再比较局部纹理和全局结构。';
-    const marker = '全文最后一段。';
-    const manuscript = Array.from({length: 48}, (_,i) =>
-      '## 第 '+(i+1)+' 节\n\n'+prose.repeat(8+i%5)).join('\n\n')+'\n\n'+marker;
-    await setText(manuscript,marker);
-    await waitForPageFit({min: shortHeight + 1500});
-    const longHeight = (await source.boundingBox()).height;
-    const longPageHeight = await page.evaluate(() => document.scrollingElement.scrollHeight);
-    await wheelOver(source);await wheelOver(preview);
-    await reachEndWithDocument(marker);
-    await page.setViewportSize({width: 1000, height: desktop.height});
-    await waitForPageFit({min: longHeight * 1.15});
-    await page.setViewportSize(desktop);
-    await waitForPageFit({max: longHeight + 100});
-
-    // Many Markdown blank lines expand only the raw manuscript. Measuring the
-    // preview alone would leave the textarea's ending on an internal scrollbar.
-    await setText('空行起点。'+'\n'.repeat(125)+'原稿空行结尾。','原稿空行结尾。');
-    await waitForPageFit({min: shortHeight + 1000});
-    await setText('删减后的短稿。','删减后的短稿。');
-    await waitForPageFit({max: shortHeight + 12});
-    assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight) < longPageHeight - 1000,
-      'deletion should shorten the whole page without leaving a manuscript-sized blank area');
-
-    const imageMarker = '图片后的正文。';
-    const requestedImage = page.waitForRequest(request => request.url() === delayedImage);
-    await setText('![延迟载入的长图]('+delayedImage+')\n\n'+imageMarker,imageMarker);
-    await requestedImage;
-    await waitForPageFit({max: shortHeight + 12});
-    const image = preview.locator('img[alt="延迟载入的长图"]');
-    assert.equal(await image.evaluate(n => n.naturalWidth),0);
-    releaseImage();
-    await page.waitForFunction(() => document.querySelector('#sub-preview img[alt="延迟载入的长图"]')?.naturalWidth === 240);
-    await waitForPageFit({min: shortHeight + 500});
-    await reachEndWithDocument(imageMarker);
-
-    await setText(manuscript,marker);
-    await waitForPageFit({min: shortHeight + 1500});
-    // macOS and Linux use different key sequences for native select popups.
-    // Confirm keyboard focus, then choose by value through the native control.
-    await mode.focus();
-    assert.ok(await mode.evaluate(n => n.tagName === 'SELECT' && n === document.activeElement));
-    await selectMode('independent');
-    const ranges = await Promise.all([source,preview].map(p => p.evaluate(n => n.scrollHeight - n.clientHeight)));
-    assert.ok(ranges.every(v => v > 1000), 'both manual views must gain independent scroll ranges');
-    await scroll(preview,0);await frames();
-    await scroll(source,.27);await frames();
-    assert.ok((await progress(preview)) < .012, 'independent scrolling should leave the opposite view in place');
-    await selectMode('linked');
-    await scroll(source,.38);await waitProgress('sub-preview',.38);
-    await scroll(preview,.71);await waitProgress('sub-source',.71);
-    await scroll(source,1);await waitProgress('sub-preview',1);
-    await scroll(preview,.41);await waitProgress('sub-source',.41);
-    await page.locator('#sub-theme').selectOption('iris');await ready();
-    await waitProgress('sub-source',.41);await waitProgress('sub-preview',.41);
-
-    await selectMode('independent');
-    await source.evaluate(n => n.setSelectionRange(10,20));
-    const splitWidth = (await source.boundingBox()).width;
-    await expand.press('Enter');
-    await waitForPageFit({min: shortHeight + 1000});
-    assert.equal(await studio.getAttribute('data-editor-expanded'),'true');
-    assert.equal(await preview.isVisible(),false);
-    assert.ok((await source.boundingBox()).width > splitWidth * 1.8);
-    assert.deepEqual(await source.evaluate(n => [document.activeElement === n,n.selectionStart,n.selectionEnd]), [true,10,20]);
-    await page.emulateMedia({media:'print'});await frames();
-    assert.equal(await preview.isVisible(),true, 'a collapsed preview must still print the whole manuscript');
-    assert.ok((await preview.innerText()).includes(marker));assert.equal(await source.isVisible(),false);
-    await page.emulateMedia({media:'screen'});await frames();
-    await restore.press('Space');await frames();
-    assert.equal(await studio.getAttribute('data-editor-expanded'),null);
-    assert.equal(await mode.inputValue(),'independent');
-    assert.equal(await expand.evaluate(n => document.activeElement === n),true);
+    await p.evaluate(()=>SubmissionSource.setSelection(9,13,{focus:false}));
+    await p.locator('#sub-theme').selectOption('ink');await ready();await aligned(60);
+    assert.deepEqual(await p.evaluate(()=>SubmissionSource.selection()),{start:9,end:13});
+    const style=await p.addStyleTag({content:'#sub-code-editor .CodeMirror {font-size:21px!important} #sub-preview article {font-size:18px!important}'});
+    await frames();await aligned(60);
+    await style.evaluate(s=>s.remove());await frames();await aligned(60);
+    const wheelStart=await p.locator('#sub-code-editor').evaluate(el=>{
+      const rect=el.getBoundingClientRect();window.scrollTo({top:rect.top+scrollY-180,behavior:'instant'});
+      return {x:rect.x+rect.width/2,y:Math.min(600,window.innerHeight-16),scrollY};
+    });
+    await p.mouse.move(wheelStart.x,wheelStart.y);await p.mouse.wheel(0,330);
+    await p.waitForFunction(start=>scrollY>start+90,wheelStart.scrollY,{timeout:4000});
+    await preview.getByText('长稿尾段标记。',{exact:true}).evaluate(el=>{
+      window.scrollTo({top:el.getBoundingClientRect().bottom+scrollY-innerHeight+70,behavior:'instant'});
+    });
+    const endRect=await preview.getByText('长稿尾段标记。',{exact:true}).evaluate(el=>({bottom:el.getBoundingClientRect().bottom,viewport:innerHeight,scrollY,height:document.documentElement.scrollHeight, preview:document.querySelector('#sub-preview').getBoundingClientRect().bottom}));
+    assert(endRect.bottom<=endRect.viewport,JSON.stringify(endRect));
+    const sourceScroll=p.locator('#sub-code-editor .CodeMirror-scroll');
+    assert(Math.abs(await sourceScroll.evaluate(n=>n.scrollTop))<1);assert.equal(await preview.evaluate(n=>n.scrollTop),0);
     assert.equal(await source.inputValue(),manuscript);
-    assert.ok(await source.evaluate(n => n.scrollHeight-n.clientHeight) > 1000);
 
-    await selectMode('linked');
-    await expand.click();await page.setViewportSize(mobile);
-    await waitForPageFit({min: shortHeight + 1500});
-    assert.equal(await studio.getAttribute('data-editor-expanded'),null);
-    assert.equal(await preview.isVisible(),false);
-    await page.locator('[data-editor-pane="preview"]').click();
-    await waitForPageFit({min: shortHeight + 1500});
-    await reachEndWithDocument(marker);
-    await page.setViewportSize(desktop);
-    await page.waitForFunction(() => document.querySelector('#sub-scroll-mode')?.value === 'linked'
-      && document.querySelector('#sub-preview').scrollHeight - document.querySelector('#sub-preview').clientHeight > 1000);
-    await scroll(source,.58);await waitProgress('sub-preview',.58);
-    await selectMode('page');
-    await setText('移动端短稿。','移动端短稿。');
-    await page.setViewportSize(mobile);await page.locator('[data-editor-pane="edit"]').click();
-    await waitForPageFit({min: 750, max: shortHeight * 1.2});
-    await page.locator('[data-editor-pane="preview"]').click();await waitForPageFit({min:750, max:shortHeight * 1.2});
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false);
+    await button.press('Space');await frames();assert.equal(await studio.getAttribute('data-scroll-mode'),'independent');
+    assert.equal(await preview.locator('[style*="--sub-align-offset"]').count(),0);assert.equal(await p.locator('.sub-source-gap').count(),0);
+    const ranges=await Promise.all([sourceScroll,preview].map(n=>n.evaluate(el=>el.scrollHeight-el.clientHeight)));
+    assert(ranges.every(h=>h>1200),String(ranges));
+    await sourceScroll.evaluate(el=>{el.scrollTop=950;});await frames();assert.equal(await preview.evaluate(el=>el.scrollTop),0);
+    const y=await sourceScroll.evaluate(el=>el.scrollTop);
+    await preview.evaluate(el=>{el.scrollTop=650;});await frames();assert(Math.abs(await sourceScroll.evaluate(el=>el.scrollTop)-y)<1);
+    await button.click();await frames();assert.equal(await studio.getAttribute('data-scroll-mode'),'page');await aligned(60);
 
-    console.log('PASS: growing and shrinking page views, delayed image reflow, width changes, independent/linked panes, keyboard, mobile and print.');
-  } finally {
-    releaseImage();
-    await context.close();
-  }
+    await source.fill('键盘输入：');await ready();
+    await p.evaluate(()=>{const length=SubmissionSource.getValue().length;SubmissionSource.setSelection(length,length);});
+    await p.keyboard.insertText('中文');await p.keyboard.type('abc');await ready();
+    assert.equal(await source.inputValue(),'键盘输入：中文abc');
+    const modifier=process.platform==='darwin'?'Meta':'Control';
+    await input.press(modifier+'+z');await ready();
+    assert.notEqual(await source.inputValue(),'键盘输入：中文abc');
+    await input.press(modifier+'+Shift+z');await ready();
+    assert.equal(await source.inputValue(),'键盘输入：中文abc');
+    const changes=await p.evaluate(()=>{
+      const field=document.querySelector('#sub-source'),previous=field.maxLength;
+      const value=SubmissionSource.getValue(),at=value.length;let events=0;
+      const count=()=>events++;field.addEventListener('input',count);field.maxLength=at+2;
+      SubmissionSource.setSelection(at,at);SubmissionSource.replaceSelection('123456');
+      field.maxLength=previous;field.removeEventListener('input',count);
+      return [events,SubmissionSource.getValue()===value+'12'];
+    });
+    assert.deepEqual(changes,[1,true]);
+    await input.press('Tab');assert(await input.evaluate(n=>document.activeElement!==n),'Tab must leave the source editor');
+    await p.evaluate(()=>{const length=SubmissionSource.getValue().length;SubmissionSource.setSelection(length,length);});
+    await input.evaluate(n=>{
+      const data=new DataTransfer();data.setData('text/plain','\n\n新增段落\n末行');
+      n.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+    });
+    await ready();assert((await source.inputValue()).endsWith('新增段落\n末行'));
+    const png=(await fs.readFile(path.join(__dirname,'../assets/favicon.png'))).toString('base64');
+    await input.evaluate((n,data)=>{
+      const transfer=new DataTransfer();transfer.items.add(new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'drop.png',{type:'image/png'}));
+      n.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));
+    },png);
+    await preview.locator('img[data-asset-id]').waitFor({state:'attached'});await ready();
+    assert((await source.inputValue()).includes('media/'));
+    await p.evaluate(()=>SubmissionSource.setSelection(1,4,{focus:false}));await expand.press('Enter');await frames();
+    assert.equal(await studio.getAttribute('data-editor-expanded'),'true');assert(!await preview.isVisible());
+    assert.deepEqual(await p.locator('#sub-source').evaluate(n=>[n===document.activeElement,n.selectionStart,n.selectionEnd]),[true,1,4]);
+    await fill('全宽编辑结果。');await restore.click();await frames();assert.equal(await source.inputValue(),'全宽编辑结果。');
+    assert(await p.evaluate(()=>SubmissionSource.active()));
+    await p.setViewportSize(phone);await frames();assert(!await p.evaluate(()=>SubmissionSource.active()));
+    await fill('手机编辑结果。');await p.locator('[data-editor-pane="preview"]').click();assert(await preview.isVisible());
+    assert(await preview.getByText('手机编辑结果。',{exact:true}).isVisible());
+    await p.setViewportSize(desktop);await frames();assert(await p.evaluate(()=>SubmissionSource.active()));assert.equal(await source.inputValue(),'手机编辑结果。');
+
+    const html='<h2>导入标题</h2>\n<p>首段内容。</p>\n<h3>中间标题</h3>\n<p>尾段内容。</p>';
+    await p.locator('#sub-file').setInputFiles({name:'sample.html',mimeType:'text/html',buffer:Buffer.from(html)});
+    await preview.getByText('尾段内容。',{exact:true}).waitFor();await ready();await aligned(4);
+    await p.emulateMedia({media:'print'});assert(await preview.isVisible());assert(!(await p.locator('#sub-code-editor').isVisible()));
+    await p.emulateMedia({media:'screen'});await aligned(4);
+    const wrapped=[
+      '<article><p>网页外围</p><section id="js_content">','<section>','<div>','','','','',
+      '<h2>公众号里的模型</h2>','<p>作者的第一段。</p>',
+      '<p>同行第一段。</p><p>同行第二段。</p>',
+      '<h3>被包装的分节</h3>','<p>公众号底部。</p>','</div>','</section>','</section></article>'
+    ].join('\n');
+    await p.locator('#sub-file').setInputFiles({name:'wechat.html',mimeType:'text/html',buffer:Buffer.from(wrapped)});
+    await preview.getByText('公众号底部。',{exact:true}).waitFor();await ready();await aligned(4);
+    const group=await preview.getByText('作者的第一段。',{exact:true}).evaluate(n=>{
+      const siblings=[...n.parentElement.children];
+      return {wrapper:n.parentElement.parentElement.tagName,hasOutside:n.closest('article').textContent.includes('网页外围'),
+        ranges:siblings.map(el=>el.getAttribute('data-source-start')),
+        gaps:siblings.map(el=>parseFloat(el.style.getPropertyValue('--sub-align-offset'))||0),
+        shiftedAncestor:Boolean(n.parentElement.closest('[style*="--sub-align-offset:"]')),
+        spacing:siblings.slice(1).map((el,i)=>el.getBoundingClientRect().top-siblings[i].getBoundingClientRect().bottom)};
+    });
+    assert.equal(group.wrapper,'SECTION');assert.equal(group.hasOutside,false);assert.equal(group.shiftedAncestor,false);
+    assert.deepEqual(group.ranges,['7','8',null,null,'10','11']);
+    assert(group.gaps[1]>10);assert.equal(group.gaps[2],group.gaps[1]);assert.equal(group.gaps[3],group.gaps[1]);
+    assert(group.spacing.every(gap=>gap>=-1),'unmapped sibling paragraphs must keep their reading order');
+    await p.setViewportSize({width:1090,height:900});await frames();await aligned(4);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    const fallback=await ctx.newPage();
+    await fallback.route('**/codemirror-*.min.js*',r=>r.abort());
+    await fallback.goto(new URL('submission.html',base).href);await fallback.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
+    assert(!await fallback.evaluate(()=>SubmissionSource.active()));
+    await fallback.locator('#sub-source').fill('浏览器原生编辑后备。');
+    await fallback.locator('#sub-preview').getByText('浏览器原生编辑后备。',{exact:true}).waitFor();
+    await fallback.close();
+    console.log('PASS: actual source/preview positions for every mapped block, resizing and late images, two scroll modes, editing/paste/drop, mobile/full-width, HTML and print.');
+  }finally{release();await ctx.close();}
 }
-
-module.exports = testSubmissionView;
-if (require.main === module) {
-  (async () => {
-    const {chromium} = require('playwright');
-    const browser = await chromium.launch({headless:true,...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {})});
-    try { await testSubmissionView(browser,process.env.BASE_URL || 'http://127.0.0.1:8775/'); }
-    finally { await browser.close(); }
-  })().catch(error => { console.error(error); process.exitCode=1; });
-}
+module.exports=testSubmissionView;
+if(require.main===module)(async()=>{
+  const {chromium}=require('playwright');
+  const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+  try{await testSubmissionView(browser,process.env.BASE_URL||'http://127.0.0.1:8775/');}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

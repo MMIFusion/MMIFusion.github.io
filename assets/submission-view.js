@@ -1,133 +1,130 @@
-/* Manuscript workspace layout and scroll controls. */
+/* Match the starts of corresponding source and preview blocks without
+   changing manuscript text, heading margins, or publication layout. */
 (() => {
   'use strict';
-
-  function init(studio) {
-    if (!studio) return;
-    const find = selector => studio.querySelector(selector);
-    const source = find('#sub-source'), preview = find('#sub-preview');
-    const selector = find('#sub-scroll-mode'), expandButton = find('#sub-expand-editor');
-    const restoreButton = find('#sub-restore-preview');
-    if (!source || !preview || !selector || !expandButton || !restoreButton) return;
-
-    const mobile = matchMedia('(max-width: 760px)'), printing = matchMedia('print');
-    let preference = 'page', mode = 'page', expanded = false;
-    let frame = 0, observedArticle, observedTextWidth = -1, measuredText, measuredHeight = 0;
-    let leader = source;
-    const positions = new Map([[source,0],[preview,0]]), written = new Map(), geometry = new Map();
-    const range = node => Math.max(0,node.scrollHeight-node.clientHeight);
-    const fraction = node => Math.max(0,Math.min(1,node.scrollTop/(range(node)||1)));
-    const dimensions = node => [node.clientWidth,node.clientHeight,node.scrollHeight].join('/');
-
-    // An out-of-flow native textarea uses exactly the same wrapping, padding and
-    // font as the editor. Measuring it never collapses or scrolls the live field,
-    // even while a selection, an IME composition or the on-screen keyboard is active.
-    const mirror = document.createElement('textarea');
-    mirror.className = 'sub-writing-surface sub-source-measure';
-    mirror.tabIndex = -1; mirror.readOnly = true; mirror.inert = true;
-    mirror.wrap = source.wrap; mirror.setAttribute('aria-hidden','true');
-    source.after(mirror);
-    function sizeSource() {
-      if (!source.clientWidth || printing.matches) return;
-      if (measuredText !== source.value) {mirror.value = source.value; measuredText = source.value;}
-      const height = Math.ceil(mirror.scrollHeight)+2;
-      if (height !== measuredHeight) {
-        measuredHeight = height;
-        source.style.setProperty('--sub-source-height',height+'px');
+  function init(studio){
+    if(!studio)return;
+    const find=s=>studio.querySelector(s);
+    const field=find('#sub-source'),preview=find('#sub-preview'),toggle=find('#sub-scroll-mode');
+    const expand=find('#sub-expand-editor'),restore=find('#sub-restore-preview');
+    if(!field||!preview||!toggle||!expand||!restore)return;
+    const editor=window.SubmissionSource;editor?.init(field);
+    const mobile=matchMedia('(max-width:760px)'),printing=matchMedia('print');
+    const label=toggle.querySelector('.sub-scroll-label');
+    let preference='page', mode='page', expanded=false, frame=0, article, shifted=[];
+    const mirror=document.createElement('textarea');
+    mirror.className='sub-writing-surface sub-source-measure';mirror.inert=true;mirror.readOnly=true;
+    mirror.tabIndex=-1;mirror.setAttribute('aria-hidden','true');field.after(mirror);
+    function clearOffsets(){
+      editor?.clearGaps();
+      for(const el of shifted)el.style.removeProperty('--sub-align-offset');
+      shifted=[];preview.style.removeProperty('--sub-preview-trailing-gap');
+    }
+    function align(){
+      frame=0;
+      if(printing.matches)return;
+      editor?.refresh();
+      if(mode!=='page')return;
+      if(!editor?.active()){
+        if(field.clientWidth){
+          if(mirror.value!==field.value)mirror.value=field.value;
+          field.style.setProperty('--sub-source-height',Math.ceil(mirror.scrollHeight+2)+'px');
+        }
+        return;
       }
+      if(preview.getAttribute('aria-busy')==='true')return;
+      clearOffsets();
+      editor.measure();
+      if(!article)return;
+      // Each section's mapped blocks share one parent. Pasted WeChat HTML
+      // can retain transparent wrappers around that row of siblings. Move
+      // those siblings together, never both a wrapper and its descendants.
+      const elements=[];
+      for(const section of article.children){
+        if(!section.matches('[data-submission-meta],[data-submission-body]'))continue;
+        const group=section.querySelector('[data-source-start]')?.parentElement||section;
+        for(const block of group.children)elements.push(block);
+      }
+      const coordinates=new Map(),count=editor.lineCount();
+      let previous=-1;
+      for(const el of elements){
+        if(!el.hasAttribute('data-source-start'))continue;
+        const line=Number(el.dataset.sourceStart);
+        if(!Number.isInteger(line)||line<=previous||line>=count)continue;
+        previous=line;
+        coordinates.set(el,{line,left:editor.lineTop(line),right:el.getBoundingClientRect().top});
+      }
+      // Read all natural positions first. Each new spacer advances just the
+      // earlier column, so the next block starts at the same page y in both.
+      const gaps=[];
+      let leftGap=0,rightGap=0;
+      for(const el of elements){
+        const coord=coordinates.get(el);
+        if(coord){
+          const delta=coord.right+rightGap-(coord.left+leftGap);
+          if(delta>.5){
+            // CodeMirror stores line widget heights as integer CSS pixels.
+            const height=Math.round(delta);gaps.push({line:coord.line,height});leftGap+=height;
+          }else if(delta<-.5)rightGap-=delta;
+        }
+        if(rightGap){
+          el.style.setProperty('--sub-align-offset',rightGap+'px');shifted.push(el);
+        }
+      }
+      editor.addGaps(gaps);
+      if(rightGap)preview.style.setProperty('--sub-preview-trailing-gap',rightGap+'px');
     }
-    function writePosition(node, value) {
-      if (!node.clientHeight) return;
-      const top = value*range(node);
-      if (Math.abs(node.scrollTop-top)>0.5) node.scrollTop=top;
-      written.set(node,node.scrollTop);geometry.set(node,dimensions(node));positions.set(node,value);
-    }
-    function follow() {
-      writePosition(leader===source?preview:source,positions.get(leader));
-    }
-    function updateLayout() {
-      frame = 0;
-      if (printing.matches) return;
-      if (mode==='page') sizeSource();
-      else if (mode==='linked') {writePosition(leader,positions.get(leader));follow();}
-    }
-    function schedule() {if (!frame) frame=requestAnimationFrame(updateLayout);}
-    function scrolled(node) {
-      // Page mode has only document scrolling and does no per-scroll layout work.
-      if (mode==='page' || printing.matches || !node.clientHeight) return;
-      const now=dimensions(node), changed=geometry.get(node)!==now;
-      geometry.set(node,now);
-      const expected=written.get(node); written.delete(node);
-      if ((expected!==undefined && Math.abs(node.scrollTop-expected)<=1) || !range(node)) return;
-      // A browser may clamp its old pixel offset before a resize notification.
-      if (changed && mode==='linked') {schedule();return;}
-      leader=node;positions.set(node,fraction(node));
-      if (mode==='linked') follow();
-    }
-    for (const panel of [source,preview]) panel.addEventListener('scroll',()=>scrolled(panel),{passive:true});
-    source.addEventListener('input',()=>{
-      if (mode==='page') schedule();
-      else {leader=source;positions.set(source,fraction(source));if(mode==='linked')follow();}
-    });
-
-    function applyMode() {
+    function schedule(){if(!frame&&!printing.matches)frame=requestAnimationFrame(align);}
+    function refresh(){
       const single=mobile.matches||expanded;
-      const next=single?'page':preference;
-      selector.disabled=single;selector.value=next;
-      expandButton.setAttribute('aria-expanded',String(!expanded));
-      restoreButton.setAttribute('aria-expanded',String(!expanded));restoreButton.hidden=!expanded;
-      const changed=mode!==next;
-      mode=next;studio.dataset.scrollMode=next;
-      if (mode==='page') {schedule();return;}
-      if (!changed) return;
-      if (mode==='linked') {writePosition(leader,positions.get(leader));follow();}
-      else for(const panel of [source,preview]) writePosition(panel,positions.get(panel));
+      mode=single?'page':preference;studio.dataset.scrollMode=mode;
+      if(expanded)studio.dataset.editorExpanded='true';else delete studio.dataset.editorExpanded;
+      clearOffsets();editor?.setActive(!single);editor?.wholePage(mode==='page');
+      toggle.disabled=single;toggle.dataset.mode=mode;
+      label.textContent=mode==='page'?'整页滚动':'独立滚动';
+      toggle.title=single?'单栏编辑使用整页滚动':label.textContent+'，切换为'+(mode==='page'?'独立滚动':'整页滚动');
+      toggle.setAttribute('aria-label',toggle.title);
+      expand.hidden=expanded;restore.hidden=!expanded;
+      expand.setAttribute('aria-expanded',String(!expanded));restore.setAttribute('aria-expanded',String(!expanded));
+      studio.dispatchEvent(new CustomEvent('submission-layout-change',{bubbles:true,detail:{mode,expanded}}));schedule();
     }
-    selector.addEventListener('change',()=>{preference=selector.value;applyMode();});
-    expandButton.addEventListener('click',()=>{
-      if (mobile.matches||expanded) return;
-      expanded=true;studio.dataset.editorExpanded='true';applyMode();
-      source.focus({preventScroll:true});
+    toggle.addEventListener('click',()=>{
+      if(mobile.matches||expanded)return;
+      preference=preference==='page'?'independent':'page';refresh();
     });
-    function restore() {
-      if (!expanded) return;
-      expanded=false;delete studio.dataset.editorExpanded;
-      if (mobile.matches) find('[data-editor-pane="edit"]')?.click();
-      applyMode();
-      if (!mobile.matches) expandButton.focus({preventScroll:true});
-    }
-    restoreButton.addEventListener('click',restore);
-    function refreshViewport() {
-      if (printing.matches) return;
-      if (expanded && mobile.matches) restore();else applyMode();
-      schedule();
-    }
-    mobile.addEventListener('change',refreshViewport);
-    printing.addEventListener('change',refreshViewport);
-
-    // CSS Grid immediately follows the preview article's intrinsic height in
-    // page mode. Recompute source wrapping only for width, text or font changes.
-    const resize = new ResizeObserver(entries=>{
-      if (mode==='linked') {schedule();return;}
-      const field=entries.find(entry=>entry.target===source);
-      if (mode==='page' && field && field.contentRect.width!==observedTextWidth) {
-        observedTextWidth=field.contentRect.width;schedule();
+    expand.addEventListener('click',()=>{
+      if(mobile.matches||expanded)return;
+      expanded=true;refresh();field.focus({preventScroll:true});
+    });
+    restore.addEventListener('click',()=>{
+      if(!expanded)return;expanded=false;refresh();expand.focus({preventScroll:true});
+    });
+    mobile.addEventListener('change',()=>{
+      if(printing.matches)return;
+      if(expanded&&mobile.matches){expanded=false;find('[data-editor-pane="edit"]')?.click();}
+      refresh();
+    });
+    field.addEventListener('input',schedule);
+    field.addEventListener('submission-font-change',schedule);
+    preview.addEventListener('load',schedule,true);preview.addEventListener('error',schedule,true);
+    const widths=new WeakMap();
+    const resize=new ResizeObserver(entries=>{
+      for(const entry of entries){
+        const width=entry.contentRect.width;
+        if(entry.target===article||width!==widths.get(entry.target)){widths.set(entry.target,width);schedule();}
       }
     });
-    resize.observe(source);resize.observe(preview);
-    function watchArticle() {
-      if (preview.firstElementChild!==observedArticle) {
-        if (observedArticle) resize.unobserve(observedArticle);
-        observedArticle=preview.firstElementChild;
-        if (observedArticle) resize.observe(observedArticle);
-      }
-      // File import, restore, insert commands and format switching can set the
-      // value without an input event; all of them notify the preview renderer.
+    resize.observe(preview);resize.observe(field);
+    function watch(){
+      const next=preview.querySelector('article');
+      if(next!==article){if(article)resize.unobserve(article);article=next;if(article)resize.observe(article);}
       schedule();
     }
-    new MutationObserver(watchArticle).observe(preview,{childList:true,attributes:true,attributeFilter:['aria-busy']});
+    new MutationObserver(watch).observe(preview,{childList:true,attributes:true,attributeFilter:['aria-busy']});
+    window.addEventListener('resize',schedule,{passive:true});
     document.fonts?.addEventListener('loadingdone',schedule);
-    watchArticle();applyMode();
+    printing.addEventListener('change',()=>{if(!printing.matches)refresh();});
+    watch();refresh();
   }
   window.SubmissionView={init};
 })();
