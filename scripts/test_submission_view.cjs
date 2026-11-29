@@ -67,6 +67,14 @@ async function testSubmissionView(browser,base){
     }
     await p.goto(new URL('submission.html',base).href);await ready();
     assert.match(await detector.innerText(),/AI\s*检测/);
+    assert(await detector.evaluate(link=>{
+      const icon=link.querySelector(':scope > svg[aria-hidden="true"]:first-child');
+      const text=[...link.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&/AI\s*检测/.test(node.textContent));
+      if(!icon||!text)return false;
+      const label=document.createRange();label.selectNodeContents(text);
+      const box=icon.getBoundingClientRect();
+      return box.width>0&&box.height>0&&box.right<=label.getBoundingClientRect().left+1;
+    }),'the decorative AI detection icon should be visible to the left of its label');
     assert.equal(await detector.getAttribute('target'),'_blank');
     assert(await detectorNote.isVisible());
     assert.equal(await detector.getAttribute('aria-describedby'),await detectorNote.getAttribute('id'));

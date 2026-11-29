@@ -109,8 +109,8 @@
 .sub-storage-button i { flex: none; width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 50%; font: 650 11px/13px Georgia,serif; text-align: center; }
 .sub-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .sub-view-button { gap: 0; border-color: #d4cadd; min-height: 35px; padding-inline: 7px; }
-.sub-ai-link { gap: 3px; color: var(--sub-dark); text-decoration: none; }
-.sub-ai-link span { font-family: system-ui,sans-serif; line-height: 1; }
+.sub-ai-link { gap: 5px; color: var(--sub-dark); text-decoration: none; }
+.sub-ai-link svg { width: 14px; height: 14px; flex: none; }
 .sub-view-button i { width: 12px; height: 11px; margin-right: 5px; border: 1px solid currentColor; border-radius: 2px; background: linear-gradient(90deg,transparent 55%,currentColor 55%,currentColor 68%,transparent 68%); }
 .sub-view-button.sub-restore { color: var(--sub-dark); border-color: #baaad1; background: #f1ebf8; }
 .sub-view-button.sub-restore:hover { background: #e8dff2; }
