@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const JSZip = require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const root = path.resolve(__dirname, '..');
 const fixture = path.join(root, 'assets/favicon.png');
 const mime = {'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json',
@@ -64,15 +65,35 @@ async function check(base) {
     assert.ok(Math.abs(paneBoxes[0].height-paneBoxes[1].height)<=2);
     assert.ok(Math.abs(paneBoxes[0].width-paneBoxes[1].width)<=2);
     assert.ok(Math.abs(paneBoxes[0].x+paneBoxes[0].width-paneBoxes[1].x)<=2);
+    assert.equal(await loc('#sub-author,#sub-copy-scope').count(),0);
+    const [writingBox,readingBox,styleBox,copyBox]=await Promise.all(
+      [source,preview,loc('#sub-theme'),action('copy')].map(el=>el.boundingBox()));
+    for(const key of ['y','height','width']){
+      assert.ok(Math.abs(writingBox[key]-readingBox[key])<=2,'source and preview align at '+key);
+    }
+    assert.ok(Math.abs((styleBox.y+styleBox.height/2)-(copyBox.y+copyBox.height/2))<4,'theme beside copy');
+    const openMaterials=loc('#sub-open-materials'), materials=loc('#sub-material-dialog');
+    await openMaterials.click();assert.ok(await materials.isVisible());
+    await p.keyboard.press('Escape');assert.equal(await materials.isVisible(),false);
+    assert.equal(await openMaterials.evaluate(el=>document.activeElement===el),true);
     for(const part of ['一句话总结','论文信息','论文摘要','核心创新','主要方法','实验结果','总结']){
       assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
     }
     await preview.locator('img[src*="submission-model.png"]').evaluate(img=>img.decode());
     for(const level of [1,2,3,4]){
-      await source.fill('');await loc('[data-source-insert="h'+level+'"]').click();
+      await source.fill('');const headingButton=loc('[data-source-insert="h'+level+'"]');
+      if(!(await headingButton.isVisible()))await loc('.sub-more-tools > summary').click();
+      await headingButton.click();
       await ready();assert.match(await source.inputValue(),new RegExp('^#{'+level+'} ','m'));
       assert.equal(await preview.locator('[data-submission-body] h'+level).count(),1);
     }
+
+    // An imported Markdown title can be present in both the form and the source.
+    await title.fill(docTitle);await source.fill('# '+docTitle+'\n\n论文作者列在正文。');await ready();
+    assert.equal(await preview.locator('h1').count(),1);
+    const plainDownload=p.waitForEvent('download');await action('markdown').click();const simpleZip=await plainDownload;
+    const simple=await JSZip.loadAsync(await fs.readFile(await simpleZip.path()));
+    const md=await simple.file('article.md').async('string');assert.equal(md,await source.inputValue());
 
     const markdown=String.raw`## 实验设计
 
@@ -91,7 +112,7 @@ $$
 | --- | --- |
 | 均值 | 行人 |
 `;
-    await title.fill(docTitle);await loc('#sub-author').fill('测试署名');await source.fill(markdown);await ready();
+    await title.fill(docTitle);await source.fill(markdown);await ready();
     assert.equal(await preview.locator('h1').innerText(),docTitle);
     assert.equal(await preview.locator('h2').innerText(),'实验设计');assert.equal(await preview.locator('h3').innerText(),'均值对照');
     assert.equal(await preview.locator('table tr').count(),2);
@@ -104,8 +125,10 @@ $$
     await loc('#sub-theme').selectOption('forest');await ready();
     assert.notEqual(await preview.locator('h2').evaluate(n=>getComputedStyle(n).color),old);
     await source.evaluate(n=>n.setSelectionRange(n.value.length,n.value.length));
+    await openMaterials.click();
     await loc('#sub-images').setInputFiles({name:'实验图.png',mimeType:'image/png',buffer:await fs.readFile(fixture)});
     await preview.locator('img[data-asset-id]').waitFor();await ready();
+    if(await materials.isVisible())await p.keyboard.press('Escape');
     const original=await source.inputValue();
     await p.waitForFunction(()=>document.querySelector('#sub-draft-state').textContent.includes('已保存'));
     await p.reload();await ready();
@@ -113,7 +136,7 @@ $$
     assert.equal(await loc('#sub-theme').inputValue(),'forest');
     await preview.locator('img[data-asset-id]').evaluate(img=>img.decode());
 
-    await p.bringToFront();await action('copy').click();
+    await p.bringToFront();await source.evaluate(n=>{n.focus();n.setSelectionRange(0,3);});await action('copy').click();
     try {await p.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制'),null,{timeout:8000});}
     catch(error){throw Error('复制正文未完成：'+await loc('#sub-status').textContent()+' · '+error.message);}
     const clipboard=await p.evaluate(async()=>{
@@ -125,7 +148,7 @@ $$
     });
     assert.equal(clipboard?.images.length,1);
     assert.ok(clipboard.images.every(x=>x.startsWith('data:image/png;base64,')));assert.ok(clipboard.plain);
-    assert.match(clipboard.text,/实验设计/);assert.ok(!clipboard.text.includes(docTitle),'body-only copy omits the separate title field');
+    assert.match(clipboard.text,/实验设计/);assert.equal(clipboard.text.split(docTitle).length,2,'full copy contains the title exactly once');
     await p.evaluate(()=>{
       const box=document.createElement('div');box.id='clipboard-test-target';box.contentEditable='true';
       document.body.append(box);box.focus();
@@ -137,17 +160,9 @@ $$
     assert.equal(await pasted.locator('img').count(),1);
     assert.equal(await pasted.locator('img').getAttribute('data-w'),String(await preview.locator('img[data-asset-id]').evaluate(i=>i.naturalWidth)));
     assert.equal(await pasted.locator('[data-formula] svg').first().evaluate(el=>el.querySelectorAll('path').length>0),true);
+    assert.equal(await pasted.locator('h1').innerText(),docTitle);
+    assert.ok(!(await pasted.innerText()).includes('图文预览'));
     await pasted.evaluate(el=>el.remove());
-    await loc('#sub-copy-scope').selectOption('all');await action('copy').click();await ready();
-    const copiedScope=includeTitle=>p.waitForFunction(async ({title,includeTitle})=>{
-      const item=(await navigator.clipboard.read()).find(i=>i.types.includes('text/html'));
-      if(!item)return false;
-      const html=await (await item.getType('text/html')).text(),t=document.createElement('template');
-      t.innerHTML=html;const text=t.content.textContent;
-      return text.includes('实验设计') && text.includes(title)===includeTitle && text.includes('测试署名')===includeTitle;
-    },{title:docTitle,includeTitle});
-    await copiedScope(true);
-    await loc('#sub-copy-scope').selectOption('body');await action('copy').click();await ready();await copiedScope(false);
     for(const name of ['markdown','html']){
       const promise=p.waitForEvent('download');await action(name).click();const file=await promise;
       assert.ok(file.suggestedFilename().toLowerCase().endsWith('.zip'));
@@ -173,6 +188,12 @@ $$
     await printButton.click();await print.waitForFunction(()=>document.documentElement.dataset.printRequested==='true');
     assert.equal((await print.pdf({format:'A4'})).subarray(0,4).toString(),'%PDF');await print.close();
 
+    await p.emulateMedia({media:'print'});
+    assert.equal(await loc('.experience-controls').isVisible(),false);
+    assert.equal(await loc('.reading-progress').isVisible(),false);
+    assert.equal(await preview.isVisible(),true);
+    await p.emulateMedia({media:'screen'});
+
     const zipEvent=p.waitForEvent('download');await action('zip').click();const zip=await zipEvent;
     const zipData=await fs.readFile(await zip.path());
     const contents=await p.evaluate(async b64=>{
@@ -186,9 +207,16 @@ $$
     assert.ok(!contents.html.includes('src="blob:') && contents.html.includes('src="media/'));
     assert.ok(contents.md.includes('\\begin{aligned}') && contents.md.includes('media/'));
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
-    await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
+    const legacy=await JSZip.loadAsync(zipData);
+    const oldManifest=JSON.parse(await legacy.file('manifest.json').async('string'));
+    assert.equal(oldManifest.author,'');  // Legacy v1 readers expect a string.
+    oldManifest.author='旧版单独填写的署名';
+    legacy.file('manifest.json',JSON.stringify(oldManifest));
+    const legacyData=await legacy.generateAsync({type:'nodebuffer'});
+    await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:legacyData});
     await ready();assert.equal(await title.inputValue(),docTitle);assert.equal(await source.inputValue(),original);
     assert.equal(await preview.locator('img[data-asset-id]').count(),1);
+    assert.ok(!(await preview.innerText()).includes(oldManifest.author));
 
     // WeChat supplies text/html on copy. The stripped workspace shell must never enter the manuscript.
     await source.evaluate(n=>{
@@ -206,6 +234,11 @@ $$
     await loc('[data-source-mode="markdown"]').click();await ready();assert.match(await source.inputValue(),/## 公众号来稿/);
     assert.match(await source.inputValue(),/\$a\+b\$/);await loc('[data-source-mode="html"]').click();await ready();
     assert.ok((await source.inputValue()).includes('id="js_content"'));
+
+    const oldHtml='<main><article><section data-submission-meta><h1>旧 HTML 标题</h1><p>独立旧署名</p></section><section data-submission-body><p>论文作者写在正文中</p></section></article></main>';
+    await loc('#sub-file').setInputFiles({name:'article.html',mimeType:'text/html',buffer:Buffer.from(oldHtml)});
+    await p.waitForFunction(()=>document.querySelector('#sub-preview h1')?.textContent==='旧 HTML 标题');await ready();
+    assert.ok(!(await preview.innerText()).includes('独立旧署名'));assert.ok((await preview.innerText()).includes('论文作者写在正文中'));
 
     for(const width of [320,390,768,1366]){
       await p.setViewportSize({width,height:830});

@@ -320,24 +320,35 @@
     img.src=data.src;img.dataset.w=String(data.pixelWidth);img.style.cssText='max-width:100%;height:auto;width:'+(data.width/16)+'em;'+
       (display?'display:inline-block;vertical-align:middle;':'display:inline-block;vertical-align:'+data.baseline.toFixed(2)+'px;');
   }
-  async function render({mode='markdown',source='',theme='journal',resolveImage,title='',author=''}={}) {
+  async function render({mode='markdown',source='',theme='journal',resolveImage,title=''}={}) {
     const t=themes[theme]||themes.journal, warnings=new Set(), tasks=[],equations=[];
     const template=document.createElement('template');
     template.innerHTML=mode==='html'?String(source):parser().render(String(source),{equations});
     // A paste of a whole WeChat article often includes the surrounding site chrome.
-    const input=template.content.querySelector('#js_content')||template.content;
+    const fragment=template.content;
+    let input=fragment.querySelector('#js_content')||fragment;
+    if(mode==='html'&&input===fragment){
+      // A standalone HTML export from this editor separates the article from
+      // its title and (in old files) byline. A nested article is still prose.
+      const top=[...fragment.children].filter(el=>!['META','TITLE','STYLE','LINK'].includes(el.tagName));
+      const root=top.length===1&&top[0];
+      const own=root?.tagName==='MAIN'&&root.childElementCount===1?root.firstElementChild:root;
+      const meta=own?.firstElementChild,content=own?.lastElementChild;
+      if(own?.tagName==='ARTICLE'&&own.childElementCount===2&&
+          meta.matches('section[data-submission-meta]')&&content.matches('section[data-submission-body]')){
+        input=content;
+      }
+    }
     const article=document.createElement('article');
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
     article.lang='zh-CN';
     const body=document.createElement('section');body.dataset.submissionBody='';
     body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
-    if(title||author){
+    if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
-      if(title){
-        const h=document.createElement('h1');decorate(h,'h1',t);h.style.cssText+=';margin-top:0;font-size:27px;';h.textContent=title;meta.append(h);
-      }
-      if(author){const by=document.createElement('p');by.style.cssText='margin:0 0 21px;color:#657384;font-size:14px;line-height:1.6;text-align:left;';by.textContent=author;meta.append(by);}
-      article.append(meta);
+      const h=document.createElement('h1');decorate(h,'h1',t);
+      h.style.cssText+=';margin-top:0;font-size:27px;';h.textContent=title;
+      meta.append(h);article.append(meta);
     }
     article.append(body);
     function placeholder(label) {
@@ -517,7 +528,9 @@
       let first=body;
       while(first && /^(SECTION|ARTICLE|DIV)$/.test(first.tagName))
         first=[...first.childNodes].find(n=>n.nodeType===1 || n.textContent.trim());
-      if(first?.nodeName==='H1' && first.textContent.trim()===title.trim())first.remove();
+      if(first?.nodeName==='H1' && first.textContent.trim()===title.trim()){
+        body.dataset.sourceHasTitle='';first.remove();
+      }
     }
     await Promise.all(tasks);
     return {element:article,warnings:[...warnings]};

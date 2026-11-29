@@ -48,7 +48,7 @@
 python3 scripts/build.py
 python3 scripts/check.py
 for suite in scripts/test*.cjs; do
-  case "$suite" in scripts/test_submission_browser.cjs|scripts/test_submission_render.cjs) continue;; esac
+  case "$suite" in scripts/test_submission_browser.cjs|scripts/test_submission_render.cjs|scripts/test_submission_pdf.cjs) continue;; esac
   node "$suite" || exit 1
 done
 python3 scripts/check_updates.py

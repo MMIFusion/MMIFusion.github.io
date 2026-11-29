@@ -14,81 +14,83 @@ def submission():
     <section class="sub-actions" aria-labelledby="sub-export-heading">
       <div class="sub-export-copy"><h2 id="sub-export-heading">导出稿件</h2><p>向编辑投稿时，请选完整投稿包。</p></div>
       <div class="sub-export-buttons">
-        <button type="button" class="sub-button sub-primary" data-sub-action="zip" aria-label="下载完整投稿包 ZIP" title="下载含原稿、排版稿与图片的完整投稿包" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span>完整投稿包</button>
-        <button type="button" class="sub-button" data-sub-action="markdown" aria-label="下载 Markdown 版 ZIP" title="下载 Markdown 原稿和图片" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span>Markdown 版</button>
-        <button type="button" class="sub-button" data-sub-action="html" aria-label="下载 HTML 版 ZIP" title="下载 HTML 排版稿和图片" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span>HTML 版</button>
-        <button type="button" class="sub-button" data-sub-action="pdf" title="打开打印预览，可另存为 PDF" disabled><span class="sub-filetype" aria-hidden="true">PDF</span>保存 PDF</button>
+        <button type="button" class="sub-button sub-primary" data-sub-action="zip" aria-label="下载完整投稿包 ZIP" title="下载含原稿、排版稿与图片的完整投稿包" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span><span class="sub-export-long">完整投稿包</span><span class="sub-export-short" aria-hidden="true">投稿 ZIP</span></button>
+        <button type="button" class="sub-button" data-sub-action="markdown" aria-label="下载 Markdown 版 ZIP" title="下载 Markdown 原稿和图片" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span><span class="sub-export-long">Markdown 版</span><span class="sub-export-short" aria-hidden="true">MD ZIP</span></button>
+        <button type="button" class="sub-button" data-sub-action="html" aria-label="下载 HTML 版 ZIP" title="下载 HTML 排版稿和图片" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span><span class="sub-export-long">HTML 版</span><span class="sub-export-short" aria-hidden="true">HTML ZIP</span></button>
+        <button type="button" class="sub-button" data-sub-action="pdf" aria-label="保存 PDF" title="打开打印预览，可另存为 PDF" disabled><span class="sub-filetype" aria-hidden="true">PDF</span><span class="sub-export-long">保存 PDF</span><span class="sub-export-short" aria-hidden="true">PDF</span></button>
       </div>
     </section>
     <p class="sub-feedback" id="sub-status" role="status" aria-live="polite"></p>
+    <div class="sub-draft-tools" inert>
+      <label class="sub-filename" for="sub-title">文章标题<input type="text" id="sub-title" placeholder="输入稿件标题" autocomplete="off" disabled></label>
+      <div class="sub-document-actions" role="group" aria-label="稿件操作">
+        <label class="sub-file-action" title="打开投稿 ZIP、Markdown、HTML 或文本文件">打开稿件
+          <input id="sub-file" type="file" accept=".zip,.md,.markdown,.txt,.html,.htm,application/zip,text/plain,text/markdown,text/html"></label>
+        <button class="sub-text-action" type="button" data-sub-action="example" title="查看排版及投稿步骤示例">载入示例</button>
+        <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button>
+      </div>
+    </div>
     <div class="sub-mobile-switch" role="group" aria-label="切换工作区">
       <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
       <button type="button" data-editor-pane="preview" aria-controls="sub-preview-pane" aria-pressed="false">查看预览</button>
     </div>
     <div class="sub-panes" inert aria-busy="true">
       <section class="sub-panel sub-edit" id="sub-edit-pane" aria-labelledby="sub-edit-heading">
-        <header class="sub-panel-head"><div><span class="sub-section-mark" aria-hidden="true"></span><h2 id="sub-edit-heading">原稿编辑</h2></div>
-          <span class="sub-draft" id="sub-draft-state" role="status">正在打开本机草稿…</span></header>
-        <div class="sub-edit-body" role="region" tabindex="0" aria-label="原稿与图片素材">
-          <div class="sub-meta">
-            <label for="sub-title">文章标题<input type="text" id="sub-title" placeholder="输入稿件标题" autocomplete="off"></label>
-            <label for="sub-author">作者署名 <span>选填</span><input type="text" id="sub-author" placeholder="姓名或笔名" autocomplete="off"></label>
+        <header class="sub-panel-head">
+          <h2 id="sub-edit-heading"><span class="sub-section-mark" aria-hidden="true"></span>原稿编辑</h2>
+          <span class="sub-draft" id="sub-draft-state" role="status">正在打开本机草稿…</span>
+        </header>
+        <div class="sub-tool-row sub-editor-tools">
+          <div class="sub-segment" role="group" aria-label="原稿格式">
+            <button type="button" data-source-mode="markdown" aria-label="Markdown" aria-pressed="true"><span class="sub-mode-full">Markdown</span><span class="sub-mode-short">MD</span></button>
+            <button type="button" data-source-mode="html" aria-label="公众号 HTML" aria-pressed="false"><span class="sub-mode-full">公众号 HTML</span><span class="sub-mode-short">HTML</span></button>
           </div>
-          <div class="sub-source-head"><h3><label for="sub-source">正文</label></h3>
-            <div class="sub-segment" role="group" aria-label="原稿格式">
-              <button type="button" data-source-mode="markdown" aria-pressed="true">Markdown</button>
-              <button type="button" data-source-mode="html" aria-pressed="false">公众号 HTML</button>
-            </div></div>
-          <div class="sub-editor-shell">
-            <div class="sub-editor-tools">
-              <div class="sub-format sub-heading-tools" role="group" aria-label="插入标题">
-                <button type="button" data-source-insert="h1" aria-label="插入一级标题" title="一级标题">H1</button>
-                <button type="button" data-source-insert="h2" aria-label="插入二级标题" title="二级标题">H2</button>
-                <button type="button" data-source-insert="h3" aria-label="插入三级标题" title="三级标题">H3</button>
-                <button type="button" data-source-insert="h4" aria-label="插入四级标题" title="四级标题">H4</button>
-              </div>
-              <div class="sub-format" role="group" aria-label="插入排版标记">
-                <button type="button" data-source-insert="bold" aria-label="插入粗体" title="粗体"><b>B</b></button>
-                <button type="button" data-source-insert="quote" aria-label="插入引用" title="引用">❝</button>
-                <button type="button" data-source-insert="math" aria-label="插入公式" title="公式">∑</button>
-                <button type="button" data-source-insert="link" aria-label="插入链接" title="链接">链接</button>
-              </div>
-            </div>
-            <textarea id="sub-source" aria-describedby="sub-source-hint" spellcheck="false" placeholder="从这里开始写正文，或粘贴已有原稿…"></textarea>
-            <div class="sub-editor-foot">
-              <div><label class="sub-file-action" title="打开投稿 ZIP、Markdown、HTML 或文本文件">打开稿件
-                  <input id="sub-file" type="file" accept=".zip,.md,.markdown,.txt,.html,.htm,application/zip,text/plain,text/markdown,text/html"></label>
-                <button class="sub-text-action" type="button" data-sub-action="example">载入示例</button>
-                <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button></div>
-              <span id="sub-word-count">0 字</span>
-            </div>
+          <div class="sub-format" role="group" aria-label="插入标题">
+            <button type="button" data-source-insert="h1" aria-label="插入一级标题" title="一级标题">H1</button>
+            <button type="button" data-source-insert="h2" aria-label="插入二级标题" title="二级标题">H2</button>
+            <button type="button" data-source-insert="h3" aria-label="插入三级标题" title="三级标题">H3</button>
+            <button type="button" data-source-insert="h4" aria-label="插入四级标题" title="四级标题">H4</button>
           </div>
-          <p id="sub-source-hint" class="sub-help">第一次投稿？载入示例可查看标题、公式、图片的写法和投稿步骤。「打开稿件」支持 ZIP、Markdown、HTML 和纯文本。</p>
-          <details class="sub-materials" open>
-            <summary>图片素材</summary>
-            <div class="sub-materials-body">
-              <p class="sub-help">原图随投稿包保存。已有微信素材链接的图片，可在列表中关联地址。</p>
-              <label class="sub-image-add"><span aria-hidden="true">＋</span>添加图片<input id="sub-images" type="file" accept="image/*" multiple></label>
-              <div id="sub-assets" class="sub-assets" aria-label="已添加的图片"></div>
-              <details id="sub-formulas" class="sub-formulas" hidden><summary>公式素材</summary><div class="sub-assets" id="sub-formula-list"></div></details>
+          <details class="sub-more-tools">
+            <summary aria-label="更多排版工具">更多</summary>
+            <div class="sub-more-list" role="group" aria-label="更多排版工具">
+              <button type="button" data-source-insert="bold"><b aria-hidden="true">B</b>粗体</button>
+              <button type="button" data-source-insert="quote"><b aria-hidden="true">❝</b>引用</button>
+              <button type="button" data-source-insert="math"><b aria-hidden="true">∑</b>公式</button>
+              <button type="button" data-source-insert="link"><b aria-hidden="true">↗</b>链接</button>
             </div>
           </details>
+          <button class="sub-material-button" id="sub-open-materials" type="button" aria-haspopup="dialog" aria-controls="sub-material-dialog" aria-label="打开图片与公式素材" title="打开图片与公式素材"><i aria-hidden="true"></i><span class="sub-material-long">图片与公式</span><span class="sub-material-short">素材</span></button>
         </div>
+        <textarea class="sub-writing-surface" id="sub-source" aria-label="原稿正文" spellcheck="false" placeholder="从这里开始写正文，或粘贴已有原稿…"></textarea>
       </section>
       <section class="sub-panel sub-preview-pane" id="sub-preview-pane" aria-labelledby="sub-preview-heading">
-        <header class="sub-panel-head"><div><span class="sub-section-mark" aria-hidden="true"></span><h2 id="sub-preview-heading">图文预览</h2></div>
-          <button type="button" class="sub-button sub-copy" data-sub-action="copy" disabled>复制到公众号</button></header>
-        <div class="sub-preview-controls"><div class="sub-control"><label for="sub-theme">排版样式</label><div class="sub-style-select"><i aria-hidden="true"></i>
-          <select id="sub-theme"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option><option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option><option value="amber">琥珀简报</option></select></div></div>
-          <label class="sub-control" for="sub-copy-scope">复制范围<select id="sub-copy-scope"><option value="body">仅正文</option><option value="all">含标题与署名</option></select></label></div>
-        <div class="sub-paper-bed" role="region" tabindex="0" aria-label="滚动查看图文预览"><div class="sub-preview-paper" id="sub-preview" aria-label="排版后的稿件"><p class="sub-empty-preview">写下正文后，在这里查看排版。</p></div></div>
-        <div class="sub-preview-bottom">
-          <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
-          <p class="sub-help">复制后粘贴到公众号图文正文区。在微信内核对图片与公式，缺图可从投稿包补入。</p>
-        </div>
+        <header class="sub-panel-head">
+          <h2 id="sub-preview-heading"><span class="sub-section-mark" aria-hidden="true"></span>图文预览</h2>
+          <div class="sub-preview-controls">
+            <label for="sub-theme" class="sub-theme-label">排版样式</label>
+            <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option><option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option><option value="amber">琥珀简报</option></select></div>
+            <button type="button" class="sub-button sub-copy" data-sub-action="copy" disabled>复制到公众号</button>
+          </div>
+        </header>
+        <div class="sub-tool-row sub-read-info"><span>整篇复制，含标题、图文和公式</span><span id="sub-word-count">0 字</span></div>
+        <div class="sub-writing-surface sub-paper-bed sub-preview-paper" id="sub-preview" role="region" tabindex="0" aria-label="排版后的稿件"><p class="sub-empty-preview">写下正文后，在这里查看排版。</p></div>
       </section>
     </div>
+    <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
   </div>
+  <dialog class="sub-materials" id="sub-material-dialog" aria-labelledby="sub-material-heading">
+    <header><h2 id="sub-material-heading">稿件素材</h2><form method="dialog"><button class="sub-button" type="submit" autofocus>关闭</button></form></header>
+    <div class="sub-materials-body">
+      <section aria-labelledby="sub-images-heading">
+        <div class="sub-material-section-head"><h3 id="sub-images-heading">图片</h3>
+          <label class="sub-image-add"><span aria-hidden="true">＋</span>添加图片<input id="sub-images" type="file" accept="image/*" multiple></label></div>
+        <p class="sub-help">图片随投稿包保存。已有微信图片链接时，可在素材下方关联地址。</p>
+        <div id="sub-assets" class="sub-assets" aria-label="已添加的图片"></div>
+      </section>
+      <details id="sub-formulas" class="sub-formulas" hidden><summary>公式素材</summary><div class="sub-assets" id="sub-formula-list"></div></details>
+    </div>
+  </dialog>
   <section class="sub-delivery" id="sub-deliver" aria-labelledby="sub-deliver-heading">
     <div class="sub-delivery-copy"><h2 id="sub-deliver-heading">把稿件交给编辑</h2>
       <p>下载完整投稿包，添加编辑微信 <strong>MMIFusion_</strong>，将 ZIP 文件发给编辑。可以在消息中附上你的署名与投稿方向，便于后续沟通。</p>

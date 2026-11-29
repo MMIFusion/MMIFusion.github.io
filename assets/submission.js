@@ -3,16 +3,17 @@
   const studio=document.querySelector('#submission-studio');
   if(!studio) return;
   const $=s=>studio.querySelector(s), all=s=>Array.from(studio.querySelectorAll(s));
-  const source=$('#sub-source'), title=$('#sub-title'), author=$('#sub-author'), theme=$('#sub-theme');
+  const source=$('#sub-source'), title=$('#sub-title'), theme=$('#sub-theme');
   const preview=$('#sub-preview'), draftState=$('#sub-draft-state'), status=$('#sub-status');
+  const materials=$('#sub-material-dialog');
   const actions=['copy','markdown','html','pdf','zip'];
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   const diagram='assets/submission-model.png';
   const bundledImages=new Set([diagram,'assets/metric-samples/entrance-fused.png']);
   const example={
-    title:'论文解读投稿模板',author:'',mode:'markdown',theme:'journal',
+    title:'论文解读投稿模板',mode:'markdown',theme:'journal',
     source:[
-      '> 投稿用法：把文章标题和署名换成自己的，按以下七节填写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
+      '> 投稿用法：填入文章标题，按以下七节撰写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
       '## 一句话总结',
       '用一句话说清楚：这篇论文针对什么问题，提出了什么方法，最值得读者关注的结果是什么？',
       '## 论文信息',
@@ -36,12 +37,12 @@
       '概括论文最有价值的一点，以及一个仍值得验证的问题。附上必要的参考文献、图片出处或作者授权说明。'
     ].join('\n\n')
   };
-  const empty={mode:'markdown',source:'',title:'',author:'',theme:'journal'};
+  const empty={mode:'markdown',source:'',title:'',theme:'journal'};
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null, sharedFile=null;
   let version=0, rendered=-1, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0;
   source.maxLength=MAX_SOURCE;
-  title.maxLength=200;author.maxLength=120;
+  title.maxLength=200;
   function textNode(tag,value,cls) {
     const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value;return el;
   }
@@ -51,7 +52,7 @@
   }
   function report(error){feedback(error.message||'操作未完成，请重试。',true);}
   function snapshot() {
-    return {mode,source:source.value,title:title.value,author:author.value,theme:theme.value,
+    return {mode,source:source.value,title:title.value,theme:theme.value,
       sources:{...sources,[mode]:source.value},assets:assets.slice(),imageUrls:{...imageUrls}};
   }
   function storeDraft() {
@@ -131,7 +132,7 @@
     draftSession++;
     for(const a of assets)URL.revokeObjectURL(a.src);
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
-    mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';author.value=data.author||'';
+    mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';
     theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:'journal';
     imageUrls={...data.imageUrls};sources={...data.sources,[mode]:source.value};
     current=null;rendered=-1;formulaKey='';setModeControls();showAssets();
@@ -248,7 +249,7 @@
   function showAssets(){
     const el=$('#sub-assets');el.replaceChildren();
     for(const a of assets)el.append(imageRow({name:a.name,src:a.src,copy:()=>copyOne(a.blob),download:()=>directDownload(a.src,a.name),
-      insert:()=>{replaceSelection('\n'+markup(a)+'\n');source.focus();},mapped:a.wechatUrl,
+      insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();source.focus();},mapped:a.wechatUrl,
       onMap:v=>{a.wechatUrl=v;flagEdit();},
       remove:()=>{
         if(source.value.includes(a.path)||Array.from(preview.querySelectorAll('img')).some(img=>img.dataset.assetId===a.id)){feedback('请先从正文中删除这张图，再移除素材。',true);return;}
@@ -282,11 +283,11 @@
     studio.dataset.pane=pane;
     for(const el of all('[data-editor-pane]'))el.setAttribute('aria-pressed',String(el.dataset.editorPane===pane));
   }
-  function metadataFrom(content,format){
-    if(format==='markdown')return {title:content.match(/^#(?!#) +(.+?)[ \t]*#*[ \t]*$/m)?.[1]||'',author:''};
+  function titleFrom(content,format){
+    if(format==='markdown')return content.match(/^#(?!#) +(.+?)[ \t]*#*[ \t]*$/m)?.[1]||'';
     const t=document.createElement('template');t.innerHTML=content;
     const read=selector=>t.content.querySelector(selector)?.textContent.trim()||'';
-    return {title:read('#activity-name,h1')||read('title'),author:read('#js_author_name,.rich_media_meta_text[role="author"]')};
+    return read('#activity-name,h1')||read('title');
   }
   async function importFile(file){
     if(!file)return;
@@ -300,7 +301,7 @@
       const content=(await file.text()).replace(/^\uFEFF/,'');
       const isHTML=/\.html?$/i.test(file.name)||/^\s*(?:<!doctype html|<html\b)/i.test(content);
       const format=isHTML?'html':'markdown';
-      data={...empty,...metadataFrom(content,format),mode:format,source:content};
+      data={...empty,title:titleFrom(content,format),mode:format,source:content};
     }
     if(start!==version&&!canReplace())return;
     replaceDraft(data,data.assets||[]);switchPane('edit');feedback('稿件已打开，可以继续编辑。',true);
@@ -320,8 +321,7 @@
       if(!content)return;
       event.preventDefault();if(content.length>MAX_SOURCE){report(Error('粘贴内容超过 4 MB，请按段导入。'));return;}
       if(whole&&(!touched||!title.value.trim())){
-        const meta=metadataFrom(content,'html');title.value=meta.title;
-        if(!author.value||!touched)author.value=meta.author;
+        title.value=titleFrom(content,'html');
       }
       if(mode!=='html'){mode='html';setModeControls();}
       replaceSelection(content);
@@ -332,29 +332,38 @@
     if(preparing||rendered!==version||!current)return;
     preparing=true;setButtons();const at=version;
     try{
-      let element=current;
-      if(action==='copy'&&$('#sub-copy-scope').value==='body'){
-        element=current.cloneNode(true);
-        element.querySelector('[data-submission-meta]')?.remove();
-      }
-      const result=await SubmissionExport.run(action,{...snapshot(),element});
+      const result=await SubmissionExport.run(action,{...snapshot(),element:current});
       if(action==='zip'&&result.blob&&at===version){
         sharedFile=new File([result.blob],result.name,{type:'application/zip'});
         const button=$('[data-sub-action="share"]');
         if(button)button.hidden=!navigator.canShare?.({files:[sharedFile]});
       }
-      const msg={copy:'排版正文已复制，请粘贴到公众号正文区。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已生成投稿包，可发送给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
+      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已生成投稿包，可发送给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
       const notes=result.warnings||[];
       if(result.cancelled)feedback('已关闭打印预览，可随时重新打开。');
-      else if(result.manual)feedback('请在复制窗口中选择正文并复制。');
+      else if(result.manual)feedback('请在复制窗口中选中整篇图文并复制。');
       else feedback(msg[action]+(notes.length?' '+notes.join(' '):''),true);
       if(notes.length)showWarnings(notes);
     }finally{preparing=false;setButtons();}
   }
   for(const el of all('[data-editor-pane]'))el.addEventListener('click',()=>switchPane(el.dataset.editorPane));
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
-  for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
-  for(const el of [title,author,theme])el.addEventListener(el===theme?'change':'input',()=>flagEdit());
+  const moreTools=$('.sub-more-tools');
+  document.addEventListener('click',event=>{
+    if(moreTools.open&&!moreTools.contains(event.target))moreTools.open=false;
+  });
+  moreTools.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&moreTools.open){
+      moreTools.open=false;moreTools.querySelector('summary').focus();event.preventDefault();
+    }
+  });
+  $('#sub-open-materials').addEventListener('click',()=>materials.showModal());
+  for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>{
+    const menu=el.closest('details');
+    if(menu)menu.open=false;
+    toolbar(el.dataset.sourceInsert);
+  });
+  for(const el of [title,theme])el.addEventListener(el===theme?'change':'input',()=>flagEdit());
   source.addEventListener('input',()=>flagEdit(true));source.addEventListener('paste',paste);
   $('#sub-file').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';importFile(file).catch(report);});
   $('#sub-images').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';addPictures(files).catch(report);});
@@ -390,6 +399,7 @@
       loading=false;
       const panes=$('.sub-panes');
       panes.inert=false;panes.removeAttribute('aria-busy');
+      title.disabled=false;$('.sub-draft-tools').inert=false;
       studio.inert=false;studio.removeAttribute('aria-busy');setButtons();
     }
   }

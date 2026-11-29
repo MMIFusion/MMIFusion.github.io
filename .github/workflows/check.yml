@@ -62,6 +62,11 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome)"
           node scripts/test_submission_render.cjs
           node scripts/test_submission_browser.cjs
+          if ! command -v pdftoppm >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y poppler-utils
+          fi
+          node scripts/test_submission_pdf.cjs
       - name: Check calendar dates and playful cards
         run: node scripts/test_community.cjs
       - name: Check real deadline and date-only boundaries

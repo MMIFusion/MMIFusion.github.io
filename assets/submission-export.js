@@ -20,17 +20,24 @@
       background:white;color:#263140;border-radius:8px;cursor:pointer}
     .print-controls button[data-print]{background:#35528a;border-color:#35528a;color:#fff}
     .print-controls button:disabled{opacity:.54;cursor:wait}
-    @page{size:A4;margin:17mm 16mm 18mm}
+    @page{size:auto;margin:0}
     @media print{
       html,body,main{width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important}
+      /* The print dialog can override @page margins. A table's header and
+         footer reserve physical space on each sheet, including continuation
+         pages of the same article. The screen preview keeps its normal flow. */
+      main{display:table;table-layout:fixed;border-spacing:0;padding-inline:18mm!important}
+      main::before,main::after{content:"";break-inside:avoid}
+      main::before{display:table-header-group;height:19mm}
+      main::after{display:table-footer-group;height:20mm}
       .print-controls{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       main article,main section,main figure,main pre,main blockquote{min-width:0!important;max-width:100%!important;
         height:auto!important;overflow:visible!important}
-      main article{width:100%!important;margin:0!important}
+      main article{display:table-cell;width:100%!important;margin:0!important;vertical-align:top}
       main p,main li,main td,main th{overflow-wrap:anywhere!important;min-width:0!important;max-width:100%!important}
       main h1,main h2,main h3,main h4,main h5,main h6{break-after:avoid-page}
       main figure,main tr,main img,main svg{break-inside:avoid-page}
-      main img,main svg{max-width:100%!important;max-height:240mm!important;height:auto!important;object-fit:contain}
+      main img,main svg{max-width:100%!important;max-height:min(235mm,calc(100vh - 42mm))!important;height:auto!important;object-fit:contain}
       main pre,main code{white-space:pre-wrap!important;word-break:break-word!important;overflow-wrap:anywhere!important}
       main pre,main blockquote,main table,main tbody{break-inside:auto}main p{orphans:2;widows:2}
       main table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
@@ -137,6 +144,7 @@
   }
   function sourceMarkdown(draft,article) {
     if (draft.mode==='markdown' && !article.querySelector('img')) {
+      if(article.querySelector('[data-source-has-title]'))return draft.source;
       const header=article.querySelector('[data-submission-meta]');
       const prefix=header && window.SubmissionRender.toMarkdown(header).trim();
       return (prefix?prefix+'\n\n':'')+draft.source;
@@ -144,7 +152,7 @@
     return window.SubmissionRender.toMarkdown(article);
   }
   function newManifest(draft) {
-    return {format:'mmifusion-submission',version:1,createdAt:new Date().toISOString(),title:draft.title||'',author:draft.author||'',
+    return {format:'mmifusion-submission',version:1,createdAt:new Date().toISOString(),title:draft.title||'',author:'',
       theme:draft.theme,mode:draft.mode,source:draft.mode==='html'?'source-html.txt':'source.md',
       meta:draft.meta||{},imageUrls:{},assets:[],illustrations:[],missing:[]};
   }
@@ -268,8 +276,8 @@
   }
   function manualCopy(article) {
     const dlg=document.createElement('dialog');dlg.setAttribute('aria-label','手动复制图文');dlg.style.cssText='width:min(720px,92vw);max-height:84vh;padding:18px;border:1px solid #bbc1d0;border-radius:16px;margin:auto;background:#fff;color:#202434';
-    const msg=document.createElement('p');msg.textContent='浏览器限制了自动复制。请点击「选中正文」，按 Ctrl+C 或 ⌘C；手机可长按选区复制。';
-    const select=document.createElement('button');select.type='button';select.textContent='选中正文';
+    const msg=document.createElement('p');msg.textContent='浏览器限制了自动复制。请点击「选中全文」，按 Ctrl+C 或 ⌘C；手机可长按选区复制。';
+    const select=document.createElement('button');select.type='button';select.textContent='选中全文';
     const close=document.createElement('button');close.type='button';close.textContent='关闭';close.style.marginInlineStart='14px';
     const region=document.createElement('div');region.style.cssText='max-height:52vh;overflow:auto;margin-top:16px';region.append(article);
     select.onclick=()=>selectContents(region);close.onclick=()=>dlg.close();
@@ -528,7 +536,7 @@
     catch {throw Error('投稿包清单无效或文件已损坏。');}
     if (!manifest || manifest.format!=='mmifusion-submission' || manifest.version!==1 || !['html','markdown'].includes(manifest.mode) ||
       !['source-html.txt','source.md'].includes(manifest.source) || !Array.isArray(manifest.assets) || manifest.assets.length>limits.count ||
-      typeof manifest.title!=='string' || typeof manifest.author!=='string') throw Error('本站无法识别此投稿包的版本或内容。');
+      typeof manifest.title!=='string') throw Error('本站无法识别此投稿包的版本或内容。');
     const source=await (await readEntry(zip,index,manifest.source,limits.source)).text(), assets=[],ids=new Set(),paths=new Set();
     for (const r of manifest.assets) {
       if (!r || typeof r.id!=='string' || !r.id || r.id.length>180 || ids.has(r.id) || typeof r.name!=='string' || !safePath(r.path) || !r.path.startsWith('media/') || paths.has(r.path) || !mimeExt[r.mime]) throw Error('投稿包的图片目录无效。');
@@ -550,7 +558,7 @@
     }
     const mappings=Object.create(null);
     for (const [k,v] of Object.entries(manifest.imageUrls||{})) if(k.length<=16000 && wechatUrl(v)) mappings[k]=wechatUrl(v);
-    return {source,title:manifest.title,author:manifest.author,theme:manifest.theme,mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
+    return {source,title:manifest.title,theme:manifest.theme,mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
   }
   window.SubmissionExport={run,importZip,copyImage,copyText,wechatUrl};
 })();

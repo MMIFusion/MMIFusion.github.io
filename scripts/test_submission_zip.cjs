@@ -23,7 +23,7 @@ async function sample(overrides={}) {
 }
 (async()=>{
   const pkg=await sample(),draft=await importZip(pkg);
-  assert.equal(draft.author,'作者');assert.equal(draft.theme,'journal');assert.equal(draft.mode,'markdown');
+  assert.ok(!('author' in draft));assert.equal(draft.theme,'journal');assert.equal(draft.mode,'markdown');
   assert.equal(draft.source,'## 实验\n![图](media/a.png)\n$x^2$');
   assert.equal(draft.assets[0].path,'media/a.png');assert.equal(draft.assets[0].name,'实验原图.png');
   assert.equal(draft.assets[0].blob.type,'image/png');assert.deepEqual(Buffer.from(await draft.assets[0].blob.arrayBuffer()),png);
