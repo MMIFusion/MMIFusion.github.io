@@ -60,6 +60,8 @@ async function check(base) {
     assert.match(initialHTML,/data-sub-action="copy" disabled/,'copy must wait for the first finished preview');
     await nav.click();await ready();
 
+    assert.equal(await loc('.resource-nav-shell + .daily-bar + main#main').count(),1,'the shared time and visits bar belongs above the manuscript');
+    assert.equal(await loc('.daily-bar').count(),1);
     assert.equal(await loc('[data-sub-action="bridge"], #sub-draft-sync').count(),0);
     assert.equal(await loc('[data-sub-action="zip"]').evaluate(button=>Boolean(button.compareDocumentPosition(document.querySelector('.sub-panes'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
     const paneBoxes=await Promise.all([loc('#sub-edit-pane').boundingBox(),loc('#sub-preview-pane').boundingBox()]);

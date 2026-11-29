@@ -2,7 +2,7 @@
 
 
 def submission():
-    return '''<div class="wrap sub-studio" id="submission-studio" data-pane="edit">
+    return '''<div class="wrap sub-studio" id="submission-studio" data-pane="edit" data-scroll-mode="page">
   <header class="sub-intro">
     <div class="sub-title-group"><span class="sub-mark" aria-hidden="true"><i></i></span>
       <div><h1>我要投稿</h1><p>向公众号「多模态信息融合」投稿论文解读、数据集介绍与研究笔记。</p></div>
@@ -38,7 +38,9 @@ def submission():
       <section class="sub-panel sub-edit" id="sub-edit-pane" aria-labelledby="sub-edit-heading">
         <header class="sub-panel-head">
           <h2 id="sub-edit-heading"><span class="sub-section-mark" aria-hidden="true"></span>原稿编辑</h2>
-          <button class="sub-sync-button" id="sub-sync-scroll" type="button" aria-controls="sub-source sub-preview" aria-pressed="false" title="让原稿和预览同步滚动"><i aria-hidden="true"></i>同步滚动</button>
+          <select class="sub-scroll-mode" id="sub-scroll-mode" aria-label="原稿和预览的滚动方式" aria-controls="sub-source sub-preview" title="选择整页滚动，或让两栏独立、同步滚动">
+            <option value="page">整页滚动</option><option value="independent">独立滚动</option><option value="linked">同步滚动</option>
+          </select>
           <button class="sub-storage-button" id="sub-open-storage" type="button" aria-haspopup="dialog" aria-controls="sub-storage-dialog" title="查看本机草稿保存说明"><span id="sub-draft-state" role="status">正在打开本机草稿…</span><i aria-hidden="true">i</i><span class="sub-visually-hidden">查看本机草稿保存说明</span></button>
           <button class="sub-view-button sub-restore" id="sub-restore-preview" type="button" aria-controls="sub-preview-pane" aria-expanded="false" hidden><i aria-hidden="true"></i>恢复预览</button>
         </header>
