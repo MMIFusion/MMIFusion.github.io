@@ -62,6 +62,8 @@
 .sub-feedback { margin: 0; padding: 8px var(--sub-inset); border-bottom: 1px solid var(--sub-line); color: var(--sub-dark); font-size: 14px; overflow-wrap: anywhere; }
 .sub-feedback:empty { display: none; }
 .sub-draft-tools { gap: 9px 20px; flex-wrap: wrap; padding: 10px var(--sub-inset); border-bottom: 1px solid var(--sub-line); }
+.sub-ai-note { flex: 0 0 100%; margin: 0; color: var(--sub-muted); font-size: 14px; line-height: 1.6; }
+.sub-ai-note strong { color: var(--sub-dark); font-weight: 650; }
 .sub-filename { display: flex; flex: 1 1 280px; align-items: center; gap: 12px; color: #484157; font-size: 14px; font-weight: 650; white-space: nowrap; }
 .sub-filename input {
   display: block; min-width: 0; height: 38px; padding: 7px 10px; border: 1px solid #cfccdb; border-radius: 6px;
@@ -107,6 +109,8 @@
 .sub-storage-button i { flex: none; width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 50%; font: 650 11px/13px Georgia,serif; text-align: center; }
 .sub-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .sub-view-button { gap: 0; border-color: #d4cadd; min-height: 35px; padding-inline: 7px; }
+.sub-ai-link { gap: 3px; color: var(--sub-dark); text-decoration: none; }
+.sub-ai-link span { font-family: system-ui,sans-serif; line-height: 1; }
 .sub-view-button i { width: 12px; height: 11px; margin-right: 5px; border: 1px solid currentColor; border-radius: 2px; background: linear-gradient(90deg,transparent 55%,currentColor 55%,currentColor 68%,transparent 68%); }
 .sub-view-button.sub-restore { color: var(--sub-dark); border-color: #baaad1; background: #f1ebf8; }
 .sub-view-button.sub-restore:hover { background: #e8dff2; }
@@ -283,6 +287,10 @@
   .sub-panes { height: calc(var(--sub-paper-min) + var(--sub-head-height) + var(--sub-tool-height)); }
   .sub-studio[data-editor-expanded="true"] .sub-panes { grid-template-columns: minmax(0,1fr); }
   .sub-studio[data-editor-expanded="true"] .sub-preview-pane, .sub-studio[data-editor-expanded="true"] .sub-edit::after { display: none; }
+  @container sub-pane (max-width: 400px) {
+    #sub-draft-state { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    .sub-storage-button { min-width: 24px; justify-content: center; }
+  }
 }
 @media screen and (min-width:761px) and (max-width:1000px) {
   .sub-export-buttons .sub-button { padding-inline: 9px; }

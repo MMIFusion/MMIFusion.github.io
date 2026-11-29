@@ -38,7 +38,7 @@
     ].join('\n\n')
   };
   const empty={mode:'markdown',source:'',title:'',theme:'journal'};
-  let mode='markdown', assets=[], sources={}, imageUrls={}, current=null, sharedFile=null;
+  let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
   let version=0, rendered=-1, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0;
   source.maxLength=MAX_SOURCE;
@@ -65,8 +65,7 @@
     }).catch(error=>{draftState.textContent='本机保存失败';feedback(error.message);});
   }
   function flagEdit(invalidateOther=false) {
-    version++;touched=true;sharedFile=null;
-    const share=$('[data-sub-action="share"]');if(share)share.hidden=true;
+    version++;touched=true;
     if(invalidateOther){sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];}
     draftState.textContent=writable?'正在保存…':'建议下载投稿包备份';
     clearTimeout(saveTimer);saveTimer=setTimeout(storeDraft,480);
@@ -330,15 +329,10 @@
   }
   async function exportAction(action){
     if(preparing||rendered!==version||!current)return;
-    preparing=true;setButtons();const at=version;
+    preparing=true;setButtons();
     try{
       const result=await SubmissionExport.run(action,{...snapshot(),element:current});
-      if(action==='zip'&&result.blob&&at===version){
-        sharedFile=new File([result.blob],result.name,{type:'application/zip'});
-        const button=$('[data-sub-action="share"]');
-        if(button)button.hidden=!navigator.canShare?.({files:[sharedFile]});
-      }
-      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已生成投稿包，可发送给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
+      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
       const notes=result.warnings||[];
       if(result.cancelled)feedback('已关闭打印预览，可随时重新打开。');
       else if(result.manual)feedback('请在复制窗口中选中整篇图文并复制。');
@@ -369,7 +363,6 @@
   for(const el of all('[data-sub-action]'))el.addEventListener('click',()=>{
     const action=el.dataset.subAction;
     if(actions.includes(action)){exportAction(action).catch(report);return;}
-    if(action==='share'&&sharedFile){navigator.share({files:[sharedFile],title:title.value||'多模态信息融合投稿'}).catch(e=>{if(e.name!=='AbortError')report(e);});return;}
     if(!['example','new'].includes(action)||!canReplace())return;
     replaceDraft(action==='example'?example:empty);
     if(action==='new'){switchPane('edit');title.focus();}

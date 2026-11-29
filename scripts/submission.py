@@ -71,6 +71,7 @@ def submission():
         <button class="sub-text-action" type="button" data-sub-action="example" title="查看排版及投稿步骤示例">载入示例</button>
         <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button>
       </div>
+      <p class="sub-ai-note" id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</p>
     </div>
     <div class="sub-mobile-switch" role="group" aria-label="切换工作区">
       <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
@@ -86,6 +87,7 @@ def submission():
               <button class="sub-view-button" id="sub-expand-editor" type="button" aria-label="收起预览" aria-expanded="true" aria-controls="sub-preview-pane" title="收起预览，使用整栏编辑"><i aria-hidden="true"></i>收起<span class="sub-view-suffix">预览</span></button>
               <button class="sub-view-button sub-restore" id="sub-restore-preview" type="button" aria-controls="sub-preview-pane" aria-expanded="false" hidden><i aria-hidden="true"></i>恢复预览</button>
             </div>
+            <a class="sub-view-button sub-ai-link" href="https://matrix.tencent.com/ai-detect/" target="_blank" rel="noopener noreferrer" aria-describedby="sub-ai-note" title="在新标签页打开腾讯 AI 检测">AI检测<span aria-hidden="true">↗</span></a>
             <button class="sub-storage-button" id="sub-open-storage" type="button" aria-haspopup="dialog" aria-controls="sub-storage-dialog" title="查看本机草稿保存说明"><span id="sub-draft-state" role="status">正在打开本机草稿…</span><i aria-hidden="true">i</i><span class="sub-visually-hidden">查看本机草稿保存说明</span></button>
           </header>
           <div class="sub-tool-row sub-toolbar-band">
@@ -162,7 +164,7 @@ def submission():
   <section class="sub-delivery" id="sub-deliver" aria-labelledby="sub-deliver-heading">
     <div class="sub-delivery-copy"><h2 id="sub-deliver-heading">把稿件交给编辑</h2>
       <p>下载完整投稿包，添加编辑微信 <strong>MMIFusion_</strong>，将 ZIP 文件发给编辑。可以在消息中附上你的署名与投稿方向，便于后续沟通。</p>
-      <div class="sub-delivery-links"><button type="button" class="sub-button sub-primary" data-sub-action="share" hidden>分享投稿包</button><button type="button" class="sub-button" data-copy="MMIFusion_">复制微信号</button>
+      <div class="sub-delivery-links"><button type="button" class="sub-button sub-primary" data-sub-action="zip" title="下载完整投稿包后发送给编辑" disabled>分享投稿包</button><button type="button" class="sub-button" data-copy="MMIFusion_">复制微信号</button>
         <a class="sub-text-action" data-qr-open href="about.html#connect">打开二维码原图</a></div></div>
     <a class="sub-qr-box" data-qr-open href="about.html#connect" aria-label="打开编辑微信二维码">
       <span class="sub-qr-viewport"><img src="assets/qr/wechat-contact.png" alt="编辑微信 MMIFusion_ 二维码" width="820" height="1219" loading="lazy"></span>

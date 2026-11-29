@@ -18,6 +18,15 @@ async function testSubmissionView(browser,base){
     });
     const p=await ctx.newPage(),source=sourceField(p),preview=p.locator('#sub-preview');
     const button=p.locator('#sub-scroll-mode'),expand=p.locator('#sub-expand-editor'),restore=p.locator('#sub-restore-preview');
+    const detector=p.locator('#sub-edit-pane a[href="https://matrix.tencent.com/ai-detect/"]');
+    const detectorNote=p.getByText('所提供的稿件，建议人工特征大于80%，以纯文字检测结果为准。',{exact:true});
+    async function checkDetectorBeside(control){
+      const [toggle,link]=await Promise.all([control.boundingBox(),detector.boundingBox()]);
+      assert(toggle&&link,'AI detection and the preview toggle should both be visible');
+      const gap=link.x-(toggle.x+toggle.width);
+      assert(gap>=-1&&gap<40&&Math.abs(link.y+link.height/2-toggle.y-toggle.height/2)<8,
+        'AI detection should sit next to the active preview toggle');
+    }
     const studio=p.locator('#submission-studio'),input=p.locator('#sub-code-editor .CodeMirror textarea').first();
     p.on('dialog',d=>d.accept());
     const ready=()=>p.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
@@ -57,6 +66,11 @@ async function testSubmissionView(browser,base){
       }
     }
     await p.goto(new URL('submission.html',base).href);await ready();
+    assert.match(await detector.innerText(),/AI\s*检测/);
+    assert.equal(await detector.getAttribute('target'),'_blank');
+    assert(await detectorNote.isVisible());
+    assert.equal(await detector.getAttribute('aria-describedby'),await detectorNote.getAttribute('id'));
+    await checkDetectorBeside(expand);
     assert.equal(await p.evaluate(()=>SubmissionSource.active()),true);
     assert.equal(await studio.getAttribute('data-scroll-mode'),'page');
     const paragraph='两路传感器经过对齐后，再比较局部纹理和全局结构。';
@@ -142,10 +156,12 @@ async function testSubmissionView(browser,base){
     assert((await source.inputValue()).includes('media/'));
     await p.evaluate(()=>SubmissionSource.setSelection(1,4,{focus:false}));await expand.press('Enter');await frames();
     assert.equal(await studio.getAttribute('data-editor-expanded'),'true');assert(!await preview.isVisible());
+    await checkDetectorBeside(restore);
     assert.deepEqual(await p.locator('#sub-source').evaluate(n=>[n===document.activeElement,n.selectionStart,n.selectionEnd]),[true,1,4]);
     await fill('全宽编辑结果。');await restore.click();await frames();assert.equal(await source.inputValue(),'全宽编辑结果。');
     assert(await p.evaluate(()=>SubmissionSource.active()));
     await p.setViewportSize(phone);await frames();assert(!await p.evaluate(()=>SubmissionSource.active()));
+    assert(await detectorNote.isVisible());await detector.click({trial:true});
     await fill('手机编辑结果。');await p.locator('[data-editor-pane="preview"]').click();assert(await preview.isVisible());
     assert(await preview.getByText('手机编辑结果。',{exact:true}).isVisible());
     await p.setViewportSize(desktop);await frames();assert(await p.evaluate(()=>SubmissionSource.active()));assert.equal(await source.inputValue(),'手机编辑结果。');

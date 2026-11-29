@@ -65,7 +65,10 @@ async function check(base) {
     assert.equal(await loc('.resource-nav-shell + .daily-bar + main#main').count(),1,'the shared time and visits bar belongs above the manuscript');
     assert.equal(await loc('.daily-bar').count(),1);
     assert.equal(await loc('[data-sub-action="bridge"], #sub-draft-sync').count(),0);
-    assert.equal(await loc('[data-sub-action="zip"]').evaluate(button=>Boolean(button.compareDocumentPosition(document.querySelector('.sub-panes'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+    const topPackage=p.getByRole('button',{name:'下载完整投稿包 ZIP',exact:true});
+    const sharePackage=p.getByRole('button',{name:'分享投稿包',exact:true});
+    assert.equal(await topPackage.evaluate(button=>Boolean(button.compareDocumentPosition(document.querySelector('.sub-panes'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+    assert.ok(await sharePackage.isVisible()&&await sharePackage.isEnabled(),'both package downloads are available on the first preview');
     const paneBoxes=await Promise.all([loc('#sub-edit-pane').boundingBox(),loc('#sub-preview-pane').boundingBox()]);
     assert.ok(Math.abs(paneBoxes[0].height-paneBoxes[1].height)<=2);
     assert.ok(Math.abs(paneBoxes[0].width-paneBoxes[1].width)<=2);
@@ -257,7 +260,7 @@ $$
     assert.equal(await preview.isVisible(),true);
     await p.emulateMedia({media:'screen'});
 
-    const zipEvent=p.waitForEvent('download');await action('zip').click();const zip=await zipEvent;
+    const zipEvent=p.waitForEvent('download');await topPackage.click();const zip=await zipEvent;
     const zipData=await fs.readFile(await zip.path());
     const contents=await p.evaluate(async b64=>{
       const z=await JSZip.loadAsync(Uint8Array.from(atob(b64),s=>s.charCodeAt(0)));
@@ -269,6 +272,25 @@ $$
     assert.equal(contents.names.filter(n=>n.startsWith('formulas/')).length,2);
     assert.ok(!contents.html.includes('src="blob:') && contents.html.includes('src="media/'));
     assert.ok(contents.md.includes('\\begin{aligned}') && contents.md.includes('media/'));
+    await p.evaluate(()=>{
+      // A browser policy may disallow system sharing while downloads remain available.
+      window.shareAttempts=0;
+      Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});
+      Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{
+        window.shareAttempts++;throw new DOMException('Permission denied','NotAllowedError');
+      }});
+    });
+    const edited=original+'\n\n交稿前补充的结论。';
+    await source.fill(edited);await ready();
+    const shareEvent=p.waitForEvent('download');await sharePackage.click();const shared=await shareEvent;
+    assert.equal(shared.suggestedFilename(),zip.suggestedFilename());
+    const sharedZip=await JSZip.loadAsync(await fs.readFile(await shared.path()));
+    const sharedManifest=JSON.parse(await sharedZip.file('manifest.json').async('string'));
+    assert.equal(sharedManifest.bundle,'full');
+    assert.deepEqual(Object.keys(sharedZip.files).sort(),contents.names.sort());
+    assert.equal(await sharedZip.file(sharedManifest.source).async('string'),edited);
+    assert.equal(await sharedZip.file(sharedManifest.assets[0].path).async('base64'),contents.img);
+    assert.equal(await p.evaluate(()=>window.shareAttempts),0);
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
