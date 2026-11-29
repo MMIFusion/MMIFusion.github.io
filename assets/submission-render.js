@@ -12,7 +12,11 @@
     amber: {ink:'#3b3329', accent:'#815311', pale:'#fbf4df', line:'#d8c48d', heading:'sans-serif', motif:'rule'},
     cobalt: {ink:'#243145', accent:'#244bab', pale:'#edf2ff', line:'#b7c8ed', heading:'sans-serif', sectionStyle:'sidebar', sectionNumber:'decimal'},
     plum: {ink:'#3e303a', accent:'#843e71', pale:'#faeff6', line:'#dfbed3', heading:'"Songti SC","Noto Serif CJK SC",serif', sectionStyle:'badge', sectionAlign:'center'},
-    graphite: {ink:'#2e343a', accent:'#374553', pale:'#f0f3f5', line:'#b9c4cc', heading:'sans-serif', sectionStyle:'underline', sectionNumber:'chinese'}
+    graphite: {ink:'#2e343a', accent:'#374553', pale:'#f0f3f5', line:'#b9c4cc', heading:'sans-serif', sectionStyle:'underline', sectionNumber:'chinese'},
+    celadon: {ink:'#293b39', accent:'#34695f', pale:'#eaf4ef', line:'#b3ccc2', heading:'"Songti SC","Noto Serif CJK SC",serif', sectionStyle:'plain', sectionAlign:'center', sectionNumber:'chinese', paperPattern:'tint'},
+    blueprint: {ink:'#243744', accent:'#185880', pale:'#e5f0f8', line:'#acc8dc', heading:'sans-serif', sectionStyle:'band', sectionNumber:'decimal', paperPattern:'grid'},
+    terracotta: {ink:'#413028', accent:'#92502e', pale:'#f8eee5', line:'#d8b99e', heading:'"Songti SC","Noto Serif CJK SC",serif', sectionStyle:'badge', sectionNumber:'decimal'},
+    berry: {ink:'#3c2b36', accent:'#95334d', pale:'#f9eaf0', line:'#dfb2bf', heading:'sans-serif', sectionStyle:'underline', sectionAlign:'center', paperPattern:'dots'}
   };
   const headingChoices = {
     style:['theme','plain','underline','sidebar','band','badge'],
@@ -47,9 +51,11 @@
     return result;
   }
   function paperPaint(styles,theme='journal') {
-    const {pattern,color}=normalizeHeadingStyles(styles).paper;
-    if(pattern==='plain'||pattern==='theme')return {backgroundColor:'#ffffff',backgroundImage:'none',backgroundSize:'auto'};
-    const ink=color==='theme'?(Object.hasOwn(themes,theme)?themes[theme]:themes.journal).accent:color;
+    const paper=normalizeHeadingStyles(styles).paper;
+    const preset=Object.hasOwn(themes,theme)?themes[theme]:themes.journal;
+    const pattern=paper.pattern==='theme'?(preset.paperPattern||'plain'):paper.pattern;
+    if(pattern==='plain')return {backgroundColor:'#ffffff',backgroundImage:'none',backgroundSize:'auto'};
+    const ink=paper.color==='theme'?preset.accent:paper.color;
     const channel=i=>parseInt(ink.slice(i,i+2),16);
     const shade=amount=>'rgb('+[1,3,5].map(i=>Math.round(255+(channel(i)-255)*amount)).join(',')+')';
     const line=shade(.23),rule='linear-gradient(to bottom,'+line+' 1px,transparent 1px)';
@@ -421,6 +427,17 @@
   }
 
   const baseFont='-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+  const headingSizes=[0,25,21,18,17,16,15];
+  function themeDefaults(themeId='journal') {
+    const t=Object.hasOwn(themes,themeId)?themes[themeId]:themes.journal;
+    const heading=level=>({
+      font:t.heading.endsWith(',serif')?'serif':'sans',size:headingSizes[level],color:t.accent,
+      align:(level===2 && t.sectionAlign)||'left',numbering:(level===2 && t.sectionNumber)||'none',
+      style:level===2?(t.sectionStyle||t.motif||'sidebar'):level===1?'underline':'plain'
+    });
+    return {h1:heading(1),h2:heading(2),h3:heading(3),body:{font:'sans',size:16,color:t.ink},
+      paper:{pattern:t.paperPattern||'plain',color:t.accent}};
+  }
   function chineseNumber(value,shortTen=true) {
     const digits='零一二三四五六七八九';
     if(value<10)return digits[value];
@@ -484,7 +501,9 @@
     const heading=/^h([1-6])$/.exec(tag);
     if(heading){
       const level=Number(heading[1]);
-      n.style.cssText='font:700 '+[0,25,21,18,17,16,15][level]+'px/1.48 '+t.heading+';color:'+t.accent+
+      // Keep the preset's heading face when preparing rich text for WeChat.
+      n.dataset.submissionFont='';
+      n.style.cssText='font:700 '+headingSizes[level]+'px/1.48 '+t.heading+';color:'+t.accent+
         ';margin:'+(level<=2?'28px':'20px')+' 0 12px;text-align:left;overflow-wrap:anywhere;'+
         (level===1?'padding-bottom:8px;border-bottom:2px solid '+t.accent:level===2?'padding-left:11px;border-left:4px solid '+t.accent:'');
       if(level===2 && t.motif){
@@ -941,5 +960,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={render,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,normalizeHeadingStyles,paperPaint};
+  window.SubmissionRender={render,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

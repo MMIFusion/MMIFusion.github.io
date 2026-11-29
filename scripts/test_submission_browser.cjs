@@ -145,21 +145,40 @@ $$
     assert.match(await formula.getAttribute('data-formula'),/\\begin\{aligned\}/);
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).textAlign),'justify');
     const old=await preview.locator('h2').evaluate(n=>getComputedStyle(n).color);
-    await loc('#sub-theme').selectOption('forest');await ready();
+    const chosenTheme='berry';
+    await loc('#sub-theme').selectOption(chosenTheme);await ready();
     assert.notEqual(await preview.locator('h2').evaluate(n=>getComputedStyle(n).color),old);
+    const presetHeading=await preview.locator('h2').innerText();
     const originalCount=await loc('#sub-word-count').textContent();
     const openHeading=loc('#sub-open-heading-styles'),headingDialog=loc('#sub-heading-dialog');
     const selector=(level,field)=>headingDialog.locator('select[data-heading-level="'+level+'"][data-heading-property="'+field+'"]');
     const section=key=>headingDialog.locator('[data-style-tab="'+key+'"]').click();
+    async function marked(select,value,label,caption){
+      const state=await select.evaluate(n=>({
+        selected:n.value,marked:[...n.options].filter(o=>o.label.startsWith('✓ ')).map(o=>o.value),
+        label:n.selectedOptions[0]?.label,custom:n.closest('.sub-style-field')?.classList.contains('is-custom'),
+        caption:document.getElementById(n.getAttribute('aria-describedby'))?.textContent
+      }));
+      assert.equal(state.selected,value);assert.deepEqual(state.marked,[value]);
+      assert.match(state.label,label);
+      if(caption!==undefined)assert.equal(state.caption,caption);
+      if(state.custom!==undefined)assert.equal(state.custom,value!=='theme');
+    }
+    await marked(loc('#sub-theme'),chosenTheme,/莓红述评/);
     await openHeading.click();assert(await headingDialog.isVisible());
+    assert.equal(await loc('#sub-style-theme-name').textContent(),'莓红述评');
     await section('h2');
+    assert.equal(await headingDialog.getByRole('tab',{selected:true}).getAttribute('data-style-tab'),'h2');
+    await marked(selector('h2','style'),'theme',/跟随主题/,'下划线');
     assert.equal(await headingDialog.locator('[data-heading-level="h4"]').count(),0);
     const customH2={style:'sidebar',align:'center',numbering:'chinese',font:'serif',size:'24'};
     for(const [field,value] of Object.entries(customH2))await selector('h2',field).selectOption(value);
+    await marked(selector('h2','style'),'sidebar',/侧边线/,'已自选');
     await section('h3');await selector('h3','numbering').selectOption('decimal');
     await section('body');await selector('body','size').selectOption('18');
     await selector('body','color').selectOption('custom');
     await headingDialog.locator('[data-color-for="body"]').fill('#304862');
+    await marked(selector('body','color'),'custom',/自定义/,'#304862');
     await section('paper');await selector('paper','pattern').selectOption('grid');
     await p.keyboard.press('Escape');await ready();
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).fontSize),'18px');
@@ -183,9 +202,10 @@ $$
     await p.waitForFunction(()=>document.querySelector('#sub-draft-state').textContent.includes('已保存'));
     await p.reload({waitUntil:'domcontentloaded'});await ready();
     assert.equal(await source.inputValue(),original);assert.equal(await title.inputValue(),docTitle);
-    assert.equal(await loc('#sub-theme').inputValue(),'forest');
+    assert.equal(await loc('#sub-theme').inputValue(),chosenTheme);
     assert.equal(await preview.locator('h2').innerText(),headingText);
     await openHeading.click();await section('h2');
+    await marked(selector('h2','style'),'sidebar',/侧边线/);
     for(const [field,value] of Object.entries(customH2))assert.equal(await selector('h2',field).inputValue(),value);
     await p.keyboard.press('Escape');
     await preview.locator('img[data-asset-id]').evaluate(img=>img.decode());
@@ -230,9 +250,10 @@ $$
         const z=await JSZip.loadAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
         const source=await z.file(name==='html'?'article.html':'article.md').async('string');
         const manifest=JSON.parse(await z.file('manifest.json').async('string'));
-        return {source,names:Object.keys(z.files),headingStyles:manifest.headingStyles,original:await z.file(manifest.assets[0].path).async('base64')};
+        return {source,names:Object.keys(z.files),theme:manifest.theme,headingStyles:manifest.headingStyles,original:await z.file(manifest.assets[0].path).async('base64')};
       },{b64:zipped.toString('base64'),name});
       assert.equal(bundle.original,(await fs.readFile(fixture)).toString('base64'));
+      assert.equal(bundle.theme,chosenTheme);
       assert.deepEqual(bundle.headingStyles.h2,{...customH2,size:24,color:'theme'});
       assert.equal(bundle.headingStyles.body.size,18);
       assert.equal(bundle.headingStyles.body.color.toLowerCase(),'#304862');
@@ -295,9 +316,13 @@ $$
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
     assert.equal(await source.inputValue(),original);
+    assert.equal(await loc('#sub-theme').inputValue(),chosenTheme,'complete ZIP restores the chosen preset');
     await openHeading.click();await section('h2');assert.equal(await selector('h2','numbering').inputValue(),'chinese');
+    await loc('#sub-reset-current-style').click();await marked(selector('h2','style'),'theme',/跟随主题/,'下划线');
+    await section('body');await marked(selector('body','size'),'18',/18/);
     await loc('#sub-reset-heading-styles').click();assert.equal(await selector('h2','numbering').inputValue(),'theme');
-    await p.keyboard.press('Escape');await ready();assert.equal(await preview.locator('h2').innerText(),'实验设计');
+    await marked(selector('body','size'),'theme',/跟随主题/,'16 px');
+    await p.keyboard.press('Escape');await ready();assert.equal(await preview.locator('h2').innerText(),presetHeading);
     const legacy=await JSZip.loadAsync(zipData);
     const oldManifest=JSON.parse(await legacy.file('manifest.json').async('string'));
     assert.equal(oldManifest.author,'');  // Legacy v1 readers expect a string.
@@ -332,7 +357,7 @@ $$
     // Standalone HTML from this editor also reopens with its controls matching the manuscript.
     await loc('#sub-file').setInputFiles({name:'article.html',mimeType:'text/html',buffer:Buffer.from(contents.html)});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
-    assert.equal(await loc('#sub-theme').inputValue(),'forest');
+    assert.equal(await loc('#sub-theme').inputValue(),chosenTheme);
     await openHeading.click();await section('paper');assert.equal(await selector('paper','pattern').inputValue(),'grid');
     await section('body');assert.equal(await selector('body','size').inputValue(),'18');await p.keyboard.press('Escape');
 

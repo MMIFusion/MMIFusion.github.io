@@ -14,9 +14,11 @@
     const dialog = studio.querySelector('#sub-heading-dialog');
     const opener = studio.querySelector('#sub-open-heading-styles');
     const theme = studio.querySelector('#sub-theme');
+    const themeName = dialog.querySelector('#sub-style-theme-name');
     const sample = studio.querySelector('#sub-style-sample');
     const fields = Array.from(dialog.querySelectorAll('[data-heading-property]'));
     const colors = new Map(Array.from(dialog.querySelectorAll('[data-color-for]'), n => [n.dataset.colorFor,n]));
+    const lastColors = new Map();
     const tabs = Array.from(dialog.querySelectorAll('[data-style-tab]'));
     const panels = Array.from(dialog.querySelectorAll('[data-style-panel]'));
     const resetCurrent = dialog.querySelector('#sub-reset-current-style');
@@ -48,6 +50,41 @@
       if (legacyH4) values.h4 = {...legacyH4};
       return values;
     }
+    function markOptions(select, labels={}) {
+      // Keep .text and .value as the original option name and saved setting.
+      // Native menus display .label, including on touch devices.
+      for (const option of select.options) {
+        const label = (option.selected ? '✓ ' : '') + (labels[option.value] ?? option.text);
+        if (option.label !== label) option.label = label;
+      }
+    }
+    function markSettings() {
+      markOptions(theme);
+      themeName.textContent = theme.selectedOptions[0].text;
+      const defaults = window.SubmissionRender.themeDefaults(theme.value);
+      for (const field of fields) {
+        const {headingLevel: level, headingProperty: prop} = field.dataset;
+        const inherited = String(defaults[level][prop]);
+        const followsTheme = field.value === 'theme';
+        let name;
+        if (prop === 'color') {
+          const picker = colors.get(level);
+          if (followsTheme) picker.value = inherited;
+          name = picker.value.toUpperCase();
+        } else {
+          const option = Array.from(field.options).find(o => o.value === inherited);
+          // Two legacy heading decorations are available only through their preset.
+          name = option?.text ?? ({double:'双上边线',rule:'粗下划线'})[inherited];
+        }
+        const caption = document.getElementById(field.getAttribute('aria-describedby'));
+        caption.textContent = (followsTheme || prop === 'color') ? name : '已自选';
+        // The closed native select stays short even when a swatch shares its row.
+        // The caption exposes the effective value without clipping on small phones.
+        const themeLabel = followsTheme ? '跟随主题' : '跟随主题 · ' + (prop === 'color' ? inherited.toUpperCase() : name);
+        markOptions(field,{theme:themeLabel});
+        field.closest('.sub-style-field').classList.toggle('is-custom',!followsTheme);
+      }
+    }
     function set(values) {
       const normalized = window.SubmissionRender.normalizeHeadingStyles(values);
       legacyH4 = normalized.h4;
@@ -57,12 +94,16 @@
         if (prop === 'color') {
           const custom = colorPattern.test(value);
           field.value = custom ? 'custom' : 'theme';
-          colors.get(level).value = custom ? value : (level === 'paper' ? '#e1eaf3' : '#334461');
+          if (custom) {
+            colors.get(level).value = value;
+            lastColors.set(level,value);
+          } else lastColors.delete(level);
         } else {
           field.value = String(value);
           if (!field.value) field.value = 'theme';
         }
       }
+      markSettings();
       paintSample();
     }
     async function paintSample() {
@@ -81,9 +122,11 @@
     }
     function applyPaperColor() {
       const pattern = dialog.querySelector('[data-heading-level="paper"][data-heading-property="pattern"]');
-      if (pattern.value === 'theme' || pattern.value === 'plain') pattern.value = 'tint';
+      const current = pattern.value === 'theme' ? window.SubmissionRender.themeDefaults(theme.value).paper.pattern : pattern.value;
+      if (current === 'plain') pattern.value = 'tint';
     }
     function changed() {
+      markSettings();
       onChange?.();
       paintSample();
     }
@@ -112,7 +155,14 @@
       });
     }
     for (const field of fields) field.addEventListener('change', () => {
-      if (field.dataset.headingLevel === 'paper' && field.dataset.headingProperty === 'color' && field.value === 'custom') applyPaperColor();
+      const {headingLevel: level, headingProperty: prop} = field.dataset;
+      if (prop === 'color') {
+        const picker = colors.get(level);
+        if (field.value === 'custom') {
+          picker.value = lastColors.get(level) ?? picker.value;
+          if (level === 'paper') applyPaperColor();
+        } else lastColors.set(level,picker.value);
+      }
       changed();
     });
     for (const [level,picker] of colors) {
@@ -132,7 +182,7 @@
       set({h4:legacyH4}); // Preserve the imported appearance of legacy H4 text.
       onChange?.();
     });
-    theme.addEventListener('change',paintSample);
+    theme.addEventListener('change',() => { markSettings(); paintSample(); });
     opener.addEventListener('click', () => {
       dialog.showModal();
       showTab(selected,true);

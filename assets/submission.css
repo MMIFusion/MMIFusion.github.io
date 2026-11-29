@@ -163,6 +163,10 @@
 .sub-style-select:has(option[value="cobalt"]:checked) > i { background: #244bab; }
 .sub-style-select:has(option[value="plum"]:checked) > i { background: #843e71; }
 .sub-style-select:has(option[value="graphite"]:checked) > i { background: #374553; }
+.sub-style-select:has(option[value="celadon"]:checked) > i { background: #34695f; }
+.sub-style-select:has(option[value="blueprint"]:checked) > i { background: #185880; }
+.sub-style-select:has(option[value="terracotta"]:checked) > i { background: #92502e; }
+.sub-style-select:has(option[value="berry"]:checked) > i { background: #95334d; }
 .sub-preview-paper { overflow-wrap: anywhere; }
 .sub-preview-paper > * { min-width: 0; max-width: 100%; }
 .sub-preview-paper img { display: inline-block; max-width: 100%; height: auto; }
@@ -184,18 +188,27 @@
 .sub-heading-trigger { background: #fff; }
 .sub-heading-dialog { width: min(660px,calc(100% - 24px)); }
 .sub-heading-dialog header { background: #f7f4fb; }
+.sub-heading-dialog header form { flex: none; white-space: nowrap; }
+.sub-style-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; min-width: 0; }
+.sub-style-context > span { color: var(--sub-muted); font-size: 13px; }
+.sub-style-context strong { color: var(--sub-dark); }
 .sub-heading-body { min-height: 0; overflow: auto; padding: 13px 20px 17px; }
 .sub-heading-body > p { margin: 0 0 13px; color: var(--sub-muted); font-size: 14px; line-height: 1.65; }
 .sub-style-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1.35fr)) repeat(2,minmax(0,.82fr)); gap: 3px; padding: 3px; border: 1px solid var(--sub-line); border-radius: 8px; background: #f3f1f7; }
 .sub-style-tabs button { display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-height: 39px; padding: 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #59526b; font: 600 14px/1.5 var(--font),sans-serif; }
 .sub-style-tabs b { font: 700 13px/1.3 ui-monospace,SFMono-Regular,monospace; }
-.sub-style-tabs button[aria-selected="true"] { color: var(--sub-dark); border-color: #d3c4e4; background: white; box-shadow: 0 1px 3px #30233c12; }
+.sub-style-tabs button[aria-selected="true"] { color: #fff; border-color: var(--sub-dark); background: var(--sub-dark); }
+.sub-style-tabs button[aria-selected="true"]::before { content: ""; width: 6px; height: 10px; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .sub-style-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 17px 0; }
 [data-style-panel="paper"] .sub-style-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .sub-style-hint { margin: -5px 0 12px; color: var(--sub-muted); font-size: 13px; line-height: 1.6; }
 .sub-style-field { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sub-setting-caption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 4px; }
+.sub-setting-caption span { color: var(--sub-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sub-style-field:has(.sub-color-setting) .sub-setting-caption span { font: 600 12px/1.4 ui-monospace,SFMono-Regular,monospace; }
 .sub-style-field label { color: #544d63; font-size: 14px; font-weight: 600; }
 .sub-style-field select { width: 100%; min-width: 0; min-height: 39px; padding: 5px; border: 1px solid #d5ccdf; border-radius: 6px; background: white; color: var(--sub-ink); font: 500 15px/1.35 var(--font),sans-serif; }
+.sub-style-field.is-custom select { color: var(--sub-dark); border-color: #a88bc4; background: #f7f3fc; }
 .sub-color-setting { display: flex; gap: 4px; }
 .sub-color-setting select { flex: 1; }
 .sub-color-setting input { flex: none; width: 39px; height: 39px; padding: 3px; border-radius: 6px; border: 1px solid #d5ccdf; background: white; cursor: pointer; }
@@ -329,6 +342,8 @@
   .sub-style-tabs { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .sub-style-tabs span { display: none; }
   .sub-style-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; padding-block: 12px; }
+  .sub-style-field:has(.sub-color-setting) { grid-column: 1 / -1; }
+  [data-style-panel="paper"] .sub-style-fields { grid-template-columns: minmax(0,1fr); }
   .sub-style-field select { min-height: 40px; font-size: 14px; }
   .sub-heading-dialog footer { padding: 8px 13px; }
   .sub-intro { margin-bottom: 12px; align-items: center; }

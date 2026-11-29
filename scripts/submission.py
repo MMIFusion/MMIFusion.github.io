@@ -27,16 +27,18 @@ def style_controls():
             props = ('pattern', 'color')
         fields = []
         for prop in props:
-            label = '纸面颜色' if level == 'paper' and prop == 'color' else names[prop]
+            label = '纸面配色' if level == 'paper' and prop == 'color' else names[prop]
             values = ([(str(n), f'{n} px') for n in range(12, 29 if level == 'body' else 49)]
                       if prop == 'size' else choices[prop])
             options = ''.join(f'<option value="{v}">{text}</option>' for v, text in values)
             field_id = f'sub-setting-{level}-{prop}'
-            select = f'<select id="{field_id}" data-heading-level="{level}" data-heading-property="{prop}" aria-label="{name}的{label}"><option value="theme">跟随主题</option>{options}</select>'
+            select = f'<select id="{field_id}" data-heading-level="{level}" data-heading-property="{prop}" aria-label="{name}的{label}" aria-describedby="{field_id}-value"><option value="theme">跟随主题</option>{options}</select>'
             if prop == 'color':
                 select = f'<div class="sub-color-setting">{select}<input type="color" data-color-for="{level}" aria-label="选择{name}的自定义颜色" title="选择自定义颜色"></div>'
-            fields.append(f'<div class="sub-style-field"><label for="{field_id}">{label}</label>{select}</div>')
-        hint = '<p class="sub-style-hint">选择颜色可调出浅色纸面；方格、点阵与横线也使用这组颜色。</p>' if level == 'paper' else ''
+            fields.append(f'<div class="sub-style-field"><div class="sub-setting-caption"><label for="{field_id}">{label}</label><span id="{field_id}-value"></span></div>{select}</div>')
+        hint_text = {'paper': '纸面配色用于浅色背景和纹理线条。白纸选色后会切换为浅色纸面。',
+                     'h1': '跟随主题时，稿件顶部的文章标题为 27 px；自选字号同时应用到文章标题和正文中的一级标题。'}.get(level)
+        hint = f'<p class="sub-style-hint">{hint_text}</p>' if hint_text else ''
         hidden = '' if first else ' hidden'
         panels.append(f'<section role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" data-style-panel="{level}"{hidden}><div class="sub-style-fields">{"".join(fields)}</div>{hint}</section>')
     return ('<div class="sub-style-tabs" role="tablist" aria-label="设置对象">' + ''.join(tabs)
@@ -121,7 +123,12 @@ def submission():
             <h2 id="sub-preview-heading"><span class="sub-section-mark" aria-hidden="true"></span>图文预览</h2>
             <div class="sub-preview-controls">
               <label for="sub-theme" class="sub-theme-label">排版样式</label>
-              <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option><option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option><option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option></select></div>
+              <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme" aria-label="排版样式">
+                <option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
+                <option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
+                <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
+                <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option>
+              </select></div>
               <button type="button" class="sub-view-button sub-heading-trigger" id="sub-open-heading-styles" aria-label="自定义样式" aria-haspopup="dialog" aria-controls="sub-heading-dialog" title="设置三级标题、正文和纸张"><span class="sub-heading-suffix">自定义</span>样式</button>
               <button type="button" class="sub-button sub-copy" data-sub-action="copy" aria-label="复制到公众号" disabled>复制<span class="sub-copy-suffix">到公众号</span></button>
             </div>
@@ -134,9 +141,9 @@ def submission():
     <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
   </div>
   <dialog class="sub-studio-dialog sub-heading-dialog" id="sub-heading-dialog" aria-labelledby="sub-heading-title" aria-describedby="sub-heading-note">
-    <header><h2 id="sub-heading-title">自定义样式</h2><form method="dialog"><button class="sub-button sub-primary" type="submit">完成</button></form></header>
+    <header><div class="sub-style-context"><h2 id="sub-heading-title">自定义样式</h2><span>基础样式 <strong id="sub-style-theme-name">学术蓝</strong></span></div><form method="dialog"><button class="sub-button sub-primary" type="submit">完成</button></form></header>
     <div class="sub-heading-body">
-      <p id="sub-heading-note">选择要调整的部分。设置会立即应用到稿件，「跟随主题」沿用当前主题的排版。</p>
+      <p id="sub-heading-note">勾选项是当前设置。选择「跟随主题」会随基础样式一起切换。</p>
       ''' + style_controls() + '''
       <div class="sub-specimen"><h3>排版示例</h3><div id="sub-style-sample"></div></div>
     </div>

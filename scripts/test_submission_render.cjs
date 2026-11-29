@@ -75,9 +75,15 @@ $$
       const numbered=await SubmissionRender.render({source:String.raw`$$\begin{equation}F=\frac{I_1+I_2}{2}\tag{17}\end{equation}$$`});
       document.body.append(numbered.element);
       const numberedCanvases=[...numbered.element.querySelectorAll('svg svg')];
-      const themes=[];
-      for(const theme of ['journal','ink','forest','iris','vermilion','ocean','amber','cobalt','plum','graphite']){
-        const v=await SubmissionRender.render({source:'## 章节',theme});themes.push(v.element.querySelector('h2').style.color);
+      const template=new DOMParser().parseFromString(await (await fetch('/submission.html')).text(),'text/html');
+      const themes={};
+      for(const option of template.querySelectorAll('#sub-theme option')){
+        const theme=option.value;
+        const {element}=await SubmissionRender.render({source:'## 章节',theme});
+        const layout=SubmissionRender.layoutFromHtml('<main>'+element.outerHTML+'</main>');
+        const h2=element.querySelector('h2');
+        themes[theme]={color:h2.style.color,restored:layout?.theme,align:h2.style.textAlign,
+          title:h2.textContent,badge:!!h2.querySelector('[data-heading-badge]'),pattern:element.style.backgroundImage};
       }
       return {mml:r.element.querySelectorAll('[data-mathml] svg').length,editor:r.element.querySelector('[data-formula]')?.dataset.formula,
         headings:r.element.querySelectorAll('h1').length,imageWidth:r.element.querySelector('img')?.style.width,original:r.element.querySelector('img')?.dataset.w,
@@ -89,7 +95,14 @@ $$
     assert.equal(checks.imageWidth,'100%');assert.equal(checks.original,'1080');assert.match(checks.md,/<mfrac>/);
     assert.equal(checks.invalid,1);assert.equal(checks.missing,1);assert.deepEqual(checks.currency,['x']);
     assert.equal(checks.numbered.length,2);assert.ok(checks.numbered.every(w=>w!=='24px'));
-    assert.equal(new Set(checks.themes).size,10);
+    const previousThemes=['journal','ink','forest','iris','vermilion','ocean','amber','cobalt','plum','graphite'];
+    assert.equal(new Set(previousThemes.map(theme=>checks.themes[theme].color)).size,previousThemes.length);
+    for(const theme of [...previousThemes,'celadon','blueprint','terracotta','berry'])assert.ok(checks.themes[theme],theme+' appears in the theme picker');
+    for(const [theme,rendered] of Object.entries(checks.themes))assert.equal(rendered.restored,theme,'standalone HTML restores '+theme);
+    assert.equal(checks.themes.celadon.title,'一、章节');assert.equal(checks.themes.celadon.align,'center');
+    assert.match(checks.themes.blueprint.title,/^1\./);assert.match(checks.themes.blueprint.pattern,/linear-gradient/);
+    assert.equal(checks.themes.terracotta.badge,true);assert.equal(checks.themes.terracotta.pattern,'none');
+    assert.match(checks.themes.berry.pattern,/radial-gradient/);assert.equal(checks.themes.berry.align,'center');
     const layout=await page.evaluate(async()=>{
       const S=SubmissionRender;
       const source=['# **稿件**','','## 景深','','### 分支','','#### 对照','','## 融合策略','','### 3. 手写编号','',
@@ -155,7 +168,7 @@ $$
     assert(!/data-heading-number|data-source-start|data-source-end|--sub-align-offset/.test(layout.edited));
     assert.match(layout.markdown,/## 景深/);assert.match(layout.read,/## 一、景深/);
     assert.match(layout.copied.font,/serif/);assert.match(layout.copied.paper,/linear-gradient/);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
-    console.log('Submission rendering, clipboard formulas, ten themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');
+    console.log('Submission rendering, clipboard formulas, '+Object.keys(checks.themes).length+' themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');
   } finally {await browser.close();}
 }
 test().catch(err=>{console.error(err);process.exitCode=1;});
