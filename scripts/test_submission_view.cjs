@@ -74,6 +74,10 @@ async function testSubmissionView(browser,base){
     for(const width of [1090,desktop.width]){
       await p.setViewportSize({width,height:900});await frames();await aligned(60);
     }
+    for(const zoom of [.9,1.25,1]){
+      await p.evaluate(scale=>{document.documentElement.style.zoom=String(scale);},zoom);
+      await frames();await aligned(60);
+    }
     await p.evaluate(()=>SubmissionSource.setSelection(9,13,{focus:false}));
     await p.locator('#sub-theme').selectOption('ink');await ready();await aligned(60);
     assert.deepEqual(await p.evaluate(()=>SubmissionSource.selection()),{start:9,end:13});

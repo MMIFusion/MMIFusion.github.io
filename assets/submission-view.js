@@ -11,14 +11,21 @@
     const editor=window.SubmissionSource;editor?.init(field);
     const mobile=matchMedia('(max-width:760px)'),printing=matchMedia('print');
     const label=toggle.querySelector('.sub-scroll-label');
-    let preference='page', mode='page', expanded=false, frame=0, article, shifted=[];
+    let preference='page', mode='page', expanded=false, frame=0, verifyFrame=0, article;
+    const offsets=new Map();
     const mirror=document.createElement('textarea');
     mirror.className='sub-writing-surface sub-source-measure';mirror.inert=true;mirror.readOnly=true;
     mirror.tabIndex=-1;mirror.setAttribute('aria-hidden','true');field.after(mirror);
+    function cssZoom(node){
+      if(node.currentCSSZoom)return node.currentCSSZoom;
+      let scale=1;
+      for(let el=node;el;el=el.parentElement)scale*=Number(getComputedStyle(el).zoom)||1;
+      return scale;
+    }
     function clearOffsets(){
       editor?.clearGaps();
-      for(const el of shifted)el.style.removeProperty('--sub-align-offset');
-      shifted=[];preview.style.removeProperty('--sub-preview-trailing-gap');
+      for(const el of offsets.keys())el.style.removeProperty('--sub-align-offset');
+      offsets.clear();preview.style.removeProperty('--sub-preview-trailing-gap');
     }
     function align(){
       frame=0;
@@ -45,36 +52,67 @@
         const group=section.querySelector('[data-source-start]')?.parentElement||section;
         for(const block of group.children)elements.push(block);
       }
-      const coordinates=new Map(),count=editor.lineCount();
+      const anchors=new Map(),count=editor.lineCount();
       let previous=-1;
       for(const el of elements){
         if(!el.hasAttribute('data-source-start'))continue;
         const line=Number(el.dataset.sourceStart);
         if(!Number.isInteger(line)||line<=previous||line>=count)continue;
-        previous=line;
-        coordinates.set(el,{line,left:editor.lineTop(line),right:el.getBoundingClientRect().top});
+        previous=line;anchors.set(el,line);
       }
-      // Read all natural positions first. Each new spacer advances just the
-      // earlier column, so the next block starts at the same page y in both.
-      const gaps=[];
-      let leftGap=0,rightGap=0;
-      for(const el of elements){
-        const coord=coordinates.get(el);
-        if(coord){
-          const delta=coord.right+rightGap-(coord.left+leftGap);
-          if(delta>.5){
-            // CodeMirror stores line widget heights as integer CSS pixels.
-            const height=Math.round(delta);gaps.push({line:coord.line,height});leftGap+=height;
-          }else if(delta<-.5)rightGap-=delta;
+      if(!anchors.size)return;
+      const currentArticle=article;
+      function fit(pass){
+        verifyFrame=0;
+        if(article!==currentArticle||mode!=='page'||printing.matches||!editor.active()||preview.getAttribute('aria-busy')==='true')return;
+        const positions=new Map(),sourceZoom=cssZoom(editor.scrollElement()),previewZoom=cssZoom(preview);
+        let worst=0;
+        // Read both columns in a single layout state. charCoords() can settle
+        // to a different value after CodeMirror commits wrapping and widgets.
+        for(const [el,line] of anchors){
+          const left=editor.lineTop(line),right=el.getBoundingClientRect().top;
+          worst=Math.max(worst,Math.abs(left-right));
+          positions.set(el,{line,left,naturalRight:right-(offsets.get(el)||0)*previewZoom});
         }
-        if(rightGap){
-          el.style.setProperty('--sub-align-offset',rightGap+'px');shifted.push(el);
+        if(pass>0 && worst<.8)return;
+        let extraSource=0,shift=0;
+        const gaps=[];
+        for(const el of elements){
+          const point=positions.get(el);
+          if(point){
+            const required=point.left+extraSource-point.naturalRight;
+            if(pass<2 && required<shift-.5){
+              // Keep document order and block spacing when the preview is
+              // taller. Widget heights in CodeMirror are integer CSS pixels.
+              const height=Math.round((shift-required)/sourceZoom);
+              if(height)gaps.push({line:point.line,height});
+              extraSource+=height*sourceZoom;
+              shift=required+height*sourceZoom;
+            }else{
+              // The last pass only adjusts preview translations using actual
+              // text positions, so further rounding cannot accumulate.
+              shift=required;
+            }
+          }
+          const local=shift/previewZoom;
+          if(local!==(offsets.get(el)||0)){
+            if(local){el.style.setProperty('--sub-align-offset',local+'px');offsets.set(el,local);}
+            else{el.style.removeProperty('--sub-align-offset');offsets.delete(el);}
+          }
         }
+        editor.addGaps(gaps);
+        if(shift>0)preview.style.setProperty('--sub-preview-trailing-gap',shift/previewZoom+'px');
+        else preview.style.removeProperty('--sub-preview-trailing-gap');
+        // A real resize/edit cancels this verification. Scrolling does not
+        // start one. At most two frames follow the initial layout pass.
+        if(pass<2)verifyFrame=requestAnimationFrame(()=>fit(pass+1));
       }
-      editor.addGaps(gaps);
-      if(rightGap)preview.style.setProperty('--sub-preview-trailing-gap',rightGap+'px');
+      fit(0);
     }
-    function schedule(){if(!frame&&!printing.matches)frame=requestAnimationFrame(align);}
+    function schedule(){
+      if(verifyFrame){cancelAnimationFrame(verifyFrame);verifyFrame=0;}
+      if(!frame&&!printing.matches)frame=requestAnimationFrame(align);
+    }
     function refresh(){
       const single=mobile.matches||expanded;
       mode=single?'page':preference;studio.dataset.scrollMode=mode;
