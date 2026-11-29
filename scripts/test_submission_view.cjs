@@ -26,14 +26,35 @@ async function testSubmissionView(browser,base){
     async function aligned(minimum){
       // Read CodeMirror character coordinates independently of the synchronizer;
       // test every anchor, including those below the visible viewport.
-      await p.waitForFunction(n=>{
-        const cm=document.querySelector('#sub-code-editor .CodeMirror')?.CodeMirror;
-        if(!cm||document.querySelector('#sub-preview').getAttribute('aria-busy')==='true')return false;
-        const seen=new Set(),blocks=[...document.querySelectorAll('#sub-preview [data-source-start]')].filter(el=>{
-          const l=el.dataset.sourceStart;if(seen.has(l))return false;seen.add(l);return true;
+      const started=Date.now();
+      function inspect({minimum,diagnostics}){
+        const preview=document.querySelector('#sub-preview'),cm=document.querySelector('#sub-code-editor .CodeMirror')?.CodeMirror;
+        const seen=new Set(),blocks=[...preview.querySelectorAll('[data-source-start]')].filter(el=>{
+          const line=el.dataset.sourceStart;if(seen.has(line))return false;seen.add(line);return true;
         });
-        return blocks.length>=n && blocks.every(el=>Math.abs(el.getBoundingClientRect().top-cm.charCoords({line:Number(el.dataset.sourceStart),ch:0},'window').top)<2);
-      },minimum,{timeout:10000});
+        const rows=[];
+        for(const el of blocks){
+          if(!cm)break;
+          const line=Number(el.dataset.sourceStart),sourceY=cm.charCoords({line,ch:0},'window').top;
+          const previewY=el.getBoundingClientRect().top,delta=previewY-sourceY;
+          if(!diagnostics&&Math.abs(delta)>=2)return false;
+          if(diagnostics)rows.push({line:line+1,tag:el.tagName,sourceY,previewY,delta,offset:el.style.getPropertyValue('--sub-align-offset')});
+        }
+        if(!diagnostics)return Boolean(cm)&&preview.getAttribute('aria-busy')!=='true'&&blocks.length>=minimum;
+        const font=el=>{if(!el)return null;const s=getComputedStyle(el);return {family:s.fontFamily,size:s.fontSize,lineHeight:s.lineHeight};};
+        const scroller=cm?.getScrollerElement(), firstBad=rows.find(row=>Math.abs(row.delta)>=2);
+        return {msSinceNavigation:Math.round(performance.now()),minimum,markers:blocks.length,lines:cm?.lineCount(),
+          busy:preview.getAttribute('aria-busy'),fonts:document.fonts.status,editorFont:font(cm?.getWrapperElement()),
+          previewFont:font(preview.querySelector('[data-source-start]')),viewport:[innerWidth,innerHeight,devicePixelRatio],
+          widths:[document.documentElement.clientWidth,scroller?.clientWidth,preview.clientWidth],scroll:[scrollY,scroller?.scrollTop,preview.scrollTop],
+          imageStates:[...preview.querySelectorAll('img')].map(img=>[img.complete,img.naturalWidth,img.naturalHeight]),
+          firstBad,worst:rows.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,6)};
+      }
+      try{await p.waitForFunction(inspect,{minimum,diagnostics:false},{timeout:10000});}
+      catch(error){
+        const diagnostics=await p.evaluate(inspect,{minimum,diagnostics:true});
+        throw Error('Source/preview alignment after '+(Date.now()-started)+' ms: '+JSON.stringify(diagnostics),{cause:error});
+      }
     }
     await p.goto(new URL('submission.html',base).href);await ready();
     assert.equal(await p.evaluate(()=>SubmissionSource.active()),true);
