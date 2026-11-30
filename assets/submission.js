@@ -42,7 +42,7 @@
   const empty={mode:'markdown',source:'',title:'',theme:'journal'};
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
   let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
-  let saveTimer,renderTimer, formulaKey='',draftSession=0;
+  let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0;
   source.maxLength=MAX_SOURCE;
   title.maxLength=200;
   function textNode(tag,value,cls) {
@@ -171,9 +171,11 @@
     return body;
   }
   async function switchMode(next){
+    const request=++modeRequest,at=version;
     if(next===mode)return;
     if(sources[next]===undefined&&source.value.trim()){
-      if(rendered!==version){clearTimeout(renderTimer);await draw(version);}
+      if(rendered!==at){clearTimeout(renderTimer);await draw(at);}
+      if(request!==modeRequest || at!==version)return;
       if(!current||rendered!==version){feedback('请等待当前稿件完成预览后再切换。',true);return;}
       const body=stableBody();
       sources[next]=next==='html'?body.innerHTML:SubmissionRender.toMarkdown(body);
@@ -349,12 +351,6 @@
     studio.dataset.pane=pane;
     for(const el of all('[data-editor-pane]'))el.setAttribute('aria-pressed',String(el.dataset.editorPane===pane));
   }
-  function titleFrom(content,format){
-    if(format==='markdown')return content.match(/^#(?!#) +(.+?)[ \t]*#*[ \t]*$/m)?.[1]||'';
-    const t=document.createElement('template');t.innerHTML=content;
-    const read=selector=>t.content.querySelector(selector)?.textContent.trim()||'';
-    return read('#activity-name,h1')||read('title');
-  }
   async function importFile(file){
     if(!file)return;
     if(!canReplace())return;
@@ -365,10 +361,10 @@
     }else{
       if(file.size>MAX_SOURCE)throw Error('文本原稿超过 4 MB，请拆分或打开投稿 ZIP。');
       const content=(await file.text()).replace(/^\uFEFF/,'');
-      const isHTML=/\.html?$/i.test(file.name)||/^\s*(?:<!doctype html|<html\b)/i.test(content);
+      const isHTML=/\.html?$/i.test(file.name)||(!/\.(?:md|markdown)$/i.test(file.name) && SubmissionRender.looksLikeHtml(content));
       const format=isHTML?'html':'markdown';
       const layout=isHTML?SubmissionRender.layoutFromHtml(content):null;
-      data={...empty,...layout,title:titleFrom(content,format),mode:format,source:content};
+      data={...empty,...layout,title:SubmissionRender.manuscriptTitle(content,format),mode:format,source:content};
     }
     if(start!==draftRevision&&!canReplace())return;
     replaceDraft(data,data.assets||[]);switchPane('edit');feedback('稿件已打开，可以继续编辑。',true);
@@ -383,8 +379,8 @@
     const rawHTML=SubmissionRender.looksLikeHtml(plain);
     const {start,end}=selection();
     const whole=!source.value.trim()||(start===0&&end===source.value.length);
-    const wechat=/(?:id=["']js_content|rich_media_content|data-src=["'][^"']*mmbiz\.)/i.test(html);
-    if(mode==='html'||(whole&&(rawHTML||wechat))){
+    const wechat=/(?:id=["']js_content|rich_media_content|data-mpa-action-id=|data-layout-id=|<mp-style-type\b|data-src=["'][^"']*mmbiz\.)/i.test(html);
+    if(mode==='html'||(whole&&(rawHTML||wechat||(html&&!plain)))){
       const content=rawHTML?plain:html || plain;
       if(!content)return;
       event.preventDefault();if(content.length>MAX_SOURCE){report(Error('粘贴内容超过 4 MB，请按段导入。'));return;}
@@ -393,7 +389,7 @@
         if(layout){theme.value=layout.theme;styles.set(layout.headingStyles);}
       }
       if(whole&&(!touched||!title.value.trim())){
-        title.value=titleFrom(content,'html');
+        title.value=SubmissionRender.manuscriptTitle(content,'html');
       }
       if(mode!=='html'){mode='html';setModeControls();}
       replaceSelection(content);

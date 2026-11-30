@@ -51,6 +51,47 @@ async function checkImportedLayout(page) {
   assert.equal(result.portable,true);assert.equal(result.files,1);
 }
 
+async function checkFormatRoundTrip(page){
+  const results=await page.evaluate(async()=>{
+    const S=SubmissionRender,render=async(mode,source,title='')=>(await S.render({mode,source,title})).element;
+    const body=n=>n.querySelector('[data-submission-body]');
+    const read=n=>n.textContent.replace(/\s/g,'');
+    const damagedByFlattening='<ul><li>甲</li><ol><li>乙</li></ol><li>丙<ul><li>丁</li></ul>戊</li></ul>';
+    const grid='<table><caption>实验</caption><colgroup><col width="40%"><col width="60%"></colgroup><thead><tr><th colspan="2">指标</th></tr></thead><tbody><tr><td rowspan="2">A</td><td>B</td></tr><tr><td>C</td></tr></tbody><tfoot><tr><td colspan="2">合计</td></tr></tfoot></table>';
+    const src='<html><head><title>浏览器页签</title></head><body><h1>稿件</h1><p>1. 示例文字</p>'+damagedByFlattening+grid+
+      '<section><br></section><div style="display:flex"><img style="width:22px" src="https://mmbiz.qpic.cn/qa/layout-fixture.png"></div></body></html>';
+    const one=await render('html',src,S.manuscriptTitle(src,'html'));
+    const md=S.toMarkdown(body(one)),two=await render('markdown',md),copy=S.toEditableBody(two),three=await render('html',copy.innerHTML);
+    const counts=n=>({list:read(n.querySelector('ul')),literal:n.querySelector('p').textContent,caption:n.querySelector('caption')?.textContent,
+      footer:n.querySelector('tfoot')?.textContent,span:n.querySelector('td[rowspan]')?.rowSpan,cols:[...n.querySelectorAll('col')].map(c=>c.style.width),
+      breaks:n.querySelectorAll('br').length,width:n.querySelector('img').style.width,flex:n.querySelector('img').parentElement.style.display});
+    const source='| A | B | C |\n| :--- | :---: | ---: |\n| x | y | z |\n\n```python\nprint("$x$")\n```';
+    const ordinary=await render('markdown',source),fromHtml=await render('html',S.toEditableBody(ordinary).innerHTML);
+    const again=await render('markdown',S.toMarkdown(body(fromHtml)));
+    const marked='# **论文**与 `code`',label=S.manuscriptTitle(marked,'markdown');
+    const markedArticle=await render('markdown',marked,label);
+    const convertedTitle=await render('html',S.toEditableBody(markedArticle).innerHTML,label);
+    const oldTitle=await render('html',S.toEditableBody(markedArticle).innerHTML,marked.slice(2));
+    const emphasis=await render('markdown',S.toMarkdown(body(await render('html','<p><strong> A </strong><b>B</b></p>'))));
+    return {titleLabel:label,titleRuns:[markedArticle,convertedTitle,oldTitle].map(n=>[n.querySelectorAll('h1').length,n.querySelector('h1').textContent,n.querySelectorAll('h1 strong,h1 code').length]),
+      emphasis:body(emphasis).textContent.trim(),title:one.querySelectorAll('h1').length,tab:one.textContent.includes('浏览器页签'),shapes:[one,two,three].map(counts),
+      nested:S.toMarkdown(body(await render('html','<ol start="3"><li>先<ul><li>后</li></ul></li></ol>'))),
+      mixedAnchors:two.querySelectorAll('[data-source-start]').length,ordinaryAnchors:ordinary.querySelectorAll('[data-source-start]').length,
+      align:[ordinary,fromHtml,again].map(n=>[...n.querySelectorAll('td')].map(c=>c.style.textAlign)),
+      code:again.querySelector('code')?.dataset.codeLanguage,codeText:again.querySelector('code')?.textContent,
+      titles:[S.manuscriptTitle('正文\n\n```md\n# 错误标题\n```','markdown'),S.manuscriptTitle('真实标题\n========','markdown'),
+        S.manuscriptTitle('<h1>外围标题</h1><p id="activity-name">真实标题</p><section id="js_content"><h2>摘要</h2></section>','html')]};
+  });
+  assert.equal(results.title,1);assert.equal(results.tab,false);assert.deepEqual(results.titles,['','真实标题','真实标题']);
+  assert.equal(results.titleLabel,'论文与 code');for(const info of results.titleRuns)assert.deepEqual(info,[1,'论文与 code',2]);
+  assert.equal(results.emphasis,'A B');
+  for(const shape of results.shapes)assert.deepEqual(shape,{list:'甲乙丙丁戊',literal:'1. 示例文字',caption:'实验',footer:'合计',
+    span:2,cols:['40%','60%'],breaks:1,width:'22px',flex:'flex'});
+  assert.match(results.nested,/3\. 先\n {3}- 后/);assert.equal(results.mixedAnchors,0);assert(results.ordinaryAnchors>=2);
+  for(const align of results.align)assert.deepEqual(align,['left','center','right']);
+  assert.equal(results.code,'python');assert.equal(results.codeText,'print("$x$")\n');
+}
+
 async function test() {
   const url = 'http://127.0.0.1:8138/';
   const root = path.resolve(__dirname,'..');
@@ -68,6 +109,7 @@ async function test() {
     });
     await page.goto(url);
     await checkImportedLayout(page);
+    await checkFormatRoundTrip(page);
     const fidelity=await page.evaluate(async()=>{
       const html='<section id="js_content"><h1 style="font-size:20px;text-align:center;margin-bottom:12px">示例标题</h1>'+
         '<table style="width:100%;border-collapse:collapse"><tr><td style="padding:3pt 6pt;border-top:1pt solid #369;border-left:none">数值</td></tr></table>'+

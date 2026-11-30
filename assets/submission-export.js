@@ -149,7 +149,7 @@
   }
   function clean(element,keepSections=false) {
     const metadata=new Set(['data-submission-layout','data-submission-body','data-submission-meta','data-tex','data-display','data-mathml',
-      'data-heading-number','data-heading-badge','data-heading-layout']);
+      'data-heading-number','data-heading-badge','data-heading-layout','data-code-language','data-source-has-title']);
     for (const node of [element,...element.querySelectorAll('*')]) {
       node.style?.removeProperty('--sub-align-offset');
       if(!keepSections && !node.hasAttribute?.('data-submission-font') && node.namespaceURI!=='http://www.w3.org/2000/svg') node.style?.removeProperty('font-family');

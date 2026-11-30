@@ -216,6 +216,28 @@ async function testSubmissionView(browser,base){
       document.querySelector('#sub-source').dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));
     });
     assert.equal(await source.inputValue(),'<ol><!--分段-->\n<li>纯文本源码</li></ol>');
+    const fragment='<section><h1 style="text-align:center">文本文件</h1><p>正文</p></section>';
+    await p.locator('#sub-file').setInputFiles({name:'draft.txt',mimeType:'text/plain',buffer:Buffer.from(fragment)});
+    await preview.locator('h1').filter({hasText:'文本文件'}).waitFor();
+    await ready();assert.equal(await p.locator('[data-source-mode="html"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await preview.locator('h1').count(),1);
+    const mixed='<div>HTML 导语</div>\n\n**Markdown 正文**';
+    await p.locator('#sub-file').setInputFiles({name:'draft.md',mimeType:'text/plain',buffer:Buffer.from(mixed)});
+    await preview.locator('strong').filter({hasText:'Markdown 正文'}).waitFor();await ready();
+    assert.equal(await p.locator('[data-source-mode="markdown"]').getAttribute('aria-pressed'),'true');
+    // A second mode selection can occur while the first is awaiting formulas or images.
+    await p.evaluate(async()=>{
+      const original=SubmissionRender.render;let resume;
+      const gate=new Promise(resolve=>{resume=resolve;});
+      SubmissionRender.render=async opts=>{await gate;return original(opts);};
+      SubmissionSource.setValue('慢速渲染后的正文');
+      document.querySelector('[data-source-mode="html"]').click();
+      document.querySelector('[data-source-mode="markdown"]').click();resume();
+      SubmissionRender.render=original;
+    });
+    await preview.locator('p').filter({hasText:'慢速渲染后的正文'}).waitFor();await ready();
+    assert.equal(await p.locator('[data-source-mode="markdown"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await source.inputValue(),'慢速渲染后的正文');
     const fallback=await ctx.newPage();
     await fallback.route('**/codemirror-*.min.js*',r=>r.abort());
     await fallback.goto(new URL('submission.html',base).href);await fallback.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
