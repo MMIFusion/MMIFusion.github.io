@@ -380,12 +380,12 @@
     if(files.length&&!html&&(!plain||files.every(f=>f.type.startsWith('image/')))){
       event.preventDefault();addPictures(files).catch(report);return;
     }
-    const rawHTML=/^\s*(?:<!doctype\s+html|<(?:section|article|html|div|p|h[1-6]|table|img)\b)/i.test(plain);
+    const rawHTML=SubmissionRender.looksLikeHtml(plain);
     const {start,end}=selection();
     const whole=!source.value.trim()||(start===0&&end===source.value.length);
     const wechat=/(?:id=["']js_content|rich_media_content|data-src=["'][^"']*mmbiz\.)/i.test(html);
     if(mode==='html'||(whole&&(rawHTML||wechat))){
-      const content=rawHTML?plain:html || esc(plain).split(/\r?\n/).map(s=>'<p>'+s+'</p>').join('');
+      const content=rawHTML?plain:html || plain;
       if(!content)return;
       event.preventDefault();if(content.length>MAX_SOURCE){report(Error('粘贴内容超过 4 MB，请按段导入。'));return;}
       if(whole){

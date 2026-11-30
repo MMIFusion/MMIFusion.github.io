@@ -66,6 +66,16 @@
   }
   const blockTags = new Set('address article aside blockquote dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main ol p pre section table ul'.split(' '));
   const contentTags = new Set('a abbr article b blockquote br caption code dd del div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img kbd li mark ol p pre s section small span strong sub sup table tbody td th thead tr u ul'.split(' '));
+  function looksLikeHtml(value) {
+    let start=value.trimStart();
+    while(start.startsWith('<!--')){
+      const end=start.indexOf('-->',4);if(end<0)return false;
+      start=start.slice(end+3).trimStart();
+    }
+    if(/^<!doctype\s+html\b/i.test(start))return true;
+    const tag=/^<([a-z][a-z0-9-]*)(?=[\s/>])/i.exec(start)?.[1].toLowerCase();
+    return contentTags.has(tag)||blockTags.has(tag)||['html','body','font','svg','math'].includes(tag);
+  }
   const omit = new Set('applet audio base button canvas embed fieldset form frame frameset head iframe input link meta noscript object option picture-script script select source style template textarea track video'.split(' '));
   const rasterPrefix = /^data:image\/(?:png|jpeg|jpg|gif|webp|avif|bmp);base64,[A-Za-z0-9+/=\s]+$/i;
   const https = (value) => {
@@ -212,91 +222,6 @@
     }
     return ranges;
   }
-  // HTML fragments may have several blocks on one line or a whole article
-  // inside one wrapper. Locate only complete, stand-alone top-level elements
-  // with a distinct opening and closing source line. The second parse checks
-  // boundaries; its marked-up DOM is never used as the author's content.
-  function htmlSourceRanges(input,source) {
-    // Keep every author-supplied wrapper. Transparent single-child wrappers
-    // may expose more useful source rows without introducing extra anchors.
-    function anchorParent(node){
-      while(node.childElementCount===1){
-        const child=node.firstElementChild;
-        if(!['DIV','SECTION'].includes(child.tagName) || child.attributes.length ||
-           [...node.childNodes].some(n=>n.nodeType===3 && n.textContent.trim()))break;
-        node=child;
-      }
-      return node;
-    }
-    const ranges=new Map(), elements=[...anchorParent(input).children];
-    const block=/^(?:H[1-6]|P|BLOCKQUOTE|UL|OL|TABLE|FIGURE|PRE|HR|IMG)$/;
-    if(!elements.some(n=>block.test(n.tagName)))return ranges;
-    const prefix='mmif-html-'+Math.random().toString(36).slice(2)+':';
-    // Mark genuine tag boundaries only. Tag-like strings inside comments,
-    // quoted attributes and raw-text elements must not affect other blocks.
-    const rawText=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes']);
-    const output=[], breaks=/\r\n|[\r\n]/g;
-    let copied=0,at=0,start=0,row=0,nextBreak=breaks.exec(source),bounds;
-    // Compact HTML can contain thousands of elements on one line; an
-    // indented manuscript can contain thousands of blank lines. Locate
-    // printable bounds once per visited line and discard them as we advance.
-    function lineAt(offset){
-      while(nextBreak && nextBreak.index+nextBreak[0].length<=offset){
-        start=nextBreak.index+nextBreak[0].length;row++;bounds=null;nextBreak=breaks.exec(source);
-      }
-      if(!bounds){
-        const line=source.slice(start,nextBreak?.index??source.length);
-        bounds={row,first:start+line.length-line.trimStart().length,end:start+line.trimEnd().length};
-      }
-      return bounds;
-    }
-    const mark=(offset,edge,line)=>{output.push(source.slice(copied,offset),'<!--'+prefix+edge+line+'-->');copied=offset;};
-    const tag=/<(\/?)([a-z][a-z0-9:-]*)(?=[\s/>])/iy;
-    while((at=source.indexOf('<',at))!==-1){
-      if(source.startsWith('<!--',at)){const close=source.indexOf('-->',at+4);if(close<0)break;at=close+3;continue;}
-      tag.lastIndex=at;const match=tag.exec(source);
-      if(!match){at++;continue;}
-      const name=match[2].toLowerCase(),close=Boolean(match[1]);
-      let next=tag.lastIndex,quote='';
-      for(;next<source.length;next++){
-        const ch=source[next];
-        if(quote){if(ch===quote)quote='';}
-        else if(ch==='>')break;
-        else if(ch==='"' || ch==="'")quote=ch;
-      }
-      if(next===source.length)break;
-      if(block.test(name.toUpperCase())){
-        const a=lineAt(at),b=lineAt(next);
-        if(!close && at===a.first)mark(at,'s',a.row);
-        if((close||name==='hr'||name==='img') && next+1===b.end)mark(next+1,'e',b.row+1);
-      }
-      at=next+1;
-      if(!close && rawText.has(name)){
-        const ending=new RegExp('</'+name+'(?=[\\s/>])','ig');ending.lastIndex=at;
-        const found=ending.exec(source);if(!found)break;at=found.index;
-      }else if(!close && name==='plaintext')break;
-    }
-    output.push(source.slice(copied));const html=output.join('');
-    const check=document.createElement('template');check.innerHTML=html;
-    const marked=[...anchorParent(htmlContent(check.content)).children];if(marked.length!==elements.length)return ranges;
-    const edge=(el,back)=>{
-      let n=back?el.previousSibling:el.nextSibling;
-      while(n?.nodeType===3 && !n.textContent.trim())n=back?n.previousSibling:n.nextSibling;
-      const tag=prefix+(back?'s':'e');
-      return n?.nodeType===8 && n.data.startsWith(tag)?Number(n.data.slice(tag.length)):null;
-    };
-    for(let i=0;i<marked.length;i++){
-      const el=marked[i],original=elements[i];if(!block.test(original.tagName))continue;
-      const start=edge(el,true),end=edge(el,false);
-      if(!Number.isInteger(start)||!Number.isInteger(end)||end<=start)continue;
-      const walker=document.createTreeWalker(el,NodeFilter.SHOW_COMMENT), remove=[];
-      for(let c=walker.nextNode();c;c=walker.nextNode())if(c.data.startsWith(prefix))remove.push(c);
-      remove.forEach(n=>n.remove());
-      if(el.isEqualNode(original))ranges.set(original,{start,end});
-    }
-    return ranges;
-  }
-
   let mathStartup;
   function getMath() {
     if(mathStartup)return mathStartup;
@@ -545,10 +470,10 @@
   // Read individual CSSOM longhands. Shorthands from WeChat templates then
   // retain their meaning without importing arbitrary CSS or page positioning.
   function layoutLength(value,limit=2048,negative=false) {
-    const match=/^(-?\d+(?:\.\d+)?)(px|em|rem|%)$/.exec(value);
+    const match=/^(-?\d+(?:\.\d+)?)(px|pt|em|rem|%)$/.exec(value);
     if(!match)return value==='0';
     const number=Number(match[1]);
-    const bound=match[2]==='%'?100:match[2]==='px'?limit:limit/16;
+    const bound=match[2]==='%'?100:match[2]==='px'?limit:match[2]==='pt'?limit*0.75:limit/16;
     return (negative || number>=0) && Math.abs(number)<=bound;
   }
   function singleBackgroundUrl(css) {
@@ -556,6 +481,7 @@
   }
   const layoutKeywords={
     display:/^(block|inline|inline-block|flex|inline-flex)$/,
+    tableLayout:/^(auto|fixed)$/,borderCollapse:/^(collapse|separate)$/,verticalAlign:/^(baseline|top|middle|bottom|sub|super|text-top|text-bottom)$/,
     boxSizing:/^(border-box|content-box)$/,flexDirection:/^(row|column)(-reverse)?$/,flexWrap:/^(nowrap|wrap|wrap-reverse)$/,
     justifyContent:/^(center|flex-start|flex-end|space-(between|around|evenly))$/,
     alignItems:/^(start|end|center|baseline|flex-start|flex-end|stretch)$/,
@@ -582,6 +508,15 @@
     for(const prop of ['flexGrow','flexShrink'])if(/^\d$/.test(css[prop]))out[prop]=css[prop];
     if(layoutLength(css.flexBasis)||css.flexBasis==='auto')out.flexBasis=css.flexBasis;
   }
+  // These blocks already have manuscript typography. Start from a neutral
+  // box so our Markdown margins, rules and cell padding do not leak into it.
+  const importedBlocks={
+    p:'margin:0;line-height:inherit;text-align:inherit;',
+    ol:'margin:0;padding-left:1.65em;list-style-type:decimal;',ul:'margin:0;padding-left:1.5em;list-style-type:disc;',
+    li:'margin:0;line-height:inherit;text-align:inherit;',figure:'margin:0;',figcaption:'margin:0;',
+    table:'margin:0;max-width:100%;border-collapse:collapse;table-layout:auto;font:inherit;',
+    th:'border:0;padding:0;overflow-wrap:anywhere;',td:'border:0;padding:0;overflow-wrap:anywhere;'
+  };
   function importStyle(from,to) {
     const css=from.style;
     if(!css || !css.length && from.tagName!=='FONT')return;
@@ -605,7 +540,10 @@
        (/^\d+(?:\.\d+)?$/.test(line) && Number(line)<=4))to.style.lineHeight=line;
     for(const side of ['top','right','bottom','left']){
       const kind=css.getPropertyValue('border-'+side+'-style'),color=css.getPropertyValue('border-'+side+'-color'),w=css.getPropertyValue('border-'+side+'-width');
-      if(/^(solid|dashed|dotted|double)$/.test(kind)&&/^\d+(?:\.\d+)?px$/.test(w)&&parseFloat(w)<=8&&safeColor(color))to.style.setProperty('border-'+side,w+' '+kind+' '+color);
+      const prop='border-'+side;
+      if(/^(none|hidden|solid|dashed|dotted|double)$/.test(kind))to.style.setProperty(prop+'-style',kind);
+      if(/^\d+(?:\.\d+)?(?:px|pt)$/.test(w) && layoutLength(w,8))to.style.setProperty(prop+'-width',w);
+      if(safeColor(color))to.style.setProperty(prop+'-color',color);
     }
     if(!css.color && from.tagName==='FONT' && safeColor(from.getAttribute('color')||''))to.style.color=from.getAttribute('color');
   }
@@ -640,13 +578,12 @@
   async function render({mode='markdown',source='',theme='journal',headingStyles,resolveImage,title=''}={}) {
     const t=Object.hasOwn(themes,theme)?themes[theme]:themes.journal,settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
-    let sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
+    const sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
     if(mode==='html')template.innerHTML=String(source);
     // A paste of a whole WeChat article often includes the surrounding site chrome.
     const fragment=template.content;
     const input=mode==='html'?htmlContent(fragment):fragment;
-    if(mode==='html')sourceRanges=htmlSourceRanges(input,String(source));
-    const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img')));
+    const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img,mp-style-type')));
     const article=document.createElement('article');
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
     if(mode==='html')article.style.isolation='isolate';
@@ -770,6 +707,13 @@
             if(layoutLength(length,16384))img.style[prop]=length;
           }
         }
+        // A WeChat editor records the desktop pixel dimensions. Keep their
+        // ratio as the column narrows, including while the image is loading.
+        const width=img.style.width,height=img.style.height;
+        if(/^\d+(?:\.\d+)?px$/.test(width) && /^\d+(?:\.\d+)?px$/.test(height) && parseFloat(width)>0 && parseFloat(height)>0){
+          img.style.aspectRatio=parseFloat(width)+' / '+parseFloat(height);
+          img.style.height='auto';
+        }else if(/^\d+(?:\.\d+)?(?: \/ \d+(?:\.\d+)?)?$/.test(from.style.aspectRatio))img.style.aspectRatio=from.style.aspectRatio;
       }else{
         const sw=from.style.width||from.getAttribute('width')||'',size=parseFloat(sw);
         if(/^\d+(?:\.\d+)?%$/.test(sw)&&size>0)img.style.width=Math.min(size,100)+'%';
@@ -803,15 +747,6 @@
     }
     let nodeCount=0;
     function copy(from,depth=0) {
-      const safe=copyContent(from,depth);
-      // A mapped HTML block may live inside an original neutral wrapper.
-      if(mode==='html' && safe?.nodeType===1){
-        const range=sourceRanges.get(from);
-        if(range){safe.dataset.sourceStart=String(range.start);safe.dataset.sourceEnd=String(range.end);}
-      }
-      return safe;
-    }
-    function copyContent(from,depth) {
       if(++nodeCount>90000||depth>120)throw Error('正文结构过大，请分段导入。');
       if(from.nodeType===3){
         const txt=from.nodeValue;
@@ -878,7 +813,8 @@
       if(destTag){
         decorate(n,destTag,t);
         if(mode==='html'){
-          if(wechatDraft && tag==='p')n.style.cssText='margin:0;line-height:inherit;text-align:inherit;';
+          const authored=wechatDraft||from.hasAttribute('style');
+          if(authored && Object.hasOwn(importedBlocks,destTag))n.style.cssText=importedBlocks[destTag];
           importBackground(from,n);
           if(/^h[1-4]$/.test(tag)){
             // Keep the author's safe formatting separate from generated theme
@@ -887,7 +823,9 @@
             if(from.hasAttribute('data-heading-layout')){
               original=document.createElement('span');original.style.cssText=from.dataset.headingLayout.slice(0,3000);
             }
-            const clean=document.createElement('span');importStyle(original,clean);
+            const clean=document.createElement('span');
+            if(authored && !from.hasAttribute('data-heading-layout'))clean.style.cssText='margin:0;padding:0;border:0;';
+            importStyle(original,clean);
             n.dataset.headingLayout=clean.style.cssText;importStyle(clean,n);
           }else importStyle(from,n);
         }
@@ -915,6 +853,11 @@
       }
       body.append(safe);
     }
+    // A standalone export stores its title outside the editable body.
+    const priorTitle=mode==='html'?standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1'):null;
+    if(title && priorTitle && priorTitle.textContent.trim()===title.trim()){
+      article.firstElementChild.replaceChildren(copy(priorTitle));
+    }
     await Promise.all(tasks);
     if(title){
       // Pasted WeChat and exported HTML often have transparent section wrappers.
@@ -928,9 +871,12 @@
         if(first.hasAttribute('data-source-start')){
           metaHeading.dataset.sourceStart=first.dataset.sourceStart;metaHeading.dataset.sourceEnd=first.dataset.sourceEnd;
         }
-        metaHeading.replaceChildren();
-        while(first.firstChild)metaHeading.append(first.firstChild);
-        first.remove();
+        if(mode==='html')metaHeading.replaceWith(first);
+        else{
+          metaHeading.replaceChildren();
+          while(first.firstChild)metaHeading.append(first.firstChild);
+          first.remove();
+        }
       }
     }
     if(mode==='html' && Object.values(settings.body).some(v=>v!=='theme'))inheritType(body,settings.body,true);
@@ -1042,5 +988,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={render,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={render,looksLikeHtml,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

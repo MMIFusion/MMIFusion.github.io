@@ -68,6 +68,26 @@ async function test() {
     });
     await page.goto(url);
     await checkImportedLayout(page);
+    const fidelity=await page.evaluate(async()=>{
+      const html='<section id="js_content"><h1 style="font-size:20px;text-align:center;margin-bottom:12px">示例标题</h1>'+
+        '<table style="width:100%;border-collapse:collapse"><tr><td style="padding:3pt 6pt;border-top:1pt solid #369;border-left:none">数值</td></tr></table>'+
+        '<img style="width:480px;height:180px" src="https://mmbiz.qpic.cn/qa/layout-fixture.png"></section>';
+      const draft={source:html,mode:'html',title:'示例标题',theme:'journal'};
+      const {element}=await SubmissionRender.render(draft),parent=document.createElement('div');
+      parent.style.width='240px';parent.append(element);document.body.append(parent);
+      const measure=article=>{
+        const h=article.querySelector('h1'),c=article.querySelector('td'),img=article.querySelector('img');
+        return [article.querySelectorAll('h1').length,h.style.fontSize,h.style.textAlign,h.style.borderBottomStyle,
+          parseFloat(getComputedStyle(c).paddingLeft),c.style.borderLeftStyle,img.width,img.height];
+      };
+      const before=measure(element),exported=await SubmissionExport.run('bridge',{...draft,element});
+      const zip=await JSZip.loadAsync(exported.blob),saved=await zip.file('article.html').async('string');
+      const reopened=await SubmissionRender.render({...draft,source:saved,resolveImage:()=> 'https://mmbiz.qpic.cn/qa/layout-fixture.png'});
+      parent.replaceChildren(reopened.element);const after=measure(reopened.element);parent.remove();
+      return [before,after];
+    });
+    for(const variant of fidelity)assert.deepEqual(variant,[1,'20px','center','none',8,'none',240,90]);
+
     const source = String.raw`# 稿件
 
 ## 实验
@@ -202,10 +222,10 @@ $$
         invalid:S.normalizeHeadingStyles({h1:{color:'url(file)',font:'url(unknown)',size:88},paper:{color:'#abcd',pattern:'anything'}})};
     });
     assert.deepEqual(layout.ranges.map(r=>r.slice(1)),[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,15],[16,19],[20,23],[24,25],[26,27]]);
-    assert.deepEqual(layout.htmlRanges,[['H2',6,7],['P',8,11],['P',12,14],['SPAN',14,15]]);
-    assert.deepEqual(layout.publicRanges.ranges,[['H2',5,6],['P',6,7]]);
+    assert.deepEqual(layout.htmlRanges,[]);
+    assert.deepEqual(layout.publicRanges.ranges,[]);
     assert.equal(layout.publicRanges.paragraphs,1);assert(!/导航|页脚/.test(layout.publicRanges.text));
-    assert.deepEqual(layout.exportedRanges.ranges,[['P',4,5],['BLOCKQUOTE',5,6]]);
+    assert.deepEqual(layout.exportedRanges.ranges,[]);assert.match(layout.exportedRanges.text,/投稿包第一段/);
     assert.equal(layout.title,'稿件');assert(layout.titleEmphasis);assert.match(layout.titleFont,/Kaiti/i);
     assert.deepEqual(layout.heading,['一、景深','1.\u00a0分支','对照','二、融合策略','3. 手写编号']);assert.deepEqual(layout.converted,layout.heading);
     assert.equal(layout.align,'center');assert.equal(layout.size,'26px');assert.equal(layout.headingColor,'rgb(117, 72, 151)');

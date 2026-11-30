@@ -41,17 +41,11 @@
       }
       if(preview.getAttribute('aria-busy')==='true')return;
       clearOffsets();
+      // HTML markup can occupy hundreds of source lines for one printed
+      // table. Its preview always flows naturally. Only Markdown has anchors.
+      if(!article?.querySelector('[data-source-start]'))return;
       editor.measure();
-      if(!article)return;
-      // Each section's mapped blocks share one parent. Pasted WeChat HTML
-      // can retain transparent wrappers around that row of siblings. Move
-      // those siblings together, never both a wrapper and its descendants.
-      const elements=[];
-      for(const section of article.children){
-        if(!section.matches('[data-submission-meta],[data-submission-body]'))continue;
-        const group=section.querySelector('[data-source-start]')?.parentElement||section;
-        for(const block of group.children)elements.push(block);
-      }
+      const elements=article.querySelectorAll(':scope > [data-submission-meta] > *, :scope > [data-submission-body] > *');
       const anchors=new Map(),count=editor.lineCount();
       let previous=-1;
       for(const el of elements){

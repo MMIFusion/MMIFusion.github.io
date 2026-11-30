@@ -174,33 +174,48 @@ async function testSubmissionView(browser,base){
     assert(await preview.getByText('手机编辑结果。',{exact:true}).isVisible());
     await p.setViewportSize(desktop);await frames();assert(await p.evaluate(()=>SubmissionSource.active()));assert.equal(await source.inputValue(),'手机编辑结果。');
 
-    const html='<h2>导入标题</h2>\n<p>首段内容。</p>\n<h3>中间标题</h3>\n<p>尾段内容。</p>';
-    await p.locator('#sub-file').setInputFiles({name:'sample.html',mimeType:'text/html',buffer:Buffer.from(html)});
-    await preview.getByText('尾段内容。',{exact:true}).waitFor();await ready();await aligned(4);
+    // Pretty-printed tags, comments and wrapped source lines add no layout
+    // height to HTML. Both scroll modes must match a compact source fragment.
+    const bodyStart='<h2 style="margin:0 0 12px">导入标题</h2>',bodyEnd='<p style="margin:0 0 24px">普通段落。</p><section><br></section><p style="margin:0">尾段内容。</p>';
+    async function geometry(){
+      await frames();
+      return preview.evaluate(el=>{
+        const h=el.querySelector('h2'),last=el.querySelector('p:last-child'),box=n=>n.getBoundingClientRect();
+        return {span:Math.round(box(last).top-box(h).top),gap:Math.round(box(h.nextElementSibling).top-box(h).bottom),
+          sourceOffsets:el.querySelectorAll('[style*="--sub-align-offset"]').length,trailing:el.style.getPropertyValue('--sub-preview-trailing-gap'),
+          spacers:el.querySelectorAll('section > br').length};
+      });
+    }
+    async function openHtml(fragment){
+      await p.locator('#sub-file').setInputFiles({name:'sample.html',mimeType:'text/html',buffer:Buffer.from(fragment)});
+      await p.waitForFunction(s=>document.querySelector('#sub-source').value===s && !document.querySelector('[data-sub-action="copy"]').disabled,fragment);
+    }
+    await openHtml(bodyStart+bodyEnd);const compact=await geometry();
+    assert(compact.span<160 && compact.gap>0);assert.equal(compact.spacers,1);
+    const wrapped=['<article><p>网页外围</p><section id="js_content"><section><div>',bodyStart,
+      '<!--'+'\n'.repeat(150)+'-->',bodyEnd.replaceAll('><','>\n<'),'</div></section></section></article>'].join('\n');
+    await openHtml(wrapped);
+    assert.equal(await preview.getByText('网页外围').count(),0);assert.deepEqual(await geometry(),compact);
+    await button.click();await frames();assert.deepEqual(await geometry(),compact);
+    await button.click();await frames();assert.deepEqual(await geometry(),compact);
     await p.emulateMedia({media:'print'});assert(await preview.isVisible());assert(!(await p.locator('#sub-code-editor').isVisible()));
-    await p.emulateMedia({media:'screen'});await aligned(4);
-    const wrapped=[
-      '<article><p>网页外围</p><section id="js_content">','<section>','<div>','','','','',
-      '<h2>公众号里的模型</h2>','<p>作者的第一段。</p>',
-      '<p>同行第一段。</p><p>同行第二段。</p>',
-      '<h3>被包装的分节</h3>','<p>公众号底部。</p>','</div>','</section>','</section></article>'
-    ].join('\n');
-    await p.locator('#sub-file').setInputFiles({name:'wechat.html',mimeType:'text/html',buffer:Buffer.from(wrapped)});
-    await preview.getByText('公众号底部。',{exact:true}).waitFor();await ready();await aligned(4);
-    const group=await preview.getByText('作者的第一段。',{exact:true}).evaluate(n=>{
-      const siblings=[...n.parentElement.children];
-      return {wrapper:n.parentElement.parentElement.tagName,hasOutside:n.closest('article').textContent.includes('网页外围'),
-        ranges:siblings.map(el=>el.getAttribute('data-source-start')),
-        gaps:siblings.map(el=>parseFloat(el.style.getPropertyValue('--sub-align-offset'))||0),
-        shiftedAncestor:Boolean(n.parentElement.closest('[style*="--sub-align-offset:"]')),
-        spacing:siblings.slice(1).map((el,i)=>el.getBoundingClientRect().top-siblings[i].getBoundingClientRect().bottom)};
-    });
-    assert.equal(group.wrapper,'SECTION');assert.equal(group.hasOutside,false);assert.equal(group.shiftedAncestor,false);
-    assert.deepEqual(group.ranges,['7','8',null,null,'10','11']);
-    assert(group.gaps[1]>10);assert.equal(group.gaps[2],group.gaps[1]);assert.equal(group.gaps[3],group.gaps[1]);
-    assert(group.spacing.every(gap=>gap>=-1),'unmapped sibling paragraphs must keep their reading order');
-    await p.setViewportSize({width:1090,height:900});await frames();await aligned(4);
+    await p.emulateMedia({media:'screen'});await frames();assert.deepEqual(await geometry(),compact);
+    await p.setViewportSize(phone);await p.locator('[data-editor-pane="preview"]').click();
+    const mobile=await geometry();assert(mobile.span<160);assert.equal(mobile.sourceOffsets,0);assert.equal(mobile.trailing,'');assert.equal(mobile.spacers,1);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    await p.setViewportSize(desktop);await frames();
+    await p.evaluate(()=>{
+      const el=document.querySelector('#sub-source');SubmissionSource.setSelection(0,el.value.length);
+      const data=new DataTransfer();data.setData('text/plain','<ol><li>纯文本源码</li></ol>');
+      el.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));
+    });
+    await preview.locator('ol > li').filter({hasText:'纯文本源码'}).waitFor();
+    await p.evaluate(()=>{
+      SubmissionSource.setSelection(4,4);
+      const data=new DataTransfer();data.setData('text/plain','<!--分段-->\n');
+      document.querySelector('#sub-source').dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));
+    });
+    assert.equal(await source.inputValue(),'<ol><!--分段-->\n<li>纯文本源码</li></ol>');
     const fallback=await ctx.newPage();
     await fallback.route('**/codemirror-*.min.js*',r=>r.abort());
     await fallback.goto(new URL('submission.html',base).href);await fallback.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
