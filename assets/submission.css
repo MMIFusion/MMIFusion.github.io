@@ -417,7 +417,7 @@
   .sub-preview-paper::after { display: table-footer-group; height: 20mm; }
   .sub-preview-paper > article { display: table-cell; width: 100% !important; margin: 0 !important; vertical-align: top; }
   .sub-preview-paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sub-preview-paper :is(article,section,figure,pre,blockquote) { min-width: 0 !important; max-width: 100% !important; height: auto !important; overflow: visible !important; }
+  .sub-preview-paper :is(article,section,figure,pre,blockquote) { min-width: 0 !important; max-width: 100% !important; overflow: visible !important; }
   .sub-preview-paper :is(h1,h2,h3,h4,h5,h6) { break-after: avoid-page; }
   .sub-preview-paper :is(img,svg,figure,tr) { break-inside: avoid-page; }
   .sub-preview-paper :is(img,svg) { max-width: 100% !important; max-height: min(235mm,calc(100vh - 42mm)) !important; height: auto !important; object-fit: contain; }

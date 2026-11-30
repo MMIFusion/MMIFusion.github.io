@@ -542,23 +542,67 @@
   }
   const safeColor=v=>v.length<80 && !/[;\\()]/.test(v) && /^(?:#[a-f\d]{3,8}|[a-z]{3,22})$/i.test(v) ||
     /^(?:rgb|hsl)a?\([\d.,% +/\-a-z]+\)$/i.test(v) && v.length<90;
+  // Read individual CSSOM longhands. Shorthands from WeChat templates then
+  // retain their meaning without importing arbitrary CSS or page positioning.
+  function layoutLength(value,limit=2048,negative=false) {
+    const match=/^(-?\d+(?:\.\d+)?)(px|em|rem|%)$/.exec(value);
+    if(!match)return value==='0';
+    const number=Number(match[1]);
+    const bound=match[2]==='%'?100:match[2]==='px'?limit:limit/16;
+    return (negative || number>=0) && Math.abs(number)<=bound;
+  }
+  function singleBackgroundUrl(css) {
+    return /^url\("([^"\\]+)"\)$/.exec(css.backgroundImage)?.[1]||'';
+  }
+  const layoutKeywords={
+    display:/^(block|inline|inline-block|flex|inline-flex)$/,
+    boxSizing:/^(border-box|content-box)$/,flexDirection:/^(row|column)(-reverse)?$/,flexWrap:/^(nowrap|wrap|wrap-reverse)$/,
+    justifyContent:/^(center|flex-start|flex-end|space-(between|around|evenly))$/,
+    alignItems:/^(start|end|center|baseline|flex-start|flex-end|stretch)$/,
+    alignSelf:/^(auto|start|end|center|baseline|flex-start|flex-end|stretch)$/,
+    overflowX:/^(auto|hidden|clip|scroll)$/,overflowY:/^(auto|hidden|clip|scroll)$/,
+    wordBreak:/^(normal|break-word|break-all|keep-all)$/,overflowWrap:/^(normal|break-word|anywhere)$/,
+    transform:/^rotate(?:X|Y)?\(-?\d{1,3}(?:\.\d+)?deg\)$/,zIndex:/^-?\d$/
+  };
+  function importLayout(css,out) {
+    for(const prop of ['width','maxWidth','height','maxHeight','minHeight']){
+      const value=css[prop];
+      if(layoutLength(value) || value==='auto' && (prop==='width'||prop==='height'))out[prop]=value;
+    }
+    if(out.width && !out.maxWidth)out.maxWidth='100%';
+    for(const side of ['Top','Right','Bottom','Left']){
+      const margin=css['margin'+side],padding=css['padding'+side];
+      if(margin==='auto'||layoutLength(margin,512,true))out['margin'+side]=margin;
+      if(layoutLength(padding,512))out['padding'+side]=padding;
+    }
+    for(const prop of ['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','rowGap','columnGap']){
+      if(layoutLength(css[prop],512))out[prop]=css[prop];
+    }
+    for(const [prop,pattern] of Object.entries(layoutKeywords))if(pattern.test(css[prop]))out[prop]=css[prop];
+    for(const prop of ['flexGrow','flexShrink'])if(/^\d$/.test(css[prop]))out[prop]=css[prop];
+    if(layoutLength(css.flexBasis)||css.flexBasis==='auto')out.flexBasis=css.flexBasis;
+  }
   function importStyle(from,to) {
     const css=from.style;
-    if(!css)return;
+    if(!css || !css.length && from.tagName!=='FONT')return;
+    importLayout(css,to.style);
     for(const prop of ['color','background-color','border-color']){
       const val=css.getPropertyValue(prop);
       if(safeColor(val))to.style.setProperty(prop,val);
     }
-    if(/^(?:left|right|center|justify)$/.test(css.textAlign))to.style.textAlign=css.textAlign;
+    if(/^(?:left|right|center|justify|inherit)$/.test(css.textAlign))to.style.textAlign=css.textAlign;
     if(/^(?:bold|normal|[1-9]00)$/.test(css.fontWeight))to.style.fontWeight=css.fontWeight;
     if(/^(?:italic|oblique|normal)$/.test(css.fontStyle))to.style.fontStyle=css.fontStyle;
     if(/^(?:none|underline|line-through|overline)(?: (?:underline|line-through|overline))*$/.test(css.textDecorationLine))to.style.textDecorationLine=css.textDecorationLine;
-    if(/^\d+(?:\.\d+)?px$/.test(css.fontSize) && parseFloat(css.fontSize)>=10 && parseFloat(css.fontSize)<=52)to.style.fontSize=css.fontSize;
+    if(/^\d+(?:\.\d+)?px$/.test(css.fontSize) && parseFloat(css.fontSize)>=0 && parseFloat(css.fontSize)<=52)to.style.fontSize=css.fontSize;
     for(const prop of ['letter-spacing','text-indent']){
       const val=css.getPropertyValue(prop);
       if(/^[+-]?\d+(?:\.\d+)?(?:px|em)$/.test(val) && Math.abs(parseFloat(val))<=32)to.style.setProperty(prop,val);
     }
-    if(/^[\d.]+$/.test(css.lineHeight) && Number(css.lineHeight)>=1 && Number(css.lineHeight)<=3)to.style.lineHeight=css.lineHeight;
+    const line=css.lineHeight;
+    if(line==='inherit'||line==='normal'||layoutLength(line,128)||
+       (/^\d+(?:\.\d+)?%$/.test(line) && parseFloat(line)<=400)||
+       (/^\d+(?:\.\d+)?$/.test(line) && Number(line)<=4))to.style.lineHeight=line;
     for(const side of ['top','right','bottom','left']){
       const kind=css.getPropertyValue('border-'+side+'-style'),color=css.getPropertyValue('border-'+side+'-color'),w=css.getPropertyValue('border-'+side+'-width');
       if(/^(solid|dashed|dotted|double)$/.test(kind)&&/^\d+(?:\.\d+)?px$/.test(w)&&parseFloat(w)<=8&&safeColor(color))to.style.setProperty('border-'+side,w+' '+kind+' '+color);
@@ -602,13 +646,16 @@
     const fragment=template.content;
     const input=mode==='html'?htmlContent(fragment):fragment;
     if(mode==='html')sourceRanges=htmlSourceRanges(input,String(source));
+    const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img')));
     const article=document.createElement('article');
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
+    if(mode==='html')article.style.isolation='isolate';
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:'journal',headingStyles:settings});
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
     const body=document.createElement('section');body.dataset.submissionBody='';
     body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
+    if(input.id==='js_content' && input.hasAttribute('style')){importStyle(input,body);importBackground(input,body);}
     applyType(body,settings.body);
     if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
@@ -685,6 +732,23 @@
         return doc.documentElement.namespaceURI===SVGNS && doc.documentElement.localName==='svg' && !doc.querySelector('parsererror')? doc.documentElement : null;
       }catch{return null;}
     }
+    function importBackground(from,to) {
+      const css=from.style,src=singleBackgroundUrl(css);
+      if(src){
+        tasks.push(Promise.resolve().then(async()=>{
+          let mapped;
+          if(resolveImage){try{mapped=await resolveImage(src,from);}catch{}}
+          const url=safeImage(typeof mapped==='string'?mapped:mapped?.src,true) || wechatImageUrl(src) || (rasterPrefix.test(src)?src:'');
+          if(url)to.style.backgroundImage='url('+JSON.stringify(url)+')';
+        }));
+      }else if(/^linear-gradient\([a-z\d.,%#() +/\-]+\)$/i.test(css.backgroundImage) &&
+          !css.backgroundImage.replace(/(?:linear-gradient|rgba?|hsla?)\(/gi,'').includes('(')){
+        to.style.backgroundImage=css.backgroundImage;
+      }else return;
+      if(css.backgroundSize.split(' ').every(v=>['auto','cover','contain'].includes(v)||layoutLength(v)))to.style.backgroundSize=css.backgroundSize;
+      if(css.backgroundPosition.split(' ').every(v=>['left','right','center','top','bottom'].includes(v)||layoutLength(v,2048,true)))to.style.backgroundPosition=css.backgroundPosition;
+      if(/^(?:repeat|no-repeat|repeat-x|repeat-y)(?: (?:repeat|no-repeat))?$/.test(css.backgroundRepeat))to.style.backgroundRepeat=css.backgroundRepeat;
+    }
     function importedImage(from) {
       const img=document.createElement('img');decorate(img,'img',t);
       const alt=from.getAttribute('alt')||'';img.alt=alt;img.referrerPolicy='no-referrer';
@@ -695,11 +759,23 @@
       if(rawTex)return equation(rawTex,from.dataset.display==='block');
       const declared=from.getAttribute('data-w')||'';
       if(/^[1-9]\d{0,5}$/.test(declared))img.dataset.w=declared;
-      const sw=from.style.width||from.getAttribute('width')||'';
-      const value=parseFloat(sw);
-      if(/^\d+(?:\.\d+)?%$/.test(sw)&&value>0)img.style.width=Math.min(value,100)+'%';
-      else if(/^\d+(?:\.\d+)?(?:px)?$/.test(sw)&&value>0)img.style.width=value<=48?value/16+'em':Math.min(100,Math.round(value/677*1000)/10)+'%';
-      else img.style.width='100%';
+      if(mode==='html'){
+        importStyle(from,img);
+        // data-w records the original bitmap, not its on-page width. An auto
+        // image keeps its intrinsic size and fits the nearest sized wrapper.
+        for(const prop of ['width','height']){
+          const value=from.getAttribute(prop)||'';
+          if(!from.style[prop] && /^\d+(?:\.\d+)?%?$/.test(value)){
+            const length=value.endsWith('%')?value:value+'px';
+            if(layoutLength(length,16384))img.style[prop]=length;
+          }
+        }
+      }else{
+        const sw=from.style.width||from.getAttribute('width')||'',size=parseFloat(sw);
+        if(/^\d+(?:\.\d+)?%$/.test(sw)&&size>0)img.style.width=Math.min(size,100)+'%';
+        else if(/^\d+(?:\.\d+)?(?:px)?$/.test(sw)&&size>0)img.style.width=size<=48?size/16+'em':Math.min(100,Math.round(size/677*1000)/10)+'%';
+        else img.style.width='100%';
+      }
       // naturalWidth takes precedence over stale metadata in pasted HTML.
       img.addEventListener('load',()=>{if(img.naturalWidth)img.dataset.w=String(img.naturalWidth);},{once:true});
       tasks.push(Promise.resolve().then(async()=>{
@@ -778,7 +854,11 @@
       if(from.hasAttribute('data-mmif-equation') && /^\d+$/.test(from.getAttribute('data-mmif-equation'))){
         const f=equations[Number(from.dataset.mmifEquation)];if(f)return equation(f.tex,f.display);
       }
-      if(tag==='img')return importedImage(from);
+      if(tag==='img'){
+        // WeChat inserts bare wxw-img siblings after real illustrations.
+        if(wechatDraft && from.classList.contains('wxw-img') && from.attributes.length===1)return null;
+        return importedImage(from);
+      }
       if(tag==='math' || from.classList.contains('katex') || from.classList.contains('katex-display')){
         const annotation=from.querySelector('annotation[encoding="application/x-tex"]');
         const display=from.classList.contains('katex-display')||from.getAttribute('display')==='block';
@@ -798,6 +878,8 @@
       if(destTag){
         decorate(n,destTag,t);
         if(mode==='html'){
+          if(wechatDraft && tag==='p')n.style.cssText='margin:0;line-height:inherit;text-align:inherit;';
+          importBackground(from,n);
           if(/^h[1-4]$/.test(tag)){
             // Keep the author's safe formatting separate from generated theme
             // styles so switching a converted HTML draft back to “theme” works.
@@ -960,5 +1042,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={render,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={render,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

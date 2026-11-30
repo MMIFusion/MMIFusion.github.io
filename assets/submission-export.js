@@ -32,7 +32,7 @@
       main::after{display:table-footer-group;height:20mm}
       .print-controls{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       main article,main section,main figure,main pre,main blockquote{min-width:0!important;max-width:100%!important;
-        height:auto!important;overflow:visible!important}
+        overflow:visible!important}
       main article{display:table-cell;width:100%!important;margin:0!important;vertical-align:top}
       main p,main li,main td,main th{overflow-wrap:anywhere!important;min-width:0!important;max-width:100%!important}
       main h1,main h2,main h3,main h4,main h5,main h6{break-after:avoid-page}
@@ -206,7 +206,15 @@
       for (const k of aliases) lookup.set(k,{row,blob:asset.blob});
     }
     let embedded=0,externalLinks=0,formulaCount=0,imageCount=0,expandedSize=[...files.values()].reduce((sum,b)=>sum+b.size,0);
-    const images=[...article.querySelectorAll('img')], sourceCache=new Map(), dataCache=new Map();
+    const images=[...article.querySelectorAll('img')], backgrounds=new Map(), sourceCache=new Map(), dataCache=new Map();
+    // Decoration images use the same cache, WeChat URL and offline-file rules
+    // as illustrations, without inserting an extra element into the layout.
+    for(const node of article.querySelectorAll('[style*="url("]')){
+      const src=window.SubmissionRender.singleBackgroundUrl(node.style);
+      if(!src)continue;
+      const image=inert.createElement('img');image.setAttribute('src',src);image.alt='排版背景';
+      images.push(image);backgrounds.set(image,node);
+    }
     const inline=blob=>{if (!dataCache.has(blob)) dataCache.set(blob,dataUrl(blob));return dataCache.get(blob);};
     async function resolve(img) {
       const src=img.getAttribute('src')||'', key=img.dataset.assetId||'', tex=img.dataset.tex;
@@ -242,7 +250,7 @@
         }
         const span=inert.createElement('span');
         span.textContent='〔'+label+' · 需补图〕';
-        img.replaceWith(span);return;
+        img.removeAttribute('src');img.replaceWith(span);return;
       }
       if (copying) {img.setAttribute('src',await inline(blob));embedded++;return;}
       if (!archive) {img.setAttribute('src',await inline(blob));return;}
@@ -261,6 +269,10 @@
     let next=0;
     const worker=async()=>{while(next<images.length) await resolve(images[next++]);};
     await Promise.all(Array.from({length:Math.min(4,images.length)},worker));
+    for(const [image,node] of backgrounds){
+      const src=image.getAttribute('src');
+      node.style.backgroundImage=src?'url('+JSON.stringify(src)+')':'none';
+    }
     if (embedded) warnings.push(embedded+' 处本地图片或公式已嵌入，请在公众号草稿中核对；若缺图，可单独粘贴或从投稿包补入。');
     if (externalLinks) warnings.push(externalLinks+' 处图片使用外部链接。请在微信草稿中核对显示，也可换成公众号素材链接后再复制。');
     for(const node of article.querySelectorAll('[data-missing-image],[data-invalid-formula]')) {

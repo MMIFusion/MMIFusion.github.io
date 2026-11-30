@@ -3,6 +3,54 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {chromium} = require('playwright');
 
+async function checkImportedLayout(page) {
+  const result=await page.evaluate(async()=>{
+    const url='https://mmbiz.qpic.cn/qa/layout-fixture.png';
+    const source='<section id="js_content" style="padding:6px">'+
+      '<section style="display:flex;align-items:center;gap:13px;box-sizing:border-box;padding:4px 9px">'+
+      '<section style="width:28px;flex-shrink:0"><img style="display:block;max-width:100%" data-src="'+url+'" data-w="400"></section>'+
+      '<section style="width:36px;margin-left:-3px;border-radius:7px;height:18px;background:url('+url+') center / 100% 100% no-repeat">A</section></section>'+
+      '<p style="margin:12px 0 16px;line-height:26px">段落</p><img class="wxw-img">'+
+      '<section style="background:linear-gradient(0deg, #fff 0px, #def 4px, transparent 100%);height:4px"></section>'+
+      '<section style="position:fixed;top:0;background-image:url(https://example.invalid/image)">正文</section></section>';
+    const r=await SubmissionRender.render({source,mode:'html'}),article=r.element;
+    const holder=document.createElement('div');document.body.append(holder);holder.append(article);
+    const body=article.querySelector('[data-submission-body]'),image=body.querySelector('img');
+    await image.decode();
+    const measurements=[];
+    for(const width of [640,310]){
+      holder.style.width=width+'px';
+      const art=image.getBoundingClientRect(),next=image.parentElement.nextElementSibling.getBoundingClientRect();
+      measurements.push([art.width,next.width,next.left-art.right,body.scrollWidth<=width]);
+    }
+    const p=body.querySelector('p'),decoration=image.parentElement.nextElementSibling;
+    const draft={mode:'html',theme:'journal',source,element:article,title:'排版测试'};
+    await SubmissionExport.run('copy',draft);
+    const clipboard=await navigator.clipboard.read(),type=await clipboard.find(item=>item.types.includes('text/html')).getType('text/html');
+    const copied=new DOMParser().parseFromString(await type.text(),'text/html');
+    const copyDeco=copied.querySelector('img').parentElement.nextElementSibling;
+    const bundle=await SubmissionExport.run('bridge',draft),zip=await JSZip.loadAsync(bundle.blob);
+    const saved=new DOMParser().parseFromString(await zip.file('article.html').async('string'),'text/html');
+    const savedImage=saved.querySelector('img'),savedDeco=savedImage.parentElement.nextElementSibling;
+    holder.remove();
+    return {measurements,warnings:r.warnings,padding:body.style.paddingLeft,spacing:[p.style.marginTop,p.style.marginBottom,p.style.lineHeight],
+      images:body.querySelectorAll('img').length,placeholders:body.querySelectorAll('[data-missing-image]').length,
+      radius:decoration.style.borderTopLeftRadius,bgSize:decoration.style.backgroundSize,gradient:p.nextElementSibling.style.backgroundImage,
+      unsafe:[body.lastElementChild.style.position,body.lastElementChild.style.backgroundImage],
+      copy:[copyDeco.style.backgroundImage,copyDeco.style.width,copied.querySelector('p').style.marginBottom],
+      portable:savedDeco.style.backgroundImage==='url("'+savedImage.getAttribute('src')+'")' && !!zip.file(savedImage.getAttribute('src')),
+      files:Object.keys(zip.files).filter(p=>p.startsWith('images/')).length,packageWarnings:bundle.warnings};
+  });
+  assert.deepEqual(result.measurements,[[28,36,10,true],[28,36,10,true]]);
+  assert.deepEqual(result.warnings,[]);assert.deepEqual(result.packageWarnings,[]);
+  assert.equal(result.images,1);assert.equal(result.placeholders,0);
+  assert.equal(result.padding,'6px');assert.deepEqual(result.spacing,['12px','16px','26px']);
+  assert.equal(result.radius,'7px');assert.equal(result.bgSize,'100% 100%');assert.match(result.gradient,/linear-gradient/);
+  assert.deepEqual(result.unsafe,['','']);
+  assert.deepEqual(result.copy,['url("https://mmbiz.qpic.cn/qa/layout-fixture.png")','36px','16px']);
+  assert.equal(result.portable,true);assert.equal(result.files,1);
+}
+
 async function test() {
   const url = 'http://127.0.0.1:8138/';
   const root = path.resolve(__dirname,'..');
@@ -13,11 +61,13 @@ async function test() {
     const page = await context.newPage();
     await page.route('**/*',route=>{
       const dest = new URL(route.request().url());
+      if(dest.href==='https://mmbiz.qpic.cn/qa/layout-fixture.png')return route.fulfill({path:path.join(root,'assets/favicon.png'),headers:{'access-control-allow-origin':'*','content-type':'image/png'}});
       if (dest.origin!==new URL(url).origin) return route.abort();
       if (dest.pathname==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/submission-vendor/markdown-it.min.js"></script><script src="/assets/submission-render.js"></script><script src="/assets/submission-export.js"></script><div id="sink" contenteditable="true"></div>'});
       return route.fulfill({path:path.join(root,dest.pathname)});
     });
     await page.goto(url);
+    await checkImportedLayout(page);
     const source = String.raw`# 稿件
 
 ## 实验
@@ -92,7 +142,7 @@ $$
         numbered:numberedCanvases.map(n=>getComputedStyle(n).width),themes};
     });
     assert.equal(checks.mml,1);assert.equal(checks.editor,'a+b');assert.equal(checks.headings,2);
-    assert.equal(checks.imageWidth,'100%');assert.equal(checks.original,'1080');assert.match(checks.md,/<mfrac>/);
+    assert.equal(checks.imageWidth,'1080px');assert.equal(checks.original,'1080');assert.match(checks.md,/<mfrac>/);
     assert.equal(checks.invalid,1);assert.equal(checks.missing,1);assert.deepEqual(checks.currency,['x']);
     assert.equal(checks.numbered.length,2);assert.ok(checks.numbered.every(w=>w!=='24px'));
     const previousThemes=['journal','ink','forest','iris','vermilion','ocean','amber','cobalt','plum','graphite'];
