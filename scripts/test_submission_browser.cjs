@@ -125,8 +125,8 @@ async function check(base) {
     assert.ok(Math.abs(paneBoxes[0].width-paneBoxes[1].width)<=2);
     assert.ok(Math.abs(paneBoxes[0].x+paneBoxes[0].width-paneBoxes[1].x)<=2);
     assert.equal(await loc('#sub-copy-scope').count(),0);
-    for(const input of [author,affiliation]){
-      assert(await input.evaluate(el=>el.required));assert.equal(await input.inputValue(),'');
+    for(const [input,defaultValue] of [[author,'汐萌'],[affiliation,'多模态信息融合']]){
+      assert(await input.evaluate(el=>el.required));assert.equal(await input.inputValue(),defaultValue);
     }
     const [writingBox,readingBox,styleBox,copyBox]=await Promise.all(
       [source,preview,loc('#sub-theme'),action('copy')].map(el=>el.boundingBox()));
@@ -173,7 +173,7 @@ async function check(base) {
     let blockedDownloads=0;
     const onBlockedDownload=()=>{blockedDownloads++;};
     p.on('download',onBlockedDownload);
-    await author.fill('   ');await ready();
+    await affiliation.fill('');await author.fill('   ');await ready();
     for(const trigger of [topPackage,sharePackage,action('markdown'),action('html'),action('pdf')]){
       await trigger.click();assert(await author.evaluate(el=>el===document.activeElement));
     }
@@ -405,7 +405,7 @@ $$
     assert.equal(await sharedZip.file(sharedManifest.assets[0].path).async('base64'),contents.img);
     assert.equal(await p.evaluate(()=>window.shareAttempts),0);
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
-    assert.equal(await author.inputValue(),'');assert.equal(await affiliation.inputValue(),'');
+    assert.equal(await author.inputValue(),'汐萌');assert.equal(await affiliation.inputValue(),'多模态信息融合');
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();
     assert.equal(await source.inputValue(),original);

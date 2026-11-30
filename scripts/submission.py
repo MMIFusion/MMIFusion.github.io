@@ -68,8 +68,8 @@ def submission():
     <div class="sub-draft-tools" inert>
       <div class="sub-manuscript-fields">
         <label class="sub-filename" for="sub-title">文章标题<input type="text" id="sub-title" placeholder="输入稿件标题" autocomplete="off" disabled></label>
-        <label class="sub-filename" for="sub-author"><span>署名<small aria-hidden="true">必填</small></span><input type="text" id="sub-author" placeholder="姓名或笔名" autocomplete="off" required disabled></label>
-        <label class="sub-filename" for="sub-affiliation"><span>单位<small aria-hidden="true">必填</small></span><input type="text" id="sub-affiliation" placeholder="学校或机构" autocomplete="organization" required disabled></label>
+        <label class="sub-filename" for="sub-author"><span>署名<small aria-hidden="true">必填</small></span><input type="text" id="sub-author" value="汐萌" placeholder="姓名或笔名" autocomplete="off" required disabled></label>
+        <label class="sub-filename" for="sub-affiliation"><span>单位<small aria-hidden="true">必填</small></span><input type="text" id="sub-affiliation" value="多模态信息融合" placeholder="学校或机构" autocomplete="organization" required disabled></label>
       </div>
       <div class="sub-document-actions" role="group" aria-label="稿件操作">
         <label class="sub-file-action" title="打开投稿 ZIP、Markdown、HTML 或文本文件">打开稿件

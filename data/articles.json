@@ -1,7 +1,7 @@
 {
   "sourceFile": "合并文章索引",
   "sourceSheet": "合并文章",
-  "snapshotDate": "2026-11-12",
+  "snapshotDate": "2026-11-30",
   "sources": [
     {
       "sourceFile": "261028-多模态信息融合.xlsx",
@@ -26,10 +26,362 @@
         "watching": "AB",
         "shares": "U"
       }
+    },
+    {
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "snapshotDate": "2026-11-30",
+      "sha256": "31c19e8c5f56d56d1ab64f533fa7dfa2e22d3541890b91a09735d1f173f81d01",
+      "sourceColumns": {
+        "reads": "I",
+        "likes": "AC",
+        "watching": "AB",
+        "shares": "U"
+      }
     }
   ],
-  "latestArticleDate": "2026-11-11",
+  "latestArticleDate": "2026-11-29",
   "articles": [
+    {
+      "id": "133edb45a35d",
+      "title": "武汉大学 | GenRF：微调预训练生成式大模型，一个模型梭哈配准、复原与融合",
+      "date": "2026-11-29",
+      "url": "https://mp.weixin.qq.com/s/qH9Plf9FNbGbau7NmCIFJQ",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "图像配准",
+        "图像恢复"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 3
+    },
+    {
+      "id": "4b227afb9ef4",
+      "title": "CVPR26最佳论文候选 | 三维重建与空间智能",
+      "date": "2026-11-28",
+      "url": "https://mp.weixin.qq.com/s/faBKi7zNqXZFDh6fKi_zqw",
+      "section": "论文解读",
+      "topics": [
+        "三维感知"
+      ],
+      "venue": "CVPR",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 4
+    },
+    {
+      "id": "b8fff7da770b",
+      "title": "武汉大学 LIFT｜红外与可见光 3D 融合：将语言控制的图像融合拓展至自由视角三维场景",
+      "date": "2026-11-28",
+      "url": "https://mp.weixin.qq.com/s/g7K6O0okw977oLSiVXXrwQ",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "图像融合",
+        "三维感知"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 5
+    },
+    {
+      "id": "c0993b651443",
+      "title": "武大 ApexFuse｜全新图像融合范式：超越“像谁”，重新想象图像融合！",
+      "date": "2026-11-27",
+      "url": "https://mp.weixin.qq.com/s/edBogpFPNHTu5QLDKsCbjA",
+      "section": "论文解读",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 6
+    },
+    {
+      "id": "bed5c36209f5",
+      "title": "Apple | 单目深度估计 + 视频时序一致性",
+      "date": "2026-11-26",
+      "url": "https://mp.weixin.qq.com/s/DGurxJbiJ7c4S3XEkTvttA",
+      "section": "论文解读",
+      "topics": [
+        "三维感知"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 7
+    },
+    {
+      "id": "e78ac0f5a420",
+      "title": "MM 26 Best Paper｜大连理工 TRUE：多模态融合缺了一路信息，补得对不对，还得看邻居",
+      "date": "2026-11-26",
+      "url": "https://mp.weixin.qq.com/s/bHOw07mu_elmDvHAcP-Gmw",
+      "section": "论文解读",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 8
+    },
+    {
+      "id": "8a1a9367de77",
+      "title": "前沿发布 | 突破视场边界：SeeRF 开创性探索未配准图像融合中的视场不一致问题",
+      "date": "2026-11-25",
+      "url": "https://mp.weixin.qq.com/s/mk775yTg1kfJNMAytKX2ng",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "图像配准"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 9
+    },
+    {
+      "id": "f5653bce1fa5",
+      "title": "ICLR 2026 | 单目深度估计 + 任意视角重建",
+      "date": "2026-11-24",
+      "url": "https://mp.weixin.qq.com/s/P9lep9hfuJ_BSpg3l8R-Sw",
+      "section": "论文解读",
+      "topics": [
+        "三维感知"
+      ],
+      "venue": "ICLR",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 10
+    },
+    {
+      "id": "051025d9c429",
+      "title": "ACM MM 2026 Best Paper Award｜安师大+重邮 DMTA：视频可见光与红外行人重识别",
+      "date": "2026-11-24",
+      "url": "https://mp.weixin.qq.com/s/MbtJ-Orm_y6-bFf4bXbNSQ",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 11
+    },
+    {
+      "id": "fb7054415718",
+      "title": "ACM MM 2026 Best Paper Award｜大连理工 DECO：从观测中解耦退化，用物理信息引导的红外图像超分辨率生成模型",
+      "date": "2026-11-23",
+      "url": "https://mp.weixin.qq.com/s/v6ROIPUKQFYLmZc3L1OS_Q",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "图像恢复"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 12
+    },
+    {
+      "id": "07503f209f9f",
+      "title": "跟着 FoundIR-v2 学习论文模型图及配色",
+      "date": "2026-11-22",
+      "url": "https://mp.weixin.qq.com/s/U8MLAWY4GOpbSn0x4DaF9A",
+      "section": "配色与绘图",
+      "topics": [],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 13
+    },
+    {
+      "id": "e3bc2b30a2ee",
+      "title": "Open Vision Banana：从生成到统一视觉感知",
+      "date": "2026-11-21",
+      "url": "https://mp.weixin.qq.com/s/BI-CNcdPLdDZNwVUpQ3h6Q",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 14
+    },
+    {
+      "id": "a6df06577c6d",
+      "title": "TPAMI 2026｜北航 PUTNet：相位一致性先验驱动的 RGB-Depth 显著性目标检测",
+      "date": "2026-11-21",
+      "url": "https://mp.weixin.qq.com/s/EHUYszB8Ncl63H6DqXxBsA",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 15
+    },
+    {
+      "id": "06d79c4bfc77",
+      "title": "学术速递 | ACM MM 2026 放榜 ！24 篇图像融合与相关论文合集",
+      "date": "2026-11-20",
+      "url": "https://mp.weixin.qq.com/s/cQH2pMxFkeP6GAhzFCv8mA",
+      "section": "论文速递",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 16
+    },
+    {
+      "id": "5b0a74e3afb4",
+      "title": "Nature | 热辐射解耦 + 全被动机器感知",
+      "date": "2026-11-19",
+      "url": "https://mp.weixin.qq.com/s/du2-6Rk8LUBGRvPaNfG8dA",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "Nature",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 17
+    },
+    {
+      "id": "c0627bfe9182",
+      "title": "TIP 2026｜大连理工 ISFM ：用 Mamba 实现交互式空频融合，兼顾红外可见光与医学影像",
+      "date": "2026-11-19",
+      "url": "https://mp.weixin.qq.com/s/H6MIJZbyArl5C20xKiJr2Q",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "图像融合",
+        "医学影像"
+      ],
+      "venue": "TIP",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 18
+    },
+    {
+      "id": "8e8668738778",
+      "title": "TPAMI 2026 | 多模态自监督只做对齐够吗？MIIB同时学习冗余、独有与协同信息机制",
+      "date": "2026-11-18",
+      "url": "https://mp.weixin.qq.com/s/avyUosxwXEmb1fMpXMMipA",
+      "section": "论文解读",
+      "topics": [
+        "图像配准"
+      ],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 19
+    },
+    {
+      "id": "2242c864f531",
+      "title": "ACM MM 2026｜厦门大学 Bio-PCNet：生物启发的复杂退化下多模态海事感知",
+      "date": "2026-11-17",
+      "url": "https://mp.weixin.qq.com/s/gQPEabD1xX-TgPpt2H8IJA",
+      "section": "论文解读",
+      "topics": [
+        "图像恢复"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 20
+    },
+    {
+      "id": "1e3147bf5757",
+      "title": "ECCV 2026 | VGGT + 多模态三维重建",
+      "date": "2026-11-17",
+      "url": "https://mp.weixin.qq.com/s/Q8EFWwNMe0zvGx6xnKySZA",
+      "section": "论文解读",
+      "topics": [
+        "三维感知"
+      ],
+      "venue": "ECCV",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 21
+    },
+    {
+      "id": "c8a3ecb24770",
+      "title": "MM26 Oral｜大连理工 DAF-GS：探索双光3DGS新范式：多模态图像融合驱动的3维表征学习",
+      "date": "2026-11-16",
+      "url": "https://mp.weixin.qq.com/s/-W6gAXX2lp8geonURNRYvQ",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "三维感知"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 22
+    },
+    {
+      "id": "08a25b70ba74",
+      "title": "TPAMI 2027 | 光谱超分 + 盲融合",
+      "date": "2026-11-15",
+      "url": "https://mp.weixin.qq.com/s/OoWvNB9lUFpvcXEe_VFUvA",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "图像恢复",
+        "遥感与多光谱"
+      ],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 23
+    },
+    {
+      "id": "cde31b949ea9",
+      "title": "跟着 SPRFusion 学习论文模型图及配色",
+      "date": "2026-11-15",
+      "url": "https://mp.weixin.qq.com/s/MTLNoDZ2n5jXr75SV-8mhA",
+      "section": "配色与绘图",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 24
+    },
+    {
+      "id": "0f059d435734",
+      "title": "ACM MM 2026｜为什么先融合再找车，容易找错？江南大学 CRIF 让定位与融合并行",
+      "date": "2026-11-13",
+      "url": "https://mp.weixin.qq.com/s/1EcE66pG9-iQ6ulMWsYazA",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "三维感知"
+      ],
+      "venue": "ACM MM",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 26
+    },
+    {
+      "id": "75d8f0b8c1eb",
+      "title": "CVPR 2026｜FoundIR-v2 南京理工：图像恢复基础模型也挑食？数据不只要多，更要好！",
+      "date": "2026-11-12",
+      "url": "https://mp.weixin.qq.com/s/jlQc6IsXxb53jmkKhX8WRQ",
+      "section": "论文解读",
+      "topics": [
+        "图像恢复"
+      ],
+      "venue": "CVPR",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 27
+    },
     {
       "id": "bb15984a3a4b",
       "title": "INFFUS 2026｜郑州大学 THCMC：别再把“朋友”推远！混合对比学习让多模态融合更可信！",
@@ -42,7 +394,7 @@
       "venue": "INFFUS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 3
+      "sourceRow": 28
     },
     {
       "id": "f91913e0bec1",
@@ -54,7 +406,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 4
+      "sourceRow": 29
     },
     {
       "id": "9047bd7761e6",
@@ -69,7 +421,7 @@
       "venue": "INFFUS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 5
+      "sourceRow": 30
     },
     {
       "id": "49a25a11adfb",
@@ -85,7 +437,7 @@
       "venue": "TIP",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 6
+      "sourceRow": 31
     },
     {
       "id": "a37f4a433d20",
@@ -101,7 +453,7 @@
       "venue": "TIP",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 7
+      "sourceRow": 32
     },
     {
       "id": "3ac8bfc2020f",
@@ -115,7 +467,7 @@
       "venue": "IJCV",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 8
+      "sourceRow": 33
     },
     {
       "id": "65326b8100ba",
@@ -131,7 +483,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 9
+      "sourceRow": 34
     },
     {
       "id": "f2da1bf49bab",
@@ -146,7 +498,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 10
+      "sourceRow": 35
     },
     {
       "id": "3e775c82ccd1",
@@ -158,7 +510,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 11
+      "sourceRow": 36
     },
     {
       "id": "538d8b3bb61f",
@@ -170,7 +522,7 @@
       "venue": "CVPR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 12
+      "sourceRow": 37
     },
     {
       "id": "a24b9a8c3601",
@@ -184,7 +536,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 13
+      "sourceRow": 38
     },
     {
       "id": "e1a369090a9b",
@@ -196,7 +548,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 14
+      "sourceRow": 39
     },
     {
       "id": "6d5340fef766",
@@ -208,7 +560,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 15
+      "sourceRow": 40
     },
     {
       "id": "4812037ac800",
@@ -223,7 +575,7 @@
       "venue": "NeurIPS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 16
+      "sourceRow": 41
     },
     {
       "id": "21aba88427c7",
@@ -238,7 +590,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 17
+      "sourceRow": 42
     },
     {
       "id": "51d6b3622980",
@@ -252,7 +604,7 @@
       "venue": "CVPR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 18
+      "sourceRow": 43
     },
     {
       "id": "892ff5d355df",

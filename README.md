@@ -71,14 +71,13 @@ python3 -m http.server 8765 --directory dist
 ## 更新内容
 
 ```sh
-python3 scripts/merge_articles.py '/path/to/261028.xlsx' '/path/to/壹伴-图文分析导出-多模态信息融合.xlsx' \
-  --old-date 2026-10-28 --new-date 2026-11-12 --exclude-row 22 \
-  --workbook-data outputs/merge-data.json
+python3 scripts/merge_articles.py '/path/to/previous/merge-data.json' '/path/to/壹伴-图文分析导出-多模态信息融合.xlsx' \
+  --new-date 2026-11-30 --exclude-row 25 --workbook-data outputs/articles-20261130/merge-data.json
 python3 scripts/build.py
 python3 scripts/check.py
 ```
 
-当前合并版共 261 篇，新增 22 篇、更新 2 篇重复文章；第 22 行由维护者确认属于统计错误，以上排除行参数仅适用于本次源表。合并会重建目录，务必使用覆盖全部待收录文章的来源。壹伴链接从第一列标题的超链接读取，重复文章使用最新计数，不累加；原文章 ID 保持稳定。网站展示阅读、点赞、在看（列表标作推荐）、转发，以及原表有值的收藏统计，每篇标明统计日期。完整原始表格与合并工作簿保留本机，不提交公开仓库。缺失的公众号收藏数略去，右侧星标仍只保存到当前浏览器。链接统一 HTTPS，移除会话及场景参数。单一旧格式仍可使用 `import_articles.py` 和 `import_stats.py`，不要用部分导出覆盖完整目录。
+11 月 30 日更新后共 285 篇，新增 24 篇，16 篇沿用原文章 ID 并更新统计。示例命令中的第 25 行是本次导出中经确认跳过的无链接记录，每次导入时应单独核对。首轮合并可用原始微信工作簿和 `--old-date`，以后用上次保存的私有合并 JSON 接续。文章地址从壹伴首列超链接读取。网站展示阅读、点赞、在看、转发及有值的收藏数，保留各篇的统计日期。原始导出和合并工作簿仅保存在本机。
 
 详细字段与维护流程见 [内容维护说明](docs/MAINTENANCE.md)；数据资源迁入记录、后续维护与链接约定见 [数据目录说明](docs/DATASETS.md)。融合团队收录 34 位研究者（每人独立建卡），支持机构/地区/方向筛选、展开资料和复制条目链接；来源与署名规则见 [团队目录维护说明](docs/TEAMS.md)。
 

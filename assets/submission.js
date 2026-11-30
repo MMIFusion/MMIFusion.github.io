@@ -14,8 +14,10 @@
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   // Older local drafts can still reference the original built-in illustrations.
   const bundledImages=new Set(['assets/submission-model.png','assets/metric-samples/entrance-fused.png']);
+  const empty={mode:'markdown',source:'',title:'',theme:'journal',author:author.defaultValue,affiliation:affiliation.defaultValue};
   const example={
-    title:'论文解读投稿模板',mode:'markdown',theme:'journal',
+    ...empty,
+    title:'论文解读投稿模板',
     source:[
       '> 投稿用法：填写文章标题、署名和单位，按以下七节撰写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
       '## 一句话总结',
@@ -39,7 +41,6 @@
       '概括论文最有价值的一点，以及一个仍值得验证的问题。附上必要的参考文献、图片出处或作者授权说明。'
     ].join('\n\n')
   };
-  const empty={mode:'markdown',source:'',title:'',theme:'journal'};
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
   let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0;
@@ -156,7 +157,8 @@
     if(isEdited)flagEdit();else{version++;saved=++draftRevision;scheduleRender();}
   }
   function canReplace(){
-    return !touched||(!source.value.trim()&&!title.value.trim()&&!author.value.trim()&&!affiliation.value.trim()&&!assets.length)||window.confirm('替换当前稿件？需要保留现稿时，请先下载投稿包。');
+    const customByline=byline.some(([field])=>field.value.trim() && field.value.trim()!==field.defaultValue);
+    return !touched||(!source.value.trim()&&!title.value.trim()&&!customByline&&!assets.length)||window.confirm('替换当前稿件？需要保留现稿时，请先下载投稿包。');
   }
   function stableBody(){
     const body=SubmissionRender.toEditableBody(current);

@@ -145,8 +145,8 @@ if 'favoritesComplete' in stats:
     assert stats['favoritesComplete'] == all(r.get('favorites') is not None for r in stats['records'])
 if 'sources' in stats:
     assert all(set(source['sourceColumns']) == {'reads','likes','watching','shares'} for source in stats['sources'])
-    source_dates = {source['sourceFile']:source['snapshotDate'] for source in stats['sources']}
-    assert all(record['snapshotDate'] == source_dates[record['sourceFile']] for record in stats['records'])
+    source_dates = {(source['sourceFile'],source['sourceSheet'],source['snapshotDate']) for source in stats['sources']}
+    assert all((r['sourceFile'],r['sourceSheet'],r['snapshotDate']) in source_dates for r in stats['records'])
     assert stats['snapshotDates'] == sorted({record['snapshotDate'] for record in stats['records']})
 else:
     assert stats['sourceColumns'] == {'reads':'J','likes':'K','watching':'N','shares':'O'}
