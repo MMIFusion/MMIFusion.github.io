@@ -231,8 +231,8 @@
 .sub-image-add > span { font-size: 18px; line-height: 1; }
 .sub-materials summary { cursor: pointer; width: fit-content; padding: 5px 0; }
 .sub-materials summary::marker { color: #806ba4; }
-.sub-formulas { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--sub-line); }
-.sub-formulas > summary { color: var(--sub-ink); font-size: 16px; font-weight: 650; }
+.sub-materials details { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--sub-line); }
+.sub-materials details > summary { color: var(--sub-ink); font-size: 16px; font-weight: 650; }
 .sub-assets:not(:empty) { margin-top: 10px; }
 .sub-asset-row { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 8px 11px; align-items: start; padding-block: 12px; border-top: 1px solid var(--sub-line); }
 .sub-formulas .sub-asset-row { grid-template-columns: minmax(0,1fr); }

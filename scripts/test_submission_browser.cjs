@@ -26,6 +26,52 @@ async function serve() {
   return {server,url:'http://127.0.0.1:'+server.address().port+'/'};
 }
 
+async function checkWechatReplacement(page){
+  const imageUrl='https://mmecoa.qpic.cn/qa/art?key='+'a'.repeat(350);
+  const bgUrl='https://mmbiz.qpic.cn/qa/decor.png';
+  const smallGif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==','base64');
+  for(const url of [imageUrl,bgUrl])await page.route(url,route=>route.fulfill({body:smallGif,contentType:'image/gif'}));
+  const html='<section><h2>替换测试</h2><section style="width:27px"><img alt="小图" src="'+imageUrl+'"></section>'+
+    '<img src="'+imageUrl+'"><section style="height:22px;background-image:url('+imageUrl+')"></section>'+
+    '<section style="height:24px;background-image:url('+bgUrl+')"></section></section>';
+  const upload=page.locator('#sub-file'),preview=page.locator('#sub-preview');
+  await upload.setInputFiles({name:'example.html',mimeType:'text/html',buffer:Buffer.from(html)});
+  const small=preview.getByAltText('小图');await small.waitFor();
+  const picker=page.waitForEvent('filechooser');await small.click();await (await picker).setFiles(fixture);
+  await page.waitForFunction(()=>document.querySelectorAll('#sub-preview img[src^="blob:"]').length===2);
+  assert.equal(await small.evaluate(n=>getComputedStyle(n).width),'27px');
+  assert.equal(await preview.locator('section[style*="blob:"]').count(),1);
+  await page.locator('#sub-open-materials').click();
+  const list=page.locator('#sub-wechat-images');await list.locator('summary').click();
+  const rows=list.locator('.sub-asset-row');assert.equal(await rows.count(),2);
+  assert.match(await rows.first().innerText(),/本地图片 · 稿内 3 处/);
+  const pickBackground=page.waitForEvent('filechooser');
+  await rows.last().getByRole('button',{name:'用本地原图替换'}).click();await (await pickBackground).setFiles(fixture);
+  await page.waitForFunction(()=>document.querySelectorAll('#sub-preview section[style*="blob:"]').length===2);
+  await page.keyboard.press('Escape');await page.locator('#sub-author').fill('测试作者');await page.locator('#sub-affiliation').fill('测试单位');
+  await page.waitForFunction(()=>document.querySelector('#sub-draft-state').textContent==='已保存到本机');
+  await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#sub-preview section[style*="blob:"]').length===2);
+  await page.locator('[data-sub-action="copy"]').first().click();
+  await page.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制完整图文'));
+  const hasOriginals=await page.evaluate(async()=>{
+    const items=await navigator.clipboard.read(),text=await(await items.find(i=>i.types.includes('text/html')).getType('text/html')).text();
+    const t=document.createElement('template');t.innerHTML=text;
+    return !text.includes('qpic.cn') && t.content.querySelectorAll('img[src^="data:image/png"]').length===2 &&
+      [...t.content.querySelectorAll('section')].filter(n=>n.style.backgroundImage.includes('data:image/png')).length===2;
+  });
+  assert(hasOriginals,'clipboard embeds replacement bytes for illustrations and backgrounds');
+  const download=page.waitForEvent('download');await page.locator('[data-sub-action="zip"]').first().click();
+  const data=await fs.readFile(await (await download).path()),zip=await JSZip.loadAsync(data);
+  const out=await zip.file('article.html').async('string');assert.doesNotMatch(out,/qpic\.cn|blob:/);
+  const manifest=JSON.parse(await zip.file('manifest.json').async('string'));assert.equal(manifest.assets.length,2);
+  for(const asset of manifest.assets)assert.deepEqual(await zip.file(asset.path).async('nodebuffer'),await fs.readFile(fixture));
+  // A freshly created draft must resolve both restored bindings, including long CDN URLs.
+  await upload.setInputFiles({name:'reset.html',mimeType:'text/html',buffer:Buffer.from('<p>新草稿</p>')});await preview.getByText('新草稿').waitFor();
+  await upload.setInputFiles({name:'reopen.zip',mimeType:'application/zip',buffer:data});
+  await page.waitForFunction(()=>document.querySelectorAll('#sub-preview img[src^="blob:"]').length===2 &&
+      document.querySelectorAll('#sub-preview section[style*="blob:"]').length===2);
+}
+
 async function check(base) {
   const origin = new URL(base).origin;
   const browser = await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
@@ -425,6 +471,7 @@ $$
       const toggle=loc('[data-editor-pane="preview"]');
       if(await toggle.isVisible()){await toggle.click();assert.ok(await preview.isVisible());await loc('[data-editor-pane="edit"]').click();assert.ok(await source.isVisible());}
     }
+    await checkWechatReplacement(p);
     assert.deepEqual(errors,[]);
     await ctx.close();
     await testSubmissionView(browser,base);

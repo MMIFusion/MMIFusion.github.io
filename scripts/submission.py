@@ -170,6 +170,11 @@ def submission():
         <p class="sub-help">原图会收入投稿包。</p>
         <div id="sub-assets" class="sub-assets" aria-label="已添加的图片"></div>
       </section>
+      <details id="sub-wechat-images" hidden>
+        <summary>微信外链图片</summary>
+        <p class="sub-help">遇到“未经允许不可引用”时，点预览中的插图或在此选择本地原图。同一地址的插图和背景会一起替换，保留原排版。</p>
+        <div id="sub-wechat-list" class="sub-assets"></div>
+      </details>
       <details id="sub-formulas" class="sub-formulas" hidden><summary>公式素材</summary><div class="sub-assets" id="sub-formula-list"></div></details>
     </div>
   </dialog>

@@ -73,10 +73,10 @@
     catch { return ''; }
   };
   function wechatImageUrl(raw) {
-    if(typeof raw!=='string')return '';
+    if(typeof raw!=='string'||!/^(?:https?:)?\/\//i.test(raw))return '';
     try{
-      const url=new URL(raw);
-      if(!/^https?:$/.test(url.protocol)||url.username||url.password||url.port||!/^mmbiz(?:\d*\.(?:qpic|qlogo)|-qpic\.qpic)\.cn$/i.test(url.hostname))return '';
+      const url=new URL(raw,'https://localhost');
+      if(!/^https?:$/.test(url.protocol)||url.username||url.password||url.port||!/^(?:mmbiz(?:\d*\.(?:qpic|qlogo)|-qpic\.qpic)|mmecoa\.qpic)\.cn$/i.test(url.hostname))return '';
       url.protocol='https:';return url.href;
     }catch{return '';}
   }

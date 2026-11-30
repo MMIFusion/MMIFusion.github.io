@@ -82,8 +82,8 @@
     try{return decodeURIComponent(value).replaceAll('\\','/').replace(/^\.\//,'');}catch{return value;}
   }
   function attachment(src,node){
-    const raw=cleanPath(src||''), id=node?.getAttribute('data-asset-id');
-    const found=assets.find(a=>a.id===id||raw===cleanPath(a.path)||src===a.src||a.aliases?.includes(src));
+    const raw=cleanPath(src||''), id=node?.getAttribute('data-asset-id'),wx=SubmissionRender.wechatImageUrl(src);
+    const found=assets.find(a=>a.id===id||raw===cleanPath(a.path)||src===a.src||a.aliases?.includes(src)||(wx && a.aliases?.includes(wx)));
     if(found)return found;
     if(!raw||/^[a-z][a-z\d+.-]*:|^[/#]/i.test(raw))return null;
     const basename=raw.split('/').pop(),matches=assets.filter(a=>a.name===basename);
@@ -138,7 +138,7 @@
       if(at!==version)return;
       current=null;rendered=-1;preview.replaceChildren(textNode('p','预览暂未生成，请检查原稿。','sub-empty-preview'));
       showWarnings([error.message||'无法完成排版']);showFormulaRows();
-    }finally{if(at===version){preview.setAttribute('aria-busy','false');setButtons();}}
+    }finally{if(at===version){preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();}}
   }
   function replaceDraft(data,draftAssets=[],isEdited=true) {
     draftSession++;
@@ -163,6 +163,10 @@
     for(const img of body.querySelectorAll('img')){
       const a=attachment(img.getAttribute('src'),img);
       if(a)img.setAttribute('src',a.path);
+    }
+    for(const node of body.querySelectorAll('[style*="url("]')){
+      const url=SubmissionRender.singleBackgroundUrl(node.style),file=assets.find(a=>a.src===url);
+      if(file)node.style.backgroundImage='url('+JSON.stringify(file.path)+')';
     }
     return body;
   }
@@ -208,25 +212,37 @@
     if(key.startsWith('RIFF')&&key.slice(8,12)==='WEBP')return ['webp','image/webp'];
     throw Error('请选择 PNG、JPEG、GIF 或 WebP 图片。');
   }
-  async function addPictures(files){
+  async function addPictures(files,replaces=''){
     if(!files.length)return;
-    const session=draftSession,selected=[...files];const total=[...assets.map(a=>a.blob),...selected].reduce((s,v)=>s+v.size,0);
-    if(assets.length+selected.length>MAX_FILES||total>MAX_BYTES)throw Error('每稿最多 80 张本地图片，原图合计最多 40 MB。');
+    const session=draftSession,selected=[...files],prior=replaces?attachment(replaces):null;
+    function hasRoom(){
+      const kept=assets.filter(a=>a!==prior);
+      return kept.length+selected.length<=MAX_FILES &&
+        kept.reduce((n,a)=>n+a.blob.size,0)+selected.reduce((n,f)=>n+f.size,0)<=MAX_BYTES;
+    }
+    if(!hasRoom())throw Error('每稿最多 80 张本地图片，原图合计最多 40 MB。');
     const pending=[];
     try{
       for(const f of selected){
         if(f.size>MAX_IMAGE)throw Error(f.name+' 超过单张 12 MB，请缩小后再添加。');
-        const [ext,type]=await identify(f),id=crypto.randomUUID();
+        const [ext,type]=await identify(f),id=prior?.id||crypto.randomUUID();
         const blob=f.type===type?f:f.slice(0,f.size,type);
         const a={id,name:f.name||'图片.'+ext,blob,path:'media/'+id+'.'+ext,src:URL.createObjectURL(blob),wechatUrl:''};
         pending.push(a);
         const img=new Image();img.src=a.src;await img.decode().catch(()=>{throw Error(a.name+' 无法读取，请重新导出图片。');});
         if(img.naturalWidth*img.naturalHeight>48000000)throw Error(a.name+' 超过 4800 万像素，请缩小后添加。');
       }
+      if(session!==draftSession || !hasRoom() || (replaces && (rendered!==version || attachment(replaces)!==prior || !wechatImages().has(replaces)))){
+        throw Error('稿件或可用空间已改变，请在当前稿件重新选择图片。');
+      }
     }catch(e){for(const a of pending)URL.revokeObjectURL(a.src);throw e;}
-    if(session!==draftSession||assets.length+pending.length>MAX_FILES||[...assets,...pending].reduce((n,a)=>n+a.blob.size,0)>MAX_BYTES){
-      for(const a of pending)URL.revokeObjectURL(a.src);
-      throw Error('稿件或可用空间已改变，请在当前稿件重新添加图片。');
+    if(replaces){
+      const file=pending[0];
+      file.aliases=[...new Set([replaces,...(prior?.aliases||[]),prior?.path].filter(Boolean))];
+      if(prior){
+        assets[assets.indexOf(prior)]=file;delete imageUrls[prior.id];URL.revokeObjectURL(prior.src);
+      }else assets.push(file);
+      showAssets();flagEdit();feedback('已用本地原图替换稿内所有相同地址。',true);return;
     }
     const inserts=pending.filter(a=>!source.value.includes(a.path)&&!(a.name&&(
       source.value.includes('('+a.name+')')||source.value.includes('/'+a.name+')')||source.value.includes('"'+a.name+'"'))));
@@ -248,7 +264,8 @@
     const info=textNode('div','','sub-asset-meta');info.append(textNode('strong',name));
     const tools=textNode('div','','sub-asset-actions');
     if(copyTex)tools.append(btn('复制 LaTeX',copyTex));
-    if(insert)tools.append(btn('插入正文',insert));tools.append(btn(copyTex?'复制 PNG':'复制单图',copy));
+    if(insert)tools.append(btn('插入正文',insert));
+    if(copy)tools.append(btn(copyTex?'复制 PNG':'复制单图',copy));
     if(download)tools.append(btn(copyTex?'保存 PNG':'保存图片',download));if(remove)tools.append(btn('移除',remove));
     info.append(tools);row.append(info);return row;
   }
@@ -259,9 +276,55 @@
     for(const a of assets)el.append(imageRow({name:a.name,src:a.src,copy:()=>copyOne(a.blob),download:()=>directDownload(a.src,a.name),
       insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();focusEditor();},
       remove:()=>{
-        if(source.value.includes(a.path)||Array.from(preview.querySelectorAll('img')).some(img=>img.dataset.assetId===a.id)){feedback('请先从正文中删除这张图，再移除素材。',true);return;}
+        if(source.value.includes(a.path)||[...preview.querySelectorAll('img,[style*="url("]')].some(n=>n.dataset.assetId===a.id || SubmissionRender.singleBackgroundUrl(n.style)===a.src)){feedback('请先从正文中删除这张图，再移除素材。',true);return;}
         URL.revokeObjectURL(a.src);assets=assets.filter(item=>item!==a);showAssets();flagEdit();
       }}));
+  }
+  function originalWechatUrl(src){
+    if(!src?.startsWith('blob:'))return SubmissionRender.wechatImageUrl(src);
+    const file=assets.find(a=>a.src===src);
+    return file?.aliases?.map(SubmissionRender.wechatImageUrl).find(Boolean)||'';
+  }
+  function wechatImages(){
+    const groups=new Map();
+    function add(src,node,type){
+      const url=originalWechatUrl(src);if(!url)return;
+      let entry=groups.get(url);
+      if(!entry){entry={src,node,types:new Set(),count:0};groups.set(url,entry);}
+      entry.types.add(type);entry.count++;
+    }
+    if(current)for(const node of current.querySelectorAll('img,[style*="url("]')){
+      if(node.tagName==='IMG')add(node.getAttribute('src'),node,'插图');
+      if(node.style.backgroundImage)add(SubmissionRender.singleBackgroundUrl(node.style),node,'背景');
+    }
+    return groups;
+  }
+  function chooseOriginal(url){
+    const session=draftSession,input=document.createElement('input');
+    input.type='file';input.hidden=true;input.accept='image/png,image/jpeg,image/gif,image/webp';
+    (materials.open?materials:studio).append(input);
+    input.addEventListener('cancel',()=>input.remove(),{once:true});
+    input.addEventListener('change',()=>{
+      input.remove();
+      if(draftSession===session && input.files.length)addPictures(input.files,url).catch(report);
+    },{once:true});
+    input.click();
+  }
+  function showWechatImages(){
+    const panel=$('#sub-wechat-images'),list=$('#sub-wechat-list'),groups=wechatImages();
+    panel.hidden=!groups.size;list.replaceChildren();
+    let index=0;
+    for(const [url,{src,node,types,count}] of groups){
+      const alt=node.getAttribute('alt')||'',name=[...types].join(' / ')+' '+(++index)+(alt?' · '+alt.slice(0,50):'');
+      const row=imageRow({name,src,alt});
+      const actions=row.querySelector('.sub-asset-actions');
+      actions.before(textNode('small',(src.startsWith('blob:')?'本地图片':'微信外链')+' · 稿内 '+count+' 处'));
+      actions.append(btn('用本地原图替换',()=>chooseOriginal(url)),btn('查看位置',()=>{
+        materials.close();switchPane('preview');node.scrollIntoView({block:'center'});
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{outline:'3px solid #7954b8'},{outline:'3px solid transparent'}],{duration:1500});
+      }));
+      list.append(row);
+    }
   }
   function showFormulaRows(){
     const panel=$('#sub-formulas'),list=$('#sub-formula-list');if(!panel||!list)return;
@@ -364,7 +427,11 @@
   SubmissionView.init(studio);
   const editor=window.SubmissionSource;
   const styles=SubmissionStyle.init(studio,()=>flagEdit());
-  $('#sub-open-materials').addEventListener('click',()=>materials.showModal());
+  $('#sub-open-materials').addEventListener('click',()=>{showWechatImages();materials.showModal();});
+  preview.addEventListener('click',event=>{
+    const img=event.target.closest('img');if(!img || img.closest('a'))return;
+    const url=originalWechatUrl(img.getAttribute('src'));if(url)chooseOriginal(url);
+  });
   $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
   for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
   for(const el of [title,theme])el.addEventListener(el===theme?'change':'input',()=>flagEdit());

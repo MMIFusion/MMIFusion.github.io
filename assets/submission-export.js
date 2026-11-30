@@ -79,11 +79,9 @@
   function webUrl(value) {
     try { const u=new URL(value); return /^https?:$/.test(u.protocol) && !u.username && !u.password ? u : null; } catch { return null; }
   }
-  function wechatUrl(value) {
-    const url=webUrl(value);
-    if (!url || !/^mmbiz(?:\d*\.(?:qpic|qlogo)|-qpic\.qpic)\.cn$/i.test(url.hostname) || url.port) return '';
-    url.protocol='https:';return url.href;
-  }
+  const wechatUrl=window.SubmissionRender.wechatImageUrl;
+  const portableAlias=value=>typeof value==='string' && !/^(blob:|data:)/i.test(value) &&
+    (value.length<=320 || (value.length<=8192 && Boolean(wechatUrl(value))));
   function validOriginal(row) {
     if (!(row.blob instanceof Blob) || !mimeExt[row.blob.type] || row.blob.size>limits.file) throw Error('有附件无法导出，请检查图片格式和大小。');
     if (!row.id || typeof row.id!=='string' || row.id.length>180) throw Error('图片标识无效，请重新添加这张图。');
@@ -200,7 +198,7 @@
       const paths=[path,asset.path,asset.sourcePath].filter(v=>typeof v==='string' && v);
       const aliases=unique([...paths,...paths.map(p=>encodeURI(p)),asset.src,asset.id,...(asset.aliases||[])].filter(Boolean));
       const row={id:asset.id,name:String(asset.name||asset.id),path,mime:asset.blob.type,size:asset.blob.size,
-        aliases:aliases.filter(a=>typeof a==='string' && !/^(blob:|data:)/i.test(a) && a.length<=320),
+        aliases:aliases.filter(portableAlias),
         wechatUrl:wechatUrl(asset.wechatUrl)||''};
       manifest.assets.push(row);
       for (const k of aliases) lookup.set(k,{row,blob:asset.blob});
@@ -615,7 +613,7 @@
       const bytes=await readEntry(zip,index,r.path,limits.file);
       if (imgBlobType(new Uint8Array(await bytes.slice(0,36).arrayBuffer()))!==r.mime || bytes.size!==r.size) throw Error('图片内容与清单不一致，请重新导出投稿包。');
       ids.add(r.id);paths.add(r.path);
-      assets.push({id:r.id,name:r.name.slice(0,250),path:r.path,aliases:(Array.isArray(r.aliases)?r.aliases:[]).filter(a=>typeof a==='string' && a.length<=320).slice(0,20),
+      assets.push({id:r.id,name:r.name.slice(0,250),path:r.path,aliases:(Array.isArray(r.aliases)?r.aliases:[]).filter(portableAlias).slice(0,20),
         blob:new Blob([bytes],{type:r.mime}),wechatUrl:wechatUrl(r.wechatUrl)});
     }
     // Preserve accessible remote images across reopening or changing computer, even if their host goes offline.
