@@ -151,11 +151,13 @@ async function check(base) {
     assert.equal(await innovations.count(),3);
     for(const [i,text] of (await innovations.allTextContents()).entries())assert.ok(text.startsWith('创新'+(i+1)+'：'));
     assert.equal(await preview.getByRole('heading',{name:/^创新[123]/}).count(),0);
-    assert.equal(await info.locator('a').count(),2);
-    for(const page of ['papers','datasets','metrics','teams','calendar','venues','opportunities','palettes','advertising']){
-      assert.equal(await preview.locator('a[href="https://mmifusion.github.io/'+page+'.html"]').count(),1);
+    assert.deepEqual((await info.innerText()).split('\n').slice(-2),['代码链接：https://github.com/MMIFusion','下载链接：https://mmifusion.github.io']);
+    assert.equal(await preview.locator('a[href]').count(),0,'the sample must display its URLs as text');
+    const sampleText=await preview.innerText();
+    for(const name of ['论文阅读','数据资源','评估指标','配色模板','融合团队','导师招生','投稿推荐','会议日历','广告合作','我要投稿']){
+      assert.ok(sampleText.includes('「'+name+'」'));
     }
-    for(const label of ['(插入引言图)','(插入栏目结构图)','（插入定性定量实验结果）']){
+    for(const label of ['(插入引言图)','(插入模型图)','（插入定性定量实验结果）']){
       assert.equal(await preview.getByText(label,{exact:true}).evaluate(n=>n.tagName),'STRONG');
     }
     const gallery=loc('#sub-gallery'),galleryOpener=loc('#sub-open-gallery');
@@ -163,7 +165,9 @@ async function check(base) {
     await galleryOpener.click();
     await p.waitForFunction(()=>document.querySelectorAll('.sub-gallery-thumb article').length===document.querySelector('#sub-theme').options.length);
     await gallery.locator('.sub-gallery-thumb img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
-    assert.equal(await gallery.locator('[data-theme-choice][aria-pressed="true"]').getAttribute('data-theme-choice'),'journal');
+    assert.equal(await gallery.locator('[data-theme-choice][aria-pressed="true"]').getAttribute('data-theme-choice'),'iris');
+    assert.equal(await loc('#sub-current-template').innerText(),'鸢尾手记');
+    assert.equal(await preview.locator('article').evaluate(el=>JSON.parse(el.dataset.submissionLayout).theme),'iris');
     const sampleSource=await source.inputValue();
     await gallery.getByRole('button',{name:'会议论文集',exact:true}).click();await ready();
     assert.equal(await loc('#sub-theme').inputValue(),'proceedings');assert.equal(await source.inputValue(),sampleSource);
@@ -434,6 +438,7 @@ $$
     assert.equal(await sharedZip.file(sharedManifest.assets[0].path).async('base64'),contents.img);
     assert.equal(await p.evaluate(()=>window.shareAttempts),0);
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
+    assert.equal(await loc('#sub-theme').inputValue(),'iris','every new manuscript starts with 鸢尾手记');
     assert.equal(await author.inputValue(),'汐萌');assert.equal(await affiliation.inputValue(),'多模态信息融合');
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();

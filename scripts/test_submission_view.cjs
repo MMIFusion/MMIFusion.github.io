@@ -191,18 +191,29 @@ async function testSubmissionView(browser,base){
       await p.locator('#sub-file').setInputFiles({name:'sample.html',mimeType:'text/html',buffer:Buffer.from(fragment)});
       await p.waitForFunction(s=>document.querySelector('#sub-source').value===s && !document.querySelector('[data-sub-action="copy"]').disabled,fragment);
     }
+    async function checkNaturalSheet(){
+      const extra=await preview.evaluate(el=>el.clientHeight-el.querySelector('article').getBoundingClientRect().height);
+      assert(extra>=0 && extra<180,`HTML editing surface leaves ${extra}px beyond its short article`);
+    }
     await openHtml(bodyStart+bodyEnd);const compact=await geometry();
     assert(compact.span<160 && compact.gap>0);assert.equal(compact.spacers,1);
     const wrapped=['<article><p>网页外围</p><section id="js_content"><section><div>',bodyStart,
       '<!--'+'\n'.repeat(150)+'-->',bodyEnd.replaceAll('><','>\n<'),'</div></section></section></article>'].join('\n');
     await openHtml(wrapped);
     assert.equal(await preview.getByText('网页外围').count(),0);assert.deepEqual(await geometry(),compact);
+    await checkNaturalSheet();
+    assert(await p.evaluate(()=>{
+      const cm=document.querySelector('#sub-code-editor .CodeMirror').CodeMirror;
+      cm.scrollTo(null,cm.getScrollInfo().height);
+      return cm.getScrollInfo().top>100 && cm.getOption('viewportMargin')!==Infinity;
+    }),'all of the longer source must still be reachable in the left pane');
     await button.click();await frames();assert.deepEqual(await geometry(),compact);
-    await button.click();await frames();assert.deepEqual(await geometry(),compact);
+    await button.click();await frames();assert.deepEqual(await geometry(),compact);await checkNaturalSheet();
     await p.emulateMedia({media:'print'});assert(await preview.isVisible());assert(!(await p.locator('#sub-code-editor').isVisible()));
     await p.emulateMedia({media:'screen'});await frames();assert.deepEqual(await geometry(),compact);
     await p.setViewportSize(phone);await p.locator('[data-editor-pane="preview"]').click();
     const mobile=await geometry();assert(mobile.span<160);assert.equal(mobile.sourceOffsets,0);assert.equal(mobile.trailing,'');assert.equal(mobile.spacers,1);
+    await checkNaturalSheet();
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     await p.setViewportSize(desktop);await frames();
     await p.evaluate(()=>{
@@ -239,12 +250,18 @@ async function testSubmissionView(browser,base){
     await preview.locator('p').filter({hasText:'慢速渲染后的正文'}).waitFor();await ready();
     assert.equal(await p.locator('[data-source-mode="markdown"]').getAttribute('aria-pressed'),'true');
     assert.equal(await source.inputValue(),'慢速渲染后的正文');
+    await fill('## 返回 Markdown\n\n第一段\n\n## 继续编辑\n\n最后一段');await aligned(4);
     const fallback=await ctx.newPage();
     await fallback.route('**/codemirror-*.min.js*',r=>r.abort());
     await fallback.goto(new URL('submission.html',base).href);await fallback.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
     assert(!await fallback.evaluate(()=>SubmissionSource.active()));
     await fallback.locator('#sub-source').fill('浏览器原生编辑后备。');
     await fallback.locator('#sub-preview').getByText('浏览器原生编辑后备。',{exact:true}).waitFor();
+    fallback.on('dialog',d=>d.accept());
+    await fallback.locator('#sub-file').setInputFiles({name:'fallback.html',mimeType:'text/html',buffer:Buffer.from(wrapped)});
+    await fallback.locator('#sub-preview h2').filter({hasText:'导入标题'}).waitFor();
+    assert(await fallback.locator('#sub-source').evaluate(el=>el.scrollHeight>el.clientHeight+100 && el.clientHeight<500),
+      'native textarea also scrolls verbose HTML without lengthening the preview');
     await fallback.close();
     console.log('PASS: actual source/preview positions for every mapped block, resizing and late images, two scroll modes, editing/paste/drop, mobile/full-width, HTML and print.');
   }finally{release();await ctx.close();}

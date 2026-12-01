@@ -25,7 +25,7 @@
       review:'## 阅读札记\n\n> 对照热目标与路面纹理，观察两种信息如何在一幅图里共存。',
       briefing:'## 研究速览\n\n'+table,
       protocol:'## 输入与配准\n\n- 对齐两幅源图\n- 归一化灰度值\n\n```python\nfused = (ir + vis) / 2\n```',
-      atlas:'## 特征融合\n\n![双模态模型结构](downloads/fusion-diagram.svg)',
+      atlas:'## 特征融合',
       letter:'## 写给读者\n\n翻开本期的研究笔记，我们从一对图像开始，一起看看同一条街道在不同传感器中是什么样子。',
       proceedings:'## 实验设置\n\n'+table,
       databrief:'## 数据概览\n\n'+table,
@@ -35,13 +35,16 @@
       reference:'## 延伸阅读\n\n1. 方法综述与入门资料\n2. 基准论文与评估方法',
       lesson:'## 学习目标\n\n> 理解像素融合与特征融合的区别。\n\n1. 比较输入\n2. 解释差异'
     };
-    function build() {
+    const cards = document.createDocumentFragment();
+    let preparing;
+    async function build() {
+      let sliceStart = performance.now();
       for (const group of theme.querySelectorAll('optgroup')) {
         const heading = document.createElement('h3');
         heading.textContent = group.label;
         const grid = document.createElement('div');
         grid.className = 'sub-gallery-grid';
-        body.append(heading,grid);
+        cards.append(heading,grid);
         for (const option of group.children) {
           const card = document.createElement('div');
           card.className = 'sub-gallery-card';
@@ -61,11 +64,18 @@
             card.append(note);
           }
           grid.append(card);
-          window.SubmissionRender.render({source:specimens[option.value] || defaultText,theme:option.value,
-            resolveImage:src=>src==='downloads/fusion-diagram.svg' ? new URL(src,document.baseURI).href : undefined
-          }).then(({element}) => {
+          try {
+            const {element} = await window.SubmissionRender.render({source:specimens[option.value] || defaultText,theme:option.value});
+            if (option.value === 'atlas') {
+              const diagram = studio.querySelector('#sub-gallery-diagram').content.cloneNode(true);
+              element.querySelector('[data-submission-body]').append(diagram);
+            }
             thumb.append(element);
-          }).catch(() => { thumb.textContent = option.text; });
+          } catch { thumb.textContent = option.text; }
+          if (performance.now() - sliceStart > 8) {
+            await new Promise(continued => setTimeout(continued,0));
+            sliceStart = performance.now();
+          }
         }
       }
     }
@@ -78,10 +88,14 @@
       }
       dialog.close();
     });
-    return () => {
-      if (!body.childElementCount) build();
-      for (const choice of body.querySelectorAll('[data-theme-choice]')) {
-        choice.setAttribute('aria-pressed',String(choice.dataset.themeChoice === theme.value));
+    return {
+      prepare() { return preparing ||= build(); },
+      show() {
+        if (cards.childElementCount) body.append(cards);
+        for (const choice of body.querySelectorAll('[data-theme-choice]')) {
+          const selected = String(choice.dataset.themeChoice === theme.value);
+          if (choice.getAttribute('aria-pressed') !== selected) choice.setAttribute('aria-pressed',selected);
+        }
       }
     };
   }
@@ -97,7 +111,8 @@
     const settingsTab = dialog.querySelector('#sub-workspace-settings');
     const bodyPanel = dialog.querySelector('#sub-gallery-body');
     const settingsScroller = dialog.querySelector('.sub-heading-body');
-    const refreshGallery = initGallery(studio,theme);
+    const gallery = initGallery(studio,theme);
+    let workspaceRequest = 0;
     let returnFocus = galleryOpener;
     const sample = studio.querySelector('#sub-style-sample');
     const fields = Array.from(dialog.querySelectorAll('[data-heading-property]'));
@@ -271,14 +286,24 @@
       onChange?.();
     });
     theme.addEventListener('change',() => { markSettings(); paintSample(); });
-    function switchWorkspace(tab) {
+    async function switchWorkspace(tab, button) {
+      const request = ++workspaceRequest;
+      if (tab === galleryTab) {
+        await gallery.prepare();
+        if (request !== workspaceRequest) return;
+        gallery.show();
+      }
       for (const item of [galleryTab,settingsTab]) {
         const active = item === tab;
         item.tabIndex = active ? 0 : -1;
         item.setAttribute('aria-selected',String(active));
         dialog.querySelector('#'+item.getAttribute('aria-controls')).hidden = !active;
       }
-      if (tab === galleryTab) { sampleVersion++; refreshGallery(); }
+      if (button) {
+        returnFocus = button;
+        dialog.showModal();
+      }
+      if (tab === galleryTab) sampleVersion++;
       else showTab(selected);
       tab.focus({preventScroll:true});
     }
@@ -295,15 +320,15 @@
         if(next){event.preventDefault();switchWorkspace(next);}
       });
     }
-    for (const [button,tab] of [[galleryOpener,galleryTab],[opener,settingsTab]]) {
-      button.addEventListener('click',()=>{
-        returnFocus = button;
-        dialog.showModal();
-        switchWorkspace(tab);
-      });
-    }
+    // Start on user intent. The first visible frame already contains every
+    // thumbnail, and browsing never renders, downloads, or swaps a new card.
+    for (const target of [galleryOpener,galleryTab])
+      for (const event of ['pointerenter','focus','pointerdown'])
+        target.addEventListener(event,()=>gallery.prepare(),{once:true});
+    galleryOpener.addEventListener('click',()=>switchWorkspace(galleryTab,galleryOpener));
+    opener.addEventListener('click',()=>switchWorkspace(settingsTab,opener));
     dialog.addEventListener('close', () => {
-      sampleVersion++;
+      workspaceRequest++; sampleVersion++;
       returnFocus.focus({preventScroll:true});
     });
     dialog.addEventListener('click',event => {

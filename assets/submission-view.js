@@ -33,13 +33,13 @@
       editor?.refresh();
       if(mode!=='page')return;
       if(!editor?.active()){
-        if(field.clientWidth){
+        if(field.clientWidth && (studio.dataset.sourceFormat!=='html'||mobile.matches||expanded)){
           if(mirror.value!==field.value)mirror.value=field.value;
           field.style.setProperty('--sub-source-height',Math.ceil(mirror.scrollHeight+2)+'px');
         }
         return;
       }
-      if(preview.getAttribute('aria-busy')==='true')return;
+      if(studio.dataset.sourceFormat!=='markdown'||preview.getAttribute('aria-busy')==='true')return;
       clearOffsets();
       // HTML markup can occupy hundreds of source lines for one printed
       // table. Its preview always flows naturally. Only Markdown has anchors.
@@ -111,7 +111,7 @@
       const single=mobile.matches||expanded;
       mode=single?'page':preference;studio.dataset.scrollMode=mode;
       if(expanded)studio.dataset.editorExpanded='true';else delete studio.dataset.editorExpanded;
-      clearOffsets();editor?.setActive(!single);editor?.wholePage(mode==='page');
+      clearOffsets();editor?.setActive(!single);editor?.wholePage(mode==='page' && studio.dataset.sourceFormat==='markdown');
       toggle.disabled=single;toggle.dataset.mode=mode;
       label.textContent=mode==='page'?'整页滚动':'独立滚动';
       toggle.title=single?'单栏编辑使用整页滚动':label.textContent+'，切换为'+(mode==='page'?'独立滚动':'整页滚动');
@@ -157,6 +157,13 @@
     document.fonts?.addEventListener('loadingdone',schedule);
     printing.addEventListener('change',()=>{if(!printing.matches)refresh();});
     watch();refresh();
+    return {setSourceFormat(format){
+      if(studio.dataset.sourceFormat===format)return;
+      studio.dataset.sourceFormat=format;
+      clearOffsets();
+      editor?.wholePage(mode==='page' && format==='markdown');
+      schedule();
+    }};
   }
   window.SubmissionView={init};
 })();

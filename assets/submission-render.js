@@ -8,6 +8,7 @@
     kai:'"Kaiti SC","STKaiti","KaiTi","Songti SC",serif',
     mono:'ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace'
   };
+  const defaultTheme = 'iris';
   const themes = {
     journal: {ink:'#202d42', accent:'#245990', pale:'#edf4fa', line:'#b4cbdf', heading:'sans-serif'},
     ink: {ink:'#292721', accent:'#735443', pale:'#f5f1ec', line:'#cfc2b5', heading:'"Songti SC","Noto Serif CJK SC",serif'},
@@ -169,9 +170,9 @@
     result.paper={pattern:['plain','tint','grid','dots','ruled'].includes(paper?.pattern)?paper.pattern:'theme',color:colorSetting(paper?.color)};
     return result;
   }
-  function paperPaint(styles,theme='journal') {
+  function paperPaint(styles,theme=defaultTheme) {
     const paper=normalizeHeadingStyles(styles).paper;
-    const preset=Object.hasOwn(themes,theme)?themes[theme]:themes.journal;
+    const preset=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme];
     const pattern=paper.pattern==='theme'?(preset.paperPattern||'plain'):paper.pattern;
     if(pattern==='plain')return {backgroundColor:'#ffffff',backgroundImage:'none',backgroundSize:'auto'};
     const ink=paper.color==='theme'?preset.accent:paper.color;
@@ -515,8 +516,8 @@
     if(level===3)return {style:theme.subStyle};
     return {};
   }
-  function themeDefaults(themeId='journal') {
-    const t=Object.hasOwn(themes,themeId)?themes[themeId]:themes.journal;
+  function themeDefaults(themeId=defaultTheme) {
+    const t=Object.hasOwn(themes,themeId)?themes[themeId]:themes[defaultTheme];
     const heading=level=>{
       const preset=headingPreset(t,level);
       return {font:t.heading.endsWith(',serif')?'serif':'sans',size:headingSizes[level],color:t.accent,
@@ -768,8 +769,8 @@
     }catch{return null;}
   }
 
-  async function render({mode='markdown',source='',theme='journal',headingStyles,resolveImage,title=''}={}) {
-    const t=Object.hasOwn(themes,theme)?themes[theme]:themes.journal,settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
+  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,title=''}={}) {
+    const t=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme],settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
     const sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
     if(mode==='html')template.innerHTML=String(source);
@@ -781,7 +782,7 @@
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
     if(mode==='html')article.style.isolation='isolate';
     article.lang='zh-CN';
-    article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:'journal',headingStyles:settings});
+    article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:defaultTheme,headingStyles:settings});
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
     if(t.paperInset)article.style.padding=t.paperInset;
     const body=document.createElement('section');body.dataset.submissionBody='';
@@ -1033,6 +1034,17 @@
           const align=from.getAttribute('align');
           if(/^(left|center|right|justify)$/.test(align))n.style.textAlign=align;
         }
+        if(html && (tag==='td'||tag==='th')){
+          // Word and WeChat tables use valign on cells and sometimes whole rows.
+          const owner=from.closest('[valign]');
+          if(owner && ['td','th','tr','thead','tbody','tfoot'].includes(owner.localName) && owner.closest('table')===from.closest('table')){
+            const vertical=owner.getAttribute('valign').trim().toLowerCase();
+            if(/^(top|middle|bottom|baseline)$/.test(vertical)){
+              n.setAttribute('valign',vertical);
+              if(!from.style.verticalAlign)n.style.verticalAlign=vertical;
+            }
+          }
+        }
         if(tag==='a'){
           const h=from.getAttribute('href')||'',url=https(h)||(/^(?:http:\/\/|mailto:)/i.test(h)&&!/[\u0000-\u001f]/.test(h)?h:'');
           if(url){n.href=url;n.rel='noopener noreferrer';}else n.style.textDecoration='none';
@@ -1219,7 +1231,7 @@
         const rows=[...n.rows];if(!rows.length)return htmlBlock(n);
         const header=[...rows[0].cells],align=header.map(c=>c.style.textAlign);
         const simple=header.length && header.every(c=>c.tagName==='TH') &&
-          !n.querySelector('caption,colgroup,tfoot,table,[colspan],[rowspan],li,pre') &&
+          !n.querySelector('caption,colgroup,tfoot,table,[colspan],[rowspan],[valign],li,pre') &&
           rows.every((r,i)=>r.cells.length===header.length && [...r.cells].every((c,j)=>
             i===0 || c.tagName==='TD' && (!c.style.textAlign || c.style.textAlign===align[j])));
         if(!simple)return htmlBlock(n);
@@ -1284,5 +1296,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={render,canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={defaultTheme,render,canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

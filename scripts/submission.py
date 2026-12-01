@@ -1,5 +1,7 @@
 """Reader manuscript workspace for the MMIFusion public account."""
 
+from pathlib import Path
+
 
 def style_controls():
     levels = [('h1', 'H1', '一级标题'), ('h2', 'H2', '二级标题'), ('h3', 'H3', '三级标题'),
@@ -134,7 +136,7 @@ def submission():
           </header>
           <div class="sub-tool-row sub-read-info">
             <div class="sub-layout-tools" role="group" aria-label="排版样式">
-              <button type="button" class="sub-gallery-trigger" id="sub-open-gallery" aria-haspopup="dialog" aria-controls="sub-gallery"><span class="sub-gallery-icon" aria-hidden="true">▦</span>浏览模板<span class="sub-current-template" id="sub-current-template">学术蓝</span></button>
+              <button type="button" class="sub-gallery-trigger" id="sub-open-gallery" aria-haspopup="dialog" aria-controls="sub-gallery"><span class="sub-gallery-icon" aria-hidden="true">▦</span>浏览模板<span class="sub-current-template" id="sub-current-template">鸢尾手记</span></button>
               <button type="button" class="sub-view-button sub-heading-trigger" id="sub-open-heading-styles" aria-label="自定义样式" aria-haspopup="dialog" aria-controls="sub-gallery" title="设置三级标题、正文和纸张">自定义样式</button>
             </div>
             <span id="sub-word-count">0 字</span>
@@ -146,7 +148,7 @@ def submission():
     <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
   </div>
   <dialog class="sub-studio-dialog sub-gallery-dialog" id="sub-gallery" aria-labelledby="sub-gallery-title">
-    <header><div class="sub-style-context"><h2 id="sub-gallery-title">排版样式</h2><span>当前模板 <strong id="sub-style-theme-name">学术蓝</strong></span></div><form method="dialog"><button type="submit" class="sub-button sub-primary">完成</button></form></header>
+    <header><div class="sub-style-context"><h2 id="sub-gallery-title">排版样式</h2><span>当前模板 <strong id="sub-style-theme-name">鸢尾手记</strong></span></div><form method="dialog"><button type="submit" class="sub-button sub-primary">完成</button></form></header>
     <div class="sub-workspace-tabs" role="tablist" aria-label="模板与自定义">
       <button type="button" role="tab" id="sub-workspace-templates" aria-selected="true" aria-controls="sub-gallery-body">选择模板</button>
       <button type="button" role="tab" id="sub-workspace-settings" aria-selected="false" aria-controls="sub-heading-dialog" tabindex="-1">自定义样式</button>
@@ -156,11 +158,12 @@ def submission():
                 <option value="glossary">术语词典</option><option value="reference">文献索引</option><option value="lesson">专题讲义</option></optgroup>
                 <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
                 <option value="atlas">图版专辑</option><option value="letter">编者来信</option><option value="proceedings">会议论文集</option></optgroup>
-                <optgroup label="经典版式"><option value="journal" selected>学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
-                <option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
+                <optgroup label="经典版式"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
+                <option value="iris" selected>鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
                 <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
                 <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>
     </select>
+    <template id="sub-gallery-diagram">''' + (Path(__file__).resolve().parents[1] / 'downloads' / 'fusion-diagram.svg').read_text(encoding='utf-8') + '''</template>
     <div class="sub-gallery-body" id="sub-gallery-body" role="tabpanel" aria-labelledby="sub-workspace-templates"></div>
     <section class="sub-heading-dialog" id="sub-heading-dialog" role="tabpanel" aria-labelledby="sub-workspace-settings" aria-describedby="sub-heading-note" hidden>
     <div class="sub-heading-body">

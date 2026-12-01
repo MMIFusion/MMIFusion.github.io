@@ -12,7 +12,16 @@
 @media screen {
   .sub-studio[data-scroll-mode="page"] #sub-code-editor { align-self: stretch; height: auto; min-height: var(--sub-paper-min); overflow: visible; }
   .sub-studio[data-scroll-mode="page"] #sub-code-editor .CodeMirror { height: auto; }
-  .sub-studio[data-scroll-mode="page"] #sub-preview [style*="--sub-align-offset:"] { translate: 0 var(--sub-align-offset); }
-  .sub-studio[data-scroll-mode="page"] #sub-preview::after { content: ""; display: block; height: var(--sub-preview-trailing-gap,0px); }
+  .sub-studio[data-source-format="markdown"][data-scroll-mode="page"] #sub-preview [style*="--sub-align-offset:"] { translate: 0 var(--sub-align-offset); }
+  .sub-studio[data-source-format="markdown"][data-scroll-mode="page"] #sub-preview::after { content: ""; display: block; height: var(--sub-preview-trailing-gap,0px); }
+  .sub-studio[data-source-format="html"][data-scroll-mode="page"] #sub-preview { min-height: 12rem; }
+}
+@media screen and (min-width:761px) {
+  /* Imported HTML can wrap onto thousands of source lines. Let the article
+     size the workbench, with the complete markup scrollable in its own pane. */
+  .sub-studio[data-source-format="html"][data-scroll-mode="page"]:not([data-editor-expanded]) :is(#sub-code-editor,#sub-source) {
+    contain: size; min-height: 0; height: 100%; overflow: auto;
+  }
+  .sub-studio[data-source-format="html"][data-scroll-mode="page"] #sub-code-editor .CodeMirror { height: 100%; }
 }
 @media print { #sub-code-editor { display:none!important; } }

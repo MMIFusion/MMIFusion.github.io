@@ -14,7 +14,7 @@
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   // Older local drafts can still reference the original built-in illustrations.
   const bundledImages=new Set(['assets/submission-model.png','assets/metric-samples/entrance-fused.png']);
-  const empty={mode:'markdown',source:'',title:'',theme:'journal',author:author.defaultValue,affiliation:affiliation.defaultValue};
+  const empty={mode:'markdown',source:'',title:'',theme:SubmissionRender.defaultTheme,author:author.defaultValue,affiliation:affiliation.defaultValue};
   const example={
     ...empty,
     title:'多模态信息融合｜学术资源使用指南',
@@ -28,22 +28,22 @@
         '**发表**：微信公众号「多模态信息融合」',
         '**作者**：汐萌、囗〇、Warren@伟\\*（通讯作者）',
         '**单位**：多模态信息融合兴趣小组',
-        '**代码链接**：https://github.com/MMIFusion/MMIFusion.github.io',
-        '**下载链接**：https://mmifusion.github.io/downloads/palettes-all.zip'
+        '**代码链接**：`https://github.com/MMIFusion`',
+        '**下载链接**：`https://mmifusion.github.io`'
       ].join('  \n'),
       '## 内容摘要',
       '读融合论文时，我们常会追问三件事：作者在哪些场景做了实验，图里的细节改善能否用指标衡量，以及还有哪些团队在做同一个问题。公众号由来自多所学校的兴趣小组成员共同维护，我们把文章、数据、工具和投稿信息整理在同一个主站，让读者可以沿着这些问题继续查下去。',
       '**(插入引言图)**',
       '## 核心创新',
       [
-        '- **创新1：从论文找到实验数据。** 在[论文阅读](https://mmifusion.github.io/papers.html)检索方法名或模态，点击标题即可读公众号原文。再到[数据资源](https://mmifusion.github.io/datasets.html)筛选相应任务，查看数据集详情和原始入口。',
-        '- **创新2：让指标对应到具体图像。** 打开[评估指标](https://mmifusion.github.io/metrics.html)，用内置样例计算单幅图像的统计量，或一起比较红外、可见光与融合图像。做组会时，可以从[配色模板](https://mmifusion.github.io/palettes.html)挑选色板；上面的下载链接就是完整配色包。',
-        '- **创新3：把研究方向和投稿计划放在一起看。** [融合团队](https://mmifusion.github.io/teams.html)可按研究方向查找学者，[导师招生](https://mmifusion.github.io/opportunities.html)提供招募信息。确定选题后，先用[投稿推荐](https://mmifusion.github.io/venues.html)比较会议和期刊，再到[会议日历](https://mmifusion.github.io/calendar.html)核对具体节点与官方来源。'
+        '- **创新1：从论文找到实验数据。** 在「论文阅读」检索方法名或模态，点击标题即可读公众号原文。再到「数据资源」筛选相应任务，查看数据集详情和原始入口。',
+        '- **创新2：让指标对应到具体图像。** 打开「评估指标」，用内置样例计算单幅图像的统计量，或一起比较红外、可见光与融合图像。做组会时，可以从「配色模板」挑选适合实验图表的色板。',
+        '- **创新3：把研究方向和投稿计划放在一起看。** 「融合团队」可按研究方向查找学者，「导师招生」提供招募信息。确定选题后，先用「投稿推荐」比较会议和期刊，再到「会议日历」核对具体节点与官方来源。'
       ].join('\n'),
       '## 主要方法',
       '### 栏目结构',
-      '以红外与可见光融合为例：先从论文解读里记下作者要解决的问题，再查数据集的成像场景，最后在指标页选一组样图，把同一目标的红外、可见光与融合结果并排观察。组织学术活动或咨询推广事宜，可以通过[广告合作](https://mmifusion.github.io/advertising.html)联系编辑。',
-      '**(插入栏目结构图)**',
+      '以红外与可见光融合为例：先从论文解读里记下作者要解决的问题，再查数据集的成像场景，最后在指标页选一组样图，把同一目标的红外、可见光与融合结果并排观察。组织学术活动或咨询推广事宜，可以通过「广告合作」联系编辑。',
+      '**(插入模型图)**',
       '### 关键公式',
       '在指标页选择均值融合作为基线。若 $I$、$V$ 分别表示已对齐的红外和可见光灰度图，则位置 $(x,y)$ 上的融合值为：',
       '$$\nF(x,y) = \\frac{I(x,y)+V(x,y)}{2}\n$$',
@@ -51,7 +51,7 @@
       '**（插入定性定量实验结果）**',
       '例如，同一位置的两路灰度值为 40 和 160，均值融合得到 100，取最大值则得到 160。换成真实样图后，可以先观察行人轮廓和背景纹理，再记录两种结果的指标值。投稿时请注明选用的样例、融合方式和指标名称，方便读者复算。',
       '## 总结',
-      '如果你想分享一次复现、一个新数据集，或者一组值得讨论的实验结果，欢迎在[我要投稿](https://mmifusion.github.io/submission.html)整理成文。说明自己做了什么、读者可以从哪里开始验证，就能让下一位做相似研究的人少走一点弯路。'
+      '如果你想分享一次复现、一个新数据集，或者一组值得讨论的实验结果，欢迎在「我要投稿」整理成文。说明自己做了什么、读者可以从哪里开始验证，就能让下一位做相似研究的人少走一点弯路。'
     ].join('\n\n')
   };
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
@@ -110,6 +110,7 @@
     return undefined;
   }
   function setModeControls() {
+    view.setSourceFormat(mode);
     for(const el of all('[data-source-mode]'))el.setAttribute('aria-pressed',String(el.dataset.sourceMode===mode));
     source.placeholder=mode==='html'?'粘贴公众号后台复制的图文，或输入 HTML 源码…':'用 Markdown 写下正文，支持图片、表格和 LaTeX 公式…';
   }
@@ -162,11 +163,11 @@
     author.value=typeof data.author==='string'?data.author:'';
     affiliation.value=typeof data.affiliation==='string'?data.affiliation:'';
     for(const [field] of byline){field.removeAttribute('aria-invalid');field.setCustomValidity('');}
-    theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:'journal';
+    theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:empty.theme;
     styles.set(data.headingStyles);
-    editor?.refresh();
+    setModeControls();editor?.refresh();
     imageUrls={...data.imageUrls};sources={...data.sources,[mode]:source.value};
-    current=null;rendered=-1;formulaKey='';setModeControls();showAssets();
+    current=null;rendered=-1;formulaKey='';showAssets();
     if(isEdited)flagEdit();else{version++;saved=++draftRevision;scheduleRender();}
   }
   function canReplace(){
@@ -517,7 +518,7 @@
   }
   for(const el of all('[data-editor-pane]'))el.addEventListener('click',()=>switchPane(el.dataset.editorPane));
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
-  SubmissionView.init(studio);
+  const view=SubmissionView.init(studio);
   const editor=window.SubmissionSource;
   const styles=SubmissionStyle.init(studio,()=>flagEdit());
   initInkTools();

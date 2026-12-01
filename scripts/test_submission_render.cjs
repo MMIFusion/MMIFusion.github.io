@@ -68,6 +68,10 @@ async function checkFormatRoundTrip(page){
     const source='| A | B | C |\n| :--- | :---: | ---: |\n| x | y | z |\n\n```python\nprint("$x$")\n```';
     const ordinary=await render('markdown',source),fromHtml=await render('html',S.toEditableBody(ordinary).innerHTML);
     const again=await render('markdown',S.toMarkdown(body(fromHtml)));
+    const tallRow=await render('html','<table><tr><th>甲</th><th>乙</th><th>丙</th></tr>'+
+      '<tr valign="bottom"><td valign="top" style="padding:2px">短项</td><td valign="top" style="vertical-align:middle">居中</td><td>第一行<br>第二行<br>第三行</td></tr></table>');
+    const restoredTable=await render('markdown',S.toMarkdown(body(tallRow)));
+    const cellAlignment=article=>[...article.querySelectorAll('td')].map(cell=>cell.style.verticalAlign);
     const marked='# **论文**与 `code`',label=S.manuscriptTitle(marked,'markdown');
     const markedArticle=await render('markdown',marked,label);
     const convertedTitle=await render('html',S.toEditableBody(markedArticle).innerHTML,label);
@@ -78,6 +82,7 @@ async function checkFormatRoundTrip(page){
       nested:S.toMarkdown(body(await render('html','<ol start="3"><li>先<ul><li>后</li></ul></li></ol>'))),
       mixedAnchors:two.querySelectorAll('[data-source-start]').length,ordinaryAnchors:ordinary.querySelectorAll('[data-source-start]').length,
       align:[ordinary,fromHtml,again].map(n=>[...n.querySelectorAll('td')].map(c=>c.style.textAlign)),
+      valign:[tallRow,restoredTable].map(cellAlignment),
       code:again.querySelector('code')?.dataset.codeLanguage,codeText:again.querySelector('code')?.textContent,
       titles:[S.manuscriptTitle('正文\n\n```md\n# 错误标题\n```','markdown'),S.manuscriptTitle('真实标题\n========','markdown'),
         S.manuscriptTitle('<h1>外围标题</h1><p id="activity-name">真实标题</p><section id="js_content"><h2>摘要</h2></section>','html')]};
@@ -89,6 +94,7 @@ async function checkFormatRoundTrip(page){
     span:2,cols:['40%','60%'],breaks:1,width:'22px',flex:'flex'});
   assert.match(results.nested,/3\. 先\n {3}- 后/);assert.equal(results.mixedAnchors,0);assert(results.ordinaryAnchors>=2);
   for(const align of results.align)assert.deepEqual(align,['left','center','right']);
+  for(const align of results.valign)assert.deepEqual(align,['top','middle','bottom']);
   assert.equal(results.code,'python');assert.equal(results.codeText,'print("$x$")\n');
 }
 
