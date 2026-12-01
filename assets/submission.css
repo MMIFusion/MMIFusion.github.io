@@ -1,3 +1,24 @@
+/* Use the site fonts when available at first paint. A late font download
+   must not change the metrics of the header or a manuscript being read. */
+@font-face {
+  font-family: "Submission UI"; src: url("fonts/mmifusion-sans.woff2?v=d39a9e509857") format("woff2");
+  font-weight: 100 900; font-display: optional;
+}
+@font-face {
+  font-family: "Submission Display"; src: url("fonts/space-grotesk.woff2?v=3537a9b942c0") format("woff2");
+  font-weight: 300 700; font-display: optional;
+}
+.page-submission {
+  --font: "Submission UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --display: "Submission Display","Submission UI",sans-serif;
+}
+/* Keep the light sweep within the button's paint layer while the page is idle.
+   Its strip is 38% of the button, starting at -70% and ending at 160%. */
+.page-submission .daily-links button::before { animation-name: submission-luck-sheen; }
+@keyframes submission-luck-sheen {
+  0%,60% { transform: translateX(0) skewX(-25deg); }
+  90%,100% { transform: translateX(605.263%) skewX(-25deg); }
+}
 .sub-studio {
   --sub-ink: #29283e;
   --sub-muted: #605f76;
@@ -179,8 +200,11 @@
 .sub-studio-dialog header { flex: none; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--sub-line); }
 .sub-studio-dialog header h2 { margin: 0; font-size: 21px; }
 .sub-studio-dialog header .sub-button { min-height: 35px; }
-/* Native modal dialogs make the document inert but do not lock its scrolling. */
-html:has(#sub-gallery[open]) { overflow: hidden; scrollbar-gutter: stable; }
+@media screen {
+  /* Reserve the same width before, during and after opening the modal. */
+  html:has(> body.page-submission) { scrollbar-gutter: stable; }
+  html:has(#sub-gallery[open]) { overflow: hidden; }
+}
 .sub-gallery-dialog {
   width: min(900px,calc(100% - 24px));
   height: min(720px,calc(100vh - 32px));

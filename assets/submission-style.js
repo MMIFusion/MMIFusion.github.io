@@ -11,7 +11,6 @@
   };
 
   function initGallery(studio, theme) {
-    const dialog = studio.querySelector('#sub-gallery');
     const body = studio.querySelector('#sub-gallery-body');
     const notes = {
       review:'中文章节 · 长文引文', briefing:'紧凑段落 · 反白表头', protocol:'步骤清单 · 深底代码',
@@ -79,15 +78,6 @@
         }
       }
     }
-    body.addEventListener('click', event => {
-      const button = event.target.closest('[data-theme-choice]');
-      if (!button) return;
-      if (theme.value !== button.dataset.themeChoice) {
-        theme.value = button.dataset.themeChoice;
-        theme.dispatchEvent(new Event('change',{bubbles:true}));
-      }
-      dialog.close();
-    });
     return {
       prepare() { return preparing ||= build(); },
       show() {
@@ -113,6 +103,7 @@
     const settingsScroller = dialog.querySelector('.sub-heading-body');
     const gallery = initGallery(studio,theme);
     let workspaceRequest = 0;
+    let applyingTheme;
     let returnFocus = galleryOpener;
     const sample = studio.querySelector('#sub-style-sample');
     const fields = Array.from(dialog.querySelectorAll('[data-heading-property]'));
@@ -286,6 +277,26 @@
       onChange?.();
     });
     theme.addEventListener('change',() => { markSettings(); paintSample(); });
+    bodyPanel.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-theme-choice]');
+      if (!button || !dialog.open) return;
+      const request=++workspaceRequest;
+      if (theme.value !== button.dataset.themeChoice) {
+        theme.value=button.dataset.themeChoice;
+        applyingTheme=undefined;
+        theme.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{
+          waitUntil(ready){applyingTheme=Promise.resolve(ready);}
+        }}));
+        gallery.show();
+      }
+      const pending=applyingTheme;
+      if (pending) {
+        // The main preview reports rendering errors in the manuscript status.
+        try {await pending;} catch {}
+        if (applyingTheme===pending) applyingTheme=undefined;
+      }
+      if (dialog.open && request===workspaceRequest) dialog.close();
+    });
     async function switchWorkspace(tab, button) {
       const request = ++workspaceRequest;
       if (tab === galleryTab) {
@@ -328,6 +339,7 @@
     galleryOpener.addEventListener('click',()=>switchWorkspace(galleryTab,galleryOpener));
     opener.addEventListener('click',()=>switchWorkspace(settingsTab,opener));
     dialog.addEventListener('close', () => {
+      if (dialog.open) return; // A previous close event may arrive after reopening.
       workspaceRequest++; sampleVersion++;
       returnFocus.focus({preventScroll:true});
     });

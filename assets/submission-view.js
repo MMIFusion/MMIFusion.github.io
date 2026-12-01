@@ -11,7 +11,7 @@
     const editor=window.SubmissionSource;editor?.init(field);
     const mobile=matchMedia('(max-width:760px)'),printing=matchMedia('print');
     const label=toggle.querySelector('.sub-scroll-label');
-    let preference='page', mode='page', expanded=false, frame=0, verifyFrame=0, article;
+    let preference='page', mode='page', expanded=false, frame=0, verifyFrame=0, article, styleCommit;
     const offsets=new Map();
     const mirror=document.createElement('textarea');
     mirror.className='sub-writing-surface sub-source-measure';mirror.inert=true;mirror.readOnly=true;
@@ -27,9 +27,10 @@
       for(const el of offsets.keys())el.style.removeProperty('--sub-align-offset');
       offsets.clear();preview.style.removeProperty('--sub-preview-trailing-gap');
     }
-    function align(){
+    function align(immediate=false){
       frame=0;
       if(printing.matches)return;
+      const commit=styleCommit?.article===article?styleCommit:null;
       editor?.refresh();
       if(mode!=='page')return;
       if(!editor?.active()){
@@ -99,13 +100,17 @@
         else preview.style.removeProperty('--sub-preview-trailing-gap');
         // A real resize/edit cancels this verification. Scrolling does not
         // start one. At most two frames follow the initial layout pass.
-        if(pass<2)verifyFrame=requestAnimationFrame(()=>fit(pass+1));
+        if(pass<2){
+          if(immediate || commit)fit(pass+1);
+          else verifyFrame=requestAnimationFrame(()=>fit(pass+1));
+        }
       }
       fit(0);
+      commit?.restore();
     }
     function schedule(){
       if(verifyFrame){cancelAnimationFrame(verifyFrame);verifyFrame=0;}
-      if(!frame&&!printing.matches)frame=requestAnimationFrame(align);
+      if(!frame&&!printing.matches)frame=requestAnimationFrame(()=>align());
     }
     function refresh(){
       const single=mobile.matches||expanded;
@@ -140,24 +145,83 @@
     field.addEventListener('submission-font-change',schedule);
     preview.addEventListener('load',schedule,true);preview.addEventListener('error',schedule,true);
     const widths=new WeakMap();
+    let articleSize='';
     const resize=new ResizeObserver(entries=>{
       for(const entry of entries){
         const width=entry.contentRect.width;
-        if(entry.target===article||width!==widths.get(entry.target)){widths.set(entry.target,width);schedule();}
+        if(entry.target===article){
+          const size=width+'x'+entry.contentRect.height;
+          if(size!==articleSize){articleSize=size;schedule();}
+        }else if(width!==widths.get(entry.target)){widths.set(entry.target,width);schedule();}
       }
     });
     resize.observe(preview);resize.observe(field);
     function watch(){
       const next=preview.querySelector('article');
-      if(next!==article){if(article)resize.unobserve(article);article=next;if(article)resize.observe(article);}
+      if(next===article)return;
+      if(article)resize.unobserve(article);
+      article=next;articleSize='';
+      if(article)resize.observe(article);
       schedule();
     }
-    new MutationObserver(watch).observe(preview,{childList:true,attributes:true,attributeFilter:['aria-busy']});
+    new MutationObserver(watch).observe(preview,{childList:true});
     window.addEventListener('resize',schedule,{passive:true});
     document.fonts?.addEventListener('loadingdone',schedule);
     printing.addEventListener('change',()=>{if(!printing.matches)refresh();});
     watch();refresh();
-    return {setSourceFormat(format){
+    const readingBlocks='h1,h2,h3,h4,h5,h6,p,li,pre,blockquote,table,figure,img';
+    function readingPosition(){
+      if(!article || !preview.clientHeight || expanded)return null;
+      const pane=preview.getBoundingClientRect();
+      const bar=find('#sub-preview-pane .sub-panel-bar').getBoundingClientRect();
+      const top=Math.max(0,bar.bottom,pane.top),bottom=Math.min(innerHeight,pane.bottom);
+      if(top>=bottom || (mode==='page'?pane.top>=bar.bottom-1:preview.scrollTop<1))return null;
+      function visibleBlock(selector){
+        const blocks=article.querySelectorAll(selector);
+        let intersecting=null;
+        for(let index=0;index<blocks.length;index++){
+          const el=blocks[index],rect=el.getBoundingClientRect();
+          if(!rect.height || rect.bottom<=top)continue;
+          if(rect.top>=bottom)break;
+          if(selector!==readingBlocks && el.querySelector('div,section'))continue;
+          // Prefer the start of an actual paragraph or picture; outer HTML
+          // layout sections can span most of a manuscript.
+          if(rect.top>=top-1)return {selector,index,y:rect.top,fraction:0,mode};
+          intersecting={selector,index,y:top,fraction:(top-rect.top)/rect.height,mode};
+        }
+        return intersecting;
+      }
+      return visibleBlock(readingBlocks)||visibleBlock('section,div');
+    }
+    function settleStyle(anchor){
+      watch();
+      if(frame){cancelAnimationFrame(frame);frame=0;}
+      if(verifyFrame){cancelAnimationFrame(verifyFrame);verifyFrame=0;}
+      const expected=article;
+      const block=anchor && expected?.querySelectorAll(anchor.selector)[anchor.index];
+      function restore(){
+        if(!block || article!==expected || anchor.mode!==mode)return;
+        const rect=block.getBoundingClientRect(),delta=rect.top+rect.height*anchor.fraction-anchor.y;
+        if(Math.abs(delta)>.5)(mode==='page'?window:preview).scrollBy({top:delta,behavior:'instant'});
+      }
+      const commit={article:expected,restore};
+      styleCommit=commit;
+      align(true);restore();
+      // Flush the first ResizeObserver notification and any font/line-widget
+      // verification while the template selector can still cover the commit.
+      return new Promise(resolve=>{
+        function afterLayout(){
+          if(styleCommit===commit && article===expected && preview.getAttribute('aria-busy')!=='true'){
+            restore();
+            if(frame || verifyFrame){requestAnimationFrame(afterLayout);return;}
+          }
+          if(styleCommit===commit)styleCommit=null;
+          resolve();
+        }
+        requestAnimationFrame(()=>requestAnimationFrame(afterLayout));
+      });
+    }
+    return {readingPosition,settleStyle,setSourceFormat(format){
       if(studio.dataset.sourceFormat===format)return;
       studio.dataset.sourceFormat=format;
       clearOffsets();

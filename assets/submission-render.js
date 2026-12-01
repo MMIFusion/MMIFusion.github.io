@@ -769,7 +769,7 @@
     }catch{return null;}
   }
 
-  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,title=''}={}) {
+  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title=''}={}) {
     const t=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme],settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
     const sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
@@ -927,6 +927,7 @@
           const final=safeImage(typeof resolved==='string'?resolved:resolved?.src,true) || safeImage(src);
           if(!final)continue;
           if(resolved?.id)img.dataset.assetId=resolved.id;
+          if(retainImage?.(img,final))return;
           img.setAttribute('src',final);
           if(/^(blob:|data:)/i.test(final)){
             try{await img.decode();if(img.naturalWidth)img.dataset.w=String(img.naturalWidth);}catch{}

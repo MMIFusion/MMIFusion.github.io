@@ -93,4 +93,5 @@ module.exports=async function testGalleryScroll(browser,base){
     }finally{await ctx.close();}
   }
   console.log('PASS: complete template gallery on its first frame, stable cards, wheel, touch, keyboard and manuscript position.');
+  await require('./test_submission_template_apply.cjs')(browser,base);
 };

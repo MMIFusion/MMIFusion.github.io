@@ -86,11 +86,11 @@
     draftState.textContent=writable?'正在保存…':'建议下载投稿包备份';
     clearTimeout(saveTimer);saveTimer=setTimeout(storeDraft,480);
   }
-  function flagEdit(invalidateOther=false) {
+  function flagEdit(invalidateOther=false,applyTemplate=false) {
     version++;
     if(invalidateOther){sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];}
     markDraftChanged();
-    scheduleRender();
+    return scheduleRender(applyTemplate);
   }
   function cleanPath(value){
     try{return decodeURIComponent(value).replaceAll('\\','/').replace(/^\.\//,'');}catch{return value;}
@@ -125,24 +125,63 @@
     for(const message of new Set(messages))el.append(textNode('p',message));
     el.hidden=!messages.length;
   }
-  function scheduleRender(){
+  function paintPaper(){
     const paint=SubmissionRender.paperPaint(styles.get(),theme.value);
     for(const [key,value] of Object.entries({color:paint.backgroundColor,image:paint.backgroundImage,size:paint.backgroundSize})){
       document.body.style.setProperty('--sub-paper-'+key,value);
     }
+  }
+  function scheduleRender(applyTemplate=false){
     clearTimeout(renderTimer);setButtons();preview.setAttribute('aria-busy','true');
+    if(applyTemplate)return draw(version,true);
     renderTimer=setTimeout(()=>draw(version),160);
   }
-  async function draw(at) {
+  function templateImages(previous){
+    const sources=new Map(),replacements=new Map();
+    for(const image of [...previous.querySelectorAll('img[src]')].reverse()){
+      const src=image.getAttribute('src');
+      if(!/^https?:/i.test(src)||!image.complete||!image.naturalWidth)continue;
+      if(!sources.has(src))sources.set(src,[]);
+      sources.get(src).push(image);
+    }
+    return {
+      retainImage(placeholder,src){
+        const image=sources.get(src)?.pop();
+        if(!image)return false;
+        replacements.set(placeholder,image);
+        return true;
+      },
+      commit(){
+        // Keep the loaded pixels in the old manuscript until every formula
+        // and attachment in the replacement is ready. A superseded render
+        // never detaches an image. Carry over only the new layout attributes.
+        for(const [placeholder,image] of replacements){
+          for(const {name} of [...image.attributes]){
+            if(name!=='src' && !placeholder.hasAttribute(name))image.removeAttribute(name);
+          }
+          for(const {name,value} of placeholder.attributes){
+            if(image.getAttribute(name)!==value)image.setAttribute(name,value);
+          }
+          image.dataset.w=String(image.naturalWidth);
+          placeholder.replaceWith(image);
+        }
+      }
+    };
+  }
+  async function draw(at,applyTemplate=false) {
+    let anchor;
     try{
       if(!source.value.trim()&&!title.value.trim()){
         if(at!==version)return;
-        current=null;rendered=at;preview.replaceChildren(textNode('p','写下正文后，在这里查看排版。','sub-empty-preview'));
+        current=null;rendered=at;paintPaper();preview.replaceChildren(textNode('p','写下正文后，在这里查看排版。','sub-empty-preview'));
         $('#sub-word-count').textContent='0 字';showWarnings([]);showFormulaRows();return;
       }
-      const result=await SubmissionRender.render({...snapshot(),resolveImage});
+      const images=applyTemplate && current?templateImages(current):null;
+      const result=await SubmissionRender.render({...snapshot(),resolveImage,retainImage:images?.retainImage});
       if(at!==version)return;
-      current=result.element;rendered=at;
+      if(applyTemplate)anchor=view.readingPosition();
+      images?.commit();
+      current=result.element;rendered=at;paintPaper();
       preview.replaceChildren(current);showWarnings(result.warnings||[]);
       const body=current.querySelector('[data-submission-body]')||current;
       const countText=node=>node.textContent.replace(/\s/g,'').length;
@@ -154,6 +193,7 @@
       current=null;rendered=-1;preview.replaceChildren(textNode('p','预览暂未生成，请检查原稿。','sub-empty-preview'));
       showWarnings([error.message||'无法完成排版']);showFormulaRows();
     }finally{if(at===version){preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();}}
+    if(applyTemplate && at===version && current)await view.settleStyle(anchor);
   }
   function replaceDraft(data,draftAssets=[],isEdited=true) {
     draftSession++;importRequest++;
@@ -529,7 +569,11 @@
   });
   $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
   for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
-  for(const el of [title,theme])el.addEventListener(el===theme?'change':'input',()=>flagEdit());
+  title.addEventListener('input',()=>flagEdit());
+  theme.addEventListener('change',event=>{
+    const ready=flagEdit(false,true);
+    event.detail?.waitUntil?.(ready);
+  });
   for(const [field] of byline)field.addEventListener('input',()=>{
     if(field.hasAttribute('aria-invalid')&&field.value.trim()){
       field.removeAttribute('aria-invalid');field.setCustomValidity('');feedback('');

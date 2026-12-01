@@ -169,10 +169,10 @@ async function check(base) {
     assert.equal(await loc('#sub-current-template').innerText(),'鸢尾手记');
     assert.equal(await preview.locator('article').evaluate(el=>JSON.parse(el.dataset.submissionLayout).theme),'iris');
     const sampleSource=await source.inputValue();
-    await gallery.getByRole('button',{name:'会议论文集',exact:true}).click();await ready();
+    await gallery.getByRole('button',{name:'会议论文集',exact:true}).click();await gallery.waitFor({state:'hidden'});await ready();
     assert.equal(await loc('#sub-theme').inputValue(),'proceedings');assert.equal(await source.inputValue(),sampleSource);
     await galleryOpener.click();assert.equal(await gallery.locator('[data-theme-choice][aria-pressed="true"]').getAttribute('data-theme-choice'),'proceedings');
-    await gallery.getByRole('button',{name:'学术蓝',exact:true}).click();await ready();
+    await gallery.getByRole('button',{name:'学术蓝',exact:true}).click();await gallery.waitFor({state:'hidden'});await ready();
     assert.ok(await galleryOpener.evaluate(el=>document.activeElement===el));
     assert.equal(await preview.locator('img').count(),0,'the starter manuscript has no illustration');
     assert.ok(await preview.locator('[data-formula] svg').count()>0,'the sample equation is rendered');
@@ -248,7 +248,7 @@ $$
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).textAlign),'justify');
     const old=await preview.locator('h2').evaluate(n=>getComputedStyle(n).color);
     const chosenTheme='berry';
-    await galleryOpener.click();await gallery.locator('[data-theme-choice="'+chosenTheme+'"]').click();await ready();
+    await galleryOpener.click();await gallery.locator('[data-theme-choice="'+chosenTheme+'"]').click();await gallery.waitFor({state:'hidden'});await ready();
     assert.notEqual(await preview.locator('h2').evaluate(n=>getComputedStyle(n).color),old);
     const presetHeading=await preview.locator('h2').innerText();
     const originalCount=await loc('#sub-word-count').textContent();
@@ -513,6 +513,7 @@ $$
     await require('./test_submission_marks.cjs')(browser,base);
     await require('./test_submission_plaintext.cjs')(browser,base);
     await require('./test_submission_gallery_scroll.cjs')(browser,base);
+    await require('./test_submission_fonts.cjs')(browser,base);
     console.log('PASS: article rendering and import, clipboard images, PDF/HTML/Markdown/ZIP, original attachments, saved drafts, responsive layout and page-only assets.');
   } finally { await browser.close(); }
 }
