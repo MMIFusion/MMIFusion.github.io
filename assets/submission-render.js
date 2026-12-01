@@ -85,6 +85,62 @@
         td:'padding:5px 8px;border:0;',caption:'font-weight:700;color:#394c5b;',
         figcaption:'text-align:left;color:#394c5b;',hr:'border-top:1px solid #394c5b;'
       }
+    },
+    databrief: {
+      ink:'#25384a',accent:'#245368',pale:'#eaf3f4',line:'#b6cdd0',heading:typefaces.sans,
+      sectionStyle:'underline',subStyle:'badge',stripeRows:'#eff5f5',
+      blocks:{
+        table:'border-top:3px solid #245368;border-bottom:1px solid #77949d;font-variant-numeric:tabular-nums;',
+        th:'border:0;border-bottom:1px solid #77949d;background:#fff;padding:9px 6px;',
+        td:'border:0;padding:7px 6px;',blockquote:'border:0;border-top:1px solid #77949d;padding:9px 0;background:transparent;'
+      }
+    },
+    interview: {
+      ink:'#372735',accent:'#773456',pale:'#f8eef1',line:'#cfacbb',heading:typefaces.serif,
+      titleAlign:'center',sectionStyle:'badge',subStyle:'plain',
+      blocks:{
+        blockquote:'margin:16px 8% 14px 0;padding:10px 14px;border:1px solid #cfacbb;border-radius:13px 13px 13px 0;background:#f8eef1;',
+        p:'margin:0 0 16px;line-height:1.9;',hr:'margin:21px 0 21px auto;width:26%;border-top:2px dotted #cfacbb;'
+      }
+    },
+    logbook: {
+      ink:'#303e34',accent:'#416343',pale:'#edf3eb',line:'#bdcbb8',heading:typefaces.sans,
+      sectionStyle:'sidebar',subStyle:'plain',
+      blocks:{
+        ol:'margin:15px 0 20px 6px;padding:0 0 0 2.3em;border-left:2px solid #799774;list-style-type:decimal-leading-zero;',
+        li:'margin:0;padding:7px 0;border-bottom:1px dashed #bdcbb8;',
+        blockquote:'background:transparent;border:1px solid #bdcbb8;padding:10px 14px;',
+        hr:'width:32%;margin:22px 0;border-top:2px dashed #799774;'
+      }
+    },
+    glossary: {
+      ink:'#282f43',accent:'#485881',pale:'#edf0f8',line:'#b9c1d5',heading:typefaces.serif,
+      sectionStyle:'plain',sectionNumber:'chinese',subStyle:'band',
+      blocks:{
+        p:'margin:0 0 14px;line-height:1.9;',blockquote:'margin:7px 0 17px 1em;padding:1px 10px;border:0;border-left:2px solid #b9c1d5;background:transparent;',
+        code:'border:1px solid #b9c1d5;border-radius:4px;padding:1px 4px;',
+        hr:'width:100%;margin:18px 0;border-top:1px dotted #9ba4bf;'
+      }
+    },
+    reference: {
+      ink:'#343132',accent:'#665049',pale:'#f4f0eb',line:'#cabfb6',heading:typefaces.serif,bodyFace:'serif',
+      titleStyle:'plain',sectionStyle:'underline',subStyle:'plain',
+      blocks:{
+        ol:'padding-left:2.2em;list-style-type:upper-roman;',
+        li:'margin:0 0 12px;padding:0 0 9px 4px;border-bottom:1px solid #cabfb6;line-height:1.75;',
+        a:'text-decoration:underline;text-underline-offset:3px;',
+        blockquote:'padding:8px 13px;margin:12px 0 18px;border:0;border-left:3px double #8c776c;background:transparent;'
+      }
+    },
+    lesson: {
+      ink:'#302d3b',accent:'#614479',pale:'#f4eef7',line:'#cbbad5',heading:typefaces.serif,
+      titleStyle:'plain',sectionStyle:'band',sectionNumber:'chinese',subStyle:'sidebar',bodyFace:'serif',
+      blocks:{
+        blockquote:'margin:16px 0;padding:12px 15px;border:0;border-left:5px double #8c709c;border-bottom:1px solid #cbbad5;background:#f8f4fa;',
+        ol:'padding-left:2em;list-style-type:upper-alpha;',
+        pre:'border:0;border-top:1px solid #cbbad5;border-bottom:1px solid #cbbad5;background:#fff;',
+        hr:'width:36%;margin:25px auto;border-top:3px double #8c709c;'
+      }
     }
   };
   const headingChoices = {
@@ -244,6 +300,39 @@
       return '<span data-mmif-equation="'+index+'"></span>';
     };
     markdown=md;return md;
+  }
+
+  // Validate a source edit in inert templates. Splitting an HTML tag, a link
+  // destination or a Markdown block marker can otherwise change the document.
+  function canMarkSelection(mode,source,start,end,inner) {
+    const template=text=>{
+      const el=document.createElement('template');
+      el.innerHTML=mode==='markdown'?parser().render(text,{equations:[]}):text;
+      return el.content;
+    };
+    const left=source.slice(0,start),right=source.slice(end);
+    const probe='data-mmif-ink-probe';
+    const marked=template(left+'<span '+probe+'>'+inner+'<i '+probe+'></i></span>'+right);
+    const span=marked.querySelector('span['+probe+']'),tail=marked.querySelector('i['+probe+']');
+    if(!span || span.lastChild!==tail || marked.querySelectorAll('['+probe+']').length!==2)return false;
+    tail.remove();
+    if(!span.textContent.trim() || span.closest('pre,code,svg,math,script,style,textarea,title') ||
+       span.querySelector('p,div,section,article,h1,h2,h3,h4,h5,h6,ol,ul,li,table,tr,td,th,pre,figure,blockquote,[data-mmif-equation]'))return false;
+    if(mode==='html'){
+      const before=span.previousSibling?.nodeType===3?span.previousSibling.textContent:'';
+      const after=span.nextSibling?.nodeType===3?span.nextSibling.textContent:'';
+      const text=before+span.textContent+after, stop=before.length+span.textContent.length;
+      const delimiters=/\$|\\[([]/g;
+      for(let m;(m=delimiters.exec(text)) && m.index<stop;){
+        const eq=mathAt(text,m.index);
+        if(eq){if(eq.next>before.length)return false;delimiters.lastIndex=eq.next;}
+      }
+    }
+    const parent=span.parentNode;
+    while(span.firstChild)parent.insertBefore(span.firstChild,span);
+    span.remove();marked.normalize();
+    const original=template(left+inner+right);original.normalize();
+    return marked.isEqualNode(original);
   }
 
   // Use markdown-it's block ranges before HTML sanitization. Rendering the
@@ -555,6 +644,8 @@
   }
   const layoutKeywords={
     display:/^(block|inline|inline-block|flex|inline-flex)$/,
+    listStyleType:/^(disc|circle|square|none|decimal|decimal-leading-zero|(upper|lower)-(alpha|roman))$/,
+    fontVariantNumeric:/^(normal|tabular-nums|proportional-nums)$/,
     tableLayout:/^(auto|fixed)$/,borderCollapse:/^(collapse|separate)$/,verticalAlign:/^(baseline|top|middle|bottom|sub|super|text-top|text-bottom)$/,
     boxSizing:/^(border-box|content-box)$/,flexDirection:/^(row|column)(-reverse)?$/,flexWrap:/^(nowrap|wrap|wrap-reverse)$/,
     justifyContent:/^(center|flex-start|flex-end|space-(between|around|evenly))$/,
@@ -961,6 +1052,13 @@
       if(!html && t.blocks && tag==='blockquote' && n.lastElementChild?.localName==='p'){
         n.lastElementChild.style.marginBottom='0';
       }
+      if(!html && t.stripeRows && tag==='table'){
+        for(const tableBody of n.tBodies){
+          for(let i=0;i<tableBody.rows.length;i+=2){
+            for(const cell of tableBody.rows[i].cells)if(!cell.style.backgroundColor)cell.style.backgroundColor=t.stripeRows;
+          }
+        }
+      }
       return n;
     }
     const sourceHeadings=new WeakMap();
@@ -1186,5 +1284,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={render,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={render,canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

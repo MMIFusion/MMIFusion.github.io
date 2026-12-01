@@ -234,13 +234,19 @@ $$
       const themes={};
       for(const option of template.querySelectorAll('#sub-theme option')){
         const theme=option.value;
-        const {element}=await SubmissionRender.render({source:'## 章节\n\n段落\n\n> 摘引\n\n- 步骤\n\n| 甲 | 乙 |\n| --- | --- |\n| 1 | 2 |',theme});
+        const {element}=await SubmissionRender.render({source:'## 章节\n\n段落\n\n### 术语\n\n> 摘引\n\n- 步骤\n\n1. 条目\n\n| 甲 | 乙 |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |',theme});
         const layout=SubmissionRender.layoutFromHtml('<main>'+element.outerHTML+'</main>');
+        const reopened=(await SubmissionRender.render({mode:'html',theme,source:'<main>'+element.outerHTML+'</main>'})).element;
+        for(const tag of ['ul','ol'])if(reopened.querySelector(tag).style.listStyleType!==element.querySelector(tag).style.listStyleType)throw Error(theme+' lost its '+tag+' markers after reopening HTML');
+        const numeric=element.querySelector('table').style.fontVariantNumeric;
+        if(numeric && reopened.querySelector('table').style.fontVariantNumeric!==numeric)throw Error(theme+' lost its numeric table formatting');
         const h2=element.querySelector('h2');
         themes[theme]={color:h2.style.color,restored:layout?.theme,align:h2.style.textAlign,
           title:h2.textContent,badge:!!h2.querySelector('[data-heading-badge]'),pattern:element.style.backgroundImage,
           quote:element.querySelector('blockquote').style.borderTopWidth,headingCell:element.querySelector('th').style.paddingTop,
-          list:element.querySelector('ul').style.listStyleType,indent:element.querySelector('p').style.textIndent,table:element.querySelector('table').style.borderBottomWidth};
+          list:element.querySelector('ul').style.listStyleType,indent:element.querySelector('p').style.textIndent,table:element.querySelector('table').style.borderBottomWidth,
+          stripes:[...element.querySelectorAll('tbody tr')].map(tr=>tr.cells[0].style.backgroundColor),round:element.querySelector('blockquote').style.borderTopRightRadius,
+          rail:element.querySelector('ol').style.borderLeftWidth,term:element.querySelector('h3').style.backgroundColor,order:element.querySelector('ol').style.listStyleType};
       }
       return {mml:r.element.querySelectorAll('[data-mathml] svg').length,editor:r.element.querySelector('[data-formula]')?.dataset.formula,
         headings:r.element.querySelectorAll('h1').length,imageWidth:r.element.querySelector('img')?.style.width,original:r.element.querySelector('img')?.dataset.w,
@@ -263,6 +269,10 @@ $$
     assert.equal(checks.themes.review.quote,'1px');assert.equal(checks.themes.briefing.headingCell,'5px');
     assert.equal(checks.themes.protocol.list,'square');assert.equal(checks.themes.atlas.align,'right');
     assert.equal(checks.themes.letter.indent,'2em');assert.equal(checks.themes.proceedings.table,'2px');
+    assert.ok(checks.themes.databrief.stripes[0]);assert.equal(checks.themes.databrief.stripes[1],'');
+    assert.equal(checks.themes.interview.round,'13px');assert.equal(checks.themes.logbook.rail,'2px');
+    assert.ok(checks.themes.glossary.term && checks.themes.glossary.term!=='transparent');
+    assert.equal(checks.themes.reference.order,'upper-roman');assert.equal(checks.themes.lesson.order,'upper-alpha');
     const layout=await page.evaluate(async()=>{
       const S=SubmissionRender;
       const source=['# **稿件**','','## 景深','','### 分支','','#### 对照','','## 融合策略','','### 3. 手写编号','',

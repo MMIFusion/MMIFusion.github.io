@@ -12,11 +12,12 @@
 
   function initGallery(studio, theme) {
     const dialog = studio.querySelector('#sub-gallery');
-    const open = studio.querySelector('#sub-open-gallery');
     const body = studio.querySelector('#sub-gallery-body');
     const notes = {
       review:'中文章节 · 长文引文', briefing:'紧凑段落 · 反白表头', protocol:'步骤清单 · 深底代码',
-      atlas:'右对齐章节 · 独立图框', letter:'楷体正文 · 首行缩进', proceedings:'章节编号 · 三线表'
+      atlas:'右对齐章节 · 独立图框', letter:'楷体正文 · 首行缩进', proceedings:'章节编号 · 三线表',
+      databrief:'间隔底纹 · 数据表', interview:'对话引文 · 圆角问句', logbook:'连续竖线 · 实验步骤',
+      glossary:'术语横栏 · 缩进释义', reference:'罗马序号 · 文献条目', lesson:'双线提示 · 字母提纲'
     };
     const table = '| 模态 | 场景线索 |\n| --- | --- |\n| 红外 | 热目标 |\n| 可见光 | 表面纹理 |';
     const defaultText = '## 方法与观察\n\n同一场景中，红外突出目标，可见光保留纹理。\n\n> 从目标轮廓读到背景细节。';
@@ -26,7 +27,13 @@
       protocol:'## 输入与配准\n\n- 对齐两幅源图\n- 归一化灰度值\n\n```python\nfused = (ir + vis) / 2\n```',
       atlas:'## 特征融合\n\n![双模态模型结构](downloads/fusion-diagram.svg)',
       letter:'## 写给读者\n\n翻开本期的研究笔记，我们从一对图像开始，一起看看同一条街道在不同传感器中是什么样子。',
-      proceedings:'## 实验设置\n\n'+table
+      proceedings:'## 实验设置\n\n'+table,
+      databrief:'## 数据概览\n\n'+table,
+      interview:'## 读者来问\n\n> 怎样挑选图像融合的基准？\n\n先确认传感器、配准方式与使用许可。',
+      logbook:'## 实验记录\n\n1. 检查源图尺寸\n2. 记录输入范围\n3. 比对融合结果',
+      glossary:'### 配准\n\n> 将不同传感器观察到的同一场景映射至相同坐标。',
+      reference:'## 延伸阅读\n\n1. 方法综述与入门资料\n2. 基准论文与评估方法',
+      lesson:'## 学习目标\n\n> 理解像素融合与特征融合的区别。\n\n1. 比较输入\n2. 解释差异'
     };
     function build() {
       for (const group of theme.querySelectorAll('optgroup')) {
@@ -62,13 +69,6 @@
         }
       }
     }
-    open.addEventListener('click', () => {
-      if (!body.childElementCount) build();
-      for (const choice of body.querySelectorAll('[data-theme-choice]')) {
-        choice.setAttribute('aria-pressed',String(choice.dataset.themeChoice === theme.value));
-      }
-      dialog.showModal();
-    });
     body.addEventListener('click', event => {
       const button = event.target.closest('[data-theme-choice]');
       if (!button) return;
@@ -78,14 +78,25 @@
       }
       dialog.close();
     });
-    dialog.addEventListener('close', () => open.focus({preventScroll:true}));
+    return () => {
+      if (!body.childElementCount) build();
+      for (const choice of body.querySelectorAll('[data-theme-choice]')) {
+        choice.setAttribute('aria-pressed',String(choice.dataset.themeChoice === theme.value));
+      }
+    };
   }
 
   function init(studio, onChange) {
-    const dialog = studio.querySelector('#sub-heading-dialog');
+    const dialog = studio.querySelector('#sub-gallery');
+    const galleryOpener = studio.querySelector('#sub-open-gallery');
     const opener = studio.querySelector('#sub-open-heading-styles');
     const theme = studio.querySelector('#sub-theme');
     const themeName = dialog.querySelector('#sub-style-theme-name');
+    const currentName = studio.querySelector('#sub-current-template');
+    const galleryTab = dialog.querySelector('#sub-workspace-templates');
+    const settingsTab = dialog.querySelector('#sub-workspace-settings');
+    const refreshGallery = initGallery(studio,theme);
+    let returnFocus = galleryOpener;
     const sample = studio.querySelector('#sub-style-sample');
     const fields = Array.from(dialog.querySelectorAll('[data-heading-property]'));
     const colors = new Map(Array.from(dialog.querySelectorAll('[data-color-for]'), n => [n.dataset.colorFor,n]));
@@ -131,9 +142,12 @@
     }
     function markSettings() {
       markOptions(theme);
-      themeName.textContent = theme.selectedOptions[0].text;
+      currentName.textContent = themeName.textContent = theme.selectedOptions[0].text;
+      const custom = fields.some(field => field.value !== 'theme') || Boolean(legacyH4 && Object.values(legacyH4).some(v=>v!=='theme'));
+      opener.dataset.custom = String(custom);
+      opener.title = custom ? '编辑已自定义的样式' : '设置三级标题、正文和纸张';
       const defaults = window.SubmissionRender.themeDefaults(theme.value);
-      theme.parentElement.style.setProperty('--sub-theme-ink',defaults.h2.color);
+      galleryOpener.style.setProperty('--sub-theme-ink',defaults.h2.color);
       for (const field of fields) {
         const {headingLevel: level, headingProperty: prop} = field.dataset;
         const inherited = String(defaults[level][prop]);
@@ -179,7 +193,7 @@
       paintSample();
     }
     async function paintSample() {
-      if (!dialog.open) return;
+      if (!dialog.open || settingsTab.getAttribute('aria-selected') !== 'true') return;
       const version = ++sampleVersion;
       try {
         const headingStyles = get();
@@ -255,13 +269,34 @@
       onChange?.();
     });
     theme.addEventListener('change',() => { markSettings(); paintSample(); });
-    opener.addEventListener('click', () => {
-      dialog.showModal();
-      showTab(selected,true);
-    });
+    function switchWorkspace(tab) {
+      for (const item of [galleryTab,settingsTab]) {
+        const active = item === tab;
+        item.tabIndex = active ? 0 : -1;
+        item.setAttribute('aria-selected',String(active));
+        dialog.querySelector('#'+item.getAttribute('aria-controls')).hidden = !active;
+      }
+      if (tab === galleryTab) { sampleVersion++; refreshGallery(); }
+      else showTab(selected);
+      tab.focus({preventScroll:true});
+    }
+    for (const tab of [galleryTab,settingsTab]) {
+      tab.addEventListener('click',()=>switchWorkspace(tab));
+      tab.addEventListener('keydown',event=>{
+        const next = {ArrowRight:tab===galleryTab?settingsTab:galleryTab,ArrowLeft:tab===galleryTab?settingsTab:galleryTab,Home:galleryTab,End:settingsTab}[event.key];
+        if(next){event.preventDefault();switchWorkspace(next);}
+      });
+    }
+    for (const [button,tab] of [[galleryOpener,galleryTab],[opener,settingsTab]]) {
+      button.addEventListener('click',()=>{
+        returnFocus = button;
+        dialog.showModal();
+        switchWorkspace(tab);
+      });
+    }
     dialog.addEventListener('close', () => {
       sampleVersion++;
-      opener.focus({preventScroll:true});
+      returnFocus.focus({preventScroll:true});
     });
     dialog.addEventListener('click',event => {
       if (event.target !== dialog) return;
@@ -269,7 +304,6 @@
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
     });
 
-    initGallery(studio,theme);
     set({});
     return {get,set};
   }

@@ -78,7 +78,7 @@ def submission():
         <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button>
       </div>
       <p class="sub-ai-note"><span id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</span>
-        <a class="sub-ai-shortcut" href="https://matrix.tencent.com/ai-detect/" target="_blank" rel="noopener noreferrer" aria-describedby="sub-ai-note">打开 AI 检测 <span aria-hidden="true">↗</span></a></p>
+        <span class="sub-ai-pointer" aria-hidden="true">↓</span></p>
     </div>
     <div class="sub-mobile-switch" role="group" aria-label="切换工作区">
       <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
@@ -114,6 +114,8 @@ def submission():
                 <button type="button" data-source-insert="quote" title="插入引用">引用</button>
                 <button type="button" data-source-insert="math" title="插入公式">公式</button>
                 <button type="button" data-source-insert="link" title="插入链接">链接</button>
+                <button type="button" data-ink-tool="color" aria-haspopup="dialog" aria-controls="sub-ink-dialog" title="设置所选文字颜色">字色</button>
+                <button type="button" data-ink-tool="background-color" aria-haspopup="dialog" aria-controls="sub-ink-dialog" title="设置所选文字背景色">高亮</button>
               </div>
               <button class="sub-material-button" id="sub-open-materials" type="button" aria-haspopup="dialog" aria-controls="sub-material-dialog" aria-label="打开图片与公式素材" title="打开图片与公式素材"><i aria-hidden="true"></i><span class="sub-material-long">图片与公式</span><span class="sub-material-short">素材</span></button>
             </div>
@@ -127,20 +129,17 @@ def submission():
           <header class="sub-panel-head">
             <h2 id="sub-preview-heading"><span class="sub-section-mark" aria-hidden="true"></span>图文预览</h2>
             <div class="sub-preview-controls">
-              <label for="sub-theme" class="sub-theme-label">排版样式</label>
-              <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme" aria-label="排版样式">
-                <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
-                <option value="atlas">图版专辑</option><option value="letter">编者来信</option><option value="proceedings">会议论文集</option></optgroup>
-                <optgroup label="经典版式"><option value="journal" selected>学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
-                <option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
-                <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
-                <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>
-              </select></div>
-              <button type="button" class="sub-view-button sub-heading-trigger" id="sub-open-heading-styles" aria-label="自定义样式" aria-haspopup="dialog" aria-controls="sub-heading-dialog" title="设置三级标题、正文和纸张"><span class="sub-heading-suffix">自定义</span>样式</button>
               <button type="button" class="sub-button sub-copy" data-sub-action="copy" aria-label="复制到公众号" disabled>复制<span class="sub-copy-suffix">到公众号</span></button>
+              <button type="button" class="sub-button sub-copy sub-copy-text" data-sub-action="text" aria-label="复制纯文本" title="复制纯文字正文，可粘贴到 AI 检测" disabled>复制纯文本</button>
             </div>
           </header>
-          <div class="sub-tool-row sub-read-info"><button type="button" class="sub-gallery-trigger" id="sub-open-gallery" aria-haspopup="dialog" aria-controls="sub-gallery"><span aria-hidden="true">▦</span> 浏览模板</button><span class="sub-copy-tip">整篇复制，含标题、图文和公式</span><span id="sub-word-count">0 字</span></div>
+          <div class="sub-tool-row sub-read-info">
+            <div class="sub-layout-tools" role="group" aria-label="排版样式">
+              <button type="button" class="sub-gallery-trigger" id="sub-open-gallery" aria-haspopup="dialog" aria-controls="sub-gallery"><span class="sub-gallery-icon" aria-hidden="true">▦</span>浏览模板<span class="sub-current-template" id="sub-current-template">学术蓝</span></button>
+              <button type="button" class="sub-view-button sub-heading-trigger" id="sub-open-heading-styles" aria-label="自定义样式" aria-haspopup="dialog" aria-controls="sub-gallery" title="设置三级标题、正文和纸张">自定义样式</button>
+            </div>
+            <span id="sub-word-count">0 字</span>
+          </div>
         </div>
         <div class="sub-writing-surface sub-paper-bed sub-preview-paper" id="sub-preview" role="region" tabindex="0" aria-label="排版后的稿件"><p class="sub-empty-preview">写下正文后，在这里查看排版。</p></div>
       </section>
@@ -148,17 +147,40 @@ def submission():
     <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
   </div>
   <dialog class="sub-studio-dialog sub-gallery-dialog" id="sub-gallery" aria-labelledby="sub-gallery-title">
-    <header><h2 id="sub-gallery-title">选择排版模板</h2><form method="dialog"><button type="submit" class="sub-button" autofocus>关闭</button></form></header>
-    <div class="sub-gallery-body" id="sub-gallery-body"></div>
-  </dialog>
-  <dialog class="sub-studio-dialog sub-heading-dialog" id="sub-heading-dialog" aria-labelledby="sub-heading-title" aria-describedby="sub-heading-note">
-    <header><div class="sub-style-context"><h2 id="sub-heading-title">自定义样式</h2><span>基础样式 <strong id="sub-style-theme-name">学术蓝</strong></span></div><form method="dialog"><button class="sub-button sub-primary" type="submit">完成</button></form></header>
+    <header><div class="sub-style-context"><h2 id="sub-gallery-title">排版样式</h2><span>当前模板 <strong id="sub-style-theme-name">学术蓝</strong></span></div><form method="dialog"><button type="submit" class="sub-button sub-primary">完成</button></form></header>
+    <div class="sub-workspace-tabs" role="tablist" aria-label="模板与自定义">
+      <button type="button" role="tab" id="sub-workspace-templates" aria-selected="true" aria-controls="sub-gallery-body">选择模板</button>
+      <button type="button" role="tab" id="sub-workspace-settings" aria-selected="false" aria-controls="sub-heading-dialog" tabindex="-1">自定义样式</button>
+    </div>
+    <select id="sub-theme" aria-label="基础模板" hidden>
+                <optgroup label="内容版式"><option value="databrief">数据报告</option><option value="interview">对话访谈</option><option value="logbook">实验日志</option>
+                <option value="glossary">术语词典</option><option value="reference">文献索引</option><option value="lesson">专题讲义</option></optgroup>
+                <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
+                <option value="atlas">图版专辑</option><option value="letter">编者来信</option><option value="proceedings">会议论文集</option></optgroup>
+                <optgroup label="经典版式"><option value="journal" selected>学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
+                <option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
+                <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
+                <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>
+    </select>
+    <div class="sub-gallery-body" id="sub-gallery-body" role="tabpanel" aria-labelledby="sub-workspace-templates"></div>
+    <section class="sub-heading-dialog" id="sub-heading-dialog" role="tabpanel" aria-labelledby="sub-workspace-settings" aria-describedby="sub-heading-note" hidden>
     <div class="sub-heading-body">
       <p id="sub-heading-note">勾选项是当前设置。选择「跟随主题」会随基础样式一起切换。</p>
       ''' + style_controls() + '''
       <div class="sub-specimen"><h3>排版示例</h3><div id="sub-style-sample"></div></div>
     </div>
     <footer><button id="sub-reset-current-style" class="sub-button" type="button">重置一级标题</button><button id="sub-reset-heading-styles" class="sub-button" type="button">全部恢复默认</button></footer>
+    </section>
+  </dialog>
+  <dialog class="sub-studio-dialog sub-ink-dialog" id="sub-ink-dialog" aria-labelledby="sub-ink-title">
+    <header><h2 id="sub-ink-title">字色</h2><form method="dialog"><button type="submit" class="sub-button">取消</button></form></header>
+    <div class="sub-ink-body">
+      <div class="sub-ink-preview"><span id="sub-ink-sample"></span></div>
+      <div class="sub-ink-swatches" role="group" aria-label="常用颜色"></div>
+      <div class="sub-ink-actions"><label>自选颜色 <input type="color" id="sub-ink-value" value="#95334d"></label>
+        <button type="button" class="sub-button sub-primary" id="sub-ink-apply">应用</button></div>
+      <p id="sub-ink-status" class="sub-help" role="status" hidden></p>
+    </div>
   </dialog>
   <dialog class="sub-studio-dialog sub-storage-dialog" id="sub-storage-dialog" aria-labelledby="sub-storage-heading">
     <header><h2 id="sub-storage-heading">本机草稿保存说明</h2><form method="dialog"><button class="sub-button" type="submit" autofocus>关闭</button></form></header>

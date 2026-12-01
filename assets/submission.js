@@ -10,46 +10,48 @@
   const materials=$('#sub-material-dialog');
   const selection=()=>editor?.active()?editor.selection():{start:source.selectionStart,end:source.selectionEnd};
   const focusEditor=()=>editor?.active()?editor.focus():source.focus();
-  const actions=['copy','markdown','html','pdf','zip'];
+  const actions=['copy','text','markdown','html','pdf','zip'];
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   // Older local drafts can still reference the original built-in illustrations.
   const bundledImages=new Set(['assets/submission-model.png','assets/metric-samples/entrance-fused.png']);
   const empty={mode:'markdown',source:'',title:'',theme:'journal',author:author.defaultValue,affiliation:affiliation.defaultValue};
   const example={
     ...empty,
-    title:'论文解读投稿模板',
+    title:'多模态信息融合｜学术资源使用指南',
     source:[
-      '> 这是一篇以 DenseFuse 为例的投稿模板。请把示例替换成你要解读的论文，填好稿件署名和单位，在右侧核对排版。交稿时删去本段，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。',
+      '> 这篇示例由公众号「多模态信息融合」全体作者署名。你可以沿用这个结构介绍论文、数据集或研究工具。请替换示例内容，填写自己的署名和单位，在右侧核对排版。交稿时删去本段，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。',
       '## 一句话总结',
-      'DenseFuse 先分别提取红外图像与可见光图像的特征，再在特征空间融合，让同一幅图同时呈现热目标和场景纹理。',
-      '## 论文信息',
+      '从一篇图像融合论文出发，可以在这里找到实验数据、亲手算一遍指标，再查论文适合投到哪里。',
+      '## 文章信息',
       [
-        '**标题：DenseFuse: A Fusion Approach to Infrared and Visible Images | DenseFuse：一种红外与可见光图像融合方法**',
-        '**发表**：[IEEE Transactions on Image Processing，2019 年，第 28 卷第 5 期](https://doi.org/10.1109/TIP.2018.2887342)',
-        '**作者**：Hui Li、Xiao-Jun Wu',
-        '**单位**：江南大学物联网工程学院',
-        '**代码链接**：[作者公开的 DenseFuse 代码与预训练模型](https://github.com/hli1221/imagefusion_densefuse)',
-        '**下载链接**：[论文 PDF（arXiv）](https://arxiv.org/pdf/1804.08361)'
+        '**标题**：MMIFusion Research Resource Guide | 多模态信息融合学术资源使用指南',
+        '**发表**：微信公众号「多模态信息融合」',
+        '**作者**：公众号「多模态信息融合」全体作者',
+        '**单位**：多模态信息融合兴趣小组',
+        '**代码链接**：https://github.com/MMIFusion/MMIFusion.github.io',
+        '**下载链接**：https://mmifusion.github.io/downloads/palettes-all.zip'
       ].join('  \n'),
-      '## 论文摘要',
-      '红外图像能突出热目标，可见光图像包含更丰富的纹理。作者先训练一个能够重建灰度图像的自编码器，再把两种模态送入同一个编码器；提取出的两组特征经过融合，由解码器还原为一幅图像。',
+      '## 内容摘要',
+      '读融合论文时，我们常会追问三件事：作者在哪些场景做了实验，图里的细节改善能否用指标衡量，以及还有哪些团队在做同一个问题。公众号由来自多所学校的兴趣小组成员共同维护，我们把文章、数据、工具和投稿信息整理在同一个主站，让读者可以沿着这些问题继续查下去。',
+      '**(插入引言图)**',
       '## 创新1',
-      '**保留中间层特征。** 编码器使用密集连接，让后续卷积层也能利用浅层提取的细节。',
+      '**从论文找到实验数据。** 在[论文阅读](https://mmifusion.github.io/papers.html)检索方法名或模态，点击标题即可读公众号原文。再到[数据资源](https://mmifusion.github.io/datasets.html)筛选相应任务，查看数据集详情和原始入口。',
       '## 创新2',
-      '**将重建训练和融合分开。** 网络先从单幅图像学习重建，融合时可以复用训练好的编码器与解码器。',
+      '**让指标对应到具体图像。** 打开[评估指标](https://mmifusion.github.io/metrics.html)，用内置样例计算单幅图像的统计量，或一起比较红外、可见光与融合图像。做组会时，可以从[配色模板](https://mmifusion.github.io/palettes.html)挑选色板；上面的下载链接就是完整配色包。',
       '## 创新3',
-      '**按局部活跃程度分配权重。** 除了直接相加，作者还用通道特征的 L1 范数衡量局部活动，再按两种模态的相对活跃程度加权融合。',
+      '**把研究方向和投稿计划放在一起看。** [融合团队](https://mmifusion.github.io/teams.html)可按研究方向查找学者，[导师招生](https://mmifusion.github.io/opportunities.html)提供招募信息。确定选题后，先用[投稿推荐](https://mmifusion.github.io/venues.html)比较会议和期刊，再到[会议日历](https://mmifusion.github.io/calendar.html)核对具体节点与官方来源。',
       '## 主要方法',
-      '### 模型结构',
-      '红外图像与可见光图像分别经过共享编码器，产生尺寸相同的特征图。融合层在对应位置合并两组特征，解码器据此重建输出图像。',
+      '### 栏目结构',
+      '以红外与可见光融合为例：先从论文解读里记下作者要解决的问题，再查数据集的成像场景，最后在指标页选一组样图，把同一目标的红外、可见光与融合结果并排观察。组织学术活动或咨询推广事宜，可以通过[广告合作](https://mmifusion.github.io/advertising.html)联系编辑。',
+      '**(插入栏目结构图)**',
       '### 关键公式',
-      '以论文公式（4）的加法策略为例，$m$ 表示特征通道，$(x,y)$ 表示位置。将两个模态在同一位置、同一通道上的特征相加：',
-      '$$\nf^m(x,y) = \\phi_1^m(x,y) + \\phi_2^m(x,y)\n$$',
+      '在指标页选择均值融合作为基线。若 $I$、$V$ 分别表示已对齐的红外和可见光灰度图，则位置 $(x,y)$ 上的融合值为：',
+      '$$\nF(x,y) = \\frac{I(x,y)+V(x,y)}{2}\n$$',
       '## 实验结果',
-      '原文表 II 报告了 20 幅融合结果的平均值。固定训练时的 SSIM 损失权重为 1，两种策略在边缘保留和结构相似性上各有取舍。',
-      '| 融合策略 | 边缘保留 Qabf ↑ | 平均结构相似性 SSIMa ↑ |\n| --- | ---: | ---: |\n| 特征相加 | 0.44114 | 0.73159 |\n| L1 范数加权 | 0.47560 | 0.71880 |',
+      '**（插入定性定量实验结果）**',
+      '例如，同一位置的两路灰度值为 40 和 160，均值融合得到 100，取最大值则得到 160。换成真实样图后，可以先观察行人轮廓和背景纹理，再记录两种结果的指标值。投稿时请注明选用的样例、融合方式和指标名称，方便读者复算。',
       '## 总结',
-      '同一组编码特征，换一种融合规则，就会改变输出图像保留的信息。读这类实验时，可以先固定网络和训练权重，再把指标变化与图中的目标边缘、背景纹理逐一对照。'
+      '如果你想分享一次复现、一个新数据集，或者一组值得讨论的实验结果，欢迎在[我要投稿](https://mmifusion.github.io/submission.html)整理成文。说明自己做了什么、读者可以从哪里开始验证，就能让下一位做相似研究的人少走一点弯路。'
     ].join('\n\n')
   };
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
@@ -217,6 +219,65 @@
     const plain={bold:'**'+value+'**',quote:'\n> '+value.replace(/\n/g,'\n> ')+'\n',math:'\n$$\n'+value+'\n$$\n',link:'['+value+'](https://example.org)'};
     const html={bold:'<strong>'+esc(value)+'</strong>',quote:'<blockquote>'+esc(value)+'</blockquote>',math:'<p>$$'+esc(value)+'$$</p>',link:'<a href="https://example.org">'+esc(value)+'</a>'};
     replaceSelection((mode==='html'?html:plain)[kind]);focusEditor();
+  }
+  function initInkTools(){
+    const dialog=$('#sub-ink-dialog'),picker=$('#sub-ink-value'),swatches=$('.sub-ink-swatches');
+    const sample=$('#sub-ink-sample'),note=$('#sub-ink-status'),apply=$('#sub-ink-apply');
+    const palettes={
+      color:{name:'字色',last:'#95334d',colors:[['墨灰','#303849'],['莓红','#95334d'],['靛蓝','#245990'],['松绿','#246550'],['梅紫','#72478e'],['赭石','#915224']]},
+      'background-color':{name:'高亮',last:'#ffed9f',colors:[['麦黄','#ffed9f'],['浅粉','#ffd8de'],['浅蓝','#cfe6ff'],['薄荷','#ccefdc'],['浅紫','#eadbf8'],['杏色','#ffdcc1']]}
+    };
+    let pending=null;
+    function setRange(start,end,focus){
+      if(editor){editor.setSelection(start,end,{focus});return;}
+      source.setSelectionRange(start,end);if(focus)focusEditor();
+    }
+    function paint(){
+      sample.style.cssText='';sample.style.setProperty(pending.property,picker.value);
+      for(const swatch of swatches.children)swatch.setAttribute('aria-pressed',String(swatch.value===picker.value));
+    }
+    function message(text){note.hidden=!text;note.textContent=text;}
+    for(const trigger of all('[data-ink-tool]')){
+      let pointerRange;
+      trigger.addEventListener('pointerdown',()=>{pointerRange=selection();});
+      trigger.addEventListener('click',event=>{
+        const {start,end}=event.detail && pointerRange?pointerRange:selection();
+        pointerRange=null;
+        const property=trigger.dataset.inkTool,choice=palettes[property];
+        pending={property,start,end,source:source.value,mode,session:draftSession};
+        $('#sub-ink-title').textContent=choice.name;
+        sample.textContent=(source.value.slice(start,end)||'标记文字').slice(0,100);
+        message(start===end?'将在光标处插入「标记文字」，可直接键入替换。':'');
+        swatches.replaceChildren();
+        for(const [name,color] of choice.colors){
+          const button=document.createElement('button');
+          button.type='button';button.value=color;button.style.setProperty('--swatch',color);
+          button.setAttribute('aria-label',name+' '+color);button.title=name+' '+color;
+          swatches.append(button);
+        }
+        picker.value=choice.last;paint();dialog.showModal();
+      });
+    }
+    swatches.addEventListener('click',e=>{const swatch=e.target.closest('button');if(swatch){picker.value=swatch.value;paint();}});
+    picker.addEventListener('input',paint);
+    apply.addEventListener('click',()=>{
+      if(!pending)return;
+      const mark=pending,{start,end,property}=mark;
+      if(mark.session!==draftSession || mark.mode!==mode || mark.source!==source.value){
+        dialog.close();feedback('稿件已变化，请重新选择要标记的文字。',true);return;
+      }
+      const inner=source.value.slice(start,end)||'标记文字',opening='<span style="'+property+':'+picker.value+'">';
+      const replacement=opening+inner+'</span>';
+      if(source.value.length-(end-start)+replacement.length>MAX_SOURCE){message('原稿已接近长度上限，无法添加颜色标记。');return;}
+      if(!SubmissionRender.canMarkSelection(mode,mark.source,start,end,inner)){
+        message('请选择同一段落中的正文文字，避开标记符号、公式、代码和链接地址。');return;
+      }
+      palettes[property].last=picker.value;
+      dialog.close();
+      setRange(start,end,false);replaceSelection(replacement);
+      setRange(start+opening.length,start+opening.length+inner.length,true);
+    });
+    dialog.addEventListener('close',()=>{if(!dialog.open)pending=null;});
   }
   async function identify(blob){
     const h=new Uint8Array(await blob.slice(0,12).arrayBuffer());
@@ -420,7 +481,7 @@
   }
   async function exportAction(action){
     if(preparing||rendered!==version||!current)return;
-    if(action!=='copy'){
+    if(action!=='copy' && action!=='text'){
       const missing=byline.find(([field])=>!field.value.trim());
       if(missing){
         const [field,label]=missing, message='请填写'+label+'后再导出稿件。';
@@ -432,10 +493,10 @@
     preparing=true;setButtons();
     try{
       const result=await SubmissionExport.run(action,{...snapshot(),element:current});
-      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
+      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',text:'已复制纯文本，可粘贴到 AI 检测页。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看配图。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
       const notes=result.warnings||[];
       if(result.cancelled)feedback('已关闭打印预览，可随时重新打开。');
-      else if(result.manual)feedback('请在复制窗口中选中整篇图文并复制。');
+      else if(result.manual)feedback(action==='text'?'请在复制窗口中选中纯文本并复制。':'请在复制窗口中选中整篇图文并复制。');
       else feedback(msg[action]+(notes.length?' '+notes.join(' '):''),true);
       if(notes.length)showWarnings(notes);
     }finally{preparing=false;setButtons();}
@@ -445,6 +506,7 @@
   SubmissionView.init(studio);
   const editor=window.SubmissionSource;
   const styles=SubmissionStyle.init(studio,()=>flagEdit());
+  initInkTools();
   $('#sub-open-materials').addEventListener('click',()=>{showWechatImages();materials.showModal();});
   preview.addEventListener('click',event=>{
     const img=event.target.closest('img');if(!img || img.closest('a'))return;

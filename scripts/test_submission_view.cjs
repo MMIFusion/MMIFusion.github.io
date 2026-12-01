@@ -78,10 +78,13 @@ async function testSubmissionView(browser,base){
     assert.equal(await detector.getAttribute('target'),'_blank');
     assert(await detectorNote.isVisible());
     assert.equal(await detector.getAttribute('aria-describedby'),await detectorNote.getAttribute('id'));
-    const shortcut=p.getByRole('link',{name:'打开 AI 检测'});
-    assert(await shortcut.isVisible());
-    assert.equal(await shortcut.getAttribute('href'),await detector.getAttribute('href'));
-    assert.equal(await shortcut.getAttribute('target'),'_blank');
+    assert.equal(await p.locator('a[href="https://matrix.tencent.com/ai-detect/"]').count(),1);
+    async function arrowPointsToDetector(){
+      await frames();
+      const arrow=await p.locator('.sub-ai-pointer').boundingBox(),link=await detector.boundingBox();
+      assert(arrow&&link && Math.abs(arrow.x+arrow.width/2-link.x-link.width/2)<3 && arrow.y<link.y,'hint points down to the detector');
+    }
+    await arrowPointsToDetector();
     await checkDetectorBeside(expand);
     assert.equal(await p.evaluate(()=>SubmissionSource.active()),true);
     assert.equal(await studio.getAttribute('data-scroll-mode'),'page');
@@ -105,7 +108,7 @@ async function testSubmissionView(browser,base){
       await frames();await aligned(60);
     }
     await p.evaluate(()=>SubmissionSource.setSelection(9,13,{focus:false}));
-    await p.locator('#sub-theme').selectOption('ink');await ready();await aligned(60);
+    await p.locator('#sub-open-gallery').click();await p.locator('[data-theme-choice="ink"]').click();await ready();await aligned(60);
     assert.deepEqual(await p.evaluate(()=>SubmissionSource.selection()),{start:9,end:13});
     const style=await p.addStyleTag({content:'#sub-code-editor .CodeMirror {font-size:21px!important} #sub-preview article {font-size:18px!important}'});
     await frames();await aligned(60);
@@ -174,6 +177,7 @@ async function testSubmissionView(browser,base){
     assert(await p.evaluate(()=>SubmissionSource.active()));
     await p.setViewportSize(phone);await frames();assert(!await p.evaluate(()=>SubmissionSource.active()));
     assert(await detectorNote.isVisible());await detector.click({trial:true});
+    await arrowPointsToDetector();
     await fill('手机编辑结果。');await p.locator('[data-editor-pane="preview"]').click();assert(await preview.isVisible());
     assert(await preview.getByText('手机编辑结果。',{exact:true}).isVisible());
     await p.setViewportSize(desktop);await frames();assert(await p.evaluate(()=>SubmissionSource.active()));assert.equal(await source.inputValue(),'手机编辑结果。');

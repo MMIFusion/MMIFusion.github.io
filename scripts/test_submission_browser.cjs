@@ -128,33 +128,42 @@ async function check(base) {
     for(const [input,defaultValue] of [[author,'汐萌'],[affiliation,'多模态信息融合']]){
       assert(await input.evaluate(el=>el.required));assert.equal(await input.inputValue(),defaultValue);
     }
-    const [writingBox,readingBox,styleBox,copyBox]=await Promise.all(
-      [source,preview,loc('#sub-theme'),action('copy')].map(el=>el.boundingBox()));
+    const [writingBox,readingBox,styleBox,customBox,copyBox,textBox]=await Promise.all(
+      [source,preview,loc('#sub-open-gallery'),loc('#sub-open-heading-styles'),action('copy'),action('text')].map(el=>el.boundingBox()));
     for(const key of ['y','height','width']){
       assert.ok(Math.abs(writingBox[key]-readingBox[key])<=2,'source and preview align at '+key);
     }
-    assert.ok(Math.abs((styleBox.y+styleBox.height/2)-(copyBox.y+copyBox.height/2))<4,'theme beside copy');
+    const centerY=box=>box.y+box.height/2;
+    assert.ok(Math.abs(centerY(copyBox)-centerY(textBox))<4 && textBox.x>=copyBox.x+copyBox.width-1,'two copy formats side by side');
+    assert.ok(Math.abs(centerY(styleBox)-centerY(customBox))<4 && styleBox.y>centerY(copyBox),'presets and customization share the lower bar');
     const openMaterials=loc('#sub-open-materials'), materials=loc('#sub-material-dialog');
     await openMaterials.click();assert.ok(await materials.isVisible());
     await p.keyboard.press('Escape');assert.equal(await materials.isVisible(),false);
     assert.equal(await openMaterials.evaluate(el=>document.activeElement===el),true);
-    for(const part of ['一句话总结','论文信息','论文摘要','创新1','创新2','创新3','主要方法','实验结果','总结']){
+    for(const part of ['一句话总结','文章信息','内容摘要','创新1','创新2','创新3','主要方法','实验结果','总结']){
       assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
     }
-    const info=preview.locator('p').filter({hasText:'标题：DenseFuse:'});
+    const info=preview.locator('p').filter({hasText:'标题：MMIFusion Research Resource Guide'});
     assert.deepEqual((await info.innerText()).split('\n').map(line=>line.split('：')[0]),['标题','发表','作者','单位','代码链接','下载链接']);
-    assert.match(await info.locator('strong').first().innerText(),/Infrared and Visible Images \| DenseFuse：/);
-    assert.equal(await info.locator('a').count(),3);
+    assert.equal(await info.locator('strong').first().innerText(),'标题');
+    assert.match(await info.innerText(),/作者：公众号「多模态信息融合」全体作者/);
+    assert.equal(await info.locator('a').count(),2);
+    for(const page of ['papers','datasets','metrics','teams','calendar','venues','opportunities','palettes','advertising']){
+      assert.equal(await preview.locator('a[href="https://mmifusion.github.io/'+page+'.html"]').count(),1);
+    }
+    for(const label of ['(插入引言图)','(插入栏目结构图)','（插入定性定量实验结果）']){
+      assert.equal(await preview.getByText(label,{exact:true}).evaluate(n=>n.tagName),'STRONG');
+    }
     const gallery=loc('#sub-gallery'),galleryOpener=loc('#sub-open-gallery');
     assert.equal(await gallery.locator('.sub-gallery-thumb article').count(),0,'render template thumbnails on demand');
     await galleryOpener.click();
     await p.waitForFunction(()=>document.querySelectorAll('.sub-gallery-thumb article').length===document.querySelector('#sub-theme').options.length);
-    await gallery.locator('.sub-gallery-thumb img').evaluate(img=>img.decode());
-    assert.equal(await gallery.locator('[aria-pressed="true"]').getAttribute('data-theme-choice'),'journal');
+    await gallery.locator('.sub-gallery-thumb img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    assert.equal(await gallery.locator('[data-theme-choice][aria-pressed="true"]').getAttribute('data-theme-choice'),'journal');
     const sampleSource=await source.inputValue();
     await gallery.getByRole('button',{name:'会议论文集',exact:true}).click();await ready();
     assert.equal(await loc('#sub-theme').inputValue(),'proceedings');assert.equal(await source.inputValue(),sampleSource);
-    await galleryOpener.click();assert.equal(await gallery.locator('[aria-pressed="true"]').getAttribute('data-theme-choice'),'proceedings');
+    await galleryOpener.click();assert.equal(await gallery.locator('[data-theme-choice][aria-pressed="true"]').getAttribute('data-theme-choice'),'proceedings');
     await gallery.getByRole('button',{name:'学术蓝',exact:true}).click();await ready();
     assert.ok(await galleryOpener.evaluate(el=>document.activeElement===el));
     assert.equal(await preview.locator('img').count(),0,'the starter manuscript has no illustration');
@@ -231,7 +240,7 @@ $$
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).textAlign),'justify');
     const old=await preview.locator('h2').evaluate(n=>getComputedStyle(n).color);
     const chosenTheme='berry';
-    await loc('#sub-theme').selectOption(chosenTheme);await ready();
+    await galleryOpener.click();await gallery.locator('[data-theme-choice="'+chosenTheme+'"]').click();await ready();
     assert.notEqual(await preview.locator('h2').evaluate(n=>getComputedStyle(n).color),old);
     const presetHeading=await preview.locator('h2').innerText();
     const originalCount=await loc('#sub-word-count').textContent();
@@ -492,6 +501,8 @@ $$
     await ctx.close();
     await testSubmissionView(browser,base);
     await require('./test_submission_edit_races.cjs')(browser,base);
+    await require('./test_submission_marks.cjs')(browser,base);
+    await require('./test_submission_plaintext.cjs')(browser,base);
     console.log('PASS: article rendering and import, clipboard images, PDF/HTML/Markdown/ZIP, original attachments, saved drafts, responsive layout and page-only assets.');
   } finally { await browser.close(); }
 }

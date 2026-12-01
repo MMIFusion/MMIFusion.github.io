@@ -298,25 +298,30 @@
     const range=document.createRange();range.selectNodeContents(el);
     const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
   }
+  // With no article, use a textarea and advertise only text/plain to the OS.
   function legacyCopy(article,plain) {
     const oldSelection=getSelection(), original=[];
     if (oldSelection) for (let i=0;i<oldSelection.rangeCount;i++) original.push(oldSelection.getRangeAt(i).cloneRange());
-    const focus=document.activeElement, area=document.createElement('div');
+    const focus=document.activeElement, area=document.createElement(article?'div':'textarea');
     area.style.cssText='position:fixed;left:-10000px;top:0;background:white';area.setAttribute('aria-hidden','true');
-    area.append(article.cloneNode(true));document.body.append(area);selectContents(area);
-    const write=event=>{if(event.clipboardData){event.clipboardData.setData('text/html',article.outerHTML);event.clipboardData.setData('text/plain',plain);event.preventDefault();}};
+    if(article)area.append(article.cloneNode(true));else{area.readOnly=true;area.value=plain;}
+    document.body.append(area);
+    if(article)selectContents(area);else{area.focus({preventScroll:true});area.select();}
+    const write=event=>{if(event.clipboardData){if(article)event.clipboardData.setData('text/html',article.outerHTML);event.clipboardData.setData('text/plain',plain);event.preventDefault();}};
     document.addEventListener('copy',write);
     try {return document.execCommand('copy');} catch {return false;}
     finally {document.removeEventListener('copy',write);area.remove();focus?.focus?.({preventScroll:true});
       if (oldSelection) {oldSelection.removeAllRanges();for (const range of original) oldSelection.addRange(range);}}
   }
-  function manualCopy(article) {
-    const dlg=document.createElement('dialog');dlg.setAttribute('aria-label','手动复制图文');dlg.style.cssText='width:min(720px,92vw);max-height:84vh;padding:18px;border:1px solid #bbc1d0;border-radius:16px;margin:auto;background:#fff;color:#202434';
+  function manualCopy(article,plain) {
+    const dlg=document.createElement('dialog');dlg.setAttribute('aria-label',article?'手动复制图文':'手动复制纯文本');dlg.style.cssText='width:min(720px,92vw);max-height:84vh;padding:18px;border:1px solid #bbc1d0;border-radius:16px;margin:auto;background:#fff;color:#202434';
     const msg=document.createElement('p');msg.textContent='浏览器限制了自动复制。请点击「选中全文」，按 Ctrl+C 或 ⌘C；手机可长按选区复制。';
     const select=document.createElement('button');select.type='button';select.textContent='选中全文';
     const close=document.createElement('button');close.type='button';close.textContent='关闭';close.style.marginInlineStart='14px';
-    const region=document.createElement('div');region.style.cssText='max-height:52vh;overflow:auto;margin-top:16px';region.append(article);
-    select.onclick=()=>selectContents(region);close.onclick=()=>dlg.close();
+    const region=document.createElement(article?'div':'textarea');region.style.cssText='display:block;width:100%;max-height:52vh;overflow:auto;margin-top:16px';
+    if(article)region.append(article);
+    else{region.readOnly=true;region.value=plain;region.rows=12;region.setAttribute('aria-label','待复制的纯文本');}
+    select.onclick=()=>{if(article)selectContents(region);else{region.focus();region.select();}};close.onclick=()=>dlg.close();
     dlg.append(msg,select,close,region);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();select.focus();
   }
   function createClip(draft) {
@@ -357,8 +362,50 @@
   }
   async function copyText(text) {
     try {if (navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return;}} catch { /* fallback */ }
-    const span=document.createElement('span');span.textContent=text;
-    if (!legacyCopy(span,text)) throw Error('浏览器未允许复制，请长按或选中后复制。');
+    if (!legacyCopy(null,text)) throw Error('浏览器未允许复制，请长按或选中后复制。');
+  }
+  function mathText(node) {
+    if(!node)return '';
+    const items=Array.from(node.children,mathText),tag=node.localName;
+    if(!items.length)return node.textContent.trim();
+    if(tag==='mfrac')return '('+items[0]+')/('+items[1]+')';
+    if(tag==='msup'||tag==='msub')return items[0]+(tag==='msup'?'^':'_')+'('+items[1]+')';
+    if(tag==='msubsup')return items[0]+'_('+items[1]+')^('+items[2]+')';
+    if(tag==='msqrt')return '√('+items.join('')+')';
+    if(tag==='mroot')return 'root('+items[0]+', '+items[1]+')';
+    return items.join(tag==='mtr'?', ':tag==='mtable'?'; ':'');
+  }
+  function manuscriptText(article) {
+    // Let the browser preserve real paragraph/list/table boundaries and
+    // preformatted whitespace. This mirror has no stylesheets, URLs or media.
+    const host=document.createElement('div');host.inert=true;host.setAttribute('aria-hidden','true');
+    host.style.cssText='position:fixed;left:-100000px;top:0;width:720px;pointer-events:none;contain:layout paint;';
+    const blocks=new Set('article section div p h1 h2 h3 h4 h5 h6 blockquote ol ul li table caption thead tbody tfoot tr th td pre br figure figcaption dl dt dd'.split(' '));
+    function append(parent,node,prefix=''){
+      if(node.nodeType===Node.TEXT_NODE){parent.append(node.nodeValue);return;}
+      if(node.nodeType!==Node.ELEMENT_NODE||node.hidden||node.style?.display==='none')return;
+      const tex=node.getAttribute('data-formula')??node.getAttribute('data-tex'),mml=node.getAttribute('data-mathml');
+      if(tex!==null||mml){
+        parent.append(tex??mathText(new DOMParser().parseFromString(mml,'application/xml').documentElement));return;
+      }
+      if(node.matches('img,svg,hr,[data-heading-number],[data-missing-image],[aria-hidden="true"]'))return;
+      const el=document.createElement(blocks.has(node.localName)?node.localName:'span');
+      if(node.style.whiteSpace)el.style.whiteSpace=node.style.whiteSpace;
+      if(node.style.display==='block')el.style.display='block';
+      parent.append(el);
+      if(prefix)el.append(prefix);
+      let ordinal=node.start;
+      if(node.reversed && !node.hasAttribute('start'))ordinal=node.children.length;
+      for(const child of node.childNodes){
+        if(node.localName==='ol' && child.localName==='li'){
+          if(child.hasAttribute('value'))ordinal=child.value;
+          append(el,child,ordinal+'. ');ordinal+=node.reversed?-1:1;
+        }else append(el,child);
+      }
+    }
+    const root=host.attachShadow({mode:'closed'}),text=document.createElement('div');
+    root.append(text);append(text,article);document.body.append(host);
+    try{return text.innerText.trim();}finally{host.remove();}
   }
   async function asPng(input) {
     input=await input;
@@ -508,6 +555,12 @@
   async function run(kind,draft) {
     if (!draft?.element || typeof draft.source!=='string' || !['html','markdown'].includes(draft.mode)) throw Error('稿件还没有生成预览。');
     if (kind==='copy') return createClip(draft);
+    if (kind==='text') {
+      const plain=manuscriptText(draft.element);
+      if(!plain)throw Error('稿件中还没有可复制的文字。');
+      try{await copyText(plain);return {warnings:[]};}
+      catch{manualCopy(null,plain);return {manual:true,warnings:[]};}
+    }
     const transfer=kind==='bridge';if (transfer) kind='zip';
     if (!['zip','markdown','html','pdf'].includes(kind)) throw Error('未知的导出格式。');
     // The existing internal bridge transfers a blob and also accepts older drafts.
