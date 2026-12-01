@@ -19,31 +19,42 @@
     ...empty,
     title:'论文解读投稿模板',
     source:[
-      '> 投稿用法：填写文章标题、署名和单位，按以下七节撰写。右侧核对图表与公式后，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。交稿前可删去本段提示。',
+      '> 这是一篇以 DenseFuse 为例的投稿模板。请把示例替换成你要解读的论文，填好稿件署名和单位，在右侧核对排版。交稿时删去本段，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。',
       '## 一句话总结',
-      '用一句话说清楚：这篇论文针对什么问题，提出了什么方法，最值得读者关注的结果是什么？',
+      'DenseFuse 先分别提取红外图像与可见光图像的特征，再在特征空间融合，让同一幅图同时呈现热目标和场景纹理。',
       '## 论文信息',
-      '| 项目 | 请填写 |\n| --- | --- |\n| 中文题目 / 英文题目 | 论文全称 |\n| 作者 / 单位 | 按原文顺序填写 |\n| 会议或期刊 / 年份 | 发表信息 |\n| 论文 / 代码 | DOI、论文链接及公开仓库 |',
+      [
+        '**标题：DenseFuse: A Fusion Approach to Infrared and Visible Images | DenseFuse：一种红外与可见光图像融合方法**',
+        '**发表**：[IEEE Transactions on Image Processing，2019 年，第 28 卷第 5 期](https://doi.org/10.1109/TIP.2018.2887342)',
+        '**作者**：Hui Li、Xiao-Jun Wu',
+        '**单位**：江南大学物联网工程学院',
+        '**代码链接**：[作者公开的 DenseFuse 代码与预训练模型](https://github.com/hli1221/imagefusion_densefuse)',
+        '**下载链接**：[论文 PDF（arXiv）](https://arxiv.org/pdf/1804.08361)'
+      ].join('  \n'),
       '## 论文摘要',
-      '用自己的话概括研究背景、方法和结论。若直接引用原文，请标明出处。',
-      '## 核心创新',
-      '1. **已有方法的局限**：说明在什么场景下会出现什么问题。\n2. **本文的改进**：指出作者改变了哪个环节，哪项实验能验证它的作用。',
+      '红外图像能突出热目标，可见光图像包含更丰富的纹理。作者先训练一个能够重建灰度图像的自编码器，再把两种模态送入同一个编码器；提取出的两组特征经过融合，由解码器还原为一幅图像。',
+      '## 创新1',
+      '**保留中间层特征。** 编码器使用密集连接，让后续卷积层也能利用浅层提取的细节。',
+      '## 创新2',
+      '**将重建训练和融合分开。** 网络先从单幅图像学习重建，融合时可以复用训练好的编码器与解码器。',
+      '## 创新3',
+      '**按局部活跃程度分配权重。** 除了直接相加，作者还用通道特征的 L1 范数衡量局部活动，再按两种模态的相对活跃程度加权融合。',
       '## 主要方法',
       '### 模型结构',
-      '按输入、特征提取、融合和输出的顺序介绍模型。指出两路信息在哪里汇合，结合论文说明这一设计解决了什么问题。',
+      '红外图像与可见光图像分别经过共享编码器，产生尺寸相同的特征图。融合层在对应位置合并两组特征，解码器据此重建输出图像。',
       '### 关键公式',
-      '以加权融合为例，$A$ 和 $B$ 表示两个分支的特征，权重 $w$ 取值为 0 到 1。下式展示了两路特征如何组合：',
-      '$$\nF = w A + (1-w) B\n$$',
+      '以论文公式（4）的加法策略为例，$m$ 表示特征通道，$(x,y)$ 表示位置。将两个模态在同一位置、同一通道上的特征相加：',
+      '$$\nf^m(x,y) = \\phi_1^m(x,y) + \\phi_2^m(x,y)\n$$',
       '## 实验结果',
-      '| 数据集 | 指标与方向 | 对照方法 | 本文结果 |\n| --- | --- | --- | --- |\n| 填写名称 | 填写单位及升降方向 | 原文数值 | 原文数值 |',
-      '说明最重要的对比，注明对应的图号或表号，并指出结果适用的实验条件。',
+      '原文表 II 报告了 20 幅融合结果的平均值。固定训练时的 SSIM 损失权重为 1，两种策略在边缘保留和结构相似性上各有取舍。',
+      '| 融合策略 | 边缘保留 Qabf ↑ | 平均结构相似性 SSIMa ↑ |\n| --- | ---: | ---: |\n| 特征相加 | 0.44114 | 0.73159 |\n| L1 范数加权 | 0.47560 | 0.71880 |',
       '## 总结',
-      '概括论文最有价值的一点，以及一个仍值得验证的问题。附上必要的参考文献、图片出处或作者授权说明。'
+      '同一组编码特征，换一种融合规则，就会改变输出图像保留的信息。读这类实验时，可以先固定网络和训练权重，再把指标变化与图中的目标边缘、背景纹理逐一对照。'
     ].join('\n\n')
   };
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
   let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
-  let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0;
+  let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0,importRequest=0;
   source.maxLength=MAX_SOURCE;
   title.maxLength=200;
   function textNode(tag,value,cls) {
@@ -142,7 +153,7 @@
     }finally{if(at===version){preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();}}
   }
   function replaceDraft(data,draftAssets=[],isEdited=true) {
-    draftSession++;
+    draftSession++;importRequest++;
     for(const a of assets)URL.revokeObjectURL(a.src);
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
     mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';
@@ -219,6 +230,7 @@
   async function addPictures(files,replaces=''){
     if(!files.length)return;
     const session=draftSession,selected=[...files],prior=replaces?attachment(replaces):null;
+    const initialText=source.value,initialMode=mode,initialRange=selection();
     function hasRoom(){
       const kept=assets.filter(a=>a!==prior);
       return kept.length+selected.length<=MAX_FILES &&
@@ -251,7 +263,13 @@
     const inserts=pending.filter(a=>!source.value.includes(a.path)&&!(a.name&&(
       source.value.includes('('+a.name+')')||source.value.includes('/'+a.name+')')||source.value.includes('"'+a.name+'"'))));
     assets.push(...pending);showAssets();
-    if(inserts.length)replaceSelection('\n'+inserts.map(markup).join('\n\n')+'\n');else flagEdit();
+    if(inserts.length){
+      const range=selection();
+      if(mode!==initialMode||source.value!==initialText||range.start!==initialRange.start||range.end!==initialRange.end){
+        flagEdit();feedback('原稿或插入位置已改变。原图已保存在「图片与公式」，可选择「插入正文」。',true);return;
+      }
+      replaceSelection('\n'+inserts.map(markup).join('\n\n')+'\n');
+    }else flagEdit();
     feedback('已添加 '+pending.length+' 张原图。');
   }
   function btn(label,fn){
@@ -353,22 +371,24 @@
     studio.dataset.pane=pane;
     for(const el of all('[data-editor-pane]'))el.setAttribute('aria-pressed',String(el.dataset.editorPane===pane));
   }
-  async function importFile(file){
-    if(!file)return;
-    if(!canReplace())return;
-    const start=draftRevision;
-    let data;
+  async function readManuscript(file){
     if(/\.zip$/i.test(file.name)){
-      feedback('正在打开投稿包与原图…');data=await SubmissionExport.importZip(file);
-    }else{
-      if(file.size>MAX_SOURCE)throw Error('文本原稿超过 4 MB，请拆分或打开投稿 ZIP。');
-      const content=(await file.text()).replace(/^\uFEFF/,'');
-      const isHTML=/\.html?$/i.test(file.name)||(!/\.(?:md|markdown)$/i.test(file.name) && SubmissionRender.looksLikeHtml(content));
-      const format=isHTML?'html':'markdown';
-      const layout=isHTML?SubmissionRender.layoutFromHtml(content):null;
-      data={...empty,...layout,title:SubmissionRender.manuscriptTitle(content,format),mode:format,source:content};
+      feedback('正在打开投稿包与原图…');return SubmissionExport.importZip(file);
     }
-    if(start!==draftRevision&&!canReplace())return;
+    if(file.size>MAX_SOURCE)throw Error('文本原稿超过 4 MB，请拆分或打开投稿 ZIP。');
+    const content=(await file.text()).replace(/^\uFEFF/,'');
+    const isHTML=/\.html?$/i.test(file.name)||(!/\.(?:md|markdown)$/i.test(file.name) && SubmissionRender.looksLikeHtml(content));
+    const format=isHTML?'html':'markdown';
+    const layout=isHTML?SubmissionRender.layoutFromHtml(content):null;
+    return {...empty,...layout,title:SubmissionRender.manuscriptTitle(content,format),mode:format,source:content};
+  }
+  async function importFile(file){
+    if(!file||!canReplace())return;
+    const request=++importRequest,start=draftRevision;
+    let data;
+    try{data=await readManuscript(file);}
+    catch(error){if(request===importRequest)throw error;return;}
+    if(request!==importRequest||(start!==draftRevision&&!canReplace()))return;
     replaceDraft(data,data.assets||[]);switchPane('edit');feedback('稿件已打开，可以继续编辑。',true);
   }
   function paste(event){

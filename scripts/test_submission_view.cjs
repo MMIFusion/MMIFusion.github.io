@@ -78,6 +78,10 @@ async function testSubmissionView(browser,base){
     assert.equal(await detector.getAttribute('target'),'_blank');
     assert(await detectorNote.isVisible());
     assert.equal(await detector.getAttribute('aria-describedby'),await detectorNote.getAttribute('id'));
+    const shortcut=p.getByRole('link',{name:'打开 AI 检测'});
+    assert(await shortcut.isVisible());
+    assert.equal(await shortcut.getAttribute('href'),await detector.getAttribute('href'));
+    assert.equal(await shortcut.getAttribute('target'),'_blank');
     await checkDetectorBeside(expand);
     assert.equal(await p.evaluate(()=>SubmissionSource.active()),true);
     assert.equal(await studio.getAttribute('data-scroll-mode'),'page');

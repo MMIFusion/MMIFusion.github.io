@@ -138,9 +138,25 @@ async function check(base) {
     await openMaterials.click();assert.ok(await materials.isVisible());
     await p.keyboard.press('Escape');assert.equal(await materials.isVisible(),false);
     assert.equal(await openMaterials.evaluate(el=>document.activeElement===el),true);
-    for(const part of ['一句话总结','论文信息','论文摘要','核心创新','主要方法','实验结果','总结']){
+    for(const part of ['一句话总结','论文信息','论文摘要','创新1','创新2','创新3','主要方法','实验结果','总结']){
       assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
     }
+    const info=preview.locator('p').filter({hasText:'标题：DenseFuse:'});
+    assert.deepEqual((await info.innerText()).split('\n').map(line=>line.split('：')[0]),['标题','发表','作者','单位','代码链接','下载链接']);
+    assert.match(await info.locator('strong').first().innerText(),/Infrared and Visible Images \| DenseFuse：/);
+    assert.equal(await info.locator('a').count(),3);
+    const gallery=loc('#sub-gallery'),galleryOpener=loc('#sub-open-gallery');
+    assert.equal(await gallery.locator('.sub-gallery-thumb article').count(),0,'render template thumbnails on demand');
+    await galleryOpener.click();
+    await p.waitForFunction(()=>document.querySelectorAll('.sub-gallery-thumb article').length===document.querySelector('#sub-theme').options.length);
+    await gallery.locator('.sub-gallery-thumb img').evaluate(img=>img.decode());
+    assert.equal(await gallery.locator('[aria-pressed="true"]').getAttribute('data-theme-choice'),'journal');
+    const sampleSource=await source.inputValue();
+    await gallery.getByRole('button',{name:'会议论文集',exact:true}).click();await ready();
+    assert.equal(await loc('#sub-theme').inputValue(),'proceedings');assert.equal(await source.inputValue(),sampleSource);
+    await galleryOpener.click();assert.equal(await gallery.locator('[aria-pressed="true"]').getAttribute('data-theme-choice'),'proceedings');
+    await gallery.getByRole('button',{name:'学术蓝',exact:true}).click();await ready();
+    assert.ok(await galleryOpener.evaluate(el=>document.activeElement===el));
     assert.equal(await preview.locator('img').count(),0,'the starter manuscript has no illustration');
     assert.ok(await preview.locator('[data-formula] svg').count()>0,'the sample equation is rendered');
     assert.equal(loaded.some(url=>url.includes('submission-model.png')),false);
@@ -475,6 +491,7 @@ $$
     assert.deepEqual(errors,[]);
     await ctx.close();
     await testSubmissionView(browser,base);
+    await require('./test_submission_edit_races.cjs')(browser,base);
     console.log('PASS: article rendering and import, clipboard images, PDF/HTML/Markdown/ZIP, original attachments, saved drafts, responsive layout and page-only assets.');
   } finally { await browser.close(); }
 }

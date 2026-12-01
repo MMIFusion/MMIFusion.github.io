@@ -2,6 +2,12 @@
 (() => {
   'use strict';
   const vendor = new URL('submission-vendor/', document.currentScript.src);
+  const typefaces={
+    sans:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',
+    serif:'"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif',
+    kai:'"Kaiti SC","STKaiti","KaiTi","Songti SC",serif',
+    mono:'ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace'
+  };
   const themes = {
     journal: {ink:'#202d42', accent:'#245990', pale:'#edf4fa', line:'#b4cbdf', heading:'sans-serif'},
     ink: {ink:'#292721', accent:'#735443', pale:'#f5f1ec', line:'#cfc2b5', heading:'"Songti SC","Noto Serif CJK SC",serif'},
@@ -16,18 +22,75 @@
     celadon: {ink:'#293b39', accent:'#34695f', pale:'#eaf4ef', line:'#b3ccc2', heading:'"Songti SC","Noto Serif CJK SC",serif', sectionStyle:'plain', sectionAlign:'center', sectionNumber:'chinese', paperPattern:'tint'},
     blueprint: {ink:'#243744', accent:'#185880', pale:'#e5f0f8', line:'#acc8dc', heading:'sans-serif', sectionStyle:'band', sectionNumber:'decimal', paperPattern:'grid'},
     terracotta: {ink:'#413028', accent:'#92502e', pale:'#f8eee5', line:'#d8b99e', heading:'"Songti SC","Noto Serif CJK SC",serif', sectionStyle:'badge', sectionNumber:'decimal'},
-    berry: {ink:'#3c2b36', accent:'#95334d', pale:'#f9eaf0', line:'#dfb2bf', heading:'sans-serif', sectionStyle:'underline', sectionAlign:'center', paperPattern:'dots'}
+    berry: {ink:'#3c2b36', accent:'#95334d', pale:'#f9eaf0', line:'#dfb2bf', heading:'sans-serif', sectionStyle:'underline', sectionAlign:'center', paperPattern:'dots'},
+    review: {
+      ink:'#302d29',accent:'#794831',pale:'#f8f1e8',line:'#cdb8a6',heading:typefaces.serif,bodyFace:'serif',
+      titleStyle:'plain',titleAlign:'center',sectionStyle:'plain',sectionAlign:'center',sectionNumber:'chinese',
+      blocks:{
+        p:'margin:0 0 18px;line-height:1.95;',
+        blockquote:'margin:24px 4%;padding:12px 0;border:0;border-top:1px solid #cdb8a6;border-bottom:1px solid #cdb8a6;background:transparent;',
+        th:'border:0;border-bottom:2px solid #794831;background:transparent;',
+        td:'border:0;border-bottom:1px solid #cdb8a6;',
+        hr:'width:23%;margin:27px auto;border-top:3px double #794831;'
+      }
+    },
+    briefing: {
+      ink:'#222a36',accent:'#274992',pale:'#edf2fa',line:'#b8c8e1',heading:typefaces.sans,
+      titleStyle:'sidebar',sectionStyle:'band',sectionNumber:'decimal',
+      blocks:{
+        p:'margin:0 0 10px;line-height:1.72;',li:'margin:2px 0;line-height:1.65;',
+        blockquote:'margin:12px 0;padding:8px 12px;border:0;border-top:3px solid #274992;',
+        table:'margin:12px 0;',th:'padding:5px 7px;background:#274992;color:#ffffff;border:1px solid #274992;',
+        td:'padding:5px 7px;',hr:'margin:16px 0;border-top:2px solid #274992;'
+      }
+    },
+    protocol: {
+      ink:'#23362f',accent:'#295f48',pale:'#edf4ed',line:'#b5cab7',heading:typefaces.sans,
+      titleStyle:'plain',sectionStyle:'badge',sectionNumber:'decimal',subStyle:'sidebar',
+      blocks:{
+        blockquote:'border:1px dashed #5c8066;border-radius:4px;padding:12px 14px;background:#f4f8f3;',
+        pre:'background:#22392f;color:#f2f6ef;border:0;border-left:4px solid #8bb697;',
+        ul:'list-style-type:square;',li:'margin:8px 0;',
+        th:'background:#e3eee2;border:1px solid #8da693;',hr:'border-top:1px dashed #5c8066;'
+      }
+    },
+    atlas: {
+      ink:'#272a30',accent:'#794638',pale:'#f6f0eb',line:'#c8b5a8',heading:typefaces.sans,
+      titleStyle:'underline',sectionStyle:'plain',sectionAlign:'right',sectionNumber:'decimal',frameImageParagraphs:true,
+      blocks:{
+        p:'margin:0 0 17px;line-height:1.8;',
+        figure:'margin:24px 0;padding:8px;box-sizing:border-box;border:1px solid #c8b5a8;background:#fff;',
+        figcaption:'margin:8px 0 0;padding:6px 0 0;border-top:1px solid #c8b5a8;text-align:left;color:#65493e;',
+        blockquote:'padding:4px 12px 4px 0;background:transparent;border:0;border-right:3px solid #794638;',
+        hr:'width:15%;margin:22px 0 22px auto;border-top:3px solid #794638;'
+      }
+    },
+    letter: {
+      ink:'#393033',accent:'#804958',pale:'#faf1ed',line:'#d4b8b8',heading:typefaces.serif,bodyFace:'kai',
+      titleStyle:'plain',sectionStyle:'plain',subStyle:'plain',paperPattern:'tint',paperInset:'12px 4%',paragraphIndent:'2em',
+      blocks:{
+        p:'margin:0 0 14px;line-height:1.95;',
+        blockquote:'margin:18px 3%;border:0;border-left:1px solid #ad8a92;background:transparent;',
+        figcaption:'color:#785c64;',hr:'width:30%;margin:24px 0;border-top:1px dashed #ad8a92;'
+      }
+    },
+    proceedings: {
+      ink:'#242b33',accent:'#394c5b',pale:'#f0f2f3',line:'#aab2b7',heading:typefaces.serif,bodyFace:'serif',
+      titleStyle:'plain',titleAlign:'center',sectionStyle:'underline',sectionNumber:'decimal',subStyle:'plain',
+      blocks:{
+        p:'margin:0 0 11px;line-height:1.75;',li:'margin:3px 0;line-height:1.65;',
+        blockquote:'background:transparent;margin:14px 5%;padding:0 10px;border-left:2px solid #828c91;',
+        table:'border-top:2px solid #394c5b;border-bottom:2px solid #394c5b;',
+        th:'padding:6px 8px;border:0;border-bottom:1px solid #394c5b;background:transparent;color:#242b33;',
+        td:'padding:5px 8px;border:0;',caption:'font-weight:700;color:#394c5b;',
+        figcaption:'text-align:left;color:#394c5b;',hr:'border-top:1px solid #394c5b;'
+      }
+    }
   };
   const headingChoices = {
     style:['theme','plain','underline','sidebar','band','badge'],
     align:['theme','left','center','right'],
     numbering:['theme','none','decimal','chinese']
-  };
-  const typefaces={
-    sans:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',
-    serif:'"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif',
-    kai:'"Kaiti SC","STKaiti","KaiTi","Songti SC",serif',
-    mono:'ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace'
   };
   const colorSetting=value=>typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value)?value.toLowerCase():'theme';
   function typography(input,maxSize) {
@@ -357,14 +420,21 @@
 
   const baseFont='-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
   const headingSizes=[0,25,21,18,17,16,15];
+  function headingPreset(theme,level){
+    if(level===1)return {style:theme.titleStyle,align:theme.titleAlign};
+    if(level===2)return {style:theme.sectionStyle,align:theme.sectionAlign,numbering:theme.sectionNumber};
+    if(level===3)return {style:theme.subStyle};
+    return {};
+  }
   function themeDefaults(themeId='journal') {
     const t=Object.hasOwn(themes,themeId)?themes[themeId]:themes.journal;
-    const heading=level=>({
-      font:t.heading.endsWith(',serif')?'serif':'sans',size:headingSizes[level],color:t.accent,
-      align:(level===2 && t.sectionAlign)||'left',numbering:(level===2 && t.sectionNumber)||'none',
-      style:level===2?(t.sectionStyle||t.motif||'sidebar'):level===1?'underline':'plain'
-    });
-    return {h1:heading(1),h2:heading(2),h3:heading(3),body:{font:'sans',size:16,color:t.ink},
+    const heading=level=>{
+      const preset=headingPreset(t,level);
+      return {font:t.heading.endsWith(',serif')?'serif':'sans',size:headingSizes[level],color:t.accent,
+        align:preset.align||'left',numbering:preset.numbering||'none',
+        style:preset.style||(level===1?'underline':level===2?(t.motif||'sidebar'):'plain')};
+    };
+    return {h1:heading(1),h2:heading(2),h3:heading(3),body:{font:t.bodyFace||'sans',size:16,color:t.ink},
       paper:{pattern:t.paperPattern||'plain',color:t.accent}};
   }
   function chineseNumber(value,shortTen=true) {
@@ -381,11 +451,11 @@
   function styleHeadings(article,theme,settings) {
     const counts=[0,0,0,0];
     for(const h of article.querySelectorAll('h1,h2,h3,h4')){
-      const level=Number(h.tagName[1]), own=settings['h'+level], section=level===2;
-      const style=own.style==='theme'?(section && theme.sectionStyle):own.style;
+      const level=Number(h.tagName[1]), own=settings['h'+level], preset=headingPreset(theme,level);
+      const style=own.style==='theme'?preset.style:own.style;
       const accent=own.color==='theme'?theme.accent:own.color;
-      const align=own.align==='theme'?(section && theme.sectionAlign):own.align;
-      const numbers=own.numbering==='theme'?(section && theme.sectionNumber):own.numbering;
+      const align=own.align==='theme'?preset.align:own.align;
+      const numbers=own.numbering==='theme'?preset.numbering:own.numbering;
       const isTitle=Boolean(h.closest('[data-submission-meta]'));
       if(!isTitle){counts[level-1]++;counts.fill(0,level);}
       if(style){
@@ -467,7 +537,7 @@
       sub:'vertical-align:sub;font-size:0.76em;',sup:'vertical-align:super;font-size:0.76em;',
       mark:'color:'+t.ink+';background:#fff0ac;',small:'font-size:0.86em;',dt:'font-weight:700;',dd:'margin-left:1.5em;'
     };
-    if(styles[tag])n.style.cssText=styles[tag];
+    if(styles[tag])n.style.cssText=styles[tag]+(t.blocks?.[tag]||'');
   }
   const safeColor=v=>v.length<80 && !/[;\\()]/.test(v) && /^(?:#[a-f\d]{3,8}|[a-z]{3,22})$/i.test(v) ||
     /^(?:rgb|hsl)a?\([\d.,% +/\-a-z]+\)$/i.test(v) && v.length<90;
@@ -533,7 +603,12 @@
     if(/^(?:bold|normal|[1-9]00)$/.test(css.fontWeight))to.style.fontWeight=css.fontWeight;
     if(/^(?:italic|oblique|normal)$/.test(css.fontStyle))to.style.fontStyle=css.fontStyle;
     if(/^(?:none|underline|line-through|overline)(?: (?:underline|line-through|overline))*$/.test(css.textDecorationLine))to.style.textDecorationLine=css.textDecorationLine;
-    if(/^\d+(?:\.\d+)?px$/.test(css.fontSize) && parseFloat(css.fontSize)>=0 && parseFloat(css.fontSize)<=52)to.style.fontSize=css.fontSize;
+    if(layoutLength(css.fontSize,52) || /^\d+(?:\.\d+)?%$/.test(css.fontSize) && parseFloat(css.fontSize)<=300)
+      to.style.fontSize=css.fontSize;
+    if(css.fontFamily.length<=256 && /^[\p{L}\p{N}\s'".,_-]+$/u.test(css.fontFamily)){
+      to.style.fontFamily=css.fontFamily;to.dataset.submissionFont='';
+    }
+    if(/^(?:normal|pre-wrap|pre-line|break-spaces)$/.test(css.whiteSpace))to.style.whiteSpace=css.whiteSpace;
     for(const prop of ['letter-spacing','text-indent']){
       const val=css.getPropertyValue(prop);
       if(/^[+-]?\d+(?:\.\d+)?(?:px|em)$/.test(val) && Math.abs(parseFloat(val))<=32)to.style.setProperty(prop,val);
@@ -617,9 +692,13 @@
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:'journal',headingStyles:settings});
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
+    if(t.paperInset)article.style.padding=t.paperInset;
     const body=document.createElement('section');body.dataset.submissionBody='';
     body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
-    if(input.id==='js_content' && input.hasAttribute('style')){importStyle(input,body);importBackground(input,body);}
+    if(t.bodyFace)applyType(body,{font:t.bodyFace,size:'theme',color:'theme'});
+    // The selected root can be the original WeChat body or the body of an
+    // exported article. Its children alone cannot carry its insets or paint.
+    if(input.nodeType===1 && input.hasAttribute('style')){importStyle(input,body);importBackground(input,body);}
     applyType(body,settings.body);
     if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
@@ -866,6 +945,7 @@
         if(tag==='a'){
           const h=from.getAttribute('href')||'',url=https(h)||(/^(?:http:\/\/|mailto:)/i.test(h)&&!/[\u0000-\u001f]/.test(h)?h:'');
           if(url){n.href=url;n.rel='noopener noreferrer';}else n.style.textDecoration='none';
+          if(from.title)n.title=from.title;
         }
         for(const attr of tag==='td'||tag==='th'?['colspan','rowspan']:tag==='col'||tag==='colgroup'?['span']:[]){
           const val=from.getAttribute(attr);if(val&&/^\d{1,4}$/.test(val)&&Number(val)>0)n.setAttribute(attr,val);
@@ -878,6 +958,9 @@
         if(tag==='code'&&from.parentElement?.localName==='pre'){n.style.cssText='font:inherit;color:inherit;background:transparent;padding:0;white-space:inherit;';const lang=from.dataset.codeLanguage||from.className.match(/\blanguage-([\w+#.-]+)/i)?.[1];if(lang&&/^[\w+#.-]{1,60}$/.test(lang))n.dataset.codeLanguage=lang;}
       }
       for(const child of from.childNodes){const safe=copy(child,depth+1,html);if(safe)n.append(safe);}
+      if(!html && t.blocks && tag==='blockquote' && n.lastElementChild?.localName==='p'){
+        n.lastElementChild.style.marginBottom='0';
+      }
       return n;
     }
     const sourceHeadings=new WeakMap();
@@ -885,6 +968,12 @@
       if(child.nodeType===8)continue;
       const range=sourceRanges.get(child);
       let safe=copy(child,0,mode==='html'||Boolean(range?.html));if(!safe)continue;
+      if(mode==='markdown' && !range?.html && safe.nodeName==='P'){
+        if(t.paragraphIndent && safe.textContent.trim())safe.style.textIndent=t.paragraphIndent;
+        if(t.frameImageParagraphs && !safe.textContent.trim() && safe.querySelector('img')){
+          decorate(safe,'figure',t);
+        }
+      }
       if(range?.heading!==undefined)sourceHeadings.set(safe,range.heading);
       if(range?.align && (safe.nodeType===1 || safe.textContent.trim())){
         if(safe.nodeType!==1){const wrapper=document.createElement('span');wrapper.append(safe);safe=wrapper;}
@@ -925,6 +1014,10 @@
     styleHeadings(article,t,settings);
     return {element:article,warnings:[...warnings]};
   }
+  function hasBodyBox(style){
+    return Boolean(style.padding || style.margin || style.border || style.backgroundColor ||
+      style.backgroundImage && style.backgroundImage!=='none');
+  }
   function toEditableBody(article) {
     const body=(article.querySelector('[data-submission-body]')||article).cloneNode(true);
     if(body.hasAttribute('data-source-has-title')){
@@ -935,12 +1028,20 @@
     for(const node of [body,...body.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
       node.removeAttribute('data-source-start');node.removeAttribute('data-source-end');node.style?.removeProperty('--sub-align-offset');
     }
+    // The editor uses the returned body's innerHTML. Keep the imported
+    // body's box inside that fragment when translating between formats.
+    if(body.hasAttribute('data-submission-body') && hasBodyBox(body.style)){
+      const wrapper=document.createElement('section');wrapper.style.cssText=body.style.cssText;
+      while(body.firstChild)wrapper.append(body.firstChild);
+      body.append(wrapper);body.removeAttribute('style');
+    }
     return body;
   }
 
   const escapeMd=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/([\\\[\]*_`~$])/g,'\\$1').replace(/^(\s*)([#>])/gm,'$1\\$2').replace(/^(\s*)([-+])(?=\s)/gm,'$1\\$2').replace(/^(\s*\d{1,9})([.)])(?=\s)/gm,'$1\\$2').replace(/^(\s*)([-=])(?=\2+(?:\s|$))/gm,'$1\\$2');
   const fenced=(s,ch='`')=>ch.repeat(Math.max(3,...[...s.matchAll(ch==='~'?/~+/g:/`+/g)].map(m=>m[0].length+1)));
   const target=url=>'<'+url.replace(/</g,'%3C').replace(/>/g,'%3E').replace(/[\r\n]/g,'')+'>';
+  const linkTitle=n=>n.title?' "'+n.title.replace(/&/g,'&amp;').replace(/(["\\])/g,'\\$1').replace(/[\r\n]+/g,' ')+'"':'';
   function toMarkdown(root,{includeHeadingNumbers=false}={}) {
     const children=n=>[...n.childNodes].map(convert).join('');
     const block=s=>s.trim()?'\n\n'+s.trim()+'\n\n':'';
@@ -988,6 +1089,7 @@
       if(n.nodeType!==1)return '';
       const tag=n.tagName.toLowerCase(),text=n.textContent;
       if(n.hasAttribute('data-heading-number'))return includeHeadingNumbers?text:'';
+      if(n.hasAttribute('data-heading-badge'))return children(n);
       if(n.hasAttribute('data-formula')||n.hasAttribute('data-tex')){
         const tex=n.getAttribute('data-formula')??n.getAttribute('data-tex');
         return n.getAttribute('display')==='true'||n.dataset.display==='block'?block('$$\n'+tex+'\n$$'):'$'+tex+'$';
@@ -996,7 +1098,7 @@
       if(tag==='img'){
         const src=n.getAttribute('src');if(!src)return escapeMd(n.alt||'');
         if(n.style.width!=='100%' || n.style.aspectRatio)return portableHtml(n);
-        return '!['+escapeMd(n.alt||'')+']('+target(src)+')';
+        return '!['+escapeMd(n.alt||'')+']('+target(src)+linkTitle(n)+')';
       }
       if(/^h[1-6]$/.test(tag))return block('#'.repeat(+tag[1])+' '+children(n).trim());
       if(tag==='br')return '  \n';
@@ -1010,8 +1112,11 @@
         const style=n.style;
         const keepsLayout=style.backgroundImage && style.backgroundImage!=='none' || style.display.endsWith('flex') ||
           style.width && style.width!=='100%' && n.querySelector('img');
-        if(keepsLayout || (!text.trim() && n.querySelector('br')))return htmlBlock(n);
+        if(keepsLayout || tag==='section' && hasBodyBox(style) || /^(center|right)$/.test(style.textAlign) || /^(pre-line|pre-wrap|break-spaces)$/.test(style.whiteSpace) ||
+            (!text.trim() && n.querySelector('br')))return htmlBlock(n);
       }
+      if(tag==='span' && (n.style.fontWeight || n.style.fontStyle || n.style.fontSize || n.style.fontFamily ||
+          n.style.whiteSpace || n.style.color || n.style.backgroundColor || n.style.textDecorationLine))return portableHtml(n);
       if(tag==='table'){
         const rows=[...n.rows];if(!rows.length)return htmlBlock(n);
         const header=[...rows[0].cells],align=header.map(c=>c.style.textAlign);
@@ -1031,11 +1136,16 @@
       const mark={strong:'**',b:'**',em:'*',i:'*',s:'~~',del:'~~'}[tag];
       if(mark){
         // Adjacent runs and edge spaces can turn delimiters into literal text.
-        if(/^\s|\s$/.test(inside)||n.previousSibling?.matches?.('strong,b,em,i,s,del')||n.nextSibling?.matches?.('strong,b,em,i,s,del'))return portableHtml(n);
+        // A label ending in punctuation before a word (e.g. 标题：English)
+        // also fails CommonMark's right-flanking delimiter rule.
+        const punct=/[\p{P}\p{S}]/u,word=/[\p{L}\p{N}]/u;
+        const ambiguous=punct.test(inside.at(-1)||'') && word.test(n.nextSibling?.textContent?.[0]||'') ||
+          punct.test(inside[0]||'') && word.test(n.previousSibling?.textContent?.at(-1)||'');
+        if(ambiguous||/^\s|\s$/.test(inside)||n.previousSibling?.matches?.('strong,b,em,i,s,del')||n.nextSibling?.matches?.('strong,b,em,i,s,del'))return portableHtml(n);
         return mark+inside+mark;
       }
       if(['sup','sub','u','mark'].includes(tag))return '<'+tag+'>'+inside+'</'+tag+'>';
-      if(tag==='a'&&n.getAttribute('href'))return '['+inside+']('+target(n.getAttribute('href'))+')';
+      if(tag==='a'&&n.getAttribute('href'))return '['+inside+']('+target(n.getAttribute('href'))+linkTitle(n)+')';
       return blockTags.has(tag)||tag==='caption'?block(inside):inside;
     }
     const text=children(root);

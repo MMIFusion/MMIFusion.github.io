@@ -10,6 +10,77 @@
     paper: '## 研究笔记\n\n将同一场景的源图放在一起，看看目标与背景在不同模态中的差异。'
   };
 
+  function initGallery(studio, theme) {
+    const dialog = studio.querySelector('#sub-gallery');
+    const open = studio.querySelector('#sub-open-gallery');
+    const body = studio.querySelector('#sub-gallery-body');
+    const notes = {
+      review:'中文章节 · 长文引文', briefing:'紧凑段落 · 反白表头', protocol:'步骤清单 · 深底代码',
+      atlas:'右对齐章节 · 独立图框', letter:'楷体正文 · 首行缩进', proceedings:'章节编号 · 三线表'
+    };
+    const table = '| 模态 | 场景线索 |\n| --- | --- |\n| 红外 | 热目标 |\n| 可见光 | 表面纹理 |';
+    const defaultText = '## 方法与观察\n\n同一场景中，红外突出目标，可见光保留纹理。\n\n> 从目标轮廓读到背景细节。';
+    const specimens = {
+      review:'## 阅读札记\n\n> 对照热目标与路面纹理，观察两种信息如何在一幅图里共存。',
+      briefing:'## 研究速览\n\n'+table,
+      protocol:'## 输入与配准\n\n- 对齐两幅源图\n- 归一化灰度值\n\n```python\nfused = (ir + vis) / 2\n```',
+      atlas:'## 特征融合\n\n![双模态模型结构](downloads/fusion-diagram.svg)',
+      letter:'## 写给读者\n\n翻开本期的研究笔记，我们从一对图像开始，一起看看同一条街道在不同传感器中是什么样子。',
+      proceedings:'## 实验设置\n\n'+table
+    };
+    function build() {
+      for (const group of theme.querySelectorAll('optgroup')) {
+        const heading = document.createElement('h3');
+        heading.textContent = group.label;
+        const grid = document.createElement('div');
+        grid.className = 'sub-gallery-grid';
+        body.append(heading,grid);
+        for (const option of group.children) {
+          const card = document.createElement('div');
+          card.className = 'sub-gallery-card';
+          const thumb = document.createElement('div');
+          thumb.className = 'sub-gallery-thumb';
+          thumb.setAttribute('aria-hidden','true');
+          thumb.inert = true;
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.className = 'sub-gallery-choice';
+          choice.dataset.themeChoice = option.value;
+          choice.textContent = option.text;
+          card.append(thumb,choice);
+          if (notes[option.value]) {
+            const note = document.createElement('small');
+            note.textContent = notes[option.value];
+            card.append(note);
+          }
+          grid.append(card);
+          window.SubmissionRender.render({source:specimens[option.value] || defaultText,theme:option.value,
+            resolveImage:src=>src==='downloads/fusion-diagram.svg' ? new URL(src,document.baseURI).href : undefined
+          }).then(({element}) => {
+            thumb.append(element);
+          }).catch(() => { thumb.textContent = option.text; });
+        }
+      }
+    }
+    open.addEventListener('click', () => {
+      if (!body.childElementCount) build();
+      for (const choice of body.querySelectorAll('[data-theme-choice]')) {
+        choice.setAttribute('aria-pressed',String(choice.dataset.themeChoice === theme.value));
+      }
+      dialog.showModal();
+    });
+    body.addEventListener('click', event => {
+      const button = event.target.closest('[data-theme-choice]');
+      if (!button) return;
+      if (theme.value !== button.dataset.themeChoice) {
+        theme.value = button.dataset.themeChoice;
+        theme.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      dialog.close();
+    });
+    dialog.addEventListener('close', () => open.focus({preventScroll:true}));
+  }
+
   function init(studio, onChange) {
     const dialog = studio.querySelector('#sub-heading-dialog');
     const opener = studio.querySelector('#sub-open-heading-styles');
@@ -62,6 +133,7 @@
       markOptions(theme);
       themeName.textContent = theme.selectedOptions[0].text;
       const defaults = window.SubmissionRender.themeDefaults(theme.value);
+      theme.parentElement.style.setProperty('--sub-theme-ink',defaults.h2.color);
       for (const field of fields) {
         const {headingLevel: level, headingProperty: prop} = field.dataset;
         const inherited = String(defaults[level][prop]);
@@ -197,6 +269,7 @@
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
     });
 
+    initGallery(studio,theme);
     set({});
     return {get,set};
   }

@@ -92,6 +92,48 @@ async function checkFormatRoundTrip(page){
   assert.equal(results.code,'python');assert.equal(results.codeText,'print("$x$")\n');
 }
 
+async function checkRichTextFidelity(page){
+  const result=await page.evaluate(async()=>{
+    const S=SubmissionRender;
+    const source='<section id="js_content" style="padding:0 13px 5px">'+
+      '<p><strong>标题：</strong>English title</p>'+
+      '<p style="text-align:right"><span style="font-family:serif;font-size:10.5pt;font-weight:700">甲单位</span></p>'+
+      '<p style="white-space:pre-wrap">第一行\n第二行  附注</p>'+
+      '<p><a href="https://example.org/paper" title="开放论文">原文</a></p></section>';
+    const article=(await S.render({mode:'html',source})).element;
+    const body=el=>el.querySelector('[data-submission-body]');
+    const md=S.toMarkdown(S.toEditableBody(article));
+    const converted=(await S.render({mode:'markdown',source:md})).element;
+    // Inline labels and link tooltips must survive even when the surrounding
+    // paragraph can be represented in ordinary Markdown.
+    const plain=(await S.render({mode:'html',source:'<p><strong>标题：</strong>English <span style="font-weight:bold">署名</span> <a href="https://example.org/" title="查看原文">链接</a></p>'})).element;
+    const inline=body((await S.render({mode:'markdown',source:S.toMarkdown(S.toEditableBody(plain))})).element);
+    const draft={mode:'html',theme:'journal',source,title:'',element:article};
+    await SubmissionExport.run('copy',draft);
+    const [clip]=await navigator.clipboard.read();
+    const copied=new DOMParser().parseFromString(await (await clip.getType('text/html')).text(),'text/html');
+    const {blob}=await SubmissionExport.run('bridge',draft);
+    const zip=await JSZip.loadAsync(blob),html=await zip.file('article.html').async('string');
+    const reopened=(await S.render({mode:'html',source:html})).element;
+    const read=el=>{
+      document.body.append(el);
+      const paras=body(el).querySelectorAll('p'),author=paras[1].querySelector('span');
+      const metrics=[paras[0].textContent,paras[0].querySelector('strong')?.textContent,
+        getComputedStyle(paras[1]).textAlign,author && getComputedStyle(author).fontSize,author && getComputedStyle(author).fontWeight,
+        paras[2].innerText,paras[3].querySelector('a')?.title];
+      el.remove();return metrics;
+    };
+    return {views:[article,converted,reopened].map(read),insets:[body(article),body(converted).firstElementChild,body(reopened)].map(b=>b.style.paddingRight),
+      inline:[inline.querySelector('strong')?.textContent,inline.querySelector('span')?.style.fontWeight,inline.querySelector('a')?.title],
+      copiedFace:copied.querySelector('p[style*="right"] span').style.fontFamily};
+  });
+  const expected=['标题：English title','标题：','right','14px','700','第一行\n第二行  附注','开放论文'];
+  for(const view of result.views)assert.deepEqual(view,expected);
+  assert.deepEqual(result.insets,['13px','13px','13px']);
+  assert.deepEqual(result.inline,['标题：','bold','查看原文']);
+  assert.equal(result.copiedFace,'serif');
+}
+
 async function test() {
   const url = 'http://127.0.0.1:8138/';
   const root = path.resolve(__dirname,'..');
@@ -110,6 +152,7 @@ async function test() {
     await page.goto(url);
     await checkImportedLayout(page);
     await checkFormatRoundTrip(page);
+    await checkRichTextFidelity(page);
     const fidelity=await page.evaluate(async()=>{
       const html='<section id="js_content"><h1 style="font-size:20px;text-align:center;margin-bottom:12px">示例标题</h1>'+
         '<table style="width:100%;border-collapse:collapse"><tr><td style="padding:3pt 6pt;border-top:1pt solid #369;border-left:none">数值</td></tr></table>'+
@@ -191,11 +234,13 @@ $$
       const themes={};
       for(const option of template.querySelectorAll('#sub-theme option')){
         const theme=option.value;
-        const {element}=await SubmissionRender.render({source:'## 章节',theme});
+        const {element}=await SubmissionRender.render({source:'## 章节\n\n段落\n\n> 摘引\n\n- 步骤\n\n| 甲 | 乙 |\n| --- | --- |\n| 1 | 2 |',theme});
         const layout=SubmissionRender.layoutFromHtml('<main>'+element.outerHTML+'</main>');
         const h2=element.querySelector('h2');
         themes[theme]={color:h2.style.color,restored:layout?.theme,align:h2.style.textAlign,
-          title:h2.textContent,badge:!!h2.querySelector('[data-heading-badge]'),pattern:element.style.backgroundImage};
+          title:h2.textContent,badge:!!h2.querySelector('[data-heading-badge]'),pattern:element.style.backgroundImage,
+          quote:element.querySelector('blockquote').style.borderTopWidth,headingCell:element.querySelector('th').style.paddingTop,
+          list:element.querySelector('ul').style.listStyleType,indent:element.querySelector('p').style.textIndent,table:element.querySelector('table').style.borderBottomWidth};
       }
       return {mml:r.element.querySelectorAll('[data-mathml] svg').length,editor:r.element.querySelector('[data-formula]')?.dataset.formula,
         headings:r.element.querySelectorAll('h1').length,imageWidth:r.element.querySelector('img')?.style.width,original:r.element.querySelector('img')?.dataset.w,
@@ -215,6 +260,9 @@ $$
     assert.match(checks.themes.blueprint.title,/^1\./);assert.match(checks.themes.blueprint.pattern,/linear-gradient/);
     assert.equal(checks.themes.terracotta.badge,true);assert.equal(checks.themes.terracotta.pattern,'none');
     assert.match(checks.themes.berry.pattern,/radial-gradient/);assert.equal(checks.themes.berry.align,'center');
+    assert.equal(checks.themes.review.quote,'1px');assert.equal(checks.themes.briefing.headingCell,'5px');
+    assert.equal(checks.themes.protocol.list,'square');assert.equal(checks.themes.atlas.align,'right');
+    assert.equal(checks.themes.letter.indent,'2em');assert.equal(checks.themes.proceedings.table,'2px');
     const layout=await page.evaluate(async()=>{
       const S=SubmissionRender;
       const source=['# **稿件**','','## 景深','','### 分支','','#### 对照','','## 融合策略','','### 3. 手写编号','',

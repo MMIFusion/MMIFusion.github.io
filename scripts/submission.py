@@ -77,7 +77,8 @@ def submission():
         <button class="sub-text-action" type="button" data-sub-action="example" title="查看排版及投稿步骤示例">载入示例</button>
         <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button>
       </div>
-      <p class="sub-ai-note" id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</p>
+      <p class="sub-ai-note"><span id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</span>
+        <a class="sub-ai-shortcut" href="https://matrix.tencent.com/ai-detect/" target="_blank" rel="noopener noreferrer" aria-describedby="sub-ai-note">打开 AI 检测 <span aria-hidden="true">↗</span></a></p>
     </div>
     <div class="sub-mobile-switch" role="group" aria-label="切换工作区">
       <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
@@ -128,22 +129,28 @@ def submission():
             <div class="sub-preview-controls">
               <label for="sub-theme" class="sub-theme-label">排版样式</label>
               <div class="sub-style-select"><i aria-hidden="true"></i><select id="sub-theme" aria-label="排版样式">
-                <option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
+                <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
+                <option value="atlas">图版专辑</option><option value="letter">编者来信</option><option value="proceedings">会议论文集</option></optgroup>
+                <optgroup label="经典版式"><option value="journal" selected>学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
                 <option value="iris">鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
                 <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
-                <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option>
+                <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>
               </select></div>
               <button type="button" class="sub-view-button sub-heading-trigger" id="sub-open-heading-styles" aria-label="自定义样式" aria-haspopup="dialog" aria-controls="sub-heading-dialog" title="设置三级标题、正文和纸张"><span class="sub-heading-suffix">自定义</span>样式</button>
               <button type="button" class="sub-button sub-copy" data-sub-action="copy" aria-label="复制到公众号" disabled>复制<span class="sub-copy-suffix">到公众号</span></button>
             </div>
           </header>
-          <div class="sub-tool-row sub-read-info"><span>整篇复制，含标题、图文和公式</span><span id="sub-word-count">0 字</span></div>
+          <div class="sub-tool-row sub-read-info"><button type="button" class="sub-gallery-trigger" id="sub-open-gallery" aria-haspopup="dialog" aria-controls="sub-gallery"><span aria-hidden="true">▦</span> 浏览模板</button><span class="sub-copy-tip">整篇复制，含标题、图文和公式</span><span id="sub-word-count">0 字</span></div>
         </div>
         <div class="sub-writing-surface sub-paper-bed sub-preview-paper" id="sub-preview" role="region" tabindex="0" aria-label="排版后的稿件"><p class="sub-empty-preview">写下正文后，在这里查看排版。</p></div>
       </section>
     </div>
     <div id="sub-warnings" class="sub-warnings" role="status" hidden></div>
   </div>
+  <dialog class="sub-studio-dialog sub-gallery-dialog" id="sub-gallery" aria-labelledby="sub-gallery-title">
+    <header><h2 id="sub-gallery-title">选择排版模板</h2><form method="dialog"><button type="submit" class="sub-button" autofocus>关闭</button></form></header>
+    <div class="sub-gallery-body" id="sub-gallery-body"></div>
+  </dialog>
   <dialog class="sub-studio-dialog sub-heading-dialog" id="sub-heading-dialog" aria-labelledby="sub-heading-title" aria-describedby="sub-heading-note">
     <header><div class="sub-style-context"><h2 id="sub-heading-title">自定义样式</h2><span>基础样式 <strong id="sub-style-theme-name">学术蓝</strong></span></div><form method="dialog"><button class="sub-button sub-primary" type="submit">完成</button></form></header>
     <div class="sub-heading-body">
