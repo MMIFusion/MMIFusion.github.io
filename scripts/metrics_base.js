@@ -234,8 +234,9 @@
     const mse=sq/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
     const aSSIM=gaussianSSIM(a,f,w,h), bSSIM=gaussianSSIM(b,f,w,h);
+    const vifMean=mean2(vifp(a,f,w,h),vifp(b,f,w,h));
     return {cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
-      ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vifp:mean2(vifp(a,f,w,h),vifp(b,f,w,h)),
+      ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vif:vifMean===null ? null : 2*vifMean,vifp:vifMean,
       ssim:mean2(aSSIM.single,bSSIM.single),'ms-ssim':mean2(aSSIM.multi,bSSIM.multi),
       mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
   }
@@ -289,7 +290,11 @@
   function evaluateImage(canvas,image) {
     const {en,sd,sf}=single(readGray(canvas,image),canvas.width,canvas.height);return {en,sd,sf};
   }
-  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended,finishPage};
+  function fusedStatistics(plane,width,height) {
+    const {en,sd,sf,ag}=single(plane,width,height);
+    return {en,sd,sf,ag};
+  }
+  const api={evaluate,evaluateImage,grayscale,readGray,measure,measureBase,measureExtended,finishPage,fusedStatistics};
   root.FusionMetrics=api;
   if(typeof DedicatedWorkerGlobalScope!=='undefined' && root instanceof DedicatedWorkerGlobalScope){
     root.onmessage=async ({data})=>{
@@ -306,6 +311,7 @@
           return readGray(new OffscreenCanvas(width,height),image);
         });
         const basic=measureBase(planes,width,height);
+        if(data.reportFusedStats && planes.length===3) Object.assign(basic,fusedStatistics(planes[2],width,height));
         if(data.progress) root.postMessage({partial:basic});
         const values=await finishPage(planes,width,height,basic,data.progress ? partial=>root.postMessage({partial}) : null);
         root.postMessage({values});

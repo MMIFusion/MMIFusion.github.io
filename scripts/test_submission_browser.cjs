@@ -113,7 +113,7 @@ async function check(base) {
     await Promise.all([p.waitForURL(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'}),nav.click()]);
     await ready();
 
-    assert.equal(await loc('.resource-nav-shell + .daily-bar + main#main').count(),1,'the shared time and visits bar belongs above the manuscript');
+    assert.equal(await loc('.site-navigation:has(.resource-nav-shell) + .daily-bar + main#main').count(),1,'the shared time and visits bar belongs above the manuscript');
     assert.equal(await loc('.daily-bar').count(),1);
     assert.equal(await loc('[data-sub-action="bridge"], #sub-draft-sync').count(),0);
     const topPackage=p.getByRole('button',{name:'下载完整投稿包 ZIP',exact:true});

@@ -305,7 +305,8 @@
     "description": "将两路绝对误差放在一起计算第 95 百分位，观察典型像素之外较严重的偏差。",
     "caution": "使用线性分位数插值。极少数最严重的位置可能超过这个数值，可结合 MAXAE 检查。",
     "source": "https://numpy.org/doc/stable/reference/generated/numpy.quantile.html",
-    "sourceLabel": "NumPy · 线性样本分位数"
+    "sourceLabel": "本站口径 · 绝对误差的第 95 百分位，分位数参考 NumPy",
+    "siteConvention": true
   },
   {
     "id": "NRMSE",
@@ -345,9 +346,10 @@
     "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\operatorname{corr}(\\Delta S,\\Delta F)",
     "formula": "EPI = [corr(ΔA, ΔF) + corr(ΔB, ΔF)] / 2。",
     "description": "对每张图取四邻域拉普拉斯响应，在完整 3×3 窗内计算。比较源图与融合图的有符号高频响应，再对两路 Pearson 相关取均值。",
-    "caution": "范围 −1 至 1，正相关表示边缘极性更一致，噪声也可能贡献高频响应。最短边至少 3 像素，任一响应恒定时无定义。核、边界及双源聚合是本站约定。",
+    "caution": "范围 −1 至 1，正相关表示边缘极性更一致，噪声也可能贡献高频响应。最短边至少 3 像素，且两幅响应都须有方差。3×3 图像仅留下一个有效响应，结果无定义。核、边界及双源聚合是本站约定。",
     "source": "https://doi.org/10.1109/83.585239",
-    "sourceLabel": "Sattar 等 · 高频边缘相关指标"
+    "sourceLabel": "Sattar 等 · 高频相关，本站取四邻域和双源均值",
+    "siteConvention": true
   },
   {
     "id": "OCE",
@@ -360,7 +362,7 @@
     "formula": "OCE = [D_KL(pA ∥ pF) + D_KL(pB ∥ pF)] / 2。",
     "description": "使用 256 级灰度直方图，按夜视融合文献中 Overall Cross Entropy 的定义计算从源图分布到融合图分布的平均 KL 散度。",
     "caution": "越低表示灰度分布越接近，两源均与融合图同分布时为 0。采用未平滑直方图，源图出现而融合图缺失的灰度会使结果为 +∞。空间排列和配准关系不影响这个统计量。",
-    "source": "https://doi.org/10.1109/ICIF.2005.1591895",
-    "sourceLabel": "Chen 与 Blum · 夜视融合实验"
+    "source": "https://doi.org/10.1201/9781420026986.ch1",
+    "sourceLabel": "Blum、Xue 与 Zhang · 第 1 章第 25 页式（1.14）和（1.15）"
   }
 ]

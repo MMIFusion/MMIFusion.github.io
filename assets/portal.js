@@ -7,6 +7,23 @@
   const copy = async text => { try { await navigator.clipboard.writeText(text); notify('已复制'); } catch { window.prompt('请复制以下内容：', text); } };
   $$('[data-copy-link]').forEach(el => el.addEventListener('click', () => copy(new URL(el.dataset.copyLink, location.href).href)));
 
+  $$('[data-admission-expires]').forEach(label => {
+    const deadline = Date.parse(label.dataset.admissionExpires);
+    if (!Number.isFinite(deadline)) return;
+    const original = label.textContent;
+    let timer;
+    const update = () => {
+      clearTimeout(timer);
+      const remaining = deadline - Date.now();
+      const closed = remaining <= 0;
+      label.textContent = closed ? '本批次已截止' : original;
+      label.classList.toggle('expired', closed);
+      if (!closed) timer = setTimeout(update, Math.min(remaining, 2147483647));
+    };
+    update();
+    window.addEventListener('pageshow', update);
+  });
+
   const upcoming = $('#calendar-upcoming'), refreshDirectories = [];
   if (upcoming) upcoming.checked = new URLSearchParams(location.search).get('upcoming') === '1';
   const calendarEvents = $$('[data-calendar-event]').map(node => ({node,event:JSON.parse(node.dataset.calendarEvent)}));

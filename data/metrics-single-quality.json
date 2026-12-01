@@ -29,7 +29,7 @@
   },
   {
     "id": "AME",
-    "name": "对数 Michelson 对比度",
+    "name": "对数 Michelson 对比度（有效块）",
     "unit": "指数",
     "group": "single",
     "category": "对比度与曝光",
@@ -38,12 +38,13 @@
     "tex": "\\mathrm{AME}=-20\\operatorname{mean}\\left(\\ln\\frac{M-m}{M+m}\\right)",
     "description": "以 8×8 非重叠块测量局部明暗反差。块内 Michelson 对比度越强，其 AME 贡献越低。",
     "caution": "使用自然对数。仅统计完整且非恒定的块，所有块都平坦或短边不足 8 时无定义。比较时宜同时观察平坦区域所占比例。",
-    "source": "https://doi.org/10.1109/TSMCB.2007.909440",
-    "sourceLabel": "Panetta 等 · 对数 Michelson 对比度"
+    "source": "https://doi.org/10.1155/2014/937849",
+    "sourceLabel": "Panetta 等 · 式（12），本站仅平均非平坦块",
+    "siteConvention": true
   },
   {
     "id": "EMEE",
-    "name": "熵加权局部对比增强度",
+    "name": "熵加权增强度（加一平滑）",
     "unit": "指数",
     "group": "single",
     "category": "对比度与曝光",
@@ -53,7 +54,8 @@
     "description": "在每个完整 8×8 块内计算明暗比，通过 r ln r 对高反差区赋予更大权重。平坦块贡献为零。",
     "caution": "对 8 位灰度的分子、分母各加 1，使含黑像素的块也可计算。此平滑和 α 的选择会改变数值。短边不足 8 时无定义，孤立亮点可能拉高结果。",
     "source": "https://doi.org/10.1155/2014/937849",
-    "sourceLabel": "Panetta、Samani 与 Agaian · EMEE"
+    "sourceLabel": "Panetta 等 · 式（9），本站取 α=1 并加一平滑",
+    "siteConvention": true
   },
   {
     "id": "PIQE",

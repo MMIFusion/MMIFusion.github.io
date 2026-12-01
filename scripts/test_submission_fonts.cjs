@@ -22,6 +22,21 @@ module.exports=async function checkSharedChrome(browser,base){
       }));
     }
     assert.deepEqual(snapshots[1],snapshots[0],'the closed submission editor must use the same header, fonts, clock and native root-scroll styles as About');
-    console.log('PASS: submission header, clock, fonts and root scroll settings match the rest of the site.');
+    for (const width of [1280,820,390]) {
+      await page.setViewportSize({width,height:850});
+      for (const file of ['papers.html','submission.html']) {
+        await page.goto(new URL(file,base).href);
+        await page.evaluate(()=>window.scrollTo({top:1600,behavior:'instant'}));
+        await page.waitForFunction(()=>window.scrollY>100);
+        const geometry=await page.evaluate(()=>{
+          const header=document.querySelector('.site-header'), sections=document.querySelector('.resource-nav-shell');
+          const a=header.getBoundingClientRect(), b=sections.getBoundingClientRect();
+          const hits=box=>document.elementFromPoint(innerWidth/2,box.top+box.height/2);
+          return [a.top, b.top-a.bottom, header.contains(hits(a)), sections.contains(hits(b))];
+        });
+        assert.deepEqual(geometry,[0,0,true,true],file+' pinned navigation at '+width+'px');
+      }
+    }
+    console.log('PASS: shared header and clock styles, native root scrolling and both pinned navigation rows.');
   }finally{await context.close();}
 };

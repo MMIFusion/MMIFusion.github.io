@@ -89,6 +89,7 @@ def main():
     expected = {} if reference else json.loads(SNAPSHOT.read_text())
     records = load_portal()['metrics']
     count = scene_count = 0
+    finite_ids = set()
     for scene,frames in scenes():
         scene_count += 1
         for group,planes in [('single',frames[-1:]),('fusion',frames)]:
@@ -98,7 +99,12 @@ def main():
                 expected[name] = {key.lower():canonical(value) for key,value in fn(*planes).items()}
             keys = {row['id'].lower() for row in records if row['group']==group}
             compare(name,planes,expected[name],keys)
+            finite_ids.update(key for key, value in expected[name].items()
+                              if isinstance(value, (int, float)) and math.isfinite(value))
             count += len(keys)
+    untested = {row['id'].lower() for row in records} - finite_ids
+    if untested:
+        raise AssertionError(f'Metrics without a finite reference value: {sorted(untested)}')
     if reference:
         SNAPSHOT.parent.mkdir(exist_ok=True)
         SNAPSHOT.write_text(json.dumps(expected,sort_keys=True,indent=2,allow_nan=False)+'\n')

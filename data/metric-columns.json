@@ -199,6 +199,7 @@
     "HIST-KS",
     "HIST-CHI2",
     "HIST-COR",
-    "DIFF-EN"
+    "DIFF-EN",
+    "VIF"
   ]
 }

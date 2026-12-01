@@ -1,6 +1,7 @@
 """Build the browser measurement worker and load the definitions used by the portal."""
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = ('single', 'fusion')
@@ -20,6 +21,15 @@ def load_portal():
         portal['metrics'].extend(records)
     keys = [r['id'].casefold() for r in portal['metrics']]
     assert len(keys) == len(set(keys)), 'Metric IDs must also be unique in lowercase'
+    for row in portal['metrics']:
+        for field in ('source', 'sourceLabel', 'formula', 'tex', 'description', 'caution'):
+            if not row.get(field, '').strip():
+                raise ValueError(f'{row["id"]} has no {field}')
+        source = urlsplit(row['source'])
+        if source.scheme != 'https' or not source.hostname or any(c.isspace() for c in row['source']):
+            raise ValueError(f'Invalid source URL for {row["id"]}')
+        if row.get('siteConvention', False) != ('本站' in row['sourceLabel']):
+            raise ValueError(f'{row["id"]}: explicitly identify site conventions in the source label and metadata')
     return portal
 
 

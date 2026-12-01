@@ -114,18 +114,14 @@
     const resetCurrent = dialog.querySelector('#sub-reset-current-style');
     let selected = 'h1', sampleVersion = 0, legacyH4;
 
-    // The two site navigation bars can change height at responsive breakpoints.
-    const nav = document.querySelector('.resource-nav-shell');
-    if (nav) {
-      const stickyOffset = () => {
-        const top = parseFloat(getComputedStyle(nav).top) || 0;
-        studio.style.setProperty('--sub-nav-edge', Math.ceil(top + nav.getBoundingClientRect().height) + 'px');
+    // Both rows share one sticky box. Its size also follows zoom and mobile layout.
+    const navigation = document.querySelector('.site-navigation');
+    if (navigation) {
+      const setToolbarOffset = () => {
+        studio.style.setProperty('--sub-nav-edge', navigation.offsetHeight + 'px');
       };
-      const size = new ResizeObserver(stickyOffset);
-      size.observe(nav);
-      const header = document.querySelector('.site-header');
-      if (header) size.observe(header);
-      stickyOffset();
+      new ResizeObserver(setToolbarOffset).observe(navigation);
+      setToolbarOffset();
     }
 
     function get() {

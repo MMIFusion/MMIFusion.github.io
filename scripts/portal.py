@@ -104,10 +104,14 @@ def teams(articles):
     def normalize(text):
         return unicodedata.normalize('NFKC', text).casefold()
     article_texts = [normalize(' '.join([a['title'], a['section'], a['venue'], *a['topics']])) for a in articles]
+    admissions = {}
+    for entry in P['opportunities']:
+        admissions.setdefault(entry['teamId'], []).append(entry)
     cards=[]
     for t in P['teams']:
-        attrs=filterattrs(t,' '.join([t['name'],t['institution'],t['city'],t['description'],*t['tags'],*t.get('aliases',[])]),institution=[t['institution']],city=t.get('cities',[t['city']]),topic=t['tags'])
-        opportunity=f'<a href="opportunities.html#{t["opportunity"]}">招生信息 →</a>' if t['opportunity'] else ''
+        entries = admissions.get(t['id'], [])
+        attrs=filterattrs(t,' '.join([t['name'],t['institution'],t['city'],t['description'],*t['tags'],*t.get('aliases',[])]),institution=[t['institution']],city=t.get('cities',[t['city']]),topic=t['tags'],admissions=['已收录'] if entries else [])
+        opportunity=''.join(f'<a href="opportunities.html#{E(o["id"])}">{E(o["title"]) if len(entries)>1 else "招生信息"} →</a>' for o in entries)
         badge='<span class="team-extension">相关方向</span>' if t.get('extension') else ''
         detail_links=''.join(link(item['url'],item['label']) for item in t['links'])
         verification={'official':'主要信息已核对','conference':'依据会议官方简介','publication':'依据论文与作者项目','archive':'资料整理 · 主页待核'}[t['verification']]
@@ -124,14 +128,27 @@ def teams(articles):
     cities=list(dict.fromkeys(city for t in P['teams'] for city in t.get('cities',[t['city']])))
     institutions=len(set(t['institution'] for t in P['teams']))
     overview=f'<div class="team-overview"><div><p class="eyebrow">PEOPLE, IDEAS & CONNECTIONS</p><h2>找到同行，也找到新的研究线索。</h2><p>一人一卡，从研究方向与所在机构出发，认识图像融合和多模态研究领域的同行。</p></div><div class="team-totals"><div><strong>{len(P["teams"])}</strong><span>位研究者</span></div><div><strong>{institutions}</strong><span>所研究机构</span></div></div></div>'
-    return f'<section class="wrap section compact-top" data-directory="teams">{overview}{filterbar("teams","搜索学者、学校或研究方向",[("institution","机构",list(dict.fromkeys(t["institution"] for t in P["teams"]))),("city","地区",cities),("topic","方向",sorted(set(x for t in P["teams"] for x in t["tags"])))])}<p class="team-reading-note">按姓名、学校或研究方向查找；展开个人资料，继续查看本人主页、论文与项目。</p><div class="profile-grid">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>整理自所提供的团队资料与公开学术主页；任职、成员与研究动态以原始来源为准。</p><a href="contribute.html?type=团队档案" class="text-link">推荐研究团队 →</a></div></section>'
+    return f'<section class="wrap section compact-top" data-directory="teams">{overview}{filterbar("teams","搜索学者、学校或研究方向",[("institution","机构",list(dict.fromkeys(t["institution"] for t in P["teams"]))),("city","地区",cities),("topic","方向",sorted(set(x for t in P["teams"] for x in t["tags"]))),("admissions","招生信息",["已收录"])])}<p class="team-reading-note">展开资料可查看学者主页、论文与项目。选择招生信息中的「已收录」，可查看附有公开招生说明的导师。</p><div class="profile-grid">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>整理自所提供的团队资料与公开学术主页；任职、成员与研究动态以原始来源为准。</p><a href="contribute.html?type=团队档案" class="text-link">推荐研究团队 →</a></div></section>'
 
 def opportunities():
-    cards=[]
-    for o in P['opportunities']:
-        attrs=filterattrs(o,' '.join([o['title'],o['institution'],o['team'],*o['tags']]),city=[o['city']],type=o['types'])
-        cards.append(f'<article class="opportunity-card" id="{o["id"]}" {attrs}><div class="opportunity-header"><div><p class="eyebrow">{E(o["institution"])} · {E(o["city"])}</p><h2>{E(o["title"])}</h2><p>{E(o["team"])}</p></div><span class="status-label open-status">{E(o["status"])}</span></div>{tags(o["types"])}<p>{E(o["description"])}</p><details><summary>申请准备与联系渠道</summary><p>{E(o["requirements"])}</p><p>请在官方主页查看联系方式。本站不代收申请材料。</p></details><div class="card-actions">{link(o["source"],"查看官方招募说明","button primary")}<a href="teams.html#{o["teamId"]}" class="text-link">了解团队 →</a><button class="text-link" data-copy-link="opportunities.html#{o["id"]}">复制条目链接</button></div>{source(o["source"])}</article>')
-    return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜索学校、导师或研究方向",[("type","类别",["硕士","博士","博士后","科研助理"]),("city","城市",["大连"])])}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>长期招募按导师公开说明收录，不等同于保证当前名额。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
+    entries = P['opportunities']
+    filters = [
+        ('type', '类别', list(dict.fromkeys(kind for entry in entries for kind in entry['types']))),
+        ('institution', '院校', list(dict.fromkeys(entry['institution'] for entry in entries))),
+        ('city', '城市', list(dict.fromkeys(entry['city'] for entry in entries))),
+    ]
+    cards = []
+    for o in entries:
+        words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['status'], o['description'], *o['types'], *o['tags']])
+        attrs = filterattrs(o, words, city=[o['city']], institution=[o['institution']], type=o['types'])
+        extra_links = ''.join(link(item['url'], item['label']) for item in o.get('links', []))
+        expiry = f' data-admission-expires="{E(o["expires"])}"' if o.get('expires') else ''
+        cards.append(f'''<article class="opportunity-card" id="{E(o['id'])}" {attrs}>
+<div class="opportunity-header"><div><p class="eyebrow">{E(o['institution'])} · {E(o['city'])}</p><h2>{E(o['title'])}</h2><p>{E(o['team'])}</p></div><span class="status-label"{expiry}>{E(o['status'])}</span></div>
+{tags(o['types'])}<p>{E(o['description'])}</p><details><summary>申请准备与联系渠道</summary><p>{E(o['requirements'])}</p></details>
+<div class="card-actions">{link(o['source'],o.get('sourceLabel','查看招生原文'),'button primary')}{extra_links}<a href="teams.html#{E(o['teamId'])}" class="text-link">了解团队 →</a><button class="text-link" data-copy-link="opportunities.html#{E(o['id'])}">复制条目链接</button></div>
+{source(o['source'],o.get('verifiedAt'))}</article>''')
+    return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜索学校、导师或研究方向",filters)}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>申请批次、剩余名额和材料要求以院校或导师最新公布的信息为准。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
 
 def venues(articles):
     entries = P['venues']
@@ -186,8 +203,31 @@ def venues(articles):
 
 def metrics():
     from metric_formulas import render_metric_formula
+    from metric_reading import COMMON_METRICS, interpretation
 
     rows = P['metrics']
+    by_id = {m['id']: m for m in rows}
+    common_links, fused_cards = [], []
+
+    def direction_badge(metric_id):
+        kind, label, explanation = interpretation(metric_id)
+        return f'<span class="measure-direction direction-{kind}" title="{E(explanation)}">{E(label)}</span>'
+
+    def result_card(m, mode, index, *, fused_stat=False):
+        metric_id = m['id']
+        display_id = ('fused-' if fused_stat else '') + metric_id
+        group_attr = 'data-result-extra' if fused_stat else 'data-result-group'
+        return f'<div class="measure-value" id="result-{E(display_id)}" {group_attr}="{mode}" data-metric-id="{E(metric_id)}" data-export-index="{index}" tabindex="-1"><a href="#definition-{E(metric_id)}"><b>{E(metric_id)}</b> {E(m["name"])}</a><strong id="metric-{E(display_id.lower())}">—</strong><div class="measure-reading"><small>{E(m["unit"])}</small>{direction_badge(metric_id)}</div></div>'
+
+    for index, (metric_id, short_name) in enumerate(COMMON_METRICS):
+        m = by_id[metric_id]
+        fused_stat = m['group'] == 'single'
+        target = ('fused-' if fused_stat else '') + metric_id
+        kind, direction, _ = interpretation(metric_id)
+        symbol = {'higher':'↑', 'lower':'↓', 'proxy':'↗'}[kind]
+        common_links.append(f'<a href="#result-{E(target)}" aria-label="{E(metric_id)} {E(short_name)}，{E(direction[2:])}" title="{E(direction)}"><b>{E(metric_id)} <i class="quick-symbol direction-{kind}" aria-hidden="true">{symbol}</i></b><span>{E(short_name)}</span></a>')
+        if fused_stat:
+            fused_cards.append(result_card(m, 'fusion', len(rows) + index, fused_stat=True))
     groups = [('single', '单图统计', '一张评估图'), ('fusion', '融合对照', 'IR、VIS 与融合图')]
     counts = {key: sum(m['group'] == key for m in rows) for key, _, _ in groups}
     buttons = ''.join(f'<button type="button" data-metric-mode="{key}" aria-pressed="{str(key=="fusion").lower()}"><strong>{title}</strong><span>{subtitle} · {counts[key]} 项</span></button>' for key,title,subtitle in groups)
@@ -209,9 +249,10 @@ def metrics():
                 cards, items = [], []
                 for m in metrics:
                     label = f'<b>{E(m["id"])}</b> {E(m["name"])}'
-                    cards.append(f'<div class="measure-value" data-result-group="{key}" data-metric-id="{E(m["id"])}" data-export-index="{order[m["id"]]}"><a href="#definition-{E(m["id"])}">{label}</a><strong id="metric-{E(m["id"].lower())}">—</strong><small>{E(m["unit"])}</small></div>')
+                    cards.append(result_card(m, key, order[m["id"]]))
                     ref = link(m['source'], m.get('sourceLabel', '定义参考')) if m.get('source') else ''
-                    items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
+                    explanation = interpretation(m['id'])[2]
+                    items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary><p class="measure-interpretation">{direction_badge(m["id"])} {E(explanation)}</p>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
                 heading = f'<h5>{E(topic)} <small>{len(metrics)} 项</small></h5>'
                 result_topics.append(f'<section class="measure-subcategory" data-subcategory="{E(topic)}">{heading}<div class="measure-values">{"".join(cards)}</div></section>')
                 definition_topics.append(f'<section class="definition-subcategory" data-subcategory="{E(topic)}">{heading}{"".join(items)}</section>')
@@ -228,8 +269,10 @@ def metrics():
       <div class="measure-sources">{''.join(inputs)}</div>
       <p class="measure-hint" id="metric-hint">三张图需完成配准，宽高一致。每张最多 400 万像素。</p>
       <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>农场与行人的两路输入均来自 Alexander Toet / TNO（Soesterberg, The Netherlands）。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}。行人对应 Kaptein_1123 场景，融合原图由本站提供，三张图均为 620 × 450 像素。</p><p>融合对照中，均值取两路同位置灰度的算术平均并四舍五入，最大值逐像素保留较亮的灰度。行人默认展示本站提供的融合图。渐变的红外输入沿水平方向变化，可见光输入沿垂直方向变化。棋盘的两路方格边长分别为 16 和 32 像素。黑白使用一张纯黑图与一张纯白图。单图统计直接读取对应示例；上传时按所选原图计算。</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。单图指标描述评估图的灰度、纹理或清晰度。融合对照指标把 IR 和 VIS 当作源输入。接近某一路输入的程度，应结合任务及另一模态的信息保留情况解读。</p><p>2026 年 11 月 28 日更新了 AG、PIQE、SSIM、GMSD、QY 的计算约定和转灰度时的舍入。同日校正了 LABF 和 NABF 的梯度尺度与边界处理，提高了近常量图像的标准差和相关系数精度，以及互信息对微弱关联的分辨能力。比较旧实验时，请用同一版本重算各组图像。</p></details>
+      <nav class="measure-quick" aria-labelledby="metric-quick-title"><h3 id="metric-quick-title">图像融合常用 32 项</h3><p>选择指标跳到本次结果。EN、SD、SF、AG 直接取自当前融合图。</p><div class="measure-quick-legend" aria-label="指标方向"><span class="direction-higher">↑ 越大越好</span><span class="direction-lower">↓ 越小越好</span><span class="direction-proxy">↗ 通常看高值，也受噪声或反差影响</span></div><div class="measure-quick-grid">{''.join(common_links)}</div></nav>
       <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
       <div class="measure-result-tools" hidden><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
+      <section class="measure-fused-stats"><h4>当前融合图的单图统计</h4><div class="measure-values">{''.join(fused_cards)}</div></section>
       {"".join(result_sections)}</div>
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
       <noscript><p class="note-box">下方可查看指标公式。启用 JavaScript 后可以选择样例或自己的图像在线计算。</p></noscript>

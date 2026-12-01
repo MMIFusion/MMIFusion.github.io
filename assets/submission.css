@@ -6,7 +6,7 @@
   --sub-line: #dedde9;
   --sub-soft: #f5f2fa;
   --sub-inset: clamp(15px,1.7vw,25px);
-  --sub-nav-edge: 165px;
+  --sub-nav-edge: 166px;
   --sub-tabs-height: 0px;
   color: var(--sub-ink);
   margin-block: clamp(28px,3.5vw,52px) clamp(48px,7vw,92px);
@@ -318,7 +318,7 @@
   .sub-export-buttons .sub-button { padding-inline: 9px; }
 }
 @media screen and (max-width:760px) {
-  .sub-studio { margin-top: 16px; --sub-nav-edge: 149px; --sub-tabs-height: 46px; }
+  .sub-studio { margin-top: 16px; --sub-nav-edge: 150px; --sub-tabs-height: 46px; }
   .sub-intro { align-items: flex-start; }
   .sub-title-group { align-items: flex-start; gap: 13px; }
   .sub-title-group h1 { font-size: 33px; }
@@ -347,7 +347,7 @@
   .sub-delivery { flex-wrap: wrap; scroll-margin-top: 124px; }
   .sub-qr-viewport { width: 116px; }
 }
-@media screen and (max-width:640px) { .sub-studio { --sub-nav-edge: 139px; } }
+@media screen and (max-width:640px) { .sub-studio { --sub-nav-edge: 140px; } }
 @media screen and (max-width:560px) {
   .sub-heading-body { padding-inline: 13px; }
   .sub-style-tabs { grid-template-columns: repeat(5,minmax(0,1fr)); }

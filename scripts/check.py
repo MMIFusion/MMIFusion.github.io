@@ -166,6 +166,9 @@ metric_cards = pages['metrics.html'].ids
 for item in portal['metrics']:
     assert item['category'] and item['subcategory'].strip() and item['tex'] and item['formula'] and item['description'] and item['caution'], item['id']
     assert 'definition-'+item['id'] in metric_cards and 'metric-'+item['id'].lower() in metric_cards, item['id']
+quick_links = [url for url in pages['metrics.html'].links if url.startswith('#result-')]
+assert len(quick_links) == len(set(quick_links)) == 32, 'Expected 32 distinct result shortcuts'
+assert '#result-VIF' in quick_links, 'Fusion VIF must be directly accessible'
 metric_page = (OUT/'metrics.html').read_text()
 assert 'measure-code-release' in metric_page and '暂未开放' in metric_page
 assert 'fusion_metrics.py' not in metric_page and not any((OUT/'downloads').rglob('fusion_metrics.*'))
@@ -209,6 +212,8 @@ for category in ('teams','opportunities','venues','datasets'):
         assert urlsplit(record['source']).scheme=='https'
 for record in portal['opportunities']:
     assert record['teamId'] in {team['id'] for team in portal['teams']}
+    assert 'teams.html#' + record['teamId'] in pages['opportunities.html'].links
+    assert 'opportunities.html#' + record['id'] in pages['teams.html'].links
 # Keep the directory personal: a grouped import must not silently combine people.
 assert len({t['name'] for t in portal['teams']})==len(portal['teams'])
 assert [t['name'] for t in portal['teams'][:4]]==['马佳义','刘日升','吴小俊','刘羽']

@@ -13,7 +13,7 @@ module.exports=async function testTextMarks(browser,base){
       });
       const p=await ctx.newPage();
       await p.goto(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'});
-      await p.waitForFunction(()=>!document.querySelector('#submission-studio').inert);
+      await p.waitForFunction(()=>window.SubmissionSource && !document.querySelector('.sub-panes').inert);
       const field=sourceField(p),dialog=p.locator('#sub-ink-dialog');
       const select=async(text,length=text.length)=>{
         await p.evaluate(([needle,size])=>{

@@ -123,6 +123,7 @@
     "description": "差值取 −255 到 255 的整数，保留正负方向，共 511 个可能的取值；空差值贡献为 0。",
     "caution": "描述残差的多样性。固定亮度偏移也会得到 0，判断误差幅度时宜结合 MAE 或 RMSE。",
     "source": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
-    "sourceLabel": "Shannon · 离散信息熵定义"
+    "sourceLabel": "本站口径 · 对有符号残差应用 Shannon 离散熵",
+    "siteConvention": true
   }
 ]

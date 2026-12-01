@@ -33,17 +33,33 @@ const identity = measure([ramp,ramp,ramp],side,side);
 near(identity.mi,12); near(identity.nmi,2); near(identity.cc,1);
 near(identity.ssim,1);near(identity.uiqi,1);near(identity.qw,1);
 assert.ok(Math.abs(identity.vifp-1)<1e-8);
+near(identity.vif,2);
 assert.equal(identity.mse,0);assert.equal(identity.psnr,Infinity);
 assert.equal(identity.scd,null); // Both difference images are constant.
 const tiny = Uint8Array.of(0);
 const unequal = measure([tiny,Uint8Array.of(4),Uint8Array.of(1)],1,1);
 near(unequal.mse,5);near(unequal.rmse,Math.sqrt(5));near(unequal.mae,2);near(unequal.psnr,10*Math.log10(255**2/5));
-for(const id of ['cc','scd','vifp','qabf','ssim','qw','uiqi','nmi']) assert.equal(unequal[id],null,id);
+for(const id of ['cc','scd','vif','vifp','qabf','ssim','qw','uiqi','nmi']) assert.equal(unequal[id],null,id);
 const allBlack=measure([tiny],1,1);
 assert.equal(allBlack.clip,100);assert.equal(allBlack.dr,0);
 assert.equal(allBlack.ei,null);assert.equal(allBlack.ag,null);
 assert.throws(()=>measure([tiny,ramp,tiny],1,1));
 console.log('PASS: original single and comparative metrics, analytical identical and unequal sources, constant windows, undefined and infinite scores.');
+
+// Direct 2-D window evaluation of LIVE's pixel-domain formula, with Tang's sum.
+// Test a nontrivial asymmetric pair, the four-scale size boundary and zero information.
+{
+  const w=43,h=41;
+  const a=Uint8Array.from({length:w*h},(_,i)=>(9*(i%w)+7*Math.floor(i/w))%251);
+  const b=Uint8Array.from(a,(_,i)=>(3*(i%w)**2+2*Math.floor(i/w))%187);
+  const f=Uint8Array.from(a,(value,i)=>Math.floor((2*value+b[i])/3));
+  const scores=measureBase([a,b,f],w,h);
+  near(scores.vif,0.3152494670029353);
+  near(scores.vif,2*scores.vifp);
+  near(measureBase([b,a,f],w,h).vif,scores.vif);
+  assert.equal(measureBase([new Uint8Array(w*h),b,f],w,h).vif,null);
+  assert.equal(measureBase([a,b,f].map(im=>im.slice(w)),w,h-1).vif,null);
+}
 
 // Flat pairs have unit contrast at every scale, leaving only the coarsest luminance.
 const dim=161, flat=x=>new Uint8Array(dim*dim).fill(x);

@@ -1,0 +1,107 @@
+// With a local copy served at BASE_URL, run: node scripts/test_metric_navigation.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const {chromium} = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH});
+  try {
+    const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(20000);
+    const errors = [];
+    page.on('pageerror', error=>errors.push(error.message));
+    const base = new URL('metrics.html',process.env.BASE_URL || 'http://127.0.0.1:8775/').href;
+    await page.goto(base,{waitUntil:'domcontentloaded'});
+    const links = page.locator('.measure-quick-grid a');
+    const targets = await links.evaluateAll(items=>items.map(item=>item.hash));
+    assert.equal(new Set(targets).size,32);
+    const geometry=()=>links.evaluateAll(items=>{
+      const boxes=items.map(item=>item.getBoundingClientRect());
+      return [new Set(boxes.map(r=>Math.round(r.left))).size,new Set(boxes.map(r=>Math.round(r.top))).size];
+    });
+    assert.deepEqual(await geometry(),[8,4]);
+    const p = selector=>page.locator(selector);
+    const ready = ()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled,null,{timeout:120000});
+    await p('#metric-example').selectOption('black-white');
+    await ready();
+    assert.equal(await p('#metric-fused-en').innerText(),'0.0000');
+    assert.equal(await p('#metric-vif').innerText(),'无定义');
+
+    const metadata=await p('.measure-definition').evaluateAll(items=>items.map(def=>{
+      const id=def.id.slice('definition-'.length);
+      const card=document.getElementById('result-'+id);
+      return Boolean(card && def.querySelector('a[href^="https://"]') &&
+        card.querySelector('.measure-direction').textContent===def.querySelector('.measure-direction').textContent);
+    }));
+    assert.ok(metadata.length>=199 && metadata.every(Boolean));
+    await p('#metric-category').selectOption({label:'像素误差'});
+    assert.ok(await p('#result-Qabf').isHidden());
+    for (const target of targets) {
+      await p('.measure-quick a[href="'+target+'"]').evaluate(el=>el.click());
+      await page.waitForFunction(hash=>location.hash===hash && !document.querySelector(hash).closest('[hidden]'),target);
+      assert.ok(await p(target+' strong').innerText()!=='—');
+    }
+    await p('#metric-category').selectOption({label:'像素误差'});
+    await p('.measure-quick a[href="#result-fused-EN"]').click();
+    assert.equal(await p('#metric-category').inputValue(),'');
+    await p('#result-fused-EN a').click();
+    await page.waitForFunction(()=>document.querySelector('#definition-EN').open);
+    await page.goBack();
+    assert.equal(new URL(page.url()).hash,'#result-fused-EN');
+    const download=page.waitForEvent('download');
+    await p('#metric-export').click();
+    const csv=await fs.readFile(await (await download).path(),'utf8');
+    const rows=csv.trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(line=>line.slice(1,-1).split('","'));
+    assert.equal(rows[0].length,rows[1].length);
+    assert.equal(new Set(rows[0]).size, rows[0].length);
+    for(const [key,value] of Object.entries({EN:'0',SD:'0',SF:'0',AG:'0',VIF:'NA'})){
+      assert.equal(rows[1][rows[0].indexOf(key)],value,key);
+    }
+    await p('#metric-example').selectOption('gradient');
+    await ready();
+    const meanSD=Number(await p('#metric-fused-sd').innerText());
+    await p('#metric-fusion-method').selectOption('max');
+    await ready();
+    assert.notEqual(Number(await p('#metric-fused-sd').innerText()),meanSD);
+    await p('[data-metric-mode="single"]').click();
+    assert.ok(await p('.measure-quick').isHidden());
+    assert.ok(await p('.measure-fused-stats').isHidden());
+    await page.evaluate(()=>{location.hash='result-VIF'});
+    await page.waitForFunction(()=>document.querySelector('#metric-lab').dataset.mode==='fusion');
+    await ready();
+    await page.setViewportSize({width:390,height:844});
+    assert.equal((await geometry())[0],3);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+    await p('.measure-quick a[href="#result-Qabf"]').click();
+    await page.waitForFunction(()=>{
+      const card=document.querySelector('#result-Qabf').getBoundingClientRect();
+      const nav=document.querySelector('.resource-nav-shell').getBoundingClientRect();
+      return card.top>=nav.bottom-1 && card.top+32<=innerHeight;
+    });
+    // Custom uploads and browsers without Workers must evaluate the actual F
+    // plane as well, even when both source planes have zero variance.
+    await page.evaluate(()=>{window.Worker=undefined;});
+    await p('#metric-example').selectOption('custom');
+    const images=await page.evaluate(()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=16;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='black';ctx.fillRect(0,0,16,16);
+      const black=canvas.toDataURL().split(',')[1];
+      ctx.fillStyle='white';ctx.fillRect(0,0,8,16);
+      return [black,canvas.toDataURL().split(',')[1]];
+    });
+    for(const role of ['ir','vis','fused']){
+      await p('[data-metric-file="'+role+'"]').setInputFiles({
+        name:role+'.png',mimeType:'image/png',buffer:Buffer.from(images[role==='fused'?1:0],'base64'),
+      });
+    }
+    await ready();
+    assert.equal(await p('#metric-fused-en').innerText(),'1.0000');
+    assert.equal(await p('#metric-fused-sd').innerText(),'127.5000');
+    assert.deepEqual(errors,[]);
+    console.log('PASS 32 shortcuts, 8×4 desktop / 3-column mobile, all sources/directions, filters, history, CSV, uploads and main-thread fallback.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});

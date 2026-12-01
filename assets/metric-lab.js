@@ -30,6 +30,8 @@
   const select=$('#metric-example'), message=$('#metric-message'), info=$('#metric-image-info'), exporter=$('#metric-export');
   const files={}, selected={}, renders={};
   const category=$('#metric-category'), subcategory=$('#metric-subcategory');
+  const fusedStats=$('.measure-fused-stats');
+  const resultCards=activeMode=>all('[data-result-group="'+activeMode+'"],[data-result-extra="'+activeMode+'"]');
   const catalog=all('.measure-result-section').map(node=>({
     node, mode:node.dataset.mode, name:node.dataset.category,
     topics:[...node.querySelectorAll('[data-subcategory]')].map(section=>({
@@ -55,6 +57,7 @@
     if([...minor.options].some(option=>option.value===minorValue)) minor.value=minorValue;
   }
   function filterResults(){
+    fusedStats.hidden=mode!=='fusion' || Boolean(category.value || subcategory.value);
     for(const group of catalog){
       let visible=0;
       for(const topic of group.topics){
@@ -189,6 +192,7 @@
           const planes=readPlanes();
           payload={planes,width,height,progress:true};transfer=planes.map(plane=>plane.buffer);
         }
+        payload.reportFusedStats=images.length===3;
         worker=new Worker(lab.dataset.workerSrc);
         return await new Promise((resolve,reject)=>{
           const abort=()=>reject(Error('已切换图像'));
@@ -206,6 +210,7 @@
       finally{worker?.terminate();bitmaps.forEach(b=>b.close());}
     }
     const planes=readPlanes(), basic=window.FusionMetrics.measureBase(planes,width,height);
+    if(planes.length===3) Object.assign(basic,window.FusionMetrics.fusedStatistics(planes[2],width,height));
     onPartial(basic);
     await new Promise(resolve=>setTimeout(resolve,0));
     if(signal.aborted) throw Error('已切换图像');
@@ -233,7 +238,7 @@
       if(w*h>limit) throw Error('当前模式每张最多 '+(limit/10000)+' 万像素，请裁剪后重新选择。');
       info.textContent=(example==='custom' ? slots.map(k=>files[k].name).join(' / ') : inputName(example,'fused'))+' · '+w+' × '+h+' px';
       message.textContent='正在计算…';
-      const fields=all('[data-result-group="'+mode+'"] strong').map(node=>[node,node.id.slice(7)]);
+      const fields=resultCards(mode).map(card=>[card.querySelector('strong'),card.dataset.metricId.toLowerCase()]);
       const skipped=new Set(mode==='fusion' && !window.MMIFusionPerceptual.supportsFullTransform(w,h) ? ['fmi-dct','fmi-wavelet','qcb','qcv'] : []);
       if(mode==='fusion' && !window.MMIFusionVisual.supportsTransform(w,h)) skipped.add('fsim');
       if(mode==='fusion' && Math.min(w,h)>=2 && !window.MMIFusionFusionAudit.supportsPhase(w,h)) skipped.add('qp');
@@ -281,6 +286,7 @@
   function refreshMode() {
     lab.dataset.mode=mode;
     const single=mode==='single';
+    $('.measure-quick').hidden=single;
     all('[data-metric-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metricMode===mode)));
     updatePickers(mode,category,subcategory);
     filterResults();
@@ -298,7 +304,7 @@
       new Option(sampleName('custom'),'custom'));
     example=selected[mode]||'farm';select.value=example;syncMethod();
     const count=all('[data-result-group="'+mode+'"]').length;
-    $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 '+count+' 项指标。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后自动计算 '+count+' 项指标。';
+    $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 '+count+' 项指标。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后计算 '+count+' 项融合对照指标，同时报告融合图的 '+fusedStats.querySelectorAll('.measure-value').length+' 项单图统计。';
     run();
   }
   all('[data-metric-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.metricMode;refreshMode();}));
@@ -380,14 +386,35 @@
     if(scroll) requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
   }
   for(const link of all('.measure-value a')) link.addEventListener('click',()=>revealDefinition(link.hash));
-  revealDefinition(location.hash,true);
-  addEventListener('hashchange',()=>revealDefinition(location.hash,true));
+  function revealResult(hash){
+    const card=document.getElementById(hash.slice(1));
+    if(!card?.classList.contains('measure-value')) return false;
+    if(!card.closest('[hidden]')) return false;
+    const targetMode=card.dataset.resultGroup || card.dataset.resultExtra;
+    if(mode!==targetMode){
+      mode=targetMode;
+      refreshMode();
+    }else{
+      updatePickers(mode,category,subcategory);
+      filterResults();
+    }
+    return true;
+  }
+  $('.measure-quick').addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if(link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) revealResult(link.hash);
+  });
+  function openFragment(){
+    if(revealResult(location.hash)) document.getElementById(location.hash.slice(1)).scrollIntoView();
+    else revealDefinition(location.hash,true);
+  }
+  addEventListener('hashchange',openFragment);
   exporter.addEventListener('click',()=>{
     if(!latest) return;
     const {values,width,height,inputs,mode,example,method}=latest;
     const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
     const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
-    const ids=all('[data-result-group="'+mode+'"]').sort((a,b)=>a.dataset.exportIndex-b.dataset.exportIndex).map(el=>el.dataset.metricId);
+    const ids=resultCards(mode).sort((a,b)=>a.dataset.exportIndex-b.dataset.exportIndex).map(el=>el.dataset.metricId);
     const cols=['mode','IR','VIS','F','width','height',...ids];
     const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>values[id.toLowerCase()]===null?'NA':String(values[id.toLowerCase()]))];
     const blob=new Blob(['\uFEFF'+[cols,row].map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -396,4 +423,5 @@
     link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   refreshMode();
+  openFragment();
 })();

@@ -24,7 +24,7 @@
     "tex": "\\mathrm{BEF}_8=\\frac{\\log_2 8}{\\log_2\\min(h,w)}\\max(0,D_B-D_I)",
     "description": "Dᴮ 为跨越八像素网格的水平、垂直相邻像素平方差均值，Dᴵ 为其他相邻对的均值。较高值表示网格边界有额外突变。",
     "caution": "网格从左上角起算，使用实际有效对数。短边至少 8 像素，并须存在跨块相邻对。裁剪错位和天然规则图案会影响该值。",
-    "source": "https://utw10503.utweb.utexas.edu/publications/2011/cy_tip_jan11.pdf",
+    "source": "https://live.ece.utexas.edu/publications/2011/cy_tip_jan11.pdf",
     "sourceLabel": "Yim 与 Bovik · BEF"
   },
   {
@@ -53,7 +53,8 @@
     "description": "对内部像素求中心差分，将无符号梯度方向按 10° 划入 18 个区间，以梯度幅值加权。不确定性高说明边缘分散于更多方向。",
     "caution": "本站汇总全图方向直方图后计算 Shannon 熵。块内归一化 HOG 描述子采用不同口径。尺寸小于 3 × 3 或所有梯度为零时无定义。",
     "source": "https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_hog.html",
-    "sourceLabel": "scikit-image · 梯度方向直方图"
+    "sourceLabel": "本站口径 · 对梯度方向直方图取熵，参考 scikit-image",
+    "siteConvention": true
   },
   {
     "id": "GLRLM-SRE",
@@ -109,7 +110,8 @@
     "description": "对 63 个非直流频点的能量分布计算 Shannon 熵。接近 0 表示能量集中在很少的频率，高值表示能量分布更广。",
     "caution": "按左上对齐的完整非重叠 8 × 8 块计算，裁去边缘余数。纯色块之间的亮度跳变不进入分析。缺少完整块或非直流能量为零时无定义。",
     "source": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.dctn.html",
-    "sourceLabel": "SciPy · 多维离散余弦变换"
+    "sourceLabel": "本站口径 · 对非直流 DCT 能量取熵，变换参考 SciPy",
+    "siteConvention": true
   },
   {
     "id": "DCT-HF",
@@ -123,7 +125,8 @@
     "description": "用正交 DCT-II 计算 8 × 8 块系数，Eᵤᵥ 是该频点在所有块上的平方和。以 u+v≥8 定义本页的高频带。比值越大，能量越偏向细密的二维交替纹理。",
     "caution": "频带和网格原点固定。强噪声亦会抬高高频占比。仅计完整块，缺少完整块或没有非直流能量时无定义。",
     "source": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.dctn.html",
-    "sourceLabel": "SciPy · 多维离散余弦变换"
+    "sourceLabel": "本站口径 · DCT 高频能量占比，变换参考 SciPy",
+    "siteConvention": true
   },
   {
     "id": "HAAR-FINE",
@@ -137,7 +140,8 @@
     "description": "先对完整 4 × 4 区域作两级正交 Haar 分解，再对各级的水平、垂直、对角细节系数平方求和。高值表示细节更多集中在第一级。",
     "caution": "左上对齐；右下未满 4 像素的边缘省略。分母为零或没有完整区域时无定义。细噪声也会提高该比值。",
     "source": "https://pywavelets.readthedocs.io/en/latest/ref/2d-dwt-and-idwt.html",
-    "sourceLabel": "PyWavelets · 二维多层小波分解"
+    "sourceLabel": "本站口径 · 两级细节能量之比，分解参考 PyWavelets",
+    "siteConvention": true
   },
   {
     "id": "HH-MAD",
@@ -150,7 +154,7 @@
     "tex": "\\hat{\\sigma}=\\frac{\\operatorname{median}(|HH_1|)}{0.67448975}",
     "description": "取每个完整 2 × 2 区块的正交 Haar 对角细节系数 HH₁，再以绝对值中位数估计高斯白噪声标准差。中位数包含零系数。",
     "caution": "纹理密集、含条纹或噪声相关时，估计可能有偏。最小尺寸 2 × 2；忽略未配对的边缘像素。",
-    "source": "https://web.stanford.edu/dept/statistics/cgi-bin/donoho/wp-content/uploads/2018/08/asymp.pdf",
+    "source": "https://web.stanford.edu/dept/statistics/cgi-bin/donoho/wp-content/uploads/2018/08/ausws.pdf",
     "sourceLabel": "Donoho 等 · 小波噪声估计"
   },
   {
@@ -165,7 +169,8 @@
     "description": "μᵦ 为第 b 块内平均灰度，K 为完整块数。该量反映局部亮度起伏。总体标准差 SD 同时包含不同区域之间的亮度差。",
     "caution": "以像素原始灰度为单位，左上对齐，仅分析完整非重叠 8 × 8 块；缺少完整块时无定义。",
     "source": "https://numpy.org/doc/stable/reference/generated/numpy.std.html",
-    "sourceLabel": "NumPy · 总体标准差"
+    "sourceLabel": "本站口径 · 对各分块的 NumPy 总体标准差取均值",
+    "siteConvention": true
   },
   {
     "id": "EN-8",
@@ -179,7 +184,8 @@
     "description": "pᵦ(g) 表示灰度 g 在块 b 内的比例。按 256 个灰度级统计，每块最多包含 64 种灰度，故结果范围为 0 到 6 bit。",
     "caution": "取左上对齐的完整非重叠 8 × 8 块，忽略零概率项。平坦块拼成的图可以全局熵很高而局部熵很低。缺少完整块时无定义。",
     "source": "https://scikit-image.org/docs/stable/api/skimage.filters.rank.html#skimage.filters.rank.entropy",
-    "sourceLabel": "scikit-image · 局部灰度熵"
+    "sourceLabel": "本站口径 · 分块熵的算术平均，参考 scikit-image",
+    "siteConvention": true
   },
   {
     "id": "GLRLM-LGRE",

@@ -1,16 +1,54 @@
 # 图像与融合指标的收录范围
 
-核对日期为 2026-11-28。网页接受一张图，或已配准的红外、可见光和融合图。所有输入按相同规则转换为 8 位灰度。下列对照按指标定义和输入条件整理；复现实验时还需核对窗口、边界、融合图与两路源图的聚合方式以及退化情形。
+本次核对日期为 2026-12-02。网页接受一张图，或已配准的红外、可见光和融合图。所有输入按相同规则转换为 8 位灰度。下列对照按指标定义和输入条件整理；复现实验时还需核对窗口、边界、融合图与两路源图的聚合方式以及退化情形。
 
 | 核对范围 | 网页对应内容与计算约定 |
 | --- | --- |
 | 可见光与红外融合 | VIFB 公布的 13 个名称均有站内对应项，包括 AG、EI、EN、SD、SF、MI、PSNR、RMSE、SSIM、Qabf、QCB、QCV。其 CE 可按 OCE 查找；本站使用未平滑的分布，相应灰度在融合图缺失时可得到正无穷。[VIFB 作者目录](https://github.com/xingchenzhang/VIFB) |
-| 多曝光与多聚焦 | 对照 MEFB、MFIFB 各 20 项清单，逐项映射信息、梯度、结构与感知分数。QP 使用 Zhao 相位一致性定义；MEF-SSIM 面向多曝光。遇到 VIF 名称时需区分本站 VIFp（像素域双源对照）和 VIFF（融合视觉信息保真度），具体论文采用的域与聚合方式可能不同。[MEFB](https://github.com/xingchenzhang/MEFB) · [MFIFB](https://github.com/xingchenzhang/MFIFB) |
+| 多曝光与多聚焦 | 对照 MEFB、MFIFB 各 20 项清单，逐项映射信息、梯度、结构与感知分数。QP 使用 Zhao 相位一致性定义；MEF-SSIM 面向多曝光。VIF 采用四尺度像素域的双源求和，VIFp 展示双源均值，VIFF 使用 Han 等的融合模型。[MEFB](https://github.com/xingchenzhang/MEFB) · [MFIFB](https://github.com/xingchenzhang/MFIFB) |
 | 经典融合评估 | 对照 Liu 等工具包中的互信息、相关信息熵、边缘保留、空间频率、相位、局部结构、视觉对比与小波方法。Q-M 是网页注明的两层 Haar 版本。QTE、Q-NAVA-2010、Q-ARIMOTO 分别给出熵、阶数与归一化定义。原作者工具里未完成的常零分支不作为独立评价项。[Liu 等工具包](https://github.com/zhengliu6699/imageFusionMetrics) · [Tang 等评估入口](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion) |
 | 单图纹理 | 核对 IBSI 的 GLCM（共生）、GLRLM（游程）、GLSZM（连通区面积）、GLDZM（连通区边距）、NGTDM（邻域灰调差）、NGLDM（邻域依赖）。采用全幅矩形、固定 16 级与二维邻域，各组指标均附公式和参数。连通区域按八邻域识别，边距按四邻域计算。各特征使用同一套样例做独立数值比对。[IBSI 定义](https://ibsi.readthedocs.io/en/latest/03_Image_features.html) · [标准矩阵](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) |
 | 无参考自然图像质量 | 使用公开模型及其灰度预处理。NIQE 比较局部统计与自然图像模型。灰度 BRISQUE 将两尺度特征送入 OpenCV 4.11 发布的 LIVE 回归模型，网页条目列有计算精度与退化图像的处理方式。对热红外或合成图，得分用于解释与自然图像统计的偏离，需结合融合任务及输入域理解。[NIQE 作者模型](https://github.com/utlive/niqe) · [OpenCV 4.11 BRISQUE](https://github.com/opencv/opencv_contrib/tree/4.11.0/modules/quality) |
 
 NIQE 自然图像模型随计算模块提供，原作者声明见[模型文件开头](../assets/metrics-single-natural.js)。BRISQUE 使用本站保存的 LIVE 模型，训练参数来源及原作者引用要求见[模型说明](../assets/BRISQUE-NOTICE.txt)。
+
+## 逐项核验记录
+
+本次覆盖 128 项单图度量和 71 项双源对照。每个条目公开公式、参考文献或官方定义、参数与适用条件。部分条目基于已有变换另外定义统计量，例如以 DCT 频谱能量取熵，或在分块熵之间取平均。这些条目的来源标签写明本站口径，读者可以直接核对本页实际使用的定义。[指标目录](../metrics.html)
+
+| 复核对象 | 可复核的证据 |
+| --- | --- |
+| 全部 199 项的公式与数值 | 每个条目同时检查公式、来源、说明、两种实现的数值容差与无定义条件。两组 TNO 图像加上七组人工样例共进行 1,791 次逐项对照；每个指标至少有一个有限参考值。原始对照数据以场景、输入模式和指标 ID 排列。[数值对照表](../scripts/fixtures/metric-results.json) · [检查程序](../scripts/test_metric_parity.py) |
+| IBSI 纹理特征 | 分别核对矩阵定义与特征公式；GLSZM、GLDZM、NGLDM、NGTDM 中的 47 项还对照了 IBSI 官方公开体模的二维分层参考值。全幅灰度图的分级、方向合并方式与体模的 ROI 输入可在条目中核对。[IBSI 体模](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) · [数值测试](../scripts/test_metrics_matrix.cjs) |
+| 自然图像模型与感知质量 | BRISQUE 对照 OpenCV 4.11 的三个实测参考结果，NIQE 检查公开模型、裁剪尺寸和常量区域。MEF-SSIM、FSIM、FMI 等使用对应的数值样例、恒等或边界测试。不同算法的模型、窗口和聚合方式分别注明。[BRISQUE](../scripts/test_metrics_brisque.cjs) · [NIQE](../scripts/test_metrics_natural.cjs) · [MEF-SSIM](../scripts/test_metrics_exposure.cjs) · [FSIM](../scripts/test_metrics_visual.cjs) · [FMI](../scripts/test_metrics_perceptual.cjs) |
+
+独立实现的对照用于检出数值回归。与作者发布结果直接比对的项目另列证据。已有定义的双源平均、窗口边界、灰度量化和小图处理，均按条目给出的口径解释。
+
+### 原文访问与替代核验
+
+本轮按每项保存来源链接，覆盖 91 个不同的来源页面。81 个条目另逐个核对了 IBSI 文档的特征锚点。下表列出本轮无法经条目链接直接读到完整原文的指标，以及实际查到的材料。论文元数据只能确认题名与出处。
+
+| 指标 | 本轮能直接复核的材料 |
+| --- | --- |
+| SCD、VIFF | SCD 核对两路差分及相关项的顺序。VIFF 核对 Han 署名 MATLAB 源码的四尺度权重与两源增益选择规则。[CDDFuse 代码](https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py#L75-L86) · [Han 的 VIFF 源码副本](https://github.com/thfylsty/Objective-evaluation-for-image-fusion/blob/main/VIFF_Public.m) |
+| Qabf、Qw、QS、QE、QMI、QY、QSF、Q-M、QCB、QCV | 核对 Liu 工具包的公开参考实现。Qabf 的方向折叠、Q-M 的两级 Haar、QCV 的预处理等按本站条目列明。读者可按工具包内的 Xydeas、Peilla、Hossny、Yang、Zheng、PWW、ChenBlum 与 Chen 文件查找。[融合指标工具包](https://github.com/zhengliu6699/imageFusionMetrics) |
+| LBP-EN、BLUR-9、PIQE | 对照公开软件记录的基础方法。LBP-EN 使用八邻点编码并取熵；BLUR-9 有效窗与边界见条目；PIQE 另有恒定图与解析样例测试。[LBP](https://scikit-image.org/docs/stable/api/skimage.feature.html#skimage.feature.local_binary_pattern) · [重模糊度](https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.blur_effect) · [PIQE](https://www.mathworks.com/help/images/ref/piqe.html) |
+| IMMER | 已核对独立研究中的公式（6）与 DataEval 的实现说明。两者使用相同的 3×3 核与系数 √(π/2)/6，输出噪声标准差。本站取全部有效邻域，最少一个；色阶单位沿用 8 位灰度。[公式（6）](https://www2.cs.sfu.ca/~hamarneh/ecopy/cmig2018a.pdf#page=22) · [DataEval 参考算法](https://dataeval.readthedocs.io/en/latest-known-good/reference/autoapi/dataeval/core/noise_immerkaer.html) |
+| AME、EMEE | Panetta 等的式（12）和式（9）分别给出对数 Michelson 对比度和熵加权增强度。本站按完整的 8×8 块计算。AME 只平均非平坦块，EMEE 取 α=1 并以 (M+1)/(m+1) 代替 M/m。以极值 10、30 的单块为例，AME 为 13.86294，平滑后的 EMEE 为 2.91990，未平滑原式为 3.29584。[作者全文](https://doi.org/10.1155/2014/937849) |
+| EPI | Sattar 等的式（5）和（6）定义高通响应的中心化相关。本站以有效的 3×3 四邻域拉普拉斯核计算，分别对 IR、VIS 求相关后取均值。[原始研究](https://doi.org/10.1109/83.585239) · [含四邻域核与相关公式的公开研究](https://link.springer.com/article/10.1007/s44163-026-02265-1) |
+| VOLL-F4 | 公开研究第 2.1.5 节第（12）项给出两个不同的求和上界，分别覆盖所有相距 1 和 2 像素的配对。本站沿水平方向计算，因此灰度为 c 的常量图在高度 H 时结果为 Hc²。[Vollath 的工作](https://doi.org/10.1111/j.1365-2818.1988.tb04620.x) · [F4 公式全文](https://e-archivo.uc3m.es/bitstreams/0978325f-5231-44dd-a610-c76e6181a16d/download#page=3) |
+| OCE | 核对 Blum、Xue 与 Zhang 第 1 章第 25 页式（1.14）和（1.15）。以 256 级灰度直方图分别计算从两幅源图到融合图的 KL 散度，取算术平均。本站使用未平滑直方图，源概率为正而对应融合概率为零时输出 +∞。[原书第 1 章](https://doi.org/10.1201/9781420026986.ch1) · [夜视融合应用](https://doi.org/10.1109/ICIF.2005.1591895) |
+| QILV | 研究组技术报告的在线直连有时超时，已对照报告原文中的局部方差公式和常数 C₄、C₅，同时核对独立样例。[Aja-Fernández 等技术报告](https://www.lpi.tel.uva.es/sites/default/files/qilv_techrep.pdf) |
+
+### VIF 的三种口径
+
+| 站内名称 | 计算方式 | 三张相同的有纹理图 | TNO 农场 / TNO 行人 |
+| --- | --- | --- | --- |
+| VIF | 分别以 IR、VIS 为参考求像素域 VIFp，再将两项相加 | 约 2 | 0.439992 / 0.576220 |
+| VIFp | 相同两项取算术平均 | 约 1 | 0.219996 / 0.288110 |
+| VIFF | Han 等的融合模型按局部信息与尺度权重汇总 | 由模型计算 | 见数值对照表中的 `viff` |
+
+表中使用示例自带的融合图。VIF 的两个方向均以源图作参考。LIVE 的四个有效高斯窗口边长为 17、9、5、3，噪声方差为 2；最短边达到 41 像素才能容纳全部尺度。若源图信息分母为零，返回无定义。VIF 的和、均值或小波域版本应在论文中注明。[Tang 融合评测的求和行](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/analysis_Reference.m#L29-L30) · [LIVE 像素域与小波域说明](https://live.ece.utexas.edu/research/Quality/VIF.htm) · [Han 等的融合指标](https://doi.org/10.1016/j.inffus.2011.08.002)
 
 ## 同义、可换算及常量
 

@@ -2052,9 +2052,265 @@
       "status": "长期招募",
       "description": "导师学校主页明确欢迎博士后、博士、硕士和本科生科研助理申请，并注明长期有效。具体名额、申请条件及入学批次请向团队核实。",
       "requirements": "先阅读导师研究方向与团队成果，准备简历、研究经历和感兴趣的问题，再通过官方主页列出的渠道联系。",
-      "source": "https://faculty.dlut.edu.cn/rsliu/zh_CN/index.htm",
+      "source": "https://faculty.dlut.edu.cn/rsliu/zh_CN/index/949563/list/index.htm",
       "teamId": "vlog",
-      "expires": null
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "mifp-admissions",
+      "institution": "合肥工业大学",
+      "team": "刘羽 · 多模态信息融合感知团队",
+      "city": "合肥",
+      "types": [
+        "博士",
+        "博士后"
+      ],
+      "tags": [
+        "图像融合",
+        "图像复原",
+        "医学图像分析"
+      ],
+      "title": "图像融合、复原与医学图像分析",
+      "status": "2027 级博士 · 长期博士后",
+      "description": "刘羽在合肥工业大学主页上欢迎申请 2027 级博士，团队也长期招聘博士后。两个渠道分别接受咨询。",
+      "requirements": "联系时写明想申请 2027 级博士还是博士后，并说明感兴趣的研究方向。博士申请时间与考核要求请查学校当批通知。",
+      "source": "https://faculty.hfut.edu.cn/yuliu/zh_CN/index/237681/list/index.htm",
+      "teamId": "yu-liu",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "jinyuan-liu-admissions",
+      "institution": "大连理工大学",
+      "team": "刘晋源 · 软件学院",
+      "city": "大连",
+      "types": [
+        "硕士",
+        "博士",
+        "博士后",
+        "本科科研"
+      ],
+      "tags": [
+        "图像融合",
+        "协同表征",
+        "底层视觉"
+      ],
+      "title": "多模态图像融合与协同表征",
+      "status": "导师招募",
+      "description": "团队招收硕士、博士及博士后，也欢迎大二、大三学生参与科研。数学、生物医学、机械、化学等交叉学科背景均可联系。",
+      "requirements": "请通过大连理工大学导师主页联系，说明申请类别、学科背景，以及对多模态融合或底层视觉的兴趣。",
+      "source": "https://faculty.dlut.edu.cn/liujinyuan1/zh_CN/index.htm",
+      "teamId": "jinyuan-liu",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "wenda-zhao-admissions",
+      "institution": "大连理工大学",
+      "team": "赵文达 · 大连理工大学",
+      "city": "大连",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "遥感",
+        "目标检测"
+      ],
+      "title": "红外与可见光融合、检测与识别",
+      "status": "接受咨询",
+      "description": "导师在学校主页邀请意向硕士和博士生通过邮件联系。团队成果涵盖红外与可见光融合、遥感目标检测和识别。",
+      "requirements": "可以先阅读主页列出的代表性工作，再使用页面中「欢迎想在课题组读博士、硕士」一段所列邮箱联系。",
+      "source": "https://faculty.dlut.edu.cn/wdzhao/zh_CN/index.htm",
+      "teamId": "wenda-zhao",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "junjun-jiang-admissions",
+      "institution": "哈尔滨工业大学",
+      "team": "江俊君 · 哈尔滨工业大学",
+      "city": "哈尔滨",
+      "types": [
+        "硕士",
+        "博士",
+        "本科科研",
+        "访问学生"
+      ],
+      "tags": [
+        "图像处理",
+        "视频处理",
+        "高光谱",
+        "计算机视觉"
+      ],
+      "title": "图像与视频处理、机器学习",
+      "status": "导师招募",
+      "description": "导师在个人学术主页的 Open Positions 栏列出硕博、本科科研和访问学生的申请渠道，关注图像与视频处理、计算机视觉及机器学习方向。",
+      "requirements": "按导师说明随邮件附上个人简历，介绍自己在相关方向的基础和希望开展的工作。可在学校教师主页核对联系邮箱。",
+      "source": "https://jiangjunjun.wordpress.com/",
+      "teamId": "junjun-jiang",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "学校教师主页",
+          "url": "https://homepage.hit.edu.cn/jiangjunjun?lang=zh"
+        }
+      ]
+    },
+    {
+      "id": "mai-xu-admissions",
+      "institution": "北京航空航天大学",
+      "team": "徐迈 · MC² 课题组",
+      "city": "北京",
+      "types": [
+        "硕士",
+        "博士",
+        "本科科研"
+      ],
+      "tags": [
+        "视频处理",
+        "图像质量评价",
+        "视觉感知"
+      ],
+      "title": "图像视频处理与多媒体计算",
+      "status": "长期招募",
+      "description": "北航教师李胜曦在学校主页发布了徐迈负责的 MC² 课题组招募说明，长期接收对科研感兴趣的本科生、硕士生和博士生。",
+      "requirements": "招募说明指定李胜曦为邮件联系人，可通过原文的北航邮箱说明相关经历和申请意向。",
+      "source": "https://shi.buaa.edu.cn/lishengxi/zh_CN/index.htm",
+      "teamId": "mai-xu",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "visdrone-admissions",
+      "institution": "东南大学",
+      "team": "朱鹏飞 · VisDrone 低空智能实验室",
+      "city": "南京",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "低空智能",
+        "视觉感知",
+        "无人机",
+        "多模态感知"
+      ],
+      "title": "低空视觉感知与无人机智能",
+      "status": "团队招募",
+      "description": "VisDrone 实验室在招生页邀请硕士和博士申请，围绕低空感知、具身智能和群体智能开展研究。团队由多家单位共建，具体招生单位请在联系时确认。",
+      "requirements": "团队希望申请者具备编程、英语和数学基础。请按招生页说明将简历发至团队邮箱。",
+      "source": "https://aiskyeye.com/recruitment/",
+      "teamId": "pengfei-zhu",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "xingchen-zhang-csc",
+      "institution": "英国埃克塞特大学",
+      "team": "张星辰 · Fusion Intelligence Laboratory",
+      "city": "埃克塞特",
+      "types": [
+        "博士"
+      ],
+      "tags": [
+        "多模态感知",
+        "视觉融合",
+        "CSC"
+      ],
+      "title": "融合智能实验室 CSC 博士申请",
+      "status": "2027 级 CSC 项目",
+      "description": "导师在招生页邀请符合 CSC 项目条件的中国学生申请博士项目。埃克塞特大学公布的 2027 年入学批次截止时间为英国时间 2026 年 12 月 3 日中午 12 点，即北京时间当日 20 点。",
+      "requirements": "先与导师确认研究计划，再按学校项目页提交申请。导师注明目前只通过 CSC 提供博士资助，也不接收访问博士。",
+      "source": "https://xingchenzhang.github.io/vacancies/",
+      "teamId": "xingchen-zhang",
+      "expires": "2026-12-03T12:00:00Z",
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "学校项目与截止时间",
+          "url": "https://www.exeter.ac.uk/study/pg-research/csc-scholarships/"
+        }
+      ]
+    },
+    {
+      "id": "liangjian-deng-admissions",
+      "institution": "电子科技大学",
+      "team": "邓良剑 · 数学科学学院",
+      "city": "成都",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "图像融合",
+        "变分模型",
+        "人工智能",
+        "机器学习"
+      ],
+      "title": "图像融合与机器学习的数学建模",
+      "status": "研招专业目录",
+      "description": "电子科大研招网将邓良剑列在数学专业（070100）的硕士和博士学术学位目录中。博士方向包括图像与人工智能建模计算，硕博方向均包括机器学习。",
+      "requirements": "先在研招导师页核对学位类别、研究方向和联系邮箱，再查当年数学科学学院的报名与考核安排。",
+      "source": "https://yjsjy.uestc.edu.cn/gmis/jcsjgl/dsfc/dsgrjj/20071?yxsh=11",
+      "teamId": "liangjian-deng",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "sourceLabel": "查看研招专业目录"
+    },
+    {
+      "id": "yufeng-yue-admissions",
+      "institution": "北京理工大学",
+      "team": "岳裕丰 · 自动化学院",
+      "city": "北京",
+      "types": [
+        "硕士",
+        "博士",
+        "本科科研"
+      ],
+      "tags": [
+        "具身智能",
+        "空间感知",
+        "机器人",
+        "多模态"
+      ],
+      "title": "具身导航与多模态空间感知",
+      "status": "接受咨询",
+      "description": "岳裕丰在学院主页邀请博士、硕士和本科申请者通过邮件联系，研究方向涉及具身机器人、空间感知和导航。",
+      "requirements": "在学院教师主页「招生」相关说明中查找电子邮箱，联系时可以说明希望参与的科研阶段及相关项目经验。",
+      "source": "https://ac.bit.edu.cn/szdw/jsml/dhzdykzyjs1/c2ddf34efe95490ca39052a7f48270fc.htm",
+      "teamId": "yufeng-yue",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "zhiying-jiang-admissions",
+      "institution": "大连海事大学",
+      "team": "姜智颖 · 信息科学技术学院",
+      "city": "大连",
+      "types": [
+        "硕士",
+        "本科科研",
+        "科研助理"
+      ],
+      "tags": [
+        "图像增强",
+        "目标检测",
+        "图像拼接",
+        "语义理解"
+      ],
+      "title": "图像增强、目标检测与本科科研训练",
+      "status": "硕士方向 · 常年本科科研",
+      "description": "学院列出计算机技术专业硕士（085404）的招生方向，包括图像增强、目标检测识别、图像拼接和语义理解。导师另常年招收本科生科研助手。",
+      "requirements": "硕士申请者可查看原文底部招生信息表。本科生可按教师介绍中的学院邮箱联系，说明研究兴趣和科研训练意向。",
+      "source": "https://ist.dlmu.edu.cn/info/1287/6828.htm",
+      "teamId": "zhiying-jiang",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
     }
   ],
   "venues": [
@@ -25029,7 +25285,8 @@
       "category": "灰度与分布",
       "subcategory": "全局与局部灰度熵",
       "tex": "H(F)=-\\sum_{k=0}^{255}p_k\\log_2 p_k",
-      "source": "https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.shannon_entropy"
+      "source": "https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.shannon_entropy",
+      "sourceLabel": "scikit-image · Shannon 灰度信息熵"
     },
     {
       "id": "SD",
@@ -25042,7 +25299,8 @@
       "category": "对比度与曝光",
       "subcategory": "全局对比度",
       "tex": "\\sigma_F=\\sqrt{\\frac{1}{N}\\sum_i(F_i-\\mu_F)^2}",
-      "source": "https://numpy.org/doc/stable/reference/generated/numpy.std.html"
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.std.html",
+      "sourceLabel": "NumPy · 总体标准差"
     },
     {
       "id": "SF",
@@ -25055,7 +25313,8 @@
       "category": "纹理与空间变化",
       "subcategory": "空间频率与变化强度",
       "tex": "\\mathrm{SF}=\\sqrt{\\operatorname{mean}(\\Delta_x^2)+\\operatorname{mean}(\\Delta_y^2)}",
-      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/SF_evaluation.m"
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/SF_evaluation.m",
+      "sourceLabel": "Tang 等 · 有效相邻像素对的空间频率"
     },
     {
       "id": "AG",
@@ -25082,7 +25341,9 @@
       "category": "清晰度与噪声",
       "subcategory": "梯度与差分清晰度",
       "tex": "\\mathrm{EI}=\\operatorname{mean}\\left(\\sqrt{G_x^2+G_y^2}\\right)",
-      "source": "https://docs.opencv.org/4.x/d2/d2c/tutorial_sobel_derivatives.html"
+      "source": "https://docs.opencv.org/4.x/d2/d2c/tutorial_sobel_derivatives.html",
+      "sourceLabel": "本站口径 · 基于 OpenCV 描述的 Sobel 导数求梯度幅值均值",
+      "siteConvention": true
     },
     {
       "id": "MEAN",
@@ -25095,7 +25356,8 @@
       "category": "灰度与分布",
       "subcategory": "亮度中心",
       "tex": "\\mu_F=\\frac{1}{N}\\sum_i F_i",
-      "source": "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.mean.html",
+      "sourceLabel": "NumPy · 算术平均"
     },
     {
       "id": "DR",
@@ -25108,7 +25370,8 @@
       "category": "对比度与曝光",
       "subcategory": "灰度范围与可分性",
       "tex": "\\mathrm{DR}=\\max(F)-\\min(F)",
-      "source": "https://numpy.org/doc/stable/reference/generated/numpy.ptp.html"
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.ptp.html",
+      "sourceLabel": "NumPy · 峰峰值"
     },
     {
       "id": "CLIP",
@@ -25120,7 +25383,10 @@
       "group": "single",
       "category": "对比度与曝光",
       "subcategory": "曝光与色调自然度",
-      "tex": "\\mathrm{CLIP}=100\\,\\frac{n_0+n_{255}}{N}"
+      "tex": "\\mathrm{CLIP}=100\\,\\frac{n_0+n_{255}}{N}",
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.bincount.html",
+      "sourceLabel": "本站口径 · NumPy 灰度计数中的黑白端点比例",
+      "siteConvention": true
     },
     {
       "id": "MI",
@@ -25133,7 +25399,8 @@
       "category": "信息传递",
       "subcategory": "灰度互信息",
       "tex": "\\mathrm{MI}=\\sum_{S\\in\\{A,B\\}}\\left[H(S)+H(F)-H(S,F)\\right]",
-      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion"
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/MI_evaluation.m#L12-L19",
+      "sourceLabel": "Qu · 双源互信息求和实现"
     },
     {
       "id": "NMI",
@@ -25146,7 +25413,8 @@
       "category": "信息传递",
       "subcategory": "灰度互信息",
       "tex": "\\mathrm{NMI}=\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{H(S)+H(F)}{H(S,F)}",
-      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.normalized_mutual_information"
+      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.normalized_mutual_information",
+      "sourceLabel": "scikit-image · Studholme 归一化互信息"
     },
     {
       "id": "CC",
@@ -25159,7 +25427,8 @@
       "category": "结构与感知",
       "subcategory": "线性与差分相关",
       "tex": "\\mathrm{CC}=\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{\\sigma_{SF}}{\\sigma_S\\sigma_F}",
-      "source": "https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html"
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html",
+      "sourceLabel": "NumPy · Pearson 积差相关"
     },
     {
       "id": "SCD",
@@ -25172,7 +25441,8 @@
       "category": "结构与感知",
       "subcategory": "线性与差分相关",
       "tex": "\\mathrm{SCD}=\\operatorname{corr}(A,F-B)+\\operatorname{corr}(B,F-A)",
-      "source": "https://doi.org/10.1016/j.aeue.2015.09.004"
+      "source": "https://doi.org/10.1016/j.aeue.2015.09.004",
+      "sourceLabel": "Aslantas 与 Bendes · 差分相关系数和"
     },
     {
       "id": "Qabf",
@@ -25185,7 +25455,8 @@
       "category": "边缘与细节",
       "subcategory": "边缘保留、损失与增益",
       "tex": "Q^{AB/F}=\\frac{\\sum_i(G_{A,i}Q_{AF,i}+G_{B,i}Q_{BF,i})}{\\sum_i(G_{A,i}+G_{B,i})}",
-      "source": "https://doi.org/10.1049/el:20000267"
+      "source": "https://doi.org/10.1049/el:20000267",
+      "sourceLabel": "Xydeas 与 Petrović · 边缘保留指标"
     },
     {
       "id": "SSIM",
@@ -25198,7 +25469,8 @@
       "category": "结构与感知",
       "subcategory": "结构相似性系列",
       "tex": "\\operatorname{SSIM}(S,F)=\\frac{(2\\mu_S\\mu_F+C_1)(2\\sigma_{SF}+C_2)}{(\\mu_S^2+\\mu_F^2+C_1)(\\sigma_S^2+\\sigma_F^2+C_2)}",
-      "source": "https://ece.uwaterloo.ca/~z70wang/research/ssim/"
+      "source": "https://ece.uwaterloo.ca/~z70wang/research/ssim/",
+      "sourceLabel": "Wang 等 · SSIM 作者实现"
     },
     {
       "id": "UIQI",
@@ -25211,7 +25483,8 @@
       "category": "结构与感知",
       "subcategory": "局部统计与共离散",
       "tex": "Q(S,F)=\\frac{2\\mu_S\\mu_F}{\\mu_S^2+\\mu_F^2}\\cdot\\frac{2\\sigma_{SF}}{\\sigma_S^2+\\sigma_F^2}",
-      "source": "https://doi.org/10.1109/97.995823"
+      "source": "https://doi.org/10.1109/97.995823",
+      "sourceLabel": "Wang 与 Bovik · 通用图像质量指数"
     },
     {
       "id": "Qw",
@@ -25224,20 +25497,37 @@
       "category": "结构与感知",
       "subcategory": "源图加权结构质量",
       "tex": "Q_w=\\frac{\\sum_j c_j\\left[\\lambda_j Q_{AF,j}+(1-\\lambda_j)Q_{BF,j}\\right]}{\\sum_j c_j}",
-      "source": "https://doi.org/10.1109/ICIP.2003.1247209"
+      "source": "https://doi.org/10.1109/ICIP.2003.1247209",
+      "sourceLabel": "Piella 与 Heijmans · 显著性加权的融合质量"
     },
     {
-      "id": "VIFp",
-      "name": "像素域视觉信息保真度",
+      "id": "VIF",
+      "name": "视觉信息保真度（双源求和）",
       "unit": "指数",
-      "formula": "VIFp(S,F) = Σ ln[1 + g²vS / (vr + 2)] / Σ ln[1 + vS / 2]。对尺度与局部窗口求和。",
-      "description": "在四个尺度上计算局部源方差 vS、线性增益 g 与残差方差 vr。使用 17、9、5、3 像素高斯窗及噪声方差 2，对两路源图的 VIFp 取均值。",
-      "caution": "逐源取均值。最短边至少 41 像素，源信号信息量为零时无定义。",
+      "formula": "VIF = VIFp(IR,F) + VIFp(VIS,F)。",
+      "description": "分别用红外图和可见光图作为参考，按 LIVE 的四尺度像素域算法计算融合图的视觉信息保真度，再将两项相加。这里采用 Tang 等公开融合评测代码的 VIF 定义。",
+      "caution": "短边至少 41 像素。任一路参考图在四个尺度均无有效局部方差时显示无定义。三张相同的有纹理图得分约为 2；对比度增强可能使结果更高。比较论文分数前请核对像素域或小波域，以及两源求和或取均值的约定。",
       "group": "fusion",
       "category": "结构与感知",
       "subcategory": "视觉信息保真度",
-      "tex": "\\operatorname{VIFp}(S,F)=\\frac{\\sum_{s,j}\\ln\\left(1+\\frac{g^2v_S}{v_r+2}\\right)}{\\sum_{s,j}\\ln\\left(1+\\frac{v_S}{2}\\right)}",
-      "source": "https://live.ece.utexas.edu/research/Quality/VIF.htm"
+      "tex": "\\mathrm{VIF}=\\operatorname{VIFp}(A,F)+\\operatorname{VIFp}(B,F)",
+      "source": "https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/analysis_Reference.m#L29-L30",
+      "sourceLabel": "Tang 等 · 双源 VIF 融合评测代码"
+    },
+    {
+      "id": "VIFp",
+      "name": "像素域视觉信息保真度（双源均值）",
+      "unit": "指数",
+      "formula": "对每路参考 S 单独计算 VIFp(S,F) = Σ ln[1 + g²vS / (vr + 2)] / Σ ln[1 + vS / 2]。网页结果为两路之和除以 2。",
+      "description": "在四个尺度上计算局部源方差 vS、线性增益 g 与残差方差 vr。使用 17、9、5、3 像素高斯窗及噪声方差 2，对两路源图的 VIFp 取均值。",
+      "caution": "在相同输入上，本项等于双源求和 VIF 的一半。三张相同的有纹理图得分约为 1。最短边至少 41 像素，任一路源图信息量为零时无定义。",
+      "group": "fusion",
+      "category": "结构与感知",
+      "subcategory": "视觉信息保真度",
+      "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\frac{\\sum_{s,j}\\ln\\left(1+\\frac{g^2v_S}{v_r+2}\\right)}{\\sum_{s,j}\\ln\\left(1+v_S/2\\right)}",
+      "source": "https://live.ece.utexas.edu/research/Quality/VIF.htm",
+      "sourceLabel": "Sheikh 与 Bovik · LIVE 像素域 VIF，本站对两源取均值",
+      "siteConvention": true
     },
     {
       "id": "MAE",
@@ -25250,7 +25540,8 @@
       "category": "像素误差",
       "subcategory": "平均偏差与绝对误差",
       "tex": "\\mathrm{MAE}=\\frac{1}{2N}\\sum_i\\left(|F_i-A_i|+|F_i-B_i|\\right)",
-      "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html"
+      "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html",
+      "sourceLabel": "scikit-learn · 平均绝对误差"
     },
     {
       "id": "MSE",
@@ -25263,7 +25554,8 @@
       "category": "像素误差",
       "subcategory": "平方误差及归一化",
       "tex": "\\mathrm{MSE}=\\frac{1}{2N}\\sum_i\\left[(F_i-A_i)^2+(F_i-B_i)^2\\right]",
-      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.mean_squared_error"
+      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.mean_squared_error",
+      "sourceLabel": "scikit-image · 均方误差"
     },
     {
       "id": "RMSE",
@@ -25276,7 +25568,8 @@
       "category": "像素误差",
       "subcategory": "平方误差及归一化",
       "tex": "\\mathrm{RMSE}=\\sqrt{\\mathrm{MSE}}",
-      "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html"
+      "source": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html",
+      "sourceLabel": "scikit-learn · 均方根误差"
     },
     {
       "id": "PSNR",
@@ -25289,7 +25582,8 @@
       "category": "像素误差",
       "subcategory": "峰值信噪比",
       "tex": "\\mathrm{PSNR}=10\\log_{10}\\!\\left(\\frac{255^2}{\\mathrm{MSE}}\\right)",
-      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.peak_signal_noise_ratio"
+      "source": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.peak_signal_noise_ratio",
+      "sourceLabel": "scikit-image · 峰值信噪比"
     },
     {
       "id": "MS-SSIM",
@@ -25302,7 +25596,8 @@
       "tex": "M(S,F)=\\left(\\prod_{j=1}^{4}\\max(0,\\overline{CS}_j)^{w_j}\\right)\\max(0,\\overline{SSIM}_5)^{w_5}",
       "description": "S 依次取红外 A 和可见光 B；CS 表示对比度与结构相似度，横线表示所有有效窗口的均值。两源得分取算术平均，越接近 1 表示多个尺度上越相似。",
       "caution": "五级权重依次为 0.0448、0.2856、0.3001、0.2363、0.1333。采用 11×11 高斯窗（σ=1.5）、总体矩、K₁=0.01、K₂=0.03。尺度间按 2×2 均值降采样，奇数边长复制边缘，最短边至少 161 像素。负的尺度均值截为 0。",
-      "source": "https://www.cns.nyu.edu/pub/lcv/wang03b.pdf"
+      "source": "https://www.cns.nyu.edu/pub/lcv/wang03b.pdf",
+      "sourceLabel": "Wang、Simoncelli 与 Bovik · 多尺度 SSIM"
     },
     {
       "id": "JOINT-MI",
