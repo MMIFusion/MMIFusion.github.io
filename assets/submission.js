@@ -169,7 +169,6 @@
     };
   }
   async function draw(at,applyTemplate=false) {
-    let anchor;
     try{
       if(!source.value.trim()&&!title.value.trim()){
         if(at!==version)return;
@@ -179,7 +178,6 @@
       const images=applyTemplate && current?templateImages(current):null;
       const result=await SubmissionRender.render({...snapshot(),resolveImage,retainImage:images?.retainImage});
       if(at!==version)return;
-      if(applyTemplate)anchor=view.readingPosition();
       images?.commit();
       current=result.element;rendered=at;paintPaper();
       preview.replaceChildren(current);showWarnings(result.warnings||[]);
@@ -193,7 +191,6 @@
       current=null;rendered=-1;preview.replaceChildren(textNode('p','预览暂未生成，请检查原稿。','sub-empty-preview'));
       showWarnings([error.message||'无法完成排版']);showFormulaRows();
     }finally{if(at===version){preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();}}
-    if(applyTemplate && at===version && current)await view.settleStyle(anchor);
   }
   function replaceDraft(data,draftAssets=[],isEdited=true) {
     draftSession++;importRequest++;
