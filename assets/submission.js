@@ -120,9 +120,14 @@
       if(actions.includes(el.dataset.subAction))el.disabled=!ready;
     }
   }
-  function showWarnings(messages){
+  function showWarnings(messages,retryMath=false){
     const el=$('#sub-warnings');el.replaceChildren();
     for(const message of new Set(messages))el.append(textNode('p',message));
+    if(retryMath){
+      const retry=textNode('button','重试公式','sub-text-action');retry.type='button';
+      retry.addEventListener('click',()=>{retry.disabled=true;version++;scheduleRender(true);});
+      el.append(retry);
+    }
     el.hidden=!messages.length;
   }
   function paintPaper(){
@@ -180,7 +185,7 @@
       if(at!==version)return;
       images?.commit();
       current=result.element;rendered=at;paintPaper();
-      preview.replaceChildren(current);showWarnings(result.warnings||[]);
+      preview.replaceChildren(current);showWarnings(result.warnings||[],result.retryMath);
       const body=current.querySelector('[data-submission-body]')||current;
       const countText=node=>node.textContent.replace(/\s/g,'').length;
       const generated=[...body.querySelectorAll('[data-heading-number]')].reduce((sum,node)=>sum+countText(node),0);

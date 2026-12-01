@@ -97,6 +97,16 @@
   const keys=()=>mode==='single' ? ['fused'] : ['ir','vis','fused'];
   let mode='fusion', example='farm', controller, latest;
   const builtInResults=new Map();
+  const sampleData=JSON.parse($('#metric-sample-scores')?.textContent || '{}');
+  for(const [exampleName,{prefix}] of Object.entries(realSamples)){
+    const single=sampleData.samples?.[prefix+'/single'], fusion=sampleData.samples?.[prefix+'/fusion'];
+    if(!single || !fusion) continue;
+    const asScores=values=>Object.fromEntries(Object.entries(values).map(([id,v])=>[id,
+      v==='Infinity' ? Infinity : v==='-Infinity' ? -Infinity : v]));
+    builtInResults.set('single/'+exampleName+'/',asScores(single));
+    const method=exampleName==='farm'?'mean':'supplied';
+    builtInResults.set('fusion/'+exampleName+'/'+method,asScores({...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag}));
+  }
   function clearResults() {
     latest=null;exporter.disabled=true;info.textContent='';
     for(const el of all('.measure-value strong')){
@@ -133,6 +143,15 @@
     const r=previewDialog.getBoundingClientRect();
     if(event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) previewDialog.close();
   });
+  const uploadedImages=new WeakMap();
+  function decodeUpload(file) {
+    let decoded=uploadedImages.get(file);
+    if(!decoded){
+      decoded=decodeFile(file).catch(error=>{uploadedImages.delete(file);throw error;});
+      uploadedImages.set(file,decoded);
+    }
+    return decoded;
+  }
   async function decodeFile(file) {
     if(file.size>20*1024*1024) throw Error('每张图最多 20 MB，请重新选择。');
     if(file.type && !/^image\/(png|jpeg|webp|bmp|x-ms-bmp)$/i.test(file.type)) throw Error('请选择 PNG、JPEG、WebP 或 BMP 图片。');
@@ -150,7 +169,7 @@
     ctx.putImageData(frame,0,0);return c;
   }
   function sceneImage(prefix,key) {
-    const path='assets/metric-samples/'+prefix+'-'+key+'.png';
+    const path='assets/metric-samples/'+prefix+'-'+key+'.png'+(sampleData.version ? '?v='+sampleData.version : '');
     if(!realImageCache.has(path)) {
       const image=new Image();image.src=path;
       realImageCache.set(path,image.decode().then(()=>image).catch(()=>{
@@ -223,11 +242,16 @@
     const slots=keys();
     try{
       const inputs=await Promise.all(slots.map(async key=>{
-        if(example==='custom') preview(key,null,files[key]?.name || '待选择');
-        const image=example==='custom' ? (files[key] ? await decodeFile(files[key]) : null) : await exampleImage(key,signal);
-        if(signal.aborted) return null;
+        const source=example==='custom' ? files[key] : [mode,example,key,key==='fused' ? methodSelect.value : ''].join('/');
         const label=example!=='custom' && key==='fused' ? sampleName(example) : inputName(example,key);
-        preview(key,image,label);return image;
+        if(renders[key].source!==source){
+          renders[key].source=source;
+          preview(key,null,label);
+        }
+        const image=example==='custom' ? (files[key] ? await decodeUpload(files[key]) : null) : await exampleImage(key,signal);
+        if(signal.aborted) return null;
+        if(renders[key].image!==image || renders[key].name.textContent!==label) preview(key,image,label);
+        return image;
       }));
       if(signal.aborted) return;
       if(inputs.some(i=>!i)){message.textContent=mode==='single'?'请选择一张图。':'请依次选齐 IR、VIS 和融合图。';return;}

@@ -27,11 +27,13 @@
   let type = 'all';
   let limit = 6;
   let lastView = '';
+  let dayFormat;
 
   // Only exact instants change their displayed calendar day when switching time zone.
   function prepareDates() {
     const timeZone = zone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : zone.value;
     const format = new Intl.DateTimeFormat('en-CA', {timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    dayFormat = new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
     const months = new Set();
     for (const item of records) {
       const e = item.event;
@@ -88,12 +90,13 @@
   function render() {
     const now = new Date();
     const visible = records.filter(item => {
-      if (item.card.hidden || (type !== 'all' && item.type !== type)) return false;
+      if (item.card.hidden || item.row.hidden || (type !== 'all' && item.type !== type)) return false;
       if (month.value === 'upcoming') return !window.MMIFusionCalendar.status(item.event,now).ended;
       return item.start.slice(0,7) <= month.value && item.end.slice(0,7) >= month.value;
     });
     const slice = visible.slice(0,limit);
-    const today = window.MMIFusionCommunity.dateKey(now);
+    const parts = Object.fromEntries(dayFormat.formatToParts(now).map(p=>[p.type,p.value]));
+    const today = parts.year+'-'+parts.month+'-'+parts.day;
     const key = JSON.stringify([today,month.value,zone.value,type,visible.length,...slice.map(item=>item.event.id)]);
     if (key === lastView) return;
     lastView = key;

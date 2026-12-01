@@ -391,12 +391,24 @@
         svg:{fontCache:'none',internalSpeechTitles:false}
       };
       const script=document.createElement('script');script.src=new URL('tex-svg-full.js',vendor).href;
-      let timer=setTimeout(()=>reject(new Error('公式组件加载超时')),20000);
-      const reject=err=>{clearTimeout(timer);script.remove();mathStartup=null;rej(err);};
+      let settled=false;
+      const timer=setTimeout(()=>reject(new Error('公式组件加载超时')),20000);
+      const reject=err=>{
+        if(settled)return;
+        settled=true;clearTimeout(timer);script.remove();mathStartup=null;
+        const failure=new Error(err?.message||'公式组件未就绪');
+        failure.name='MathStartupError';rej(failure);
+      };
       script.onerror=()=>reject(new Error('公式组件未加载'));
-      script.onload=()=>Promise.resolve(window.MathJax.startup.promise).then(()=>{
-        clearTimeout(timer);res(window.MathJax);
-      },reject);
+      script.onload=()=>{
+        const math=window.MathJax;
+        if(!math?.startup?.promise)return reject(Error('公式组件未就绪'));
+        math.startup.promise.then(()=>{
+          if(settled)return;
+          if(typeof math.tex2svgPromise!=='function'||typeof math.mathml2svgPromise!=='function')return reject(Error('公式组件未就绪'));
+          settled=true;clearTimeout(timer);res(math);
+        },reject);
+      };
       document.head.append(script);
     });
     return mathStartup;
@@ -468,12 +480,12 @@
   const memo=new Map();
   const memoLimit=5_000_000;
   let memoSize=0,mathQueue=Promise.resolve();
-  function formula(key,display,kind) {
+  function formula(key,display,kind,loadMath) {
     const id=kind+'\0'+display+'\0'+key;
     if(memo.has(id))return memo.get(id);
     const job=mathQueue.then(async()=>{
       if(key.length>20000)throw Error('单个公式过长');
-      const mj=await getMath();
+      const mj=await loadMath();
       const options={display,em:17,ex:8.3,containerWidth:560};
       if(kind==='tex')mj.texReset();
       const component=kind==='mml'?await mj.mathml2svgPromise(key,options):await mj.tex2svgPromise(key,options);
@@ -773,6 +785,8 @@
     const t=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme],settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
     const sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
+    let renderMath,retryMath=false;
+    const loadMath=()=>renderMath ??= getMath();
     if(mode==='html')template.innerHTML=String(source);
     // A paste of a whole WeChat article often includes the surrounding site chrome.
     const fragment=template.content;
@@ -813,7 +827,7 @@
       const holder=document.createElement('span');
       holder.dataset.submissionEquation='';
       holder.style.cssText=display?'display:block;max-width:100%;text-align:center;margin:17px 0;':'display:inline;';
-      tasks.push(formula(tex,display,kind).then(xml=>{
+      tasks.push(formula(tex,display,kind,loadMath).then(xml=>{
         const math=document.createElement('span');
         if(kind==='tex')math.dataset.formula=tex;else math.dataset.mathml=tex;
         if(display)math.setAttribute('display','true');
@@ -822,9 +836,11 @@
         svg.setAttribute('aria-label',label);
         const title=document.createElementNS(SVGNS,'title');title.textContent=label;svg.prepend(title);
         math.append(svg);holder.append(math);
-      }).catch(()=>{
-        warnings.add('有公式未能排版，原式已在预览中标出。请检查括号、命令和分隔符。');
-        const raw=placeholder(kind==='tex'?'公式待修正：'+tex:'MathML 公式待修正');
+      }).catch(error=>{
+        const unavailable=error?.name==='MathStartupError';
+        if(unavailable)retryMath=true;
+        warnings.add(unavailable?'公式组件未能加载，可在网络恢复后重试。':'有公式未能排版，原式已在预览中标出。请检查括号、命令和分隔符。');
+        const raw=placeholder(unavailable?(kind==='tex'?tex:'MathML 公式暂未显示'):(kind==='tex'?'公式待修正：'+tex:'MathML 公式待修正'));
         raw.dataset.invalidFormula=kind==='tex'?tex:'MathML 公式';
         if(kind==='tex'){raw.dataset.tex=tex;raw.dataset.display=display?'block':'inline';}
         holder.replaceChildren(raw);
@@ -1123,7 +1139,7 @@
     }
     if(mode==='html' && Object.values(settings.body).some(v=>v!=='theme'))inheritType(body,settings.body,true);
     styleHeadings(article,t,settings);
-    return {element:article,warnings:[...warnings]};
+    return {element:article,warnings:[...warnings],retryMath};
   }
   function hasBodyBox(style){
     return Boolean(style.padding || style.margin || style.border || style.backgroundColor ||

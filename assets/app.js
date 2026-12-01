@@ -89,50 +89,68 @@
   const bookmarkKey = 'mmifusion-bookmarks-v1';
   let saved;
   try { const raw = JSON.parse(localStorage.getItem(bookmarkKey) || '[]'); saved = new Set(Array.isArray(raw) ? raw.filter(id => typeof id === 'string') : []); } catch { saved = new Set(); }
-  const bookmarkButtons = [...document.querySelectorAll('[data-bookmark]')];
-  const syncBookmarks = () => bookmarkButtons.forEach(button => {
-    const active = saved.has(button.dataset.bookmark);
-    if (button.getAttribute('aria-pressed') === String(active) && button.hasAttribute('aria-label')) return;
-    button.setAttribute('aria-pressed', String(active));
-    button.setAttribute('aria-label', active ? '取消收藏文章' : '收藏文章');
-    button.innerHTML = active ? '★<span>已收藏</span>' : '☆<span>收藏</span>';
-  });
-  let onBookmarkChange = () => {};
-  bookmarkButtons.forEach(button => button.addEventListener('click', () => {
+  const bookmarkButtons = new Map();
+  for (const button of document.querySelectorAll('[data-bookmark]')) {
     const id = button.dataset.bookmark;
-    if (saved.has(id)) saved.delete(id); else saved.add(id);
-    try { localStorage.setItem(bookmarkKey, JSON.stringify([...saved])); }
-    catch { toast('浏览器无法保存收藏，本次打开期间仍然可用'); }
-    syncBookmarks(); onBookmarkChange();
-  }));
-  addEventListener('storage', event => {
-    if (event.key === bookmarkKey) {
-      try { const value = JSON.parse(event.newValue || '[]'); saved = new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []); syncBookmarks(); onBookmarkChange(); } catch { /* Keep last valid selection. */ }
+    if (!bookmarkButtons.has(id)) bookmarkButtons.set(id, []);
+    bookmarkButtons.get(id).push(button);
+  }
+  const syncBookmark = (buttons, id) => {
+    const active = saved.has(id);
+    for (const button of buttons) {
+      if (button.getAttribute('aria-pressed') === String(active) && button.hasAttribute('aria-label')) continue;
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', active ? '取消收藏文章' : '收藏文章');
+      button.innerHTML = active ? '★<span>已收藏</span>' : '☆<span>收藏</span>';
     }
-  });
-  syncBookmarks();
+  };
+  let onBookmarkChange = () => {};
+  if (bookmarkButtons.size) {
+    bookmarkButtons.forEach(syncBookmark);
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-bookmark]');
+      if (!button) return;
+      const id = button.dataset.bookmark;
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      try { localStorage.setItem(bookmarkKey, JSON.stringify([...saved])); }
+      catch { toast('浏览器无法保存收藏，本次打开期间仍然可用'); }
+      syncBookmark(bookmarkButtons.get(id), id);onBookmarkChange();
+    });
+    addEventListener('storage', event => {
+      if (event.key !== bookmarkKey && event.key !== null) return;
+      try {
+        const value = JSON.parse(event.newValue || '[]');
+        saved = new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []);
+        bookmarkButtons.forEach(syncBookmark);onBookmarkChange();
+      } catch { /* Keep last valid selection. */ }
+    });
+  }
 
   const collection = $('.collection');
   if (!collection) return;
   const rows = [...collection.querySelectorAll('[data-article-id]')];
-  rows.forEach(row => {
-    const wrap = row.querySelector('.article-stat-wrap');
+  // The same list owns the controls on every page of the archive.
+  collection.addEventListener('click', event => {
+    const button = event.target.closest('.article-stat-toggle');
+    if (!button) return;
+    const open = button.closest('.article-stat-wrap').classList.toggle('stats-open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+  collection.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const wrap = event.target.closest('.article-stat-wrap');
     if (!wrap) return;
-    const button = wrap.querySelector('.article-stat-toggle');
-    button?.addEventListener('click', () => {
-      const open = wrap.classList.toggle('stats-open');
-      button.setAttribute('aria-expanded', String(open));
-    });
-    wrap.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      wrap.classList.add('stats-dismissed');
-      wrap.classList.remove('stats-open');
-      button?.setAttribute('aria-expanded', 'false');
-    });
-    wrap.querySelector('.article-title-link')?.addEventListener('mouseleave', () => wrap.classList.remove('stats-dismissed'));
-    wrap.addEventListener('focusout', event => {
-      if (!wrap.contains(event.relatedTarget)) wrap.classList.remove('stats-dismissed');
-    });
+    wrap.classList.add('stats-dismissed');
+    wrap.classList.remove('stats-open');
+    wrap.querySelector('.article-stat-toggle')?.setAttribute('aria-expanded', 'false');
+  });
+  collection.addEventListener('mouseout', event => {
+    const title = event.target.closest('.article-title-link');
+    if (title && !title.contains(event.relatedTarget)) title.closest('.article-stat-wrap').classList.remove('stats-dismissed');
+  });
+  collection.addEventListener('focusout', event => {
+    const wrap = event.target.closest('.article-stat-wrap');
+    if (wrap && !wrap.contains(event.relatedTarget)) wrap.classList.remove('stats-dismissed');
   });
   const search = $('#article-search');
   const topic = $('#topic-filter');

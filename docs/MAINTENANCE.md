@@ -57,6 +57,7 @@
 - `datasets`：首页精选入口；`catalog` 使用 `datasets.html#dataset=条目ID`，链接站内完整档案。完整目录的维护见 [数据目录说明](DATASETS.md)。本站仅保存说明与示例图，不托管数据集本体。
 - 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。新增指标按模式追加到 `data/metric-columns.json`，保留既有 CSV 列的位置。
 - 按[指标覆盖说明](METRIC-COVERAGE.md)核对基准、公式、输入与测试样例。单图 BRISQUE 使用 `assets/brisque-live-4.11.bin`，程序在需要时从本站加载。模型读取失败仍可导出其他数值，随后可在评估台重试。融合模式不依赖这份模型。
+- 预置 TNO 样例的成绩与计算引擎、输入处理、模型和原图的指纹绑定。调整这些文件后，可在依赖 NumPy 和 Pillow 的环境运行 `python scripts/test_metric_parity.py --refresh-samples` 与 `python scripts/build.py` 刷新样例。指纹失配时页面改用浏览器实时计算。
 
 `data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 288 组，均覆盖 48 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。取色台通过二维色盘选择色相和饱和度，角度对应色相，半径对应饱和度。下方饱和度、明度滑块与盘面、系统取色器和 HEX 输入双向同步，可复制或导出原色、对比色与邻近色三排色卡。中性色使用明度对比和冷暖中性色。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
 
@@ -86,11 +87,11 @@
 
 ## 构建与发布
 
-页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。独立 Python 实现保存在官网仓库之外，当前下载入口显示“暂未开放”。
+页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。独立 Python 实现保存在官网仓库之外，当前下载入口显示“敬请期待”。
 
 构建输出 `dist/` 供本地预览，同时将生成的 HTML、robots.txt、sitemap.xml 和 `.nojekyll` 同步到仓库根目录，复用根目录的 `assets/` 与 `data/`。请修改源文件后重新构建，不要直接编辑生成页面。
 
-构建为本站 JS / CSS 和字体预加载自动附加内容哈希版本参数；文件变更会生成新 URL，减少发布时新旧资源混用。新增文字后可在安装 `fonttools[woff]` 的环境运行 `python scripts/build_fonts.py`，补齐本地字体子集，再运行常规构建。该脚本同步 CSS 字体 URL 与预加载版本，避免重复下载；日常 CI 构建仍仅依赖 Python 标准库。字体原稿缓存在忽略的 `outputs/font-sources/`，保留字体许可证。
+构建为本站 JS / CSS 和字体预加载自动附加内容哈希版本参数；文件变更会生成新 URL，减少发布时新旧资源混用。新增文字后可在安装 `fonttools[woff]` 的环境运行 `python scripts/build_fonts.py`，补齐本地字体子集，再运行常规构建。先构建最新 HTML，再运行字体脚本。字库根据页面用字拆为共享基础字库和按需加载的补充字库，生成到 assets/fonts 与 assets/font-faces.css。重新构建后，CSS 字体 URL 与预加载版本一致；日常 CI 构建仍仅依赖 Python 标准库。字体原稿缓存在忽略的 `outputs/font-sources/`，保留字体许可证。
 
 GitHub Pages 沿用 `main / (root)` 的分支发布；GitHub 自带发布流程会在推送后部署。`Check website content` 仅做一致性检查，不另行部署，避免两套发布流程相互覆盖。`dist/` 为本地构建产物，不提交到仓库。
 

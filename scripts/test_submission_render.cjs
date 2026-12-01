@@ -156,6 +156,27 @@ async function test() {
       return route.fulfill({path:path.join(root,dest.pathname)});
     });
     await page.goto(url);
+    const loader='**/tex-svg-full.js';
+    let mathRequests=0;
+    await page.route(loader,route=>{mathRequests++;return route.abort();});
+    const renderFormulas=()=>page.evaluate(async()=>{
+      const result=await SubmissionRender.render({source:'$z_1$ and $z_2$ and $z_3$'});
+      return [result.element.querySelectorAll('[data-formula] svg').length,result.warnings];
+    });
+    let [visible,warnings]=await renderFormulas();
+    assert.equal(visible,0);
+    assert.ok(warnings.length);
+    assert.equal(mathRequests,1,'a blocked component should only be requested once per render');
+    await page.unroute(loader);
+    await page.route(loader,route=>route.fulfill({contentType:'application/javascript',body:'/* Interrupted asset */'}));
+    [visible,warnings]=await renderFormulas();
+    assert.equal(visible,0);
+    assert.ok(warnings.some(message=>message.includes('组件未能加载')),'a partial script is a retriable component failure');
+    await page.unroute(loader);
+    [visible,warnings]=await renderFormulas();
+    assert.equal(visible,3,'the same three formulas can be rendered after the network returns');
+    assert.deepEqual(warnings,[]);
+
     await checkImportedLayout(page);
     await checkFormatRoundTrip(page);
     await checkRichTextFidelity(page);

@@ -91,50 +91,68 @@
   const bookmarkKey = 'mmifusion-bookmarks-v1';
   let saved;
   try { const raw = JSON.parse(localStorage.getItem(bookmarkKey) || '[]'); saved = new Set(Array.isArray(raw) ? raw.filter(id => typeof id === 'string') : []); } catch { saved = new Set(); }
-  const bookmarkButtons = [...document.querySelectorAll('[data-bookmark]')];
-  const syncBookmarks = () => bookmarkButtons.forEach(button => {
-    const active = saved.has(button.dataset.bookmark);
-    if (button.getAttribute('aria-pressed') === String(active) && button.hasAttribute('aria-label')) return;
-    button.setAttribute('aria-pressed', String(active));
-    button.setAttribute('aria-label', active ? '取消收藏文章' : '收藏文章');
-    button.innerHTML = active ? '★<span>已收藏</span>' : '☆<span>收藏</span>';
-  });
-  let onBookmarkChange = () => {};
-  bookmarkButtons.forEach(button => button.addEventListener('click', () => {
+  const bookmarkButtons = new Map();
+  for (const button of document.querySelectorAll('[data-bookmark]')) {
     const id = button.dataset.bookmark;
-    if (saved.has(id)) saved.delete(id); else saved.add(id);
-    try { localStorage.setItem(bookmarkKey, JSON.stringify([...saved])); }
-    catch { toast('浏览器无法保存收藏，本次打开期间仍然可用'); }
-    syncBookmarks(); onBookmarkChange();
-  }));
-  addEventListener('storage', event => {
-    if (event.key === bookmarkKey) {
-      try { const value = JSON.parse(event.newValue || '[]'); saved = new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []); syncBookmarks(); onBookmarkChange(); } catch { /* Keep last valid selection. */ }
+    if (!bookmarkButtons.has(id)) bookmarkButtons.set(id, []);
+    bookmarkButtons.get(id).push(button);
+  }
+  const syncBookmark = (buttons, id) => {
+    const active = saved.has(id);
+    for (const button of buttons) {
+      if (button.getAttribute('aria-pressed') === String(active) && button.hasAttribute('aria-label')) continue;
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', active ? '取消收藏文章' : '收藏文章');
+      button.innerHTML = active ? '★<span>已收藏</span>' : '☆<span>收藏</span>';
     }
-  });
-  syncBookmarks();
+  };
+  let onBookmarkChange = () => {};
+  if (bookmarkButtons.size) {
+    bookmarkButtons.forEach(syncBookmark);
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-bookmark]');
+      if (!button) return;
+      const id = button.dataset.bookmark;
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      try { localStorage.setItem(bookmarkKey, JSON.stringify([...saved])); }
+      catch { toast('浏览器无法保存收藏，本次打开期间仍然可用'); }
+      syncBookmark(bookmarkButtons.get(id), id);onBookmarkChange();
+    });
+    addEventListener('storage', event => {
+      if (event.key !== bookmarkKey && event.key !== null) return;
+      try {
+        const value = JSON.parse(event.newValue || '[]');
+        saved = new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []);
+        bookmarkButtons.forEach(syncBookmark);onBookmarkChange();
+      } catch { /* Keep last valid selection. */ }
+    });
+  }
 
   const collection = $('.collection');
   if (!collection) return;
   const rows = [...collection.querySelectorAll('[data-article-id]')];
-  rows.forEach(row => {
-    const wrap = row.querySelector('.article-stat-wrap');
+  // The same list owns the controls on every page of the archive.
+  collection.addEventListener('click', event => {
+    const button = event.target.closest('.article-stat-toggle');
+    if (!button) return;
+    const open = button.closest('.article-stat-wrap').classList.toggle('stats-open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+  collection.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const wrap = event.target.closest('.article-stat-wrap');
     if (!wrap) return;
-    const button = wrap.querySelector('.article-stat-toggle');
-    button?.addEventListener('click', () => {
-      const open = wrap.classList.toggle('stats-open');
-      button.setAttribute('aria-expanded', String(open));
-    });
-    wrap.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      wrap.classList.add('stats-dismissed');
-      wrap.classList.remove('stats-open');
-      button?.setAttribute('aria-expanded', 'false');
-    });
-    wrap.querySelector('.article-title-link')?.addEventListener('mouseleave', () => wrap.classList.remove('stats-dismissed'));
-    wrap.addEventListener('focusout', event => {
-      if (!wrap.contains(event.relatedTarget)) wrap.classList.remove('stats-dismissed');
-    });
+    wrap.classList.add('stats-dismissed');
+    wrap.classList.remove('stats-open');
+    wrap.querySelector('.article-stat-toggle')?.setAttribute('aria-expanded', 'false');
+  });
+  collection.addEventListener('mouseout', event => {
+    const title = event.target.closest('.article-title-link');
+    if (title && !title.contains(event.relatedTarget)) title.closest('.article-stat-wrap').classList.remove('stats-dismissed');
+  });
+  collection.addEventListener('focusout', event => {
+    const wrap = event.target.closest('.article-stat-wrap');
+    if (wrap && !wrap.contains(event.relatedTarget)) wrap.classList.remove('stats-dismissed');
   });
   const search = $('#article-search');
   const topic = $('#topic-filter');
@@ -406,17 +424,18 @@
       const searchText = paginated ? [card.dataset.search, card.textContent, ...values.focus].join(' ') : card.dataset.search;
       return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
     }));
-    const matchesFilters = (record, terms, filters) => terms.every(term => record.words.includes(term))
-      && Object.entries(filters).every(([key,value]) => record.values[key].includes(value))
+    const matchesFilters = (record, terms, filters, activeFilters) => terms.every(term => record.words.includes(term))
+      && activeFilters.every(([key,value]) => record.values[key].includes(value))
       && (!filters.area || !filters.ccf || !record.pairs.length ||
         record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
-    const render = (save = true, hash = paginated || isCalendar ? '' : location.hash, target = null) => {
+    const render = (save = true, hash = '', target = null) => {
       const terms = norm(search.value).split(/\s+/).filter(Boolean);
-      const filters = Object.fromEntries(selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]));
+      const activeFilters = selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]);
+      const filters = Object.fromEntries(activeFilters);
       const matches = [];
       cards.forEach(card => {
         const available = !upcoming?.checked || directory.dataset.directory !== 'calendar' || card.dataset.reference === 'true' || card.dataset.pending === 'true' || [...card.querySelectorAll('.event-row')].some(row => !row.hidden);
-        const show = available && matchesFilters(records.get(card), terms, filters);
+        const show = available && matchesFilters(records.get(card), terms, filters, activeFilters);
         if (!paginated && card.hidden === show) card.hidden = !show;
         if (show) matches.push(card);
       });
@@ -457,7 +476,8 @@
         selects.forEach(s => { if (s.value) query.set(s.dataset.cardFilter, s.value); });
         if (upcoming?.checked) query.set('upcoming','1');
         if (paginated && page > 1) query.set('page', page);
-        history.replaceState(null, '', location.pathname + (query.size ? '?' + query : '') + hash);
+        const url = location.pathname + (query.size ? '?' + query : '') + hash;
+        if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
         if (isCalendar && !hash) {
           directory.querySelector('[data-conference-jump][aria-current]')?.removeAttribute('aria-current');
           directory.querySelector('.conference-current')?.classList.remove('conference-current');
@@ -484,19 +504,22 @@
       upcoming.addEventListener('change', () => {refreshEvents();render();});
       refreshDirectories.push(() => render(false));
     }
-    if (paginated) {
-      const restoreVenue = () => {
+    if (!isCalendar) {
+      const restoreCard = () => {
         readLocation();
         const target = document.getElementById(location.hash.slice(1));
         const record = records.get(target);
         if (!record) { render(false); return; }
         if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
         selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
-        const area = directory.querySelector('[data-card-filter="area"]').value;
-        const ccf = directory.querySelector('[data-card-filter="ccf"]');
-        if (area && ccf.value && record.pairs.length &&
-            !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
+        if (paginated) {
+          const area = directory.querySelector('[data-card-filter="area"]').value;
+          const ccf = directory.querySelector('[data-card-filter="ccf"]');
+          if (area && ccf.value && record.pairs.length &&
+              !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
+        }
         render(true, location.hash, target);
+        target.tabIndex = -1;
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'start',behavior:'instant'});
       };
@@ -504,11 +527,11 @@
       let restoreFrame = 0;
       const scheduleRestore = () => {
         cancelAnimationFrame(restoreFrame);
-        restoreFrame = requestAnimationFrame(restoreVenue);
+        restoreFrame = requestAnimationFrame(restoreCard);
       };
       addEventListener('hashchange',scheduleRestore);
       addEventListener('popstate',scheduleRestore);
-      restoreVenue();
+      restoreCard();
     } else render(false);
     if (directory.dataset.directory === 'calendar') {
       const shortcuts = [...directory.querySelectorAll('[data-conference-jump]')];
@@ -573,11 +596,15 @@
   }
   const timezone = $('#calendar-timezone');
   if (timezone) {
-    const renderTimes = () => $$('[data-local-time]').forEach(el => {
+    const times = $$('[data-local-time]');
+    const renderTimes = () => {
       const zone = timezone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timezone.value;
-      const parts = new Intl.DateTimeFormat('zh-CN', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date(el.dataset.localTime));
-      el.dateTime = el.dataset.localTime; el.textContent = parts + ' · ' + zone;
-    });
+      const format = new Intl.DateTimeFormat('zh-CN', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+      for (const el of times) {
+        el.dateTime = el.dataset.localTime;
+        el.textContent = format.format(new Date(el.dataset.localTime)) + ' · ' + zone;
+      }
+    };
     timezone.addEventListener('change', renderTimes); renderTimes();
   }
 
@@ -903,7 +930,9 @@
 
   const dateFormat = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'});
   const clockFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-  let knownDay;
+  const date = $('[data-live-date]'), clock = $('[data-live-clock]');
+  const trackMidnight = Boolean($('[data-fortune-days]'));
+  let knownDay, clockTimer, clockVisible = true;
   function paintClock(clock, value) {
     // Keep a single readable time label; only changed digits move.
     if (clock.children.length !== value.length) {
@@ -917,21 +946,34 @@
         const digit = clock.children[index];
         if (digit.textContent === char) return;
         digit.textContent = char;
-        if (!document.hidden && clock.getBoundingClientRect().bottom > 0) {
-          animate(digit,[{opacity:.4,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
-        }
+        animate(digit,[{opacity:.4,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
       });
     }
     clock.setAttribute('aria-label',`北京时间 ${value}`);
   }
   function updateClock() {
-    const now = new Date(), day = Core.dateKey(now), date = $('[data-live-date]'), clock = $('[data-live-clock]');
-    if (date && date.dateTime !== day) {date.textContent = dateFormat.format(now).replace('星期',' 星期');date.dateTime = day;}
-    if (clock) {paintClock(clock,clockFormat.format(now));clock.dateTime = now.toISOString();}
+    clearTimeout(clockTimer);
+    if (document.hidden || (!clockVisible && !trackMidnight)) return;
+    const now = new Date(), day = Core.dateKey(now);
+    if (date && day !== knownDay) {date.textContent = dateFormat.format(now).replace('星期',' 星期');date.dateTime = day;}
+    if (clock && clockVisible) {paintClock(clock,clockFormat.format(now));clock.dateTime = now.toISOString();}
     if (knownDay && knownDay !== day) document.dispatchEvent(new CustomEvent('mmi-date-change',{detail:day}));
     knownDay = day;
+    // Only the fortune calendar needs a midnight notification while the clock is offscreen.
+    const nextTick = clockVisible ? 1000 - now.getMilliseconds()
+      : Date.parse(day+'T00:00:00+08:00') + 86400000 - now.getTime();
+    clockTimer = setTimeout(updateClock, nextTick);
   }
-  updateClock(); setInterval(updateClock,1000);
+  if (clock) {
+    updateClock();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (clockVisible === entry.isIntersecting) return;
+        clockVisible = entry.isIntersecting;updateClock();
+      }).observe(clock.closest('.live-date') || clock);
+    }
+    document.addEventListener('visibilitychange', updateClock);
+  }
 
   // Keep the confirmed history; only the provider can increment new visits.
   const count = $('[data-visit-count]'), status = $('[data-visit-state]');
@@ -956,9 +998,7 @@
       };
       let cached = readCache();
       const stamp = at => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
-      const retain = reason => {
-        // Another tab may have synchronized a higher count in the meantime.
-        const latest = readCache();
+      const retain = (reason, latest = readCache()) => {
         if (latest && (!cached || latest.total >= cached.total)) cached = latest;
         const total = cached ? cached.total : baseline;
         count.textContent = total.toLocaleString('en-US');count.dataset.total = String(total);
@@ -966,10 +1006,17 @@
         setState('cached',`${reason}；当前显示${detail}，不是实时数据。`);
       };
       retain('访问统计将在页面加载完成后后台更新');
+      const refreshFromCache = () => {
+        const latest = readCache();
+        if (latest && latest.total > Number(count.dataset.total)) retain('其他页面已同步访问次数', latest);
+      };
+      window.addEventListener('storage', event => {
+        if (event.key === cacheKey || event.key === 'mmifusion-site-pv-v1') refreshFromCache();
+      });
       let started = false, controller, timeout, leaving = false;
       window.addEventListener('pagehide',() => {
         leaving = true;clearTimeout(timeout);controller?.abort();
-      },{once:true});
+      });
       const sync = async () => {
         if (started || leaving) return;
         started = true;
@@ -998,6 +1045,7 @@
           if (!motion()) {count.textContent = total.toLocaleString('en-US');return;}
           const start = performance.now();
           const tick = time => {
+            if (Number(count.dataset.total) !== total) return;
             const progress = motion() ? Math.min(1,(time-start)/1100) : 1;
             count.textContent = Math.round(previous+(total-previous)*(1-Math.pow(1-progress,3))).toLocaleString('en-US');
             if (progress < 1) requestAnimationFrame(tick);
@@ -1011,6 +1059,11 @@
         // No increment retry: an interrupted request may already have counted.
       };
       const schedule = () => setTimeout(sync,0);
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        leaving = false;refreshFromCache();
+        if (!started) schedule();
+      });
       if (document.readyState === 'complete') schedule();
       else window.addEventListener('load',schedule,{once:true});
     }

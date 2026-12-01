@@ -46,7 +46,9 @@
 
   const dateFormat = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'});
   const clockFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-  let knownDay;
+  const date = $('[data-live-date]'), clock = $('[data-live-clock]');
+  const trackMidnight = Boolean($('[data-fortune-days]'));
+  let knownDay, clockTimer, clockVisible = true;
   function paintClock(clock, value) {
     // Keep a single readable time label; only changed digits move.
     if (clock.children.length !== value.length) {
@@ -60,21 +62,34 @@
         const digit = clock.children[index];
         if (digit.textContent === char) return;
         digit.textContent = char;
-        if (!document.hidden && clock.getBoundingClientRect().bottom > 0) {
-          animate(digit,[{opacity:.4,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
-        }
+        animate(digit,[{opacity:.4,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
       });
     }
     clock.setAttribute('aria-label',`北京时间 ${value}`);
   }
   function updateClock() {
-    const now = new Date(), day = Core.dateKey(now), date = $('[data-live-date]'), clock = $('[data-live-clock]');
-    if (date && date.dateTime !== day) {date.textContent = dateFormat.format(now).replace('星期',' 星期');date.dateTime = day;}
-    if (clock) {paintClock(clock,clockFormat.format(now));clock.dateTime = now.toISOString();}
+    clearTimeout(clockTimer);
+    if (document.hidden || (!clockVisible && !trackMidnight)) return;
+    const now = new Date(), day = Core.dateKey(now);
+    if (date && day !== knownDay) {date.textContent = dateFormat.format(now).replace('星期',' 星期');date.dateTime = day;}
+    if (clock && clockVisible) {paintClock(clock,clockFormat.format(now));clock.dateTime = now.toISOString();}
     if (knownDay && knownDay !== day) document.dispatchEvent(new CustomEvent('mmi-date-change',{detail:day}));
     knownDay = day;
+    // Only the fortune calendar needs a midnight notification while the clock is offscreen.
+    const nextTick = clockVisible ? 1000 - now.getMilliseconds()
+      : Date.parse(day+'T00:00:00+08:00') + 86400000 - now.getTime();
+    clockTimer = setTimeout(updateClock, nextTick);
   }
-  updateClock(); setInterval(updateClock,1000);
+  if (clock) {
+    updateClock();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (clockVisible === entry.isIntersecting) return;
+        clockVisible = entry.isIntersecting;updateClock();
+      }).observe(clock.closest('.live-date') || clock);
+    }
+    document.addEventListener('visibilitychange', updateClock);
+  }
 
   // Keep the confirmed history; only the provider can increment new visits.
   const count = $('[data-visit-count]'), status = $('[data-visit-state]');
@@ -99,9 +114,7 @@
       };
       let cached = readCache();
       const stamp = at => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
-      const retain = reason => {
-        // Another tab may have synchronized a higher count in the meantime.
-        const latest = readCache();
+      const retain = (reason, latest = readCache()) => {
         if (latest && (!cached || latest.total >= cached.total)) cached = latest;
         const total = cached ? cached.total : baseline;
         count.textContent = total.toLocaleString('en-US');count.dataset.total = String(total);
@@ -109,10 +122,17 @@
         setState('cached',`${reason}；当前显示${detail}，不是实时数据。`);
       };
       retain('访问统计将在页面加载完成后后台更新');
+      const refreshFromCache = () => {
+        const latest = readCache();
+        if (latest && latest.total > Number(count.dataset.total)) retain('其他页面已同步访问次数', latest);
+      };
+      window.addEventListener('storage', event => {
+        if (event.key === cacheKey || event.key === 'mmifusion-site-pv-v1') refreshFromCache();
+      });
       let started = false, controller, timeout, leaving = false;
       window.addEventListener('pagehide',() => {
         leaving = true;clearTimeout(timeout);controller?.abort();
-      },{once:true});
+      });
       const sync = async () => {
         if (started || leaving) return;
         started = true;
@@ -141,6 +161,7 @@
           if (!motion()) {count.textContent = total.toLocaleString('en-US');return;}
           const start = performance.now();
           const tick = time => {
+            if (Number(count.dataset.total) !== total) return;
             const progress = motion() ? Math.min(1,(time-start)/1100) : 1;
             count.textContent = Math.round(previous+(total-previous)*(1-Math.pow(1-progress,3))).toLocaleString('en-US');
             if (progress < 1) requestAnimationFrame(tick);
@@ -154,6 +175,11 @@
         // No increment retry: an interrupted request may already have counted.
       };
       const schedule = () => setTimeout(sync,0);
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        leaving = false;refreshFromCache();
+        if (!started) schedule();
+      });
       if (document.readyState === 'complete') schedule();
       else window.addEventListener('load',schedule,{once:true});
     }

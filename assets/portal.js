@@ -101,17 +101,18 @@
       const searchText = paginated ? [card.dataset.search, card.textContent, ...values.focus].join(' ') : card.dataset.search;
       return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
     }));
-    const matchesFilters = (record, terms, filters) => terms.every(term => record.words.includes(term))
-      && Object.entries(filters).every(([key,value]) => record.values[key].includes(value))
+    const matchesFilters = (record, terms, filters, activeFilters) => terms.every(term => record.words.includes(term))
+      && activeFilters.every(([key,value]) => record.values[key].includes(value))
       && (!filters.area || !filters.ccf || !record.pairs.length ||
         record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
-    const render = (save = true, hash = paginated || isCalendar ? '' : location.hash, target = null) => {
+    const render = (save = true, hash = '', target = null) => {
       const terms = norm(search.value).split(/\s+/).filter(Boolean);
-      const filters = Object.fromEntries(selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]));
+      const activeFilters = selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]);
+      const filters = Object.fromEntries(activeFilters);
       const matches = [];
       cards.forEach(card => {
         const available = !upcoming?.checked || directory.dataset.directory !== 'calendar' || card.dataset.reference === 'true' || card.dataset.pending === 'true' || [...card.querySelectorAll('.event-row')].some(row => !row.hidden);
-        const show = available && matchesFilters(records.get(card), terms, filters);
+        const show = available && matchesFilters(records.get(card), terms, filters, activeFilters);
         if (!paginated && card.hidden === show) card.hidden = !show;
         if (show) matches.push(card);
       });
@@ -152,7 +153,8 @@
         selects.forEach(s => { if (s.value) query.set(s.dataset.cardFilter, s.value); });
         if (upcoming?.checked) query.set('upcoming','1');
         if (paginated && page > 1) query.set('page', page);
-        history.replaceState(null, '', location.pathname + (query.size ? '?' + query : '') + hash);
+        const url = location.pathname + (query.size ? '?' + query : '') + hash;
+        if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
         if (isCalendar && !hash) {
           directory.querySelector('[data-conference-jump][aria-current]')?.removeAttribute('aria-current');
           directory.querySelector('.conference-current')?.classList.remove('conference-current');
@@ -179,19 +181,22 @@
       upcoming.addEventListener('change', () => {refreshEvents();render();});
       refreshDirectories.push(() => render(false));
     }
-    if (paginated) {
-      const restoreVenue = () => {
+    if (!isCalendar) {
+      const restoreCard = () => {
         readLocation();
         const target = document.getElementById(location.hash.slice(1));
         const record = records.get(target);
         if (!record) { render(false); return; }
         if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
         selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
-        const area = directory.querySelector('[data-card-filter="area"]').value;
-        const ccf = directory.querySelector('[data-card-filter="ccf"]');
-        if (area && ccf.value && record.pairs.length &&
-            !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
+        if (paginated) {
+          const area = directory.querySelector('[data-card-filter="area"]').value;
+          const ccf = directory.querySelector('[data-card-filter="ccf"]');
+          if (area && ccf.value && record.pairs.length &&
+              !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
+        }
         render(true, location.hash, target);
+        target.tabIndex = -1;
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'start',behavior:'instant'});
       };
@@ -199,11 +204,11 @@
       let restoreFrame = 0;
       const scheduleRestore = () => {
         cancelAnimationFrame(restoreFrame);
-        restoreFrame = requestAnimationFrame(restoreVenue);
+        restoreFrame = requestAnimationFrame(restoreCard);
       };
       addEventListener('hashchange',scheduleRestore);
       addEventListener('popstate',scheduleRestore);
-      restoreVenue();
+      restoreCard();
     } else render(false);
     if (directory.dataset.directory === 'calendar') {
       const shortcuts = [...directory.querySelectorAll('[data-conference-jump]')];
@@ -268,11 +273,15 @@
   }
   const timezone = $('#calendar-timezone');
   if (timezone) {
-    const renderTimes = () => $$('[data-local-time]').forEach(el => {
+    const times = $$('[data-local-time]');
+    const renderTimes = () => {
       const zone = timezone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timezone.value;
-      const parts = new Intl.DateTimeFormat('zh-CN', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date(el.dataset.localTime));
-      el.dateTime = el.dataset.localTime; el.textContent = parts + ' · ' + zone;
-    });
+      const format = new Intl.DateTimeFormat('zh-CN', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+      for (const el of times) {
+        el.dateTime = el.dataset.localTime;
+        el.textContent = format.format(new Date(el.dataset.localTime)) + ' · ' + zone;
+      }
+    };
     timezone.addEventListener('change', renderTimes); renderTimes();
   }
 

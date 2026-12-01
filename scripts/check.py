@@ -170,7 +170,7 @@ quick_links = [url for url in pages['metrics.html'].links if url.startswith('#re
 assert len(quick_links) == len(set(quick_links)) == 32, 'Expected 32 distinct result shortcuts'
 assert '#result-VIF' in quick_links, 'Fusion VIF must be directly accessible'
 metric_page = (OUT/'metrics.html').read_text()
-assert 'measure-code-release' in metric_page and '暂未开放' in metric_page
+assert 'measure-code-release' in metric_page and '敬请期待' in metric_page
 assert 'fusion_metrics.py' not in metric_page and not any((OUT/'downloads').rglob('fusion_metrics.*'))
 reference_sources = ['fusion_metrics_base.py', *(f'metrics_{family}_{block}.py' for family,block in EXTENSIONS)]
 assert not any((ROOT/'scripts'/name).exists() for name in reference_sources), 'Do not publish the archived Python measurement implementations.'

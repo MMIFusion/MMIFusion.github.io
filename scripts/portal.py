@@ -204,6 +204,7 @@ def venues(articles):
 def metrics():
     from metric_formulas import render_metric_formula
     from metric_reading import COMMON_METRICS, interpretation
+    from metric_catalog import sample_payload
 
     rows = P['metrics']
     by_id = {m['id']: m for m in rows}
@@ -263,7 +264,8 @@ def metrics():
         definitions.append(f'<section class="definition-mode" data-mode="{key}"><h3>{title} <small>{counts[key]} 项</small></h3>{"".join(definition_sections)}</section>')
     return f'''<section class="wrap section compact-top">
     <div class="metric-lab measure-lab" id="metric-lab" data-worker-src="assets/metrics-core.js">
-      <header class="measure-head"><div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div><details class="measure-code-release"><summary>下载 Python 实现</summary><p>暂未开放</p></details></header>
+      <script type="application/json" id="metric-sample-scores">{sample_payload()}</script>
+      <header class="measure-head"><div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div><details class="measure-code-release"><summary>下载 Python 实现</summary><p>敬请期待</p></details></header>
       <div class="measure-content"><div class="measure-modes" role="group" aria-label="评估模式">{buttons}</div>
       <div class="measure-toolbar"><label>实例图<select id="metric-example"><option value="farm">TNO · 农场</option><option value="entrance">TNO · 行人</option></select></label><label>融合方式<select id="metric-fusion-method"><option value="mean">逐像素均值</option><option value="max">逐像素最大值</option></select></label><small>本地上传支持 PNG、JPEG、WebP、BMP，每张最多 20 MB。</small></div>
       <div class="measure-sources">{''.join(inputs)}</div>

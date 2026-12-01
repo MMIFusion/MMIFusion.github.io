@@ -12,20 +12,22 @@ const code = source.slice(start,end);
 const cacheKey = 'mmifusion-site-pv-v2', legacyKey = 'mmifusion-site-pv-v1';
 const provider = 'bsz-saop-20261117';
 
-function setup({legacy, saved, denied=false, hostname='mmifusion.github.io', ready='loading'}={}) {
+function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.github.io', ready='loading'}={}) {
   const elements = {
     '[data-visit-count]': {textContent:'1,100',dataset:{total:'1100'}},
     '[data-visit-state]': {textContent:''},
     '.visit-meter': {dataset:{visitBaseline:'1100'},classList:{add() {}}}
   };
   const storage = new Map([[legacyKey,legacy],[cacheKey,saved]]), events = new Map(), timers = new Map(), calls = [];
+  const frames = [];
   let timerId=0, aborted=0;
   vm.runInNewContext(code,{
     $: selector=>elements[selector],location:{hostname},document:{readyState:ready},
     window:{addEventListener(name,fn) {events.set(name,fn);}},
     store:{read(key,fallback) {return denied ? fallback : storage.get(key) ?? fallback;},write(key,value) {if (!denied) storage.set(key,value);}},
     setTimeout(fn,ms) {timers.set(++timerId,{fn,ms});return timerId;},clearTimeout(id) {timers.delete(id);},
-    AbortController,Date,Intl,Number,Error,motion:()=>false,
+    AbortController,Date,Intl,Number,Error,motion:()=>motion,
+    performance:{now:()=>0},requestAnimationFrame:fn=>frames.push(fn),
     fetch(url,options) {
       return new Promise((resolve,reject)=>{
         options.signal.addEventListener('abort',()=>{aborted++;reject(new Error('aborted'));});
@@ -37,7 +39,7 @@ function setup({legacy, saved, denied=false, hostname='mmifusion.github.io', rea
     for (const [id,timer] of timers) if (timer.ms === ms) {timers.delete(id);timer.fn();break;}
   };
   const settle = async()=>{await new Promise(resolve=>setImmediate(resolve));};
-  return {elements,storage,calls,events,timers,runTimer,settle,get aborted(){return aborted;},
+  return {elements,storage,calls,events,timers,runTimer,settle,frames,get aborted(){return aborted;},
     async load() {events.get('load')?.();runTimer(0);await settle();},
     async response(body,ok=true) {calls.at(-1).resolve({ok,json:async()=>body});await settle();},
     async success(raw) {await this.response({success:true,data:{site_pv:raw}});},
@@ -89,5 +91,24 @@ function setup({legacy, saved, denied=false, hostname='mmifusion.github.io', rea
   const preview=setup({hostname:'localhost'});await preview.load();assert.equal(preview.calls.length,0);assert.equal(preview.state(),'preview');
   const late=setup({ready:'complete'});late.runTimer(0);await late.settle();assert.equal(late.calls.length,1);await late.success(1);
   const leaving=setup();await leaving.load();leaving.events.get('pagehide')();await leaving.settle();assert.equal(leaving.aborted,1);
-  console.log('PASS visits: load isolation, 1100 baseline, migration/reload, offline and timeout abort, invalid responses, cache floors, blocked storage, preview, page exit.');
+  // A tab restored from the back-forward cache must pick up the newer total without
+  // submitting a second visit. An older cached value must not move it backwards.
+  const restored=setup();await restored.load();await restored.success(3);
+  restored.events.get('pagehide')();
+  restored.storage.set(cacheKey,{total:1400,at:Date.now(),provider});
+  restored.events.get('pageshow')({persisted:true});
+  assert.equal(restored.count(),'1,400');assert.equal(restored.calls.length,1);
+  restored.storage.set(cacheKey,{total:1450,at:Date.now(),provider});
+  restored.events.get('storage')({key:cacheKey});assert.equal(restored.count(),'1,450');
+  restored.storage.set(cacheKey,{total:1200,at:Date.now(),provider});
+  restored.events.get('storage')({key:cacheKey});assert.equal(restored.count(),'1,450');
+  const animating=setup({motion:true});await animating.load();await animating.success(10);
+  animating.storage.set(cacheKey,{total:1500,at:Date.now(),provider});
+  animating.events.get('storage')({key:cacheKey});animating.frames.shift()(700);
+  assert.equal(animating.count(),'1,500');assert.equal(animating.frames.length,0);
+  const interrupted=setup({ready:'complete'});
+  interrupted.events.get('pagehide')();interrupted.runTimer(0);assert.equal(interrupted.calls.length,0);
+  interrupted.events.get('pageshow')({persisted:true});interrupted.runTimer(0);await interrupted.settle();
+  assert.equal(interrupted.calls.length,1);
+  console.log('PASS visits: load isolation, 1100 baseline, migration/reload, offline and timeout abort, invalid responses, cache floors, cross-tab updates, back-forward restoration, blocked storage, preview, page exit.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -37,6 +37,10 @@ module.exports=async function checkSharedChrome(browser,base){
         assert.deepEqual(geometry,[0,0,true,true],file+' pinned navigation at '+width+'px');
       }
     }
+    await page.route('**/assets/site.js*',route=>route.abort());
+    await page.goto(new URL('venues.html',base).href);
+    assert.equal(await page.locator('#primary-nav a:visible').count(),4,'mobile navigation remains usable on a script failure');
+    assert.equal(await page.locator('.venue-card:visible').count(),await page.locator('.venue-card').count(),'every static venue is accessible');
     console.log('PASS: shared header and clock styles, native root scrolling and both pinned navigation rows.');
   }finally{await context.close();}
 };

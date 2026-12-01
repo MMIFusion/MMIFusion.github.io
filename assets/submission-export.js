@@ -50,8 +50,10 @@
     if (window.JSZip) return Promise.resolve(window.JSZip);
     if (!zipLoader) zipLoader = new Promise((resolve,reject) => {
       const script=document.createElement('script'); script.src=vendor.href;
-      script.onload=()=>window.JSZip ? resolve(window.JSZip) : reject(Error('投稿包组件未就绪，请重试。'));
-      script.onerror=()=>{script.remove();reject(Error('投稿包组件暂时无法加载，请检查网络后重试。'));};
+      const fail=()=>{clearTimeout(timer);script.remove();reject(Error('投稿包组件暂时无法加载，请检查网络后重试。'));};
+      const timer=setTimeout(fail,20000);
+      script.onload=()=>{clearTimeout(timer);if(window.JSZip)resolve(window.JSZip);else fail();};
+      script.onerror=fail;
       document.head.appendChild(script);
     }).catch(error=>{zipLoader=null;throw error;});
     return zipLoader;

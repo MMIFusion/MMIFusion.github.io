@@ -20,6 +20,7 @@
     record.profile.remove();
   });
   const pageSize = 12;
+  let nameOrder;
   const readState = () => {
     const params = new URLSearchParams(location.search), category = params.get('category') || '';
     const selectedCategory = categories.some(b => b.dataset.datasetCategory === category) ? category : '';
@@ -53,8 +54,16 @@
   const render = (save = true) => {
     syncControls();
     const terms = norm(state.q).split(' ').filter(Boolean);
-    const matches = records.filter(r => (!state.category || r.category === state.category) && (!state.task || r.task === state.task) && terms.every(term => r.searchable.includes(term)));
-    matches.sort((a,b) => state.sort === 'name' ? a.name.localeCompare(b.name,'en',{numeric:true}) || a.order-b.order : state.sort === 'year' ? b.year-a.year || a.order-b.order : a.order-b.order);
+    let ordered = records;
+    if (state.sort === 'name') {
+      if (!nameOrder) {
+        const compareNames = new Intl.Collator('en',{numeric:true}).compare;
+        nameOrder = [...records].sort((a,b)=>compareNames(a.name,b.name) || a.order-b.order);
+      }
+      ordered = nameOrder;
+    }
+    const matches = ordered.filter(r => (!state.category || r.category === state.category) && (!state.task || r.task === state.task) && terms.every(term => r.searchable.includes(term)));
+    if (state.sort === 'year') matches.sort((a,b)=>b.year-a.year || a.order-b.order);
     state.page = Math.min(state.page,Math.max(1,Math.ceil(matches.length/pageSize)));
     const visible = matches.slice(0,state.page*pageSize);
     const displayed = [...$('#dataset-results').children];

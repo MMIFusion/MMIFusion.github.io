@@ -12,6 +12,10 @@ const {chromium} = require('playwright');
     page.on('pageerror', error=>errors.push(error.message));
     const base = new URL('metrics.html',process.env.BASE_URL || 'http://127.0.0.1:8775/').href;
     await page.goto(base,{waitUntil:'domcontentloaded'});
+    const pythonInfo = page.locator('details.measure-code-release');
+    await pythonInfo.locator('summary').click();
+    assert.equal(await pythonInfo.locator('p:visible').innerText(),'敬请期待');
+    assert.equal(await pythonInfo.locator('a, [download]').count(),0);
     const links = page.locator('.measure-quick-grid a');
     const targets = await links.evaluateAll(items=>items.map(item=>item.hash));
     assert.equal(new Set(targets).size,32);
@@ -91,6 +95,20 @@ const {chromium} = require('playwright');
       ctx.fillStyle='white';ctx.fillRect(0,0,8,16);
       return [black,canvas.toDataURL().split(',')[1]];
     });
+    await page.evaluate(()=>{
+      const decode=HTMLImageElement.prototype.decode;
+      window.uploadDecodeCount=0;
+      HTMLImageElement.prototype.decode=async function(){
+        if(this.src.startsWith('blob:')){
+          window.uploadDecodeCount++;
+          if(window.holdOneDecode){
+            window.holdOneDecode=false;
+            await new Promise(resolve=>{window.resumeDecode=resolve;});
+          }
+        }
+        return decode.call(this);
+      };
+    });
     for(const role of ['ir','vis','fused']){
       await p('[data-metric-file="'+role+'"]').setInputFiles({
         name:role+'.png',mimeType:'image/png',buffer:Buffer.from(images[role==='fused'?1:0],'base64'),
@@ -99,6 +117,15 @@ const {chromium} = require('playwright');
     await ready();
     assert.equal(await p('#metric-fused-en').innerText(),'1.0000');
     assert.equal(await p('#metric-fused-sd').innerText(),'127.5000');
+    assert.equal(await page.evaluate(()=>window.uploadDecodeCount),3,'decode each uploaded File once');
+    await page.evaluate(()=>{window.holdOneDecode=true;});
+    const f=p('[data-metric-file="fused"]');
+    await f.setInputFiles({name:'slow.png',mimeType:'image/png',buffer:Buffer.from(images[1],'base64')});
+    await page.waitForFunction(()=>Boolean(window.resumeDecode));
+    await f.setInputFiles({name:'latest.png',mimeType:'image/png',buffer:Buffer.from(images[0],'base64')});
+    await ready();await page.evaluate(()=>window.resumeDecode());
+    assert.equal(await p('#metric-fused-en').innerText(),'0.0000');
+    assert.match(await p('#metric-image-info').innerText(),/latest\.png/);
     assert.deepEqual(errors,[]);
     console.log('PASS 32 shortcuts, 8×4 desktop / 3-column mobile, all sources/directions, filters, history, CSV, uploads and main-thread fallback.');
   } finally {

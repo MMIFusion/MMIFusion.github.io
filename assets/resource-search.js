@@ -20,7 +20,9 @@
     if (!index) {
       if (!pending) {
         status.textContent = '正在加载检索目录…'; retry.hidden = true;
-        pending = fetch(panel.dataset.index).then(response => {
+        const controller = new AbortController();
+        const timeout = setTimeout(()=>controller.abort(),15000);
+        pending = fetch(panel.dataset.index,{signal:controller.signal}).then(response => {
           if (!response.ok) throw Error();
           return response.json();
         }).then(rows => {
@@ -31,7 +33,7 @@
             status.textContent = '检索目录暂时无法加载，也可使用下方栏目入口。';
             retry.hidden = false;
           }
-        }).finally(()=>{pending=null;});
+        }).finally(()=>{clearTimeout(timeout);pending=null;});
       }
       return;
     }
