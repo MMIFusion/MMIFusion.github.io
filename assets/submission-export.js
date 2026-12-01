@@ -314,7 +314,7 @@
       if (oldSelection) {oldSelection.removeAllRanges();for (const range of original) oldSelection.addRange(range);}}
   }
   function manualCopy(article,plain) {
-    const dlg=document.createElement('dialog');dlg.setAttribute('aria-label',article?'手动复制图文':'手动复制纯文本');dlg.style.cssText='width:min(720px,92vw);max-height:84vh;padding:18px;border:1px solid #bbc1d0;border-radius:16px;margin:auto;background:#fff;color:#202434';
+    const dlg=document.createElement('dialog');dlg.setAttribute('aria-label',article?'手动复制图文':'手动复制为纯文本');dlg.style.cssText='width:min(720px,92vw);max-height:84vh;padding:18px;border:1px solid #bbc1d0;border-radius:16px;margin:auto;background:#fff;color:#202434';
     const msg=document.createElement('p');msg.textContent='浏览器限制了自动复制。请点击「选中全文」，按 Ctrl+C 或 ⌘C；手机可长按选区复制。';
     const select=document.createElement('button');select.type='button';select.textContent='选中全文';
     const close=document.createElement('button');close.type='button';close.textContent='关闭';close.style.marginInlineStart='14px';

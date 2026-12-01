@@ -19,14 +19,14 @@
     ...empty,
     title:'多模态信息融合｜学术资源使用指南',
     source:[
-      '> 这篇示例由公众号「多模态信息融合」全体作者署名。你可以沿用这个结构介绍论文、数据集或研究工具。请替换示例内容，填写自己的署名和单位，在右侧核对排版。交稿时删去本段，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。',
+      '> 这篇示例介绍公众号「多模态信息融合」的学术栏目。你可以沿用这个结构介绍论文、数据集或研究工具。请替换示例内容，填写自己的署名和单位，在右侧核对排版。交稿时删去本段，在顶部下载完整投稿包，将 ZIP 发给编辑微信 MMIFusion_。',
       '## 一句话总结',
       '从一篇图像融合论文出发，可以在这里找到实验数据、亲手算一遍指标，再查论文适合投到哪里。',
       '## 文章信息',
       [
         '**标题**：MMIFusion Research Resource Guide | 多模态信息融合学术资源使用指南',
         '**发表**：微信公众号「多模态信息融合」',
-        '**作者**：公众号「多模态信息融合」全体作者',
+        '**作者**：汐萌、囗〇、Warren@伟\\*（通讯作者）',
         '**单位**：多模态信息融合兴趣小组',
         '**代码链接**：https://github.com/MMIFusion/MMIFusion.github.io',
         '**下载链接**：https://mmifusion.github.io/downloads/palettes-all.zip'
@@ -34,12 +34,12 @@
       '## 内容摘要',
       '读融合论文时，我们常会追问三件事：作者在哪些场景做了实验，图里的细节改善能否用指标衡量，以及还有哪些团队在做同一个问题。公众号由来自多所学校的兴趣小组成员共同维护，我们把文章、数据、工具和投稿信息整理在同一个主站，让读者可以沿着这些问题继续查下去。',
       '**(插入引言图)**',
-      '## 创新1',
-      '**从论文找到实验数据。** 在[论文阅读](https://mmifusion.github.io/papers.html)检索方法名或模态，点击标题即可读公众号原文。再到[数据资源](https://mmifusion.github.io/datasets.html)筛选相应任务，查看数据集详情和原始入口。',
-      '## 创新2',
-      '**让指标对应到具体图像。** 打开[评估指标](https://mmifusion.github.io/metrics.html)，用内置样例计算单幅图像的统计量，或一起比较红外、可见光与融合图像。做组会时，可以从[配色模板](https://mmifusion.github.io/palettes.html)挑选色板；上面的下载链接就是完整配色包。',
-      '## 创新3',
-      '**把研究方向和投稿计划放在一起看。** [融合团队](https://mmifusion.github.io/teams.html)可按研究方向查找学者，[导师招生](https://mmifusion.github.io/opportunities.html)提供招募信息。确定选题后，先用[投稿推荐](https://mmifusion.github.io/venues.html)比较会议和期刊，再到[会议日历](https://mmifusion.github.io/calendar.html)核对具体节点与官方来源。',
+      '## 核心创新',
+      [
+        '- **创新1：从论文找到实验数据。** 在[论文阅读](https://mmifusion.github.io/papers.html)检索方法名或模态，点击标题即可读公众号原文。再到[数据资源](https://mmifusion.github.io/datasets.html)筛选相应任务，查看数据集详情和原始入口。',
+        '- **创新2：让指标对应到具体图像。** 打开[评估指标](https://mmifusion.github.io/metrics.html)，用内置样例计算单幅图像的统计量，或一起比较红外、可见光与融合图像。做组会时，可以从[配色模板](https://mmifusion.github.io/palettes.html)挑选色板；上面的下载链接就是完整配色包。',
+        '- **创新3：把研究方向和投稿计划放在一起看。** [融合团队](https://mmifusion.github.io/teams.html)可按研究方向查找学者，[导师招生](https://mmifusion.github.io/opportunities.html)提供招募信息。确定选题后，先用[投稿推荐](https://mmifusion.github.io/venues.html)比较会议和期刊，再到[会议日历](https://mmifusion.github.io/calendar.html)核对具体节点与官方来源。'
+      ].join('\n'),
       '## 主要方法',
       '### 栏目结构',
       '以红外与可见光融合为例：先从论文解读里记下作者要解决的问题，再查数据集的成像场景，最后在指标页选一组样图，把同一目标的红外、可见光与融合结果并排观察。组织学术活动或咨询推广事宜，可以通过[广告合作](https://mmifusion.github.io/advertising.html)联系编辑。',
@@ -224,8 +224,16 @@
     const dialog=$('#sub-ink-dialog'),picker=$('#sub-ink-value'),swatches=$('.sub-ink-swatches');
     const sample=$('#sub-ink-sample'),note=$('#sub-ink-status'),apply=$('#sub-ink-apply');
     const palettes={
-      color:{name:'字色',last:'#95334d',colors:[['墨灰','#303849'],['莓红','#95334d'],['靛蓝','#245990'],['松绿','#246550'],['梅紫','#72478e'],['赭石','#915224']]},
-      'background-color':{name:'高亮',last:'#ffed9f',colors:[['麦黄','#ffed9f'],['浅粉','#ffd8de'],['浅蓝','#cfe6ff'],['薄荷','#ccefdc'],['浅紫','#eadbf8'],['杏色','#ffdcc1']]}
+      color:{name:'字色',last:'#95334d',colors:[
+        ['墨灰','#303849'],['莓红','#95334d'],['靛蓝','#245990'],['松绿','#246550'],['梅紫','#72478e'],['赭石','#915224'],
+        ['朱红','#b3261e'],['橙红','#bb4b08'],['金黄','#8a6500'],['草绿','#4d7015'],['湖青','#006e72'],['天蓝','#00729e'],
+        ['纯黑','#000000'],['中灰','#62666d'],['纯白','#ffffff'],['深蓝','#173284'],['玫红','#ac245f'],['深棕','#593a2f']
+      ]},
+      'background-color':{name:'高亮',last:'#ffed9f',colors:[
+        ['麦黄','#ffed9f'],['浅粉','#ffd8de'],['浅蓝','#cfe6ff'],['薄荷','#ccefdc'],['浅紫','#eadbf8'],['杏色','#ffdcc1'],
+        ['珊瑚','#ffb6a8'],['橘黄','#ffcc80'],['柠黄','#ffed54'],['草绿','#d7ec9a'],['湖青','#a7ece9'],['天蓝','#9cd9ff'],
+        ['纯黑','#000000'],['银灰','#e0e3e9'],['纯白','#ffffff'],['丁香','#d5b6f4'],['玫粉','#f6acd2'],['沙褐','#dfc5a8']
+      ]}
     };
     let pending=null;
     function setRange(start,end,focus){
@@ -233,7 +241,13 @@
       source.setSelectionRange(start,end);if(focus)focusEditor();
     }
     function paint(){
-      sample.style.cssText='';sample.style.setProperty(pending.property,picker.value);
+      // Give very light ink and dark highlights a legible sample in the picker.
+      const [r,g,b]=picker.value.slice(1).match(/../g).map(channel=>parseInt(channel,16));
+      const brightness=(r*299+g*587+b*114)/1000;
+      sample.style.cssText='';
+      sample.parentElement.style.backgroundColor=pending.property==='color' && brightness>165?'#303849':'';
+      if(pending.property==='background-color' && brightness<125)sample.style.color='#fff';
+      sample.style.setProperty(pending.property,picker.value);
       for(const swatch of swatches.children)swatch.setAttribute('aria-pressed',String(swatch.value===picker.value));
     }
     function message(text){note.hidden=!text;note.textContent=text;}
@@ -493,7 +507,7 @@
     preparing=true;setButtons();
     try{
       const result=await SubmissionExport.run(action,{...snapshot(),element:current});
-      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',text:'已复制纯文本，可粘贴到 AI 检测页。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看配图。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
+      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',text:'已复制为纯文本，可粘贴到 AI 检测页。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看配图。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
       const notes=result.warnings||[];
       if(result.cancelled)feedback('已关闭打印预览，可随时重新打开。');
       else if(result.manual)feedback(action==='text'?'请在复制窗口中选中纯文本并复制。':'请在复制窗口中选中整篇图文并复制。');

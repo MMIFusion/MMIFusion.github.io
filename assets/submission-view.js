@@ -22,15 +22,6 @@
       for(let el=node;el;el=el.parentElement)scale*=Number(getComputedStyle(el).zoom)||1;
       return scale;
     }
-    // Point at the single detection link even when the editor bar changes width.
-    const aiNote=find('.sub-ai-note'),detector=find('.sub-ai-link');
-    const pointAtDetector=()=>{
-      const button=detector.getBoundingClientRect();
-      if(button.width)aiNote.style.setProperty('--sub-ai-center',(button.left+button.width/2-aiNote.getBoundingClientRect().left)/cssZoom(aiNote)+'px');
-    };
-    const detectorLayout=new ResizeObserver(pointAtDetector);
-    for(const element of [aiNote,detector,...detector.parentElement.children])detectorLayout.observe(element);
-    pointAtDetector();
     function clearOffsets(){
       editor?.clearGaps();
       for(const el of offsets.keys())el.style.removeProperty('--sub-align-offset');

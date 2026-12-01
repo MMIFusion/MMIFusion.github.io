@@ -95,6 +95,8 @@
     const currentName = studio.querySelector('#sub-current-template');
     const galleryTab = dialog.querySelector('#sub-workspace-templates');
     const settingsTab = dialog.querySelector('#sub-workspace-settings');
+    const bodyPanel = dialog.querySelector('#sub-gallery-body');
+    const settingsScroller = dialog.querySelector('.sub-heading-body');
     const refreshGallery = initGallery(studio,theme);
     let returnFocus = galleryOpener;
     const sample = studio.querySelector('#sub-style-sample');
@@ -283,6 +285,12 @@
     for (const tab of [galleryTab,settingsTab]) {
       tab.addEventListener('click',()=>switchWorkspace(tab));
       tab.addEventListener('keydown',event=>{
+        if(event.key==='PageUp'||event.key==='PageDown'){
+          event.preventDefault();
+          const panel=tab===galleryTab?bodyPanel:settingsScroller;
+          panel.scrollBy({top:(event.key==='PageDown'?1:-1)*panel.clientHeight*.9,behavior:'instant'});
+          return;
+        }
         const next = {ArrowRight:tab===galleryTab?settingsTab:galleryTab,ArrowLeft:tab===galleryTab?settingsTab:galleryTab,Home:galleryTab,End:settingsTab}[event.key];
         if(next){event.preventDefault();switchWorkspace(next);}
       });

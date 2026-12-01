@@ -79,12 +79,6 @@ async function testSubmissionView(browser,base){
     assert(await detectorNote.isVisible());
     assert.equal(await detector.getAttribute('aria-describedby'),await detectorNote.getAttribute('id'));
     assert.equal(await p.locator('a[href="https://matrix.tencent.com/ai-detect/"]').count(),1);
-    async function arrowPointsToDetector(){
-      await frames();
-      const arrow=await p.locator('.sub-ai-pointer').boundingBox(),link=await detector.boundingBox();
-      assert(arrow&&link && Math.abs(arrow.x+arrow.width/2-link.x-link.width/2)<3 && arrow.y<link.y,'hint points down to the detector');
-    }
-    await arrowPointsToDetector();
     await checkDetectorBeside(expand);
     assert.equal(await p.evaluate(()=>SubmissionSource.active()),true);
     assert.equal(await studio.getAttribute('data-scroll-mode'),'page');
@@ -177,7 +171,6 @@ async function testSubmissionView(browser,base){
     assert(await p.evaluate(()=>SubmissionSource.active()));
     await p.setViewportSize(phone);await frames();assert(!await p.evaluate(()=>SubmissionSource.active()));
     assert(await detectorNote.isVisible());await detector.click({trial:true});
-    await arrowPointsToDetector();
     await fill('手机编辑结果。');await p.locator('[data-editor-pane="preview"]').click();assert(await preview.isVisible());
     assert(await preview.getByText('手机编辑结果。',{exact:true}).isVisible());
     await p.setViewportSize(desktop);await frames();assert(await p.evaluate(()=>SubmissionSource.active()));assert.equal(await source.inputValue(),'手机编辑结果。');

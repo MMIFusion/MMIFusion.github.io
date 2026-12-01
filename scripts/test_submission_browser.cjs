@@ -140,13 +140,17 @@ async function check(base) {
     await openMaterials.click();assert.ok(await materials.isVisible());
     await p.keyboard.press('Escape');assert.equal(await materials.isVisible(),false);
     assert.equal(await openMaterials.evaluate(el=>document.activeElement===el),true);
-    for(const part of ['一句话总结','文章信息','内容摘要','创新1','创新2','创新3','主要方法','实验结果','总结']){
+    for(const part of ['一句话总结','文章信息','内容摘要','核心创新','主要方法','实验结果','总结']){
       assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
     }
     const info=preview.locator('p').filter({hasText:'标题：MMIFusion Research Resource Guide'});
     assert.deepEqual((await info.innerText()).split('\n').map(line=>line.split('：')[0]),['标题','发表','作者','单位','代码链接','下载链接']);
     assert.equal(await info.locator('strong').first().innerText(),'标题');
-    assert.match(await info.innerText(),/作者：公众号「多模态信息融合」全体作者/);
+    assert.ok((await info.innerText()).split('\n').includes('作者：汐萌、囗〇、Warren@伟*（通讯作者）'));
+    const innovations=preview.getByRole('heading',{name:'核心创新',exact:true}).locator('xpath=following-sibling::*[1]/li');
+    assert.equal(await innovations.count(),3);
+    for(const [i,text] of (await innovations.allTextContents()).entries())assert.ok(text.startsWith('创新'+(i+1)+'：'));
+    assert.equal(await preview.getByRole('heading',{name:/^创新[123]/}).count(),0);
     assert.equal(await info.locator('a').count(),2);
     for(const page of ['papers','datasets','metrics','teams','calendar','venues','opportunities','palettes','advertising']){
       assert.equal(await preview.locator('a[href="https://mmifusion.github.io/'+page+'.html"]').count(),1);
@@ -503,6 +507,7 @@ $$
     await require('./test_submission_edit_races.cjs')(browser,base);
     await require('./test_submission_marks.cjs')(browser,base);
     await require('./test_submission_plaintext.cjs')(browser,base);
+    await require('./test_submission_gallery_scroll.cjs')(browser,base);
     console.log('PASS: article rendering and import, clipboard images, PDF/HTML/Markdown/ZIP, original attachments, saved drafts, responsive layout and page-only assets.');
   } finally { await browser.close(); }
 }

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {sourceField}=require('./submission_test_source.cjs');
 
 module.exports=async function testTextMarks(browser,base){
-  for(const width of [1360,390]){
+  for(const width of [1360,390,320]){
     const ctx=await browser.newContext({viewport:{width,height:850}});
     try{
       await ctx.addInitScript(()=>{
@@ -23,8 +23,31 @@ module.exports=async function testTextMarks(browser,base){
         },[text,length]);
       };
       const open=kind=>p.locator('[data-ink-tool="'+kind+'"]').click();
+      const checkSwatches=async()=>{
+        const buttons=dialog.locator('.sub-ink-swatches button');
+        const grid=await buttons.evaluateAll(nodes=>{
+          const rows=new Map();
+          for(const n of nodes){
+            const y=Math.round(n.getBoundingClientRect().top);
+            rows.set(y,(rows.get(y)||0)+1);
+          }
+          const bounds=nodes[0].closest('dialog').getBoundingClientRect();
+          return {rows:[...rows.values()],unique:new Set(nodes.map(n=>n.value)).size,
+            fits:bounds.left>=0 && bounds.right<=innerWidth && nodes.every(n=>n.getBoundingClientRect().right<=bounds.right)};
+        });
+        assert.deepEqual(grid,{rows:[6,6,6],unique:18,fits:true});
+      };
       const ready=()=>p.waitForFunction(()=>!document.querySelector('[data-sub-action="copy"]').disabled);
       const apply=()=>dialog.getByRole('button',{name:'应用'}).click();
+      await field.fill('开头标记文字，后续段落。');await select('标记文字');
+      await open('color');await checkSwatches();await dialog.getByRole('button',{name:'纯白 #ffffff'}).click();
+      assert.equal(await dialog.locator('.sub-ink-preview').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(48, 56, 73)');
+      await dialog.getByRole('button',{name:'深蓝 #173284'}).click();await apply();await ready();
+      await open('background-color');await checkSwatches();await dialog.getByRole('button',{name:'纯黑 #000000'}).click();
+      assert.equal(await dialog.locator('#sub-ink-sample').evaluate(n=>getComputedStyle(n).color),'rgb(255, 255, 255)');
+      await dialog.getByRole('button',{name:'沙褐 #dfc5a8'}).click();await apply();await ready();
+      const added=p.locator('#sub-preview').getByText('标记文字',{exact:true}).last();
+      assert.deepEqual(await added.evaluate(n=>[getComputedStyle(n).color,getComputedStyle(n).backgroundColor]),['rgb(23, 50, 132)','rgb(223, 197, 168)']);
       await field.fill('开头标记文字，后续段落。');await select('标记文字');
       await open('color');await dialog.locator('input[type=color]').fill('#365fa9');await apply();await ready();
       assert.match(await field.inputValue(),/<span style="color:#365fa9">标记文字<\/span>/);

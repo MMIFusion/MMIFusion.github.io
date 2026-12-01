@@ -7,7 +7,7 @@ module.exports=async function testPlainText(browser,base){
     const page=await ctx.newPage();
     page.on('dialog',dialog=>dialog.accept());
     await page.goto(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'});
-    const copy=page.getByRole('button',{name:'复制纯文本',exact:true});
+    const copy=page.getByRole('button',{name:'复制为纯文本',exact:true});
     const title='正文标题',source=sourceField(page);
     const ready=()=>page.waitForFunction(()=>document.querySelector('[data-sub-action="text"]')?.disabled===false);
     const read=()=>page.evaluate(async()=>{
@@ -16,7 +16,7 @@ module.exports=async function testPlainText(browser,base){
     });
     await ready();await page.locator('#sub-title').fill(title);await page.locator('#sub-author').fill('');
     await source.fill('# '+title+'\n\n## 学术资源\n\n带有**重点**和[原文](https://example.org/secret)的段落。\n\n3. 第一项\n4. 第二项\n\n| 栏目 | 说明 |\n| --- | --- |\n| 论文 | 解读 |\n\n$F=A+B$\n\n![图像占位](missing-local.jpg)');
-    await ready();await copy.click();await page.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制纯文本'));
+    await ready();await copy.click();await page.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制为纯文本'));
     const result=await read();
     assert.deepEqual(result.types,['text/plain']);
     assert.equal(result.text.split(title).length,2);
@@ -33,12 +33,12 @@ module.exports=async function testPlainText(browser,base){
     await page.waitForFunction(()=>document.querySelector('#sub-preview [data-mathml]'));await ready();
     // Exercise the legacy clipboard implementation and its actual MIME output.
     await page.evaluate(()=>Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:async()=>{throw Error('denied');}}));
-    await copy.click();await page.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制纯文本'));
+    await copy.click();await page.waitForFunction(()=>document.querySelector('#sub-status').textContent.includes('已复制为纯文本'));
     const fallback=await read();assert.deepEqual(fallback.types,['text/plain']);assert.match(fallback.text,/标记的来稿。\n下一行。/);
     assert.match(fallback.text,/ a\n  b/);assert.match(fallback.text,/一\t二/);assert.match(fallback.text,/\(a\)\/\(b\)/);
     assert.doesNotMatch(fallback.text,/<span|<math|data:|#224488/);
     await page.evaluate(()=>{document.execCommand=()=>false;});
-    await copy.click();const dialog=page.getByRole('dialog',{name:'手动复制纯文本'});await dialog.waitFor();
+    await copy.click();const dialog=page.getByRole('dialog',{name:'手动复制为纯文本'});await dialog.waitFor();
     const field=dialog.getByRole('textbox');assert.equal(await field.inputValue(),fallback.text);
     await dialog.getByRole('button',{name:'选中全文'}).click();
     assert.ok(await field.evaluate(n=>n.selectionStart===0&&n.selectionEnd===n.value.length));

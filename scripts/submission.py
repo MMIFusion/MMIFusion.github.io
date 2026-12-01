@@ -77,8 +77,7 @@ def submission():
         <button class="sub-text-action" type="button" data-sub-action="example" title="查看排版及投稿步骤示例">载入示例</button>
         <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button>
       </div>
-      <p class="sub-ai-note"><span id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</span>
-        <span class="sub-ai-pointer" aria-hidden="true">↓</span></p>
+      <p class="sub-ai-note" id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</p>
     </div>
     <div class="sub-mobile-switch" role="group" aria-label="切换工作区">
       <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
@@ -130,7 +129,7 @@ def submission():
             <h2 id="sub-preview-heading"><span class="sub-section-mark" aria-hidden="true"></span>图文预览</h2>
             <div class="sub-preview-controls">
               <button type="button" class="sub-button sub-copy" data-sub-action="copy" aria-label="复制到公众号" disabled>复制<span class="sub-copy-suffix">到公众号</span></button>
-              <button type="button" class="sub-button sub-copy sub-copy-text" data-sub-action="text" aria-label="复制纯文本" title="复制纯文字正文，可粘贴到 AI 检测" disabled>复制纯文本</button>
+              <button type="button" class="sub-button sub-copy sub-copy-text" data-sub-action="text" aria-label="复制为纯文本" title="将正文复制为纯文本，可粘贴到 AI 检测" disabled>复制为纯文本</button>
             </div>
           </header>
           <div class="sub-tool-row sub-read-info">
