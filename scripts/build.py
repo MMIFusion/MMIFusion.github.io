@@ -75,11 +75,11 @@ def header(active, filename):
     selected = {'fortune.html':'calendar.html'}.get(filename, filename)
     resource_links = ''.join(f'<a class="resource-item" href="{E(m[4])}"' + (' aria-current="page"' if selected == m[4] else '') + (' target="_blank" rel="noopener noreferrer"' if m[4].startswith('https:') else '') + f'>{m[1]}</a>' for m in MODULES)
     return f'''<a class="skip-link" href="#main">跳转到主要内容</a>
-<div class="site-navigation"><header class="site-header"><div class="header-inner wrap">
+<div class="site-navigation"><div class="navigation-surface"><div class="reading-progress" aria-hidden="true"><span></span></div><header class="site-header"><div class="header-inner wrap">
 <a class="brand" href="index.html" aria-label="多模态信息融合首页"><img src="assets/avatar.png" width="46" height="46" alt="多模态信息融合公众号头像"><span><strong>多模态信息融合</strong><small>MMIFUSION · OPEN RESEARCH</small></span></a>
 <button class="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="primary-nav">菜单 <span>☰</span></button>
 <nav id="primary-nav" aria-label="主导航">{links}</nav>
-<a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div></div>'''
+<a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div></div></div>'''
 
 def footer(filename, title):
     return f'''<footer class="site-footer"><div class="wrap footer-main"><div><a class="brand" href="index.html"><img src="assets/avatar.png" width="40" height="40" alt=""><span><strong>多模态信息融合</strong><small>CONNECTING MODALITIES. SHARING KNOWLEDGE.</small></span></a><p>一起读论文、找资源，探索多模态研究。</p></div><div class="footer-links"><a href="papers.html">文章目录</a><a href="resources.html">学术资源</a><a href="about.html#connect" data-qr-open>扫码关注与交流</a><a href="about.html">关于我们</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}">反馈问题</a>{ext(SITE['github'],'GitHub')}</div></div><div class="wrap footer-bottom"><span>© 2026 公众号「多模态信息融合」</span><span>文章索引更新至 {DATA['latestArticleDate'].replace('-','.')} · <a href="about.html#updates">内容更新日志</a></span></div></footer>'''

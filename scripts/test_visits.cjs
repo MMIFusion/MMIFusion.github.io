@@ -4,6 +4,7 @@ const vm = require('node:vm');
 
 // Exercise the production counter with controlled network/lifecycle events.
 // Clock, navigation and rankings are independent of this block.
+const initialValues = fs.readFileSync(require.resolve('../assets/live-bar.js'),'utf8');
 const source = fs.readFileSync(require.resolve('../assets/community.js'),'utf8');
 const start = source.indexOf('  // Keep the confirmed history;');
 const end = source.indexOf('\n  const rankTabs',start);
@@ -12,7 +13,7 @@ const code = source.slice(start,end);
 const cacheKey = 'mmifusion-site-pv-v2', legacyKey = 'mmifusion-site-pv-v1';
 const provider = 'bsz-saop-20261117';
 
-function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.github.io', ready='loading'}={}) {
+function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.github.io', ready='loading',inline=true}={}) {
   const elements = {
     '[data-visit-count]': {textContent:'1,100',dataset:{total:'1100'}},
     '[data-visit-state]': {textContent:''},
@@ -21,8 +22,17 @@ function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.g
   const storage = new Map([[legacyKey,legacy],[cacheKey,saved]]), events = new Map(), timers = new Map(), calls = [];
   const frames = [];
   let timerId=0, aborted=0;
-  vm.runInNewContext(code,{
-    $: selector=>elements[selector],location:{hostname},document:{readyState:ready},
+  const clock = {children:[],replaceChildren(...digits){this.children=digits;},setAttribute(){}};
+  const date = {};
+  const bar = {dataset:{},querySelector(selector){
+    if (selector === '[data-live-clock]') return clock;
+    if (selector === '[data-live-date]') return date;
+    return elements[selector];
+  }};
+  const context = vm.createContext({
+    $: selector=>elements[selector],location:{hostname},document:{readyState:ready,
+      querySelector:()=>bar,createElement:()=>({setAttribute(){}})},
+    localStorage:{getItem(key){if (denied) throw Error('disabled');return JSON.stringify(storage.get(key) ?? null);}},
     window:{addEventListener(name,fn) {events.set(name,fn);}},
     store:{read(key,fallback) {return denied ? fallback : storage.get(key) ?? fallback;},write(key,value) {if (!denied) storage.set(key,value);}},
     setTimeout(fn,ms) {timers.set(++timerId,{fn,ms});return timerId;},clearTimeout(id) {timers.delete(id);},
@@ -35,11 +45,19 @@ function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.g
       });
     }
   });
+  if (inline) vm.runInContext(initialValues,context);
+  const earlyInstance = context.window.MMIFusionLiveBar;
+  const beforeBundle = {count:elements['[data-visit-count]'].textContent,date:date.textContent,
+    clock:clock.children.map(digit=>digit.textContent).join(''),calls:calls.length,ready:bar.dataset.liveReady};
+  // The same helper ships inside the deferred bundle for previously cached HTML.
+  vm.runInContext(initialValues,context);
+  if (earlyInstance) assert.equal(context.window.MMIFusionLiveBar,earlyInstance);
+  vm.runInContext(code,context);
   const runTimer = ms => {
     for (const [id,timer] of timers) if (timer.ms === ms) {timers.delete(id);timer.fn();break;}
   };
   const settle = async()=>{await new Promise(resolve=>setImmediate(resolve));};
-  return {elements,storage,calls,events,timers,runTimer,settle,frames,get aborted(){return aborted;},
+  return {elements,storage,calls,events,timers,beforeBundle,runTimer,settle,frames,get aborted(){return aborted;},
     async load() {events.get('load')?.();runTimer(0);await settle();},
     async response(body,ok=true) {calls.at(-1).resolve({ok,json:async()=>body});await settle();},
     async success(raw) {await this.response({success:true,data:{site_pv:raw}});},
@@ -50,7 +68,18 @@ function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.g
 }
 
 (async()=>{
+  const opening=setup({saved:{total:2981,at:Date.now()-1,provider}});
+  assert.equal(opening.beforeBundle.count,'2,981');
+  assert.match(opening.beforeBundle.date,/年.*月.*日.*星期/);
+  assert.match(opening.beforeBundle.clock,/^\d{2}:\d{2}:\d{2}$/);
+  assert.equal(opening.beforeBundle.calls,0);
+  assert.equal(opening.beforeBundle.ready,'');
+  const oldHtml=setup({inline:false,saved:{total:2981,at:Date.now()-1,provider}});
+  assert.equal(oldHtml.beforeBundle.count,'1,100');assert.equal(oldHtml.count(),'2,981');
+  assert.equal(oldHtml.calls.length,0);await oldHtml.load();assert.equal(oldHtml.calls.length,1);
+  await oldHtml.success(1882);assert.equal(oldHtml.count(),'2,982');
   const fresh=setup();
+  assert.equal(fresh.beforeBundle.count,'1,100');
   assert.equal(fresh.count(),'1,100');assert.equal(fresh.calls.length,0);
   await fresh.load();assert.equal(fresh.calls.length,1);
   assert.equal(fresh.calls[0].options.method,'POST');
@@ -88,7 +117,7 @@ function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.g
   assert.equal(lower.count(),'1,250');assert.equal(lower.state(),'cached');assert.match(lower.status(),/尚未超过/);
   const concurrent=setup();await concurrent.load();concurrent.storage.set(cacheKey,{total:1300,at:Date.now(),provider});await concurrent.success(4);
   assert.equal(concurrent.count(),'1,300');assert.equal(concurrent.state(),'cached');
-  const preview=setup({hostname:'localhost'});await preview.load();assert.equal(preview.calls.length,0);assert.equal(preview.state(),'preview');
+  const preview=setup({hostname:'localhost'});await preview.load();assert.equal(preview.beforeBundle.count,'—');assert.equal(preview.calls.length,0);assert.equal(preview.state(),'preview');
   const late=setup({ready:'complete'});late.runTimer(0);await late.settle();assert.equal(late.calls.length,1);await late.success(1);
   const leaving=setup();await leaving.load();leaving.events.get('pagehide')();await leaving.settle();assert.equal(leaving.aborted,1);
   // A tab restored from the back-forward cache must pick up the newer total without

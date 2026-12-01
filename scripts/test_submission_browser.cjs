@@ -1,7 +1,7 @@
 // Run after scripts/build.py with Playwright installed. BASE_URL may point at the published site.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
-const http = require('node:http');
+const serve = require('./browser_test_server.cjs');
 const path = require('node:path');
 const {chromium} = require('playwright');
 const testSubmissionView = require('./test_submission_view.cjs');
@@ -9,23 +9,6 @@ const {sourceField} = require('./submission_test_source.cjs');
 const JSZip = require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
 const root = path.resolve(__dirname, '..');
 const fixture = path.join(root, 'assets/favicon.png');
-const mime = {'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json',
-  '.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml'};
-
-async function serve() {
-  const server = http.createServer(async (req,res) => {
-    try {
-      const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-      const name = path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
-      if (!name.startsWith(root+path.sep)) { res.writeHead(403).end(); return; }
-      const data = await fs.readFile(name);
-      res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream'}).end(data);
-    } catch { res.writeHead(404).end(); }
-  });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
-  return {server,url:'http://127.0.0.1:'+server.address().port+'/'};
-}
-
 async function checkWechatReplacement(page){
   const imageUrl='https://mmecoa.qpic.cn/qa/art?key='+'a'.repeat(350);
   const bgUrl='https://mmbiz.qpic.cn/qa/decor.png';

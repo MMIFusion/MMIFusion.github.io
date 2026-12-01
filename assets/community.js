@@ -44,35 +44,18 @@
     });
   }
 
-  const dateFormat = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'});
-  const clockFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const {dateFormat,clockFormat,paintClock} = window.MMIFusionLiveBar;
   const date = $('[data-live-date]'), clock = $('[data-live-clock]');
   const trackMidnight = Boolean($('[data-fortune-days]'));
   let knownDay, clockTimer, clockVisible = true;
-  function paintClock(clock, value) {
-    // Keep a single readable time label; only changed digits move.
-    if (clock.children.length !== value.length) {
-      clock.replaceChildren(...[...value].map(char => {
-        const span = document.createElement('span');
-        span.className = char === ':' ? 'clock-separator' : 'clock-digit';
-        span.textContent = char;span.setAttribute('aria-hidden','true');return span;
-      }));
-    } else {
-      [...value].forEach((char,index) => {
-        const digit = clock.children[index];
-        if (digit.textContent === char) return;
-        digit.textContent = char;
-        animate(digit,[{opacity:.4,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
-      });
-    }
-    clock.setAttribute('aria-label',`北京时间 ${value}`);
-  }
+  const animateDigit = digit => animate(digit,[{opacity:.4,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
   function updateClock() {
     clearTimeout(clockTimer);
     if (document.hidden || (!clockVisible && !trackMidnight)) return;
     const now = new Date(), day = Core.dateKey(now);
     if (date && day !== knownDay) {date.textContent = dateFormat.format(now).replace('星期',' 星期');date.dateTime = day;}
-    if (clock && clockVisible) {paintClock(clock,clockFormat.format(now));clock.dateTime = now.toISOString();}
+    if (clock && clockVisible) {paintClock(clock,clockFormat.format(now),animateDigit);clock.dateTime = now.toISOString();}
     if (knownDay && knownDay !== day) document.dispatchEvent(new CustomEvent('mmi-date-change',{detail:day}));
     knownDay = day;
     // Only the fortune calendar needs a midnight notification while the clock is offscreen.
@@ -104,14 +87,9 @@
       count.textContent = '—';
       setState('preview','本地预览不计入网站访问量');
     } else if (Number.isSafeInteger(baseline) && baseline >= 0) {
-      const cacheKey = 'mmifusion-site-pv-v2', provider = 'bsz-saop-20261117';
-      const validCache = saved => saved && Number.isSafeInteger(saved.total) && saved.total >= baseline &&
-        Number.isSafeInteger(saved.at) && saved.at > 0 && saved.at <= Date.now();
-      const readCache = () => {
-        const current = store.read(cacheKey,null), legacy = store.read('mmifusion-site-pv-v1',null);
-        return [current?.provider === provider ? current : null,legacy].filter(validCache)
-          .sort((a,b) => b.total-a.total || b.at-a.at)[0] || null;
-      };
+      const liveBar = window.MMIFusionLiveBar;
+      const {cacheKey,legacyKey,provider} = liveBar;
+      const readCache = () => liveBar.readCache(baseline);
       let cached = readCache();
       const stamp = at => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
       const retain = (reason, latest = readCache()) => {
@@ -127,7 +105,7 @@
         if (latest && latest.total > Number(count.dataset.total)) retain('其他页面已同步访问次数', latest);
       };
       window.addEventListener('storage', event => {
-        if (event.key === cacheKey || event.key === 'mmifusion-site-pv-v1') refreshFromCache();
+        if (event.key === cacheKey || event.key === legacyKey) refreshFromCache();
       });
       let started = false, controller, timeout, leaving = false;
       window.addEventListener('pagehide',() => {

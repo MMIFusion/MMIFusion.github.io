@@ -60,6 +60,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/submission-browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/submission-browser/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/test_navigation_frames.cjs
           node scripts/test_submission_render.cjs
           node scripts/test_submission_browser.cjs
           if ! command -v pdftoppm >/dev/null || ! command -v pdftotext >/dev/null; then

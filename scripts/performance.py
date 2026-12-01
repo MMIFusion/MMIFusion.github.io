@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ['font-faces.css','style.css','portal.css','experience.css','community.css']
-JS = ['app.js','calendar-core.js','portal.js','experience.js','community-core.js','community.js']
+JS = ['app.js','calendar-core.js','portal.js','experience.js','community-core.js','live-bar.js','community.js']
 
 def bundles():
     for names,output,separator in [(CSS,'site.css','\n'),(JS,'site.js','\n;\n')]:

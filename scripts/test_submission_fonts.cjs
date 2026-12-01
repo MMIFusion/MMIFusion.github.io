@@ -26,6 +26,15 @@ module.exports=async function checkSharedChrome(browser,base){
       await page.setViewportSize({width,height:850});
       for (const file of ['papers.html','submission.html']) {
         await page.goto(new URL(file,base).href);
+        const firstScreen = await page.evaluate(()=>{
+          const surface=document.querySelector('.navigation-surface').getBoundingClientRect();
+          const slot=document.querySelector('.site-navigation').getBoundingClientRect();
+          const clock=document.querySelector('.daily-bar').getBoundingClientRect();
+          return {top:surface.top, gap:Math.abs(clock.top+scrollY-surface.height),
+            heightError:Math.abs(slot.height-surface.height)};
+        });
+        assert.equal(firstScreen.top,0);
+        assert.ok(firstScreen.gap<1 && firstScreen.heightError<1,'reserved navigation height at '+width+'px');
         await page.evaluate(()=>window.scrollTo({top:1600,behavior:'instant'}));
         await page.waitForFunction(()=>window.scrollY>100);
         const geometry=await page.evaluate(()=>{
