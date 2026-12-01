@@ -1,6 +1,6 @@
 // Manual Chromium compositor test. Start a server at the site root, then run:
 // BASE_URL=http://127.0.0.1:8775/ node scripts/test_submission_fast_scroll.cjs
-// CHROME_PATH may select installed Chrome or Edge. No production data is submitted.
+// CHROME_PATH may select installed Chrome or Edge; SCROLL_CPU_RATE=3 adds CPU pressure.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 
@@ -102,6 +102,8 @@ async function main() {
       return range.getBoundingClientRect().toJSON();
     }));
     const cdp=await context.newCDPSession(page);
+    const cpuRate=Number(process.env.SCROLL_CPU_RATE || 1);
+    assert(Number.isFinite(cpuRate) && cpuRate>=1,'SCROLL_CPU_RATE must be at least 1');
     const capture=async()=> (await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:80})).data;
     const top=await capture();
     await page.evaluate(()=>window.scrollTo({top:Math.round(document.querySelector('#sub-preview').offsetHeight*.35),behavior:'instant'}));
@@ -123,6 +125,7 @@ async function main() {
     });
     // Keep a short, bounded recording, at full resolution for small clock text.
     const middle=await capture();
+    await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpuRate});
     await cdp.send('Page.startScreencast',{format:'jpeg',quality:65,everyNthFrame:1,maxWidth:viewport.width,maxHeight:viewport.height});
     try {
       for (const [index,pane] of panes.entries()) {
