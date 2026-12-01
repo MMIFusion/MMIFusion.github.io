@@ -134,27 +134,55 @@ def opportunities():
     return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜索学校、导师或研究方向",[("type","类别",["硕士","博士","博士后","科研助理"]),("city","城市",["大连"])])}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>长期招募按导师公开说明收录，不等同于保证当前名额。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
 
 def venues(articles):
+    entries = P['venues']
     indexed_venues = {a['venue'].casefold(): a['venue'] for a in articles if a['venue']}
-    cards=[]
-    for v in P['venues']:
-        attrs=filterattrs(v,' '.join([v['name'],v['fullName'],v['scope'],v['fit'],*v['focus'],*v['tags'],*v.get('aliases',[])]),type=[v['type']],topic=v['tags'],ccf=[v['ccf']],focus=v['focus'])
-        calendarlink=f'<a href="calendar.html#{v["calendar"]}">查看日程 →</a>' if v['calendar'] else ''
-        grade='CCF '+v['ccf'] if v['ccf']!='未收录' else '领域补充 · 未收录'
-        gradecss=v['ccf'].lower() if v['ccf']!='未收录' else 'extra'
-        guide=link(v['guide'],v.get('guideLabel','作者指南')) if v['guide'] else ''
-        guide_note=f'<p class="venue-guide-note">{E(v["guideNote"])}</p>' if v.get('guideNote') else ''
-        candidates = [v['articleVenue'], v['name'], v['fullName'], v['relatedQuery'], *v.get('aliases', [])]
+    cards = []
+    areas = set()
+    rank_counts = dict.fromkeys(['A','B','C','未收录'],0)
+    for v in entries:
+        listings = v.get('ccfListings', [])
+        fields = list(dict.fromkeys(row['area'] for row in listings)) or ([v['ccfArea']] if v['ccfArea'] else [])
+        grades = sorted({row['rank'] for row in listings}) or [v['ccf']]
+        areas.update(fields)
+        for rank in grades:
+            rank_counts[rank] += 1
+        aliases = [v['name'], *v.get('aliases', [])]
+        keywords = ' '.join([*aliases, *(name.replace(' ', '') for name in aliases if ' ' in name),
+                             v.get('articleVenue') or '', *v['focus']])
+        attrs = filterattrs(v, keywords, type=[v['type']], topic=v['tags'], ccf=grades, focus=v['focus'], area=fields)
+        if len(grades) > 1:
+            pairs = [(row['area'], row['rank']) for row in listings]
+            attrs += f' data-venue-classifications="{E(json.dumps(pairs, ensure_ascii=False))}"'
+            fields = [f'{area}（{rank} 类）' for area, rank in pairs]
+        field_line = f'<p class="venue-areas">{E(" · ".join(fields))}</p>' if fields else ''
+        grade = '领域补充 · 未收录' if v['ccf']=='未收录' else 'CCF ' + ' / '.join(grades)
+        gradecss = 'extra' if v['ccf']=='未收录' else grades[0].lower()
+        calendarlink = f'<a href="calendar.html#{v["calendar"]}">查看日程 →</a>' if v.get('calendar') else ''
+        guide = link(v['guide'], v.get('guideLabel','作者指南')) if v.get('guide') else ''
+        guide_note = f'<p class="venue-guide-note">{E(v["guideNote"])}</p>' if v.get('guideNote') else ''
+        candidates = [v.get('articleVenue'), *aliases, v['fullName'], v.get('relatedQuery')]
         venue = next((indexed_venues[name.casefold()] for name in candidates if name and name.casefold() in indexed_venues), None)
-        reading = ''
-        if venue:
-            query = urlencode({'venue': venue})
-            reading = f'<a href="papers.html?{E(query)}">相关解读 →</a>'
-        fullname=f'<p class="venue-fullname">{E(v["fullName"])}</p>' if v['fullName']!=v['name'] else ''
-        cards.append(f'<article class="venue-card" id="venue-{v["id"]}" {attrs}><div class="venue-top"><div><span class="ccf-badge ccf-{gradecss}">{grade}</span><span class="venue-type">{E(v["type"])}</span></div><label class="compare-check"><input type="checkbox" data-compare="{v["id"]}">加入对比</label></div><h2>{E(v["name"])}</h2>{fullname}{tags(v["tags"])}<p>{E(v["scope"])}</p><div class="fit-note"><strong>选刊思路</strong><p>{E(v["fit"])}</p></div><div class="card-actions">{link(v["source"],v.get("sourceLabel","征稿范围"))}{guide}{reading}{calendarlink}</div>{guide_note}{source(v["source"],v.get("verifiedAt"))}</article>')
-    pagination='<nav class="venue-pagination" data-venue-pagination aria-label="投稿推荐分页" tabindex="-1" hidden><button type="button" class="button secondary" data-venue-prev>← 上一页</button><span data-venue-page-label aria-live="polite"></span><button type="button" class="button secondary" data-venue-next>下一页 →</button></nav>'
-    spotlight=f'<aside class="venue-spotlight"><div><span class="eyebrow">JOURNAL SPOTLIGHT</span><h2>Information Fusion</h2><p>聚焦多源信息融合的期刊 · 图像融合与多模态研究</p></div><a class="button secondary" href="venues.html?type=期刊&amp;q=Information%20Fusion#venue-information-fusion">查看期刊档案 →</a></aside>'
-    counts=''.join(f'<div><strong>{sum(v["ccf"]==rank for v in P["venues"])}</strong><span>{"CCF "+rank+" 类" if rank!="未收录" else "领域补充"}</span></div>' for rank in ['A','B','C','未收录'])
-    return f'''<section class="wrap section compact-top" data-directory="venues"><div class="venue-overview"><div><p class="eyebrow">FIND THE RIGHT VENUE</p><h2>{len(P['venues'])} 个会议期刊，按研究方向选。</h2><p>依次展示 CCF A、B、C 类与领域补充。同级按图像融合相关性组织，不构成同级排名；先看研究问题，再看分类。</p></div><div class="venue-totals">{counts}</div></div>{spotlight}{filterbar('venues','搜索简称、完整名称或研究方向',[('type','类型',['会议','期刊']),('ccf','分类',['A','B','C','未收录']),('focus','侧重',P['venueFocusOrder']),('topic','方向',sorted(set(t for v in P['venues'] for t in v['tags'])))])}<p class="small-note venue-reading-note">涵盖直接相关与跨领域投稿方向；应用、理论、检索和交互类条目需满足卡片中的贡献要求。“选刊思路”为本站建议，投稿前请核对当届征稿或最新作者指南。</p>{pagination}<div class="venue-grid">{''.join(cards)}</div>{empty()}{pagination}<details class="venue-basis" id="ccf-basis"><summary>分类依据与排序说明</summary><p>分类参考《{E(P['venueClassification']['title'])}》正式版 PDF。Information Fusion 等未收录条目不强行归入 A、B、C。会议和期刊跨领域的声誉不能仅由这一分类概括。</p><p>此版中的 TMM、ICLR 为 A 类，IJCAI 为 B 类，PRCV 为 C 类。投稿前也请核对所在单位采用的目录版本。{link(P['venueClassification']['source'],'CCF 第七版公示说明')}</p></details><div class="comparison-bar"><div><span id="compare-count" role="status">选择 2–3 个会议期刊进行对比</span><small id="compare-selection"></small></div><div class="comparison-actions"><button class="text-link" type="button" id="compare-clear" disabled>清空所选</button><button class="button secondary" id="compare-open" disabled>比较所选项目 →</button></div></div><dialog id="compare-dialog" class="portal-dialog" aria-labelledby="compare-title"><div class="dialog-heading"><h2 id="compare-title">会议期刊对比</h2><button type="button" data-close-dialog aria-label="关闭对比" autofocus>×</button></div><div id="compare-content"></div></dialog></section>'''
+        reading = f'<a href="papers.html?{E(urlencode({"venue":venue}))}">相关解读 →</a>' if venue else ''
+        fullname = f'<p class="venue-fullname">{E(v["fullName"])}</p>' if v['fullName']!=v['name'] else ''
+        scope = f'<p class="venue-scope">{E(v["scope"])}</p>' if v.get('scope') else ''
+        fit = f'<div class="fit-note"><strong>投稿建议</strong><p>{E(v["fit"])}</p></div>' if v.get('fit') else ''
+        stamp = '' if v.get('catalogOnly') else f'<span>核对于 {E(v.get("verifiedAt") or P["verifiedAt"])}</span>'
+        credit = f'<div class="source-line">{stamp}<a class="source-feedback" href="{E(feedback(v["source"],v["name"]))}">反馈勘误 →</a></div>'
+        cards.append(f'<article class="venue-card" id="venue-{E(v["id"])}" tabindex="-1" {attrs}><div class="venue-top"><div><span class="ccf-badge ccf-{gradecss}">{E(grade)}</span><span class="venue-type">{E(v["type"])}</span></div><label class="compare-check"><input type="checkbox" data-compare="{E(v["id"])}" aria-label="将 {E(v["name"])} 加入对比">加入对比</label></div><h2>{E(v["name"])}</h2>{fullname}{field_line}{tags(v["tags"])}{scope}{fit}<div class="card-actions">{link(v["source"],v.get("sourceLabel","征稿范围"))}{guide}{reading}{calendarlink}</div>{guide_note}{credit}</article>')
+    pagination = '<nav class="venue-pagination" data-venue-pagination aria-label="期刊推荐分页" tabindex="-1" hidden><button type="button" class="button secondary" data-venue-prev>← 上一页</button><label class="venue-page-picker"><select data-venue-jump aria-label="跳转到指定页"></select><span data-venue-page-label></span></label><button type="button" class="button secondary" data-venue-next>下一页 →</button></nav>'
+    spotlight = '<aside class="venue-spotlight"><div><span class="eyebrow">JOURNAL SPOTLIGHT</span><h2>Information Fusion</h2><p>聚焦多源信息融合的期刊 · 图像融合与多模态研究</p></div><a class="button secondary" href="venues.html?type=期刊&amp;q=Information%20Fusion#venue-information-fusion">查看期刊档案 →</a></aside>'
+    types = {kind:sum(v['type']==kind for v in entries) for kind in ['期刊','会议']}
+    counts = ''.join(f'<div><strong>{number}</strong><span>{"CCF "+rank+" 类" if rank!="未收录" else "领域补充"}</span></div>' for rank,number in rank_counts.items())
+    filters = filterbar('venues','搜索简称、完整名称或研究方向', [
+        ('type','类型',['期刊','会议']), ('ccf','级别',['A','B','C','未收录']), ('area','CCF 学科',sorted(areas)),
+        ('focus','侧重',P['venueFocusOrder']), ('topic','方向',sorted({tag for v in entries for tag in v['tags']}))])
+    return f'''<section class="wrap section compact-top" data-directory="venues"><div class="venue-overview"><div><p class="eyebrow">FIND THE RIGHT VENUE</p><h2>{types['期刊']} 种期刊 · {types['会议']} 个会议</h2><p>优先展示与图像融合直接相关的 A 类刊会，随后可浏览视觉与成像方向及其他学科。</p></div><div class="venue-totals">{counts}</div></div>{spotlight}{filters}
+<p class="small-note venue-reading-note">级别与学科按 CCF 第七版正式目录标注。方向标签及投稿建议由本站整理，具体征稿范围请以刊会官网为准。</p>
+{pagination}<div class="venue-grid">{''.join(cards)}</div>{empty()}{pagination}
+<details class="venue-basis" id="ccf-basis"><summary>分类依据与排序说明</summary><p>收录《{E(P['venueClassification']['title'])}》的全部期刊和会议。跨学科条目共用一张卡片，可按各自对应的学科和级别检索。Information Fusion 等目录外资源标为「领域补充」。</p><p>图像融合核心 A 类刊会优先，随后是视觉与成像方向，其余刊会按级别浏览。本站的展示顺序仅用于查找投稿方向。{link(P['venueClassification']['source'],'CCF 目录说明')}</p></details>
+<div class="comparison-bar"><div><span id="compare-count" role="status">选择 2–3 个期刊或会议进行对比</span><small id="compare-selection"></small></div><div class="comparison-actions"><button class="text-link" type="button" id="compare-clear" disabled>清空所选</button><button class="button secondary" id="compare-open" disabled>比较所选项目 →</button></div></div>
+<dialog id="compare-dialog" class="portal-dialog" aria-labelledby="compare-title"><div class="dialog-heading"><h2 id="compare-title">期刊与会议对比</h2><button type="button" data-close-dialog aria-label="关闭对比" autofocus>×</button></div><div id="compare-content"></div></dialog></section>'''
+
 
 def metrics():
     from metric_formulas import render_metric_formula

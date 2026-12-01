@@ -10,7 +10,7 @@
 | 评估指标 | 128 项单图指标与 70 项三图融合指标，支持实拍样例、上传和导出 |
 | 融合团队 | `portal.json` 官方团队档案 |
 | 会议日历 | `portal.json` 官方日程、时区与 ICS |
-| 投稿推荐 | `portal.json` 官方范围、整理建议与对比 |
+| 期刊推荐 | `portal.json` 全部 CCF 刊会、视觉优先排序和对比 |
 | 导师招生 | `portal.json` 官方招募信息 |
 | 配色模板 | `community.json` 色板、原创下载模板与公众号文章 |
 | 我要投稿 | Markdown 与公众号 HTML 编辑、图文复制、带图离线包与 PDF 打印，见[投稿台说明](SUBMISSIONS.md) |
@@ -53,7 +53,7 @@
 - `teams`：一人一卡，`name`、`lead` 与单元素 `members` 必须对应同一人；每人使用自己的简介与链接。前四位固定为马佳义、刘日升、吴小俊、刘羽，其余综合学术资历、研究关联与同校归组整理。`note` 和 `links` 展开显示，`verification` 区分核对来源。`aliases` 兼容旧资料检索，`cities` 支持跨地区筛选。`relatedQuery` 检索公众号文章，`opportunity` 关联既有招募条目。来源与编辑规则见 [团队目录维护说明](TEAMS.md)。
 - `opportunities`：`teamId` 关联团队、`types` 表示招募类别。长期招募必须有官方原文依据；限期招生请写明到期时间并及时更新 / 移除。当前 `expires` 为记录字段，不自动下架。
 - `calendarVerifiedAt`：会议本轮核对日期，独立于其他资源的 `verifiedAt`，同时用于会议卡片与 ICS。`calendarNotes` 仅收录 ECCV 等届次说明，不混入 2027 A 类会议统计与下载。会议快捷导航先列 CVPR、ICCV、ECCV、AAAI、ACM MM、ICLR、NeurIPS，再列其他方向；点击会显示被筛选隐藏的目标、聚焦并滚动定位，兼容深链接和减少动效。事实来源与分类见 [会议日历核对记录](CALENDAR.md)。
-- `venues`：将官方 `scope` 与本站整理的 `fit` 建议分开。`ccf`、`ccfPage`、`ccfArea` 对应所参考目录，未收录条目使用 `未收录` 和空页码；数组按 A、B、C、未收录排列，同级为编辑组织顺序。`guide` 可为空，并用 `guideNote` 说明待公布；旧届指南必须用 `guideLabel` 明示年份。`aliases` 用于简称检索；`articleVenue` 若非空必须匹配现有文章分类，否则使用 `relatedQuery` 检索。`calendar` 可关联会议 ID。未核实的信息不填影响因子或录用率。分类与来源记录见 [投稿目录核对说明](VENUES.md)。
+- `venues`：将官方 `scope` 与本站整理的 `fit` 建议分开。`ccf`、`ccfPage`、`ccfArea` 对应所参考目录，未收录条目使用 `未收录` 和空页码；数组先列图像融合重点 A 类刊会，再列视觉相关刊会，最后列其他学科刊会。各组按 CCF A、B、C 和领域补充排列。`guide` 可为空，并用 `guideNote` 说明待公布；旧届指南必须用 `guideLabel` 明示年份。`aliases` 用于简称检索；`articleVenue` 若非空必须匹配现有文章分类，否则使用 `relatedQuery` 检索。`calendar` 可关联会议 ID。未核实的信息不填影响因子或录用率。分类与来源记录见 [投稿目录核对说明](VENUES.md)。
 - `datasets`：首页精选入口；`catalog` 使用 `datasets.html#dataset=条目ID`，链接站内完整档案。完整目录的维护见 [数据目录说明](DATASETS.md)。本站仅保存说明与示例图，不托管数据集本体。
 - 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。新增指标按模式追加到 `data/metric-columns.json`，保留既有 CSV 列的位置。
 - 按[指标覆盖说明](METRIC-COVERAGE.md)核对基准、公式、输入与测试样例。单图 BRISQUE 使用 `assets/brisque-live-4.11.bin`，程序在需要时从本站加载。模型读取失败仍可导出其他数值，随后可在评估台重试。融合模式不依赖这份模型。
@@ -156,7 +156,7 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 ### 投稿目录扩充（2026-11-12）
 
-目录与筛选范围见 [VENUES.md](VENUES.md)。修改 `data/portal.json` 的 `venues`；每项维护 `focus`、分类与 PDF 页码、研究范围、条件性选刊思路、官方入口和资料日期。新增侧重时同步 `venueFocusOrder`。不要把“相关方向”写成官方录用承诺，不要将未收录期刊归入 CCF。每页 12 项，搜索/筛选覆盖全部条目，对比跨页保留。新增汉字后重新生成字体子集。
+目录与筛选范围见 [VENUES.md](VENUES.md)。修改 `data/portal.json` 的 `venues`；每项维护 `focus`、分类与 PDF 页码、研究范围、条件性选刊思路、官方入口和资料日期。跨学科收录记入 `ccfListings`，每行包括 `area`、`rank`、`page`、`number`。目录独有条目使用 `catalogOnly` 标明来源。编辑标记 `recommendation` 可取「图像融合重点」或「视觉相关」，其他条目省略。新增侧重时同步 `venueFocusOrder`。不要把“相关方向”写成官方录用承诺，不要将未收录期刊归入 CCF。每页 12 项，搜索/筛选覆盖全部条目，对比跨页保留。新增汉字后重新生成字体子集。
 
 ## 性能维护
 

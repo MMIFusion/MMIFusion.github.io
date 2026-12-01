@@ -220,10 +220,25 @@ for team in portal['teams']:
         assert urlsplit(item['url']).scheme=='https'
 venue_by_id={v['id']:v for v in portal['venues']}
 assert len(venue_by_id)==len(portal['venues']), 'Duplicate venue identity'
-assert len({v['fullName'].casefold() for v in portal['venues']})==len(portal['venues']), 'Duplicate publication title'
+assert len({(v['type'], v['fullName'].casefold()) for v in portal['venues']})==len(portal['venues']), 'Duplicate publication title'
 ranks={'A':0,'B':1,'C':2,'未收录':3}
-assert [ranks[v['ccf']] for v in portal['venues']]==sorted(ranks[v['ccf']] for v in portal['venues']), 'Venue ordering differs from the stated CCF groups'
+sections={'图像融合重点':0, '视觉相关':1, None:2}
+venue_order=[(sections[v.get('recommendation')], ranks[v['ccf']]) for v in portal['venues']]
+assert venue_order==sorted(venue_order), 'Venue recommendations must follow research relevance, then CCF grade'
+assert all(v['ccf']=='A' for v in portal['venues'] if v.get('recommendation')=='图像融合重点')
+assert [v['id'] for v in portal['venues'][:7]]==['tip','tpami','ijcv','tmm','cvpr','iccv','acmmm']
+# Count the PDF rows, including every cross-listed journal's separate field entry.
+listings=[(v['type'], row) for v in portal['venues'] for row in v['ccfListings']]
+expected_counts={'期刊':{'A':37,'B':113,'C':145}, '会议':{'A':58,'B':132,'C':196}}
+for kind, totals in expected_counts.items():
+    assert Counter(row['rank'] for t,row in listings if t==kind)==totals, 'Incomplete CCF entries for '+kind
+keys={(kind,row['area'],row['rank'],row['number']) for kind,row in listings}
+assert len(keys)==len(listings) and len({row['area'] for _,row in listings})==10, 'Duplicate row or missing field'
+assert sum(bool(v['ccfListings']) for v in portal['venues'])==677, 'Seventh edition has 677 unique venues'
 for v in portal['venues']:
+    assert bool(v['ccfListings'])==(v['ccf']!='未收录')
+    if v['ccfListings']:
+        assert any((r['area'],r['rank'],r['page'])==(v['ccfArea'],v['ccf'],v['ccfPage']) for r in v['ccfListings'])
     assert v['focus'] and set(v['focus']) <= set(portal['venueFocusOrder']), 'Unknown venue focus'
     assert (v['ccfPage'] is None)==(v['ccf']=='未收录')
     if v['ccfPage'] is not None: assert 1<=v['ccfPage']<=72 and v['ccfArea']
@@ -265,6 +280,7 @@ for category, title, href, keywords in library:
         assert url.scheme == 'https' and url.hostname == 'mp.weixin.qq.com'
     else:
         assert url.path in pages and (not url.fragment or unquote(url.fragment) in pages[url.path].ids), href
+assert {row[2] for row in library if row[0]=='期刊推荐'}=={'venues.html#venue-'+v['id'] for v in portal['venues']}
 assert sum(row[0]=='数据资源' for row in library)==len(datasets)
 assert sum(row[0]=='论文阅读' for row in library)==len(articles)
 assert sum(row[0]=='评估指标' for row in library)==len(portal['metrics'])

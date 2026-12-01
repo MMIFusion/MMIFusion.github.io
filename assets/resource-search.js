@@ -60,7 +60,8 @@
   }
   const params=new URLSearchParams(location.search);
   input.value=params.get('q') || '';
-  if([...select.options].some(o=>o.value===params.get('kind')))select.value=params.get('kind');
+  const kind=params.get('kind')==='投稿推荐' ? '期刊推荐' : params.get('kind');
+  if([...select.options].some(o=>o.value===kind))select.value=kind;
   input.addEventListener('input',change); select.addEventListener('change',change);
   retry.addEventListener('click',render);
   more.addEventListener('click',()=>{const prev=list.children.length;limit+=12;render();list.children[prev]?.querySelector('a').focus();});

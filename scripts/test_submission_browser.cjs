@@ -154,7 +154,7 @@ async function check(base) {
     assert.deepEqual((await info.innerText()).split('\n').slice(-2),['代码链接：https://github.com/MMIFusion','下载链接：https://mmifusion.github.io']);
     assert.equal(await preview.locator('a[href]').count(),0,'the sample must display its URLs as text');
     const sampleText=await preview.innerText();
-    for(const name of ['论文阅读','数据资源','评估指标','配色模板','融合团队','导师招生','投稿推荐','会议日历','广告合作','我要投稿']){
+    for(const name of ['论文阅读','数据资源','评估指标','配色模板','融合团队','导师招生','期刊推荐','会议日历','广告合作','我要投稿']){
       assert.ok(sampleText.includes('「'+name+'」'));
     }
     for(const label of ['(插入引言图)','(插入模型图)','（插入定性定量实验结果）']){

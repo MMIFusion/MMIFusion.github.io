@@ -63,38 +63,63 @@
     const cards = [...directory.querySelectorAll('[data-directory-card]')];
     const search = directory.querySelector('[data-card-search]');
     const selects = [...directory.querySelectorAll('[data-card-filter]')];
-    const params = new URLSearchParams(location.search);
     const paginated = directory.dataset.directory === 'venues';
     const pageSize = 12;
-    let page = Math.max(1, Math.floor(Number(params.get('page')) || 1));
-    let initialVenueHash = paginated ? location.hash.slice(1) : '';
-    search.value = params.get('q') || '';
-    selects.forEach(select => { const value = params.get(select.dataset.cardFilter); if ([...select.options].some(o => o.value === value)) select.value = value; });
+    let page;
+    const readLocation = () => {
+      const params = new URLSearchParams(location.search);
+      page = Math.max(1, Math.floor(Number(params.get('page')) || 1));
+      search.value = params.get('q') || '';
+      selects.forEach(select => { select.value = params.get(select.dataset.cardFilter) || ''; });
+    };
+    readLocation();
     const isCalendar = directory.dataset.directory === 'calendar';
-    const render = (save = true, hash = paginated || isCalendar ? '' : location.hash) => {
+    // Index card text and filter values once. Paging only changes the cards
+    // that enter or leave the visible twelve; comparison selections stay live.
+    const records = new Map(cards.map(card => {
+      const values = Object.fromEntries(selects.map(select => {
+        const key = select.dataset.cardFilter;
+        return [key, JSON.parse(card.dataset[key])];
+      }));
+      const searchText = paginated ? [card.dataset.search, card.textContent, ...values.focus].join(' ') : card.dataset.search;
+      return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
+    }));
+    const matchesFilters = (record, terms, filters) => terms.every(term => record.words.includes(term))
+      && Object.entries(filters).every(([key,value]) => record.values[key].includes(value))
+      && (!filters.area || !filters.ccf || !record.pairs.length ||
+        record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
+    const render = (save = true, hash = paginated || isCalendar ? '' : location.hash, target = null) => {
       const terms = norm(search.value).split(/\s+/).filter(Boolean);
+      const filters = Object.fromEntries(selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]));
       const matches = [];
       cards.forEach(card => {
         const available = !upcoming?.checked || directory.dataset.directory !== 'calendar' || card.dataset.reference === 'true' || card.dataset.pending === 'true' || [...card.querySelectorAll('.event-row')].some(row => !row.hidden);
-        const show = available && terms.every(t => norm(card.dataset.search).includes(t)) && selects.every(s => !s.value || JSON.parse(card.dataset[s.dataset.cardFilter]).includes(s.value));
-        card.hidden = !show; if (show) matches.push(card);
+        const show = available && matchesFilters(records.get(card), terms, filters);
+        if (!paginated && card.hidden === show) card.hidden = !show;
+        if (show) matches.push(card);
       });
       const count = matches.length;
       if (paginated) {
-        const targetIndex = matches.findIndex(card => card.id === initialVenueHash);
+        const targetIndex = target ? matches.indexOf(target) : -1;
         if (targetIndex >= 0) page = Math.floor(targetIndex / pageSize) + 1;
-        initialVenueHash = '';
         const pages = Math.max(1, Math.ceil(count / pageSize));
         page = Math.min(page, pages);
-        matches.forEach((card, index) => { card.hidden = index < (page - 1) * pageSize || index >= page * pageSize; });
+        const visible = new Set(matches.slice((page-1)*pageSize,page*pageSize));
+        cards.forEach(card => { if (card.hidden === visible.has(card)) card.hidden = !card.hidden; });
+        directory.querySelector('.venue-grid').classList.add('venue-paged');
         directory.querySelectorAll('[data-venue-pagination]').forEach(nav => {
           nav.hidden = count <= pageSize;
-          nav.querySelector('[data-venue-page-label]').textContent = `第 ${page} / ${pages} 页 · 每页 ${pageSize} 项`;
+          const jump = nav.querySelector('[data-venue-jump]');
+          if (jump.options.length !== pages) {
+            jump.replaceChildren(...Array.from({length:pages}, (_, i) => new Option(`第 ${i+1} / ${pages} 页`,String(i+1))));
+          }
+          jump.value = String(page);
+          setText(nav.querySelector('[data-venue-page-label]'), `每页 ${pageSize} 项`);
           nav.querySelector('[data-venue-prev]').disabled = page <= 1;
           nav.querySelector('[data-venue-next]').disabled = page >= pages;
         });
       }
-      const countLabel = directory.querySelector('.directory-count'), countText = `显示 ${count} / ${cards.length} 项`;
+      const countLabel = directory.querySelector('.directory-count'), countText = `${paginated?'匹配':'显示'} ${count} / ${cards.length} 项`;
       if (countLabel.textContent !== countText) countLabel.textContent = countText;
       directory.querySelector('.directory-empty').hidden = count > 0;
       if (directory.dataset.directory === 'calendar') {
@@ -121,19 +146,48 @@
     selects.forEach(s => s.addEventListener('change', () => {page = 1; render();}));
     directory.querySelectorAll('[data-card-reset]').forEach(b => b.addEventListener('click', () => { page = 1; search.value = ''; selects.forEach(s => s.value = ''); if (upcoming) {upcoming.checked=false;refreshEvents();} render(); }));
     if (paginated) {
-      directory.querySelectorAll('[data-venue-prev], [data-venue-next]').forEach(button => button.addEventListener('click', () => {
-        page += button.hasAttribute('data-venue-next') ? 1 : -1;
+      const turn = next => {
+        page = next;
         render();
         const top = directory.querySelector('[data-venue-pagination]');
         top.focus({preventScroll:true});
         top.scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
-      }));
+      };
+      directory.querySelectorAll('[data-venue-prev], [data-venue-next]').forEach(button =>
+        button.addEventListener('click', () => turn(page + (button.hasAttribute('data-venue-next') ? 1 : -1))));
+      directory.querySelectorAll('[data-venue-jump]').forEach(select =>
+        select.addEventListener('change', () => turn(Number(select.value))));
     }
     if (directory.dataset.directory === 'calendar') {
       upcoming.addEventListener('change', () => {refreshEvents();render();});
       refreshDirectories.push(() => render(false));
     }
-    render(false);
+    if (paginated) {
+      const restoreVenue = () => {
+        readLocation();
+        const target = document.getElementById(location.hash.slice(1));
+        const record = records.get(target);
+        if (!record) { render(false); return; }
+        if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
+        selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
+        const area = directory.querySelector('[data-card-filter="area"]').value;
+        const ccf = directory.querySelector('[data-card-filter="ccf"]');
+        if (area && ccf.value && record.pairs.length &&
+            !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
+        render(true, location.hash, target);
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'start',behavior:'instant'});
+      };
+      // One frame handles the popstate + hashchange pair for in-page links.
+      let restoreFrame = 0;
+      const scheduleRestore = () => {
+        cancelAnimationFrame(restoreFrame);
+        restoreFrame = requestAnimationFrame(restoreVenue);
+      };
+      addEventListener('hashchange',scheduleRestore);
+      addEventListener('popstate',scheduleRestore);
+      restoreVenue();
+    } else render(false);
     if (directory.dataset.directory === 'calendar') {
       const shortcuts = [...directory.querySelectorAll('[data-conference-jump]')];
       const revealConference = (hash, scroll = true) => {
@@ -212,7 +266,7 @@
       $('.comparison-bar').classList.toggle('has-selection', selected().length > 0);
       $('#compare-open').disabled = selected().length < 2;
       $('#compare-clear').disabled = selected().length === 0;
-      $('#compare-count').textContent = selected().length ? `已选择 ${selected().length} 项 · 可对比 2–3 项` : '选择 2–3 个会议期刊进行对比';
+      $('#compare-count').textContent = selected().length ? `已选择 ${selected().length} 项 · 可对比 2–3 项` : '选择 2–3 个期刊或会议进行对比';
       $('#compare-selection').textContent = selected().map(c => c.closest('.venue-card').querySelector('h2').textContent).join(' / ');
     };
     compare.forEach(c => c.addEventListener('change', () => {

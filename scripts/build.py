@@ -52,7 +52,7 @@ MODULES = [
  ('chart','评估指标','EVALUATION','关注融合质量、评价方法与下游任务。','metrics.html',f'{len(portal.P["metrics"])} 个指标 · 在线试算'),
  ('people','融合团队','RESEARCH GROUPS','从代表性成果，认识研究团队。','teams.html',f'{len(portal.P["teams"])} 个团队档案'),
  ('calendar','会议日历','CALENDAR','集中查看投稿节点与会议日程。','calendar.html',f'{len(portal.P["conferences"])} 场会议 · 日历下载'),
- ('journal','投稿推荐','PUBLICATION','会议论文动态与期刊投稿参考。','venues.html',f'{len(portal.P["venues"])} 个方向 · 对比筛选'),
+ ('journal','期刊推荐','PUBLICATION','优先浏览图像融合与视觉方向的期刊和会议。','venues.html',f'{len(portal.P["venues"])} 项刊会 · 可筛选对比'),
  ('grad','导师招生','OPPORTUNITIES','连接研究兴趣与下一段学术旅程。','opportunities.html',f'{len(portal.P["opportunities"])} 条官方招募'),
  ('palette','配色模板','DESIGN','让论文图表清晰，也让表达更美。','palettes.html',f'{sum(a["section"]=="配色与绘图" for a in ARTICLES)} 篇配色文章'),
  ('megaphone','广告合作','PARTNERSHIP','连接学术传播、活动宣传与科研品牌。','advertising.html','合作形式 · 联系咨询'),
@@ -311,7 +311,7 @@ def main():
     page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>',extras='<link rel="stylesheet" href="assets/metric-lab.css"><script src="assets/metrics-core.js" defer></script><script src="assets/metric-lab.js" defer></script>')
     page('teams.html','融合团队',title_block('PEOPLE BEHIND THE RESEARCH','融合团队','从研究方向认识同行，从公开主页继续探索。')+portal.teams(ARTICLES),extras='<link rel="stylesheet" href="assets/people.css">')
     page('calendar.html','会议日历',title_block('CONFERENCE CALENDAR','会议日历','按时间查看投稿、评审与会期，也可按会议查找官方日程。')+portal.calendar(),extras='<link rel="stylesheet" href="assets/research.css">')
-    page('venues.html','投稿推荐',title_block('FIND YOUR RESEARCH COMMUNITY','投稿推荐','从研究问题出发，筛选方向、比较范围，找到合适的交流平台。')+portal.venues(ARTICLES),extras='<link rel="stylesheet" href="assets/research.css">')
+    page('venues.html','期刊推荐',title_block('JOURNALS & CONFERENCES','期刊推荐','查找 CCF 第七版收录的期刊和会议，按研究方向比较投稿去处。')+portal.venues(ARTICLES),extras='<link rel="stylesheet" href="assets/research.css">')
     page('opportunities.html','导师招生',title_block('RESEARCH OPPORTUNITIES','导师招生','连接研究兴趣、团队方向与公开招募信息。')+portal.opportunities())
     page('contribute.html','推荐资源',title_block('BUILD THE COMMONS TOGETHER','一起完善这份资源。','推荐值得分享的研究资源，也欢迎指出已有内容中的错误。','推荐资源')+portal.contribute()+'<noscript><div class="wrap note-box"><p>启用 JavaScript 可生成投稿草稿，也可直接前往 <a href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new">GitHub 提交资源</a>。</p></div></noscript>')
     page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','让学术与科研相关的信息，被合适的人看见。')+community.advertising())

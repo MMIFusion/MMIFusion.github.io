@@ -17,4 +17,11 @@
 .venue-pagination{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0;scroll-margin-top:130px}.venue-pagination>span{color:var(--muted);font-size:14px;text-align:center}.venue-pagination button:disabled{opacity:.4;cursor:default}.venue-pagination:focus-visible{outline:2px solid var(--accent,#7048e8);outline-offset:6px;border-radius:8px}.page-venues .venue-card h2{overflow-wrap:anywhere}.page-venues .directory-search{flex-basis:100%}.page-venues .comparison-bar{position:static;bottom:64px;z-index:12;background:var(--paper,#fff);padding:18px 22px;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 28px #2a205515}.page-venues .venue-card{animation:venue-appear .25s ease both}@keyframes venue-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}html[data-motion=off] .page-venues .venue-card{animation:none}@media(prefers-reduced-motion:reduce){.page-venues .venue-card{animation:none}}@media(max-width:640px){.venue-pagination{gap:8px}.venue-pagination .button{padding:10px 12px;font-size:14px}.venue-pagination>span{font-size:12px}.page-venues .comparison-bar{bottom:8px;padding:14px 16px}.page-venues .directory-toolbar>label:not(.directory-search){flex:1 1 40%;min-width:0}.page-venues .directory-toolbar select{max-width:100%;min-width:0;flex:1}.page-venues .venue-pagination{scroll-margin-top:110px}}
 
 .page-venues .comparison-bar.has-selection{position:sticky;bottom:64px}
+.js .venue-grid:not(.venue-paged) > .venue-card:nth-child(n+13){display:none}
+.page-venues .venue-areas{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.venue-page-picker{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+.venue-page-picker select{font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
+@media(max-width:640px){.venue-page-picker select{font-size:16px;min-height:44px}.venue-page-picker span{display:none}}
+.page-venues :is(.venue-card,.venue-pagination){scroll-margin-top:10px}
+@media(max-width:640px){.page-venues .directory-toolbar>label:has([data-card-filter="area"]){grid-column:1/-1}}
 @media(max-width:640px){.page-venues .directory-toolbar>label{align-items:stretch}.page-venues .directory-toolbar select{width:100%}.page-venues .comparison-bar.has-selection{bottom:64px}}

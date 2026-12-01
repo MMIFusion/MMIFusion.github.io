@@ -24,8 +24,10 @@ def write_index(path, articles, datasets, portal, community):
         add('会议日历', entry['name'], 'calendar.html#'+entry['id'],
             entry['location'], entry['field'], *entry.get('aliases',[]))
     for entry in portal['venues']:
-        add('投稿推荐', entry['name'], 'venues.html#venue-'+entry['id'], entry['fullName'],
-            entry['type'], 'CCF '+entry['ccf'], *entry['tags'], *entry.get('aliases',[]))
+        areas = dict.fromkeys(row['area'] for row in entry.get('ccfListings', []))
+        add('期刊推荐', entry['name'], 'venues.html#venue-'+entry['id'], entry['fullName'],
+            entry['type'], 'CCF '+entry['ccf'], *areas, entry.get('recommendation'),
+            *entry['tags'], *entry.get('aliases',[]))
     for entry in portal['opportunities']:
         add('导师招生', entry['title'], 'opportunities.html#'+entry['id'],
             entry['institution'], entry['team'], *entry['tags'], *entry['types'])
