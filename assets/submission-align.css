@@ -17,6 +17,10 @@
   .sub-studio[data-source-format="html"][data-scroll-mode="page"] #sub-preview { min-height: 12rem; }
 }
 @media screen and (min-width:761px) {
+  /* Keep the live preview independent of the page's background tiles.
+     Source line hints are limited to the vicinity of the viewport. */
+  .sub-studio[data-scroll-mode="page"] #sub-code-editor .sub-near-row,
+  .sub-studio[data-scroll-mode="page"] #sub-preview > article { will-change: transform; }
   /* Imported HTML can wrap onto thousands of source lines. Let the article
      size the workbench, with the complete markup scrollable in its own pane. */
   .sub-studio[data-source-format="html"][data-scroll-mode="page"]:not([data-editor-expanded]) :is(#sub-code-editor,#sub-source) {

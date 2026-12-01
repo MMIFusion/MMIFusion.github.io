@@ -89,6 +89,11 @@ async function testSubmissionView(browser,base){
     for(let i=0;i<28;i++)blocks.push('### 章节 '+i,paragraph.repeat(3+i%5));
     blocks.push('长稿尾段标记。');const manuscript=blocks.join('\n\n');
     await p.locator('#sub-title').fill('行坐标验收');await fill(manuscript);await aligned(60);
+    await p.waitForFunction(()=>{
+      const rows=document.querySelector('.CodeMirror-code');
+      const prepared=rows.querySelectorAll(':scope > .sub-near-row').length;
+      return prepared>0 && prepared<rows.childElementCount;
+    });
     const before=await preview.locator('h2').last().evaluate(n=>n.getBoundingClientRect().top+scrollY);
     release();await preview.locator('img[alt="延迟载入"]').evaluate(n=>n.decode());
     await aligned(60);
@@ -123,6 +128,7 @@ async function testSubmissionView(browser,base){
     assert.equal(await source.inputValue(),manuscript);
 
     await button.press('Space');await frames();assert.equal(await studio.getAttribute('data-scroll-mode'),'independent');
+    assert.equal(await p.locator('.CodeMirror-code > .sub-near-row').count(),0);
     assert.equal(await preview.locator('[style*="--sub-align-offset"]').count(),0);assert.equal(await p.locator('.sub-source-gap').count(),0);
     const ranges=await Promise.all([sourceScroll,preview].map(n=>n.evaluate(el=>el.scrollHeight-el.clientHeight)));
     assert(ranges.every(h=>h>1200),String(ranges));

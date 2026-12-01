@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   let field,host,cm,codeRows,enabled=false,programmatic=false;
+  let rowVisibility, rowChanges;
   const widgets=[];
   const active=()=>enabled && Boolean(cm);
   function selection(){
@@ -60,6 +61,39 @@
       : new DragEvent(event.type,{dataTransfer:event.dataTransfer,bubbles:true,cancelable:true});
     if(!field.dispatchEvent(posted)){event.preventDefault();event.stopPropagation();}
   }
+  // CodeMirror mounts the whole Markdown source for paragraph alignment. Give
+  // the browser advance notice for nearby rows only, including on reversals.
+  function watchPageRows(wanted){
+    if(!window.IntersectionObserver || wanted===Boolean(rowVisibility))return;
+    if(!wanted){
+      rowChanges.disconnect();
+      rowVisibility.disconnect();
+      rowChanges=rowVisibility=null;
+      for(const row of codeRows.querySelectorAll('.sub-near-row'))row.classList.remove('sub-near-row');
+      return;
+    }
+    const observer=new IntersectionObserver(entries=>{
+      if(rowVisibility!==observer)return;
+      for(const {target,isIntersecting} of entries){
+        if(target.parentNode===codeRows)target.classList.toggle('sub-near-row',isIntersecting);
+      }
+    },{rootMargin:'2600px 0px'});
+    rowVisibility=observer;
+    rowChanges=new MutationObserver(records=>{
+      for(const {removedNodes,addedNodes} of records){
+        for(const row of removedNodes){
+          if(row.nodeType!==Node.ELEMENT_NODE)continue;
+          observer.unobserve(row);
+          row.classList.remove('sub-near-row');
+        }
+        for(const row of addedNodes){
+          if(row.nodeType===Node.ELEMENT_NODE)observer.observe(row);
+        }
+      }
+    });
+    rowChanges.observe(codeRows,{childList:true});
+    for(const row of codeRows.children)observer.observe(row);
+  }
   function create(){
     host=document.createElement('div');host.id='sub-code-editor';host.className='sub-writing-surface';
     field.after(host);
@@ -94,7 +128,7 @@
     wanted=Boolean(wanted&&window.CodeMirror);
     if(wanted===enabled){refresh();return;}
     if(!wanted){
-      syncSelection();clearGaps();enabled=false;host.hidden=true;field.hidden=false;return;
+      watchPageRows(false);syncSelection();clearGaps();enabled=false;host.hidden=true;field.hidden=false;return;
     }
     const start=field.selectionStart,end=field.selectionEnd;
     if(!cm)create();
@@ -125,6 +159,7 @@
     wholePage(value){
       const limit=value?Infinity:10;
       if(active()&&cm.getOption('viewportMargin')!==limit)cm.setOption('viewportMargin',limit);
+      watchPageRows(active()&&value);
     }
   };
 })();
