@@ -42,6 +42,8 @@ const serve = require('./browser_test_server.cjs');
     }));
     assert.ok(metadata.length>=199 && metadata.every(Boolean));
     await p('#metric-category').selectOption({label:'像素误差'});
+    await p('[data-metric-mode="fusion"]').click();
+    assert.equal(await p('#metric-category').inputValue(),'像素误差');
     assert.ok(await p('#result-Qabf').isHidden());
     for (const target of targets) {
       await p('.measure-quick a[href="'+target+'"]').evaluate(el=>el.click());
@@ -143,6 +145,20 @@ const serve = require('./browser_test_server.cjs');
     await p('[data-metric-mode="single"]').click();
     await ready();
     assert.match(await p('#metric-image-info').innerText(),/single-checker\.png/);
+    const transparent=await page.evaluate(()=>{
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=16;
+      canvas.getContext('2d').fillRect(0,0,8,16);
+      return canvas.toDataURL().split(',')[1];
+    });
+    await f.setInputFiles({name:'transparent.png',mimeType:'image/png',buffer:Buffer.from(transparent,'base64')});
+    await ready();
+    assert.equal(await p('#metric-sd').innerText(),'127.5000');
+    const samplePixel=selector=>p(selector).evaluate(canvas=>Array.from(canvas.getContext('2d').getImageData(12,8,1,1).data));
+    assert.deepEqual(await samplePixel('[data-enlarge="fused"] canvas'),[255,255,255,255]);
+    await p('[data-enlarge="fused"]').click();
+    assert.deepEqual(await samplePixel('#metric-preview canvas'),[255,255,255,255]);
+    await page.keyboard.press('Escape');
+    await p('#metric-preview').waitFor({state:'hidden'});
     assert.deepEqual(errors,[]);
     console.log('PASS 32 shortcuts, 8×4 desktop / 3-column mobile, all sources/directions, filters, history, CSV, uploads and main-thread fallback.');
   } finally {

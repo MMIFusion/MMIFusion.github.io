@@ -113,15 +113,22 @@
       el.textContent='—';el.removeAttribute('title');el.style.removeProperty('--value-chars');
     }
   }
+  function drawPreview(canvas,image,maxSide) {
+    const w=image?.naturalWidth || image?.width || 4,h=image?.naturalHeight || image?.height || 3;
+    const scale=Math.min(1,maxSide/Math.max(w,h));
+    canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+    if(!image) return;
+    // The measurement protocol composites transparent pixels over white.
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  }
   function preview(key,image,name) {
     const record=renders[key];
     record.image=image;
     record.card.querySelector('[data-enlarge]').disabled=!image;
-    const {canvas,name:caption}=record, ctx=canvas.getContext('2d');
-    const w=image?.naturalWidth || image?.width || 4,h=image?.naturalHeight || image?.height || 3;
-    const scale=Math.min(1,720/Math.max(w,h));
-    canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
-    if(image) ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const {canvas,name:caption}=record;
+    drawPreview(canvas,image,720);
     caption.textContent=name;caption.title=name;
   }
   const previewDialog=$('#metric-preview');
@@ -130,9 +137,7 @@
     const record=renders[button.dataset.enlarge], image=record.image;
     if(!image) return;
     const width=image.naturalWidth || image.width, height=image.naturalHeight || image.height;
-    const canvas=previewDialog.querySelector('canvas'), scale=Math.min(1,1600/Math.max(width,height));
-    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
-    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    drawPreview(previewDialog.querySelector('canvas'),image,1600);
     $('#metric-preview-caption').textContent=record.card.querySelector('strong').textContent+' · '+width+' × '+height+' px';
     opener=button;previewDialog.showModal();
   }));
@@ -331,7 +336,10 @@
     $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 '+count+' 项指标。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后计算 '+count+' 项融合对照指标，同时报告融合图的 '+fusedStats.querySelectorAll('.measure-value').length+' 项单图统计。';
     run();
   }
-  all('[data-metric-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.metricMode;refreshMode();}));
+  all('[data-metric-mode]').forEach(button=>button.addEventListener('click',()=>{
+    if(mode===button.dataset.metricMode) return;
+    mode=button.dataset.metricMode;refreshMode();
+  }));
   select.addEventListener('change',()=>{selected[mode]=example=select.value;syncMethod();run();});
   methodSelect.addEventListener('change',()=>{savedMethods[example]=methodSelect.value;run();});
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{

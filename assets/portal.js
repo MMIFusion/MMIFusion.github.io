@@ -148,11 +148,14 @@
         directory.dispatchEvent(new Event('calendar-filter-change'));
       }
       if (save) {
-        const query = new URLSearchParams();
-        if (search.value) query.set('q', search.value);
-        selects.forEach(s => { if (s.value) query.set(s.dataset.cardFilter, s.value); });
-        if (upcoming?.checked) query.set('upcoming','1');
-        if (paginated && page > 1) query.set('page', page);
+        const query = new URLSearchParams(location.search);
+        const setFilter = (key, value) => {
+          if (value) query.set(key, value); else query.delete(key);
+        };
+        setFilter('q', search.value);
+        selects.forEach(select => setFilter(select.dataset.cardFilter, select.value));
+        if (upcoming) setFilter('upcoming', upcoming.checked ? '1' : '');
+        if (paginated) setFilter('page', page > 1 ? String(page) : '');
         const url = location.pathname + (query.size ? '?' + query : '') + hash;
         if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
         if (isCalendar && !hash) {
@@ -282,7 +285,20 @@
         el.textContent = format.format(new Date(el.dataset.localTime)) + ' · ' + zone;
       }
     };
-    timezone.addEventListener('change', renderTimes); renderTimes();
+    const restoreZone = () => {
+      const requested = new URLSearchParams(location.search).get('tz');
+      timezone.value = [...timezone.options].some(option => option.value === requested) ? requested : 'Asia/Shanghai';
+      renderTimes();
+    };
+    timezone.addEventListener('change', () => {
+      const url = new URL(location.href);
+      if (timezone.value === 'Asia/Shanghai') url.searchParams.delete('tz');
+      else url.searchParams.set('tz', timezone.value);
+      history.replaceState(history.state, '', url);
+      renderTimes();
+    });
+    addEventListener('popstate', restoreZone);
+    restoreZone();
   }
 
   const compare = $$('[data-compare]');

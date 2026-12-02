@@ -104,18 +104,38 @@
     list.replaceChildren(...slice.map(item=>rowLink(item,today)));
     more.hidden = limit >= visible.length;
   }
-  month.addEventListener('change',()=>{limit=6;render();});
-  zone.addEventListener('change',()=>{prepareDates();render();});
-  tabs.forEach(button=>button.addEventListener('click',()=>{
-    type=button.value;limit=6;
-    tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));
+  function selectType(value) {
+    type = tabs.some(tab => tab.value === value) ? value : 'all';
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.value === type)));
+  }
+  function updateView() {
+    const url = new URL(location.href);
+    if (month.value === 'upcoming') url.searchParams.delete('month');
+    else url.searchParams.set('month',month.value);
+    if (type === 'all') url.searchParams.delete('kind');
+    else url.searchParams.set('kind',type);
+    if (url.href !== location.href) history.replaceState(history.state,'',url);
+    limit = 6;
     render();
-  }));
+  }
+  function restoreView() {
+    const params = new URLSearchParams(location.search);
+    prepareDates();
+    const requested = params.get('month');
+    month.value = [...month.options].some(option => option.value === requested) ? requested : 'upcoming';
+    selectType(params.get('kind'));
+    limit = 6;
+    render();
+  }
+  month.addEventListener('change',updateView);
+  zone.addEventListener('change',()=>{prepareDates();updateView();});
+  tabs.forEach(button=>button.addEventListener('click',()=>{selectType(button.value);updateView();}));
   more.addEventListener('click',()=>{
     const previous=list.children.length;
     limit+=6;render();
     list.children[previous]?.querySelector('a').focus({preventScroll:true});
   });
   directory.addEventListener('calendar-filter-change',render);
-  prepareDates();render();panel.hidden=false;
+  addEventListener('popstate',restoreView);
+  restoreView();panel.hidden=false;
 })();

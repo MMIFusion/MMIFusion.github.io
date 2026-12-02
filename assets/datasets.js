@@ -37,7 +37,12 @@
     for (const key of ['q','category','task']) if (state[key]) params.set(key,state[key]);
     if (state.sort !== 'source') params.set('sort',state.sort);
     if (state.page > 1) params.set('page',state.page);
-    const target = location.pathname+(params.size?'?'+params:'')+location.hash;
+    let hash = location.hash;
+    if (hash.startsWith('#dataset=') && !byId.has(hashId())) {
+      hash = '#catalog';
+      $('#dataset-message').hidden = true;
+    }
+    const target = location.pathname+(params.size?'?'+params:'')+hash;
     if (target !== location.pathname+location.search+location.hash) history.replaceState(history.state,'',target);
   };
   const syncControls = () => {

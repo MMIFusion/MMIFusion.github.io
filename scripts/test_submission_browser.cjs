@@ -489,6 +489,7 @@ $$
       if(await toggle.isVisible()){await toggle.click();assert.ok(await preview.isVisible());await loc('[data-editor-pane="edit"]').click();assert.ok(await source.isVisible());}
     }
     await checkWechatReplacement(p);
+    await require('./test_submission_local_images.cjs')(p);
     assert.deepEqual(errors,[]);
     await ctx.close();
     await testSubmissionView(browser,base);

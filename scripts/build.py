@@ -143,7 +143,8 @@ def collection(items, scope='all', filterable=True):
         options=lambda entries: ''.join(f'<option value="{E(s)}">{E(s)}</option>' for s in entries)
         tabs=''.join(f'<button type="button" data-section="{E(s)}" aria-pressed="false">{E(s)} <span>{n}</span></button>' for s,n in sections.items())
         controls=f'''<div class="collection-controls"><div class="search-and-sort"><label class="search-input">{icon('search')}<input type="search" id="article-search" placeholder="搜索论文、方法、学校或关键词…" autocomplete="off" aria-label="搜索文章"><kbd>/</kbd></label><label class="select-label">排序<select id="sort-order"><option value="newest">最新发布</option><option value="oldest">最早发布</option></select></label></div><div class="filter-line"><label>研究方向<select id="topic-filter"><option value="">全部方向</option>{options(sorted(topic_counts))}</select></label><label>会议 / 期刊<select id="venue-filter"><option value="">全部会议期刊</option>{venue_options}</select></label><label class="saved-filter"><input type="checkbox" id="saved-only">只看收藏</label><button class="reset-button" type="button" id="reset-filters">重置筛选 ↺</button></div><div class="section-tabs" aria-label="文章类型"><button type="button" data-section="" class="active" aria-pressed="true">全部 <span>{len(items)}</span></button>{tabs}</div></div>'''
-    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{controls}<div class="result-summary"><p id="result-count" role="status" aria-live="polite">共 {len(items)} 篇文章</p><span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><span id="page-info"></span><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
+    heading = '<h2 class="sr-only">文章列表</h2>' if scope == 'all' else ''
+    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{heading}{controls}<div class="result-summary"><p id="result-count" role="status" aria-live="polite">共 {len(items)} 篇文章</p><span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><span id="page-info"></span><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
 
 def title_block(en, title, desc, current=None):
     current = current or title
@@ -162,8 +163,8 @@ def home():
 def resources():
     digest = hashlib.sha256((ROOT/'data/resource-index.json').read_bytes()).hexdigest()[:12]
     search = f'''<section class="resource-search" id="resource-search" data-index="data/resource-index.json?v={digest}" hidden>
-<h2>全站检索</h2><div class="resource-search-inputs"><label>关键词<input type="search" placeholder="论文、数据集、会议、指标或色值" id="resource-query"></label>
-<label>栏目<select id="resource-kind"><option value="">全部栏目</option>{''.join(f'<option>{E(module[1])}</option>' for module in MODULES)}</select></label></div>
+<h2>全站检索</h2><div class="resource-search-inputs"><label>关键词<input type="search" placeholder="论文、数据集、指标、色值或站内服务" id="resource-query"></label>
+<label>栏目<select id="resource-kind"><option value="">全部栏目</option>{''.join(f'<option>{E(module[1])}</option>' for module in MODULES)}<option>站内服务</option></select></label></div>
 <p class="resource-search-count" role="status"></p><ul></ul><button class="button secondary" type="button" data-more hidden>更多结果 ↓</button><button class="button secondary" type="button" data-retry hidden>重新加载</button></section>'''
     return title_block('THE RESOURCE DIRECTORY','学术资源导航','跨栏目查找论文与工具，或从下方目录进入专题。','学术资源')+f'<section class="wrap section compact-top">{search}{modules()}</section>'
 

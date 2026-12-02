@@ -42,6 +42,7 @@
   min-width: 0; display: block; overflow: hidden; border-radius: 11px;
   color: #242339; background: #fff;
 }
+.palette-gallery-track:focus-visible { outline: 2px solid #e3dcff; outline-offset: 3px; }
 .palette-gallery-card:focus-visible { outline: 3px solid white; outline-offset: -3px; }
 .palette-gallery-stage {
   height: clamp(192px, 18vw, 254px); position: relative; isolation: isolate;

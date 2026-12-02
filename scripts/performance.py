@@ -19,8 +19,8 @@ def images(document):
         source=re.search(r'\bsrc="([^"]+)"',tag)
         if not source: return tag
         path=source.group(1)
-        # Original images remain the full-resolution source in dataset dialogs.
-        if path in previews and '原始示例图' not in tag:
+        # Only replace the displayed image. Links to full-size originals stay intact.
+        if path in previews:
             item=previews[path]
             tag=tag.replace('src="'+path+'"','src="'+item['src']+'" data-original-src="'+path+'"')
             if not re.search(r'\bwidth=',tag): tag=tag[:-1]+f' width="{item["width"]}" height="{item["height"]}">'

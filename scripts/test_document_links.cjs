@@ -25,6 +25,37 @@ async function checkAnchors(browser, base) {
   } finally {await page.close();}
 }
 
+async function checkDirectory(browser, base) {
+  const page = await browser.newPage({viewport:{width:390,height:844}, reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('resources.html#resource-search',base).href);
+    const input = page.locator('#resource-query');
+    const first = page.locator('#resource-search li a').first();
+    for (const [query, target] of [
+      ['VIF','metrics.html#definition-VIF'], ['MI','metrics.html#definition-MI'],
+      ['我要投稿','submission.html'], ['自定义色盘','palettes.html#palette-studio'],
+      ['组会配色','palettes.html#combined-palettes'], ['保存的文章','papers.html?saved=1'],
+    ]) {
+      await input.fill(query);
+      await page.waitForFunction(href=>document.querySelector('#resource-search li a')?.getAttribute('href')===href,target);
+    }
+    await page.locator('#resource-kind').selectOption('站内服务');
+    await input.fill('内容更新日志');
+    await first.click();
+    await page.waitForURL(new URL('about.html#updates',base).href);
+    await page.goBack();
+    assert.equal(await input.inputValue(),'内容更新日志');
+    assert.equal(await page.locator('#resource-kind').inputValue(),'站内服务');
+    await page.goto(new URL('palettes.html#palette-showcase',base).href);
+    const track = page.locator('#palette-gallery-track');
+    await track.focus();
+    const top = await page.evaluate(()=>window.scrollY);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(()=>document.querySelector('#palette-gallery-track').scrollLeft > 0);
+    assert.equal(await page.evaluate(()=>window.scrollY),top);
+  } finally {await page.close();}
+}
+
 async function checkMissingPage(browser, base, javaScriptEnabled) {
   const page = await browser.newPage({javaScriptEnabled, viewport:{width:390,height:844}});
   try {
@@ -42,7 +73,8 @@ async function checkMissingPage(browser, base, javaScriptEnabled) {
     assert.equal(await directory.evaluate(link=>link.href),new URL('resources.html#resource-search',base).href);
     if (javaScriptEnabled) {
       await page.getByRole('link',{name:'反馈问题'}).click();
-      assert.equal(await page.locator('input[name="source"]').inputValue(),'https://mmifusion.github.io/archive/old-resource');
+      await page.waitForURL(url=>url.pathname==='/contribute.html');
+      await page.waitForFunction(()=>document.querySelector('input[name="source"]')?.value==='https://mmifusion.github.io/archive/old-resource');
     }
   } finally {await page.close();}
 }
@@ -53,9 +85,10 @@ async function checkMissingPage(browser, base, javaScriptEnabled) {
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkAnchors(browser,local.url);
+    await checkDirectory(browser,local.url);
     await checkMissingPage(browser,local.url,true);
     await checkMissingPage(browser,local.url,false);
-    console.log('PASS: nine short-screen document anchors and nested 404 navigation, search and feedback.');
+    console.log('PASS: short-screen anchors, directory searches and history, keyboard gallery and nested 404 navigation.');
   } finally {
     await browser?.close();
     await new Promise(resolve=>local.server.close(resolve));

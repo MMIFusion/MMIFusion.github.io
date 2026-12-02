@@ -145,8 +145,11 @@
         pager.querySelector('[data-palette-next]').disabled = page === pages;
       });
     }
+    function currentCardId() {
+      try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
+    }
     function clearCardHash() {
-      if (byId.has(location.hash.slice(1))) history.replaceState(history.state, '', location.pathname + location.search + '#' + section.id);
+      if (byId.has(currentCardId())) history.replaceState(history.state, '', location.pathname + location.search + '#' + section.id);
     }
     const reset = () => {input.value = '';selects.forEach(s => {s.value = '';});page = 1;};
     const filter = () => {page = 1;clearCardHash();render();};
@@ -165,8 +168,7 @@
       }));
     });
     function revealHash() {
-      let id;try {id = decodeURIComponent(location.hash.slice(1));} catch {return;}
-      const index = byId.get(id);
+      const index = byId.get(currentCardId());
       if (index === undefined) return;
       reset();page = Math.floor(index / pageSize) + 1;render();
       records[index].card.focus({preventScroll:true});records[index].card.scrollIntoView({block:'start',behavior:'instant'});

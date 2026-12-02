@@ -31,6 +31,30 @@ const serve = require('./browser_test_server.cjs');
       assert.ok(await page.locator('.directory-empty').isVisible());
     }
 
+    await goto('datasets.html#dataset=missing-dataset-name');
+    await page.locator('#dataset-message').waitFor();
+    await page.locator('#dataset-search').fill('MFNet');
+    assert.ok(await page.locator('#dataset-message').isHidden());
+    assert.equal(new URL(page.url()).hash,'#catalog');
+    assert.ok(await page.locator('[data-dataset-id="mfnet"]').isVisible());
+    await page.reload();
+    assert.equal(await page.locator('#dataset-search').inputValue(),'MFNet');
+    assert.ok(await page.locator('#dataset-message').isHidden());
+
+    const originals = [];
+    const watchOriginal = request => {
+      if (request.url().endsWith('/dataset-catalog/ddl-12.png')) originals.push(request.url());
+    };
+    page.on('request',watchOriginal);
+    await goto('datasets.html#dataset=ddl-12');
+    const figure = page.locator('#dataset-dialog .dataset-figures img').first();
+    await figure.scrollIntoViewIfNeeded();
+    await figure.evaluate(img=>img.decode());
+    assert.match(await figure.getAttribute('src'),/^assets\/previews\/.+\.webp$/);
+    assert.equal(await figure.locator('..').getAttribute('href'),'assets/dataset-catalog/ddl-12.png');
+    assert.deepEqual(originals,[]);
+    page.off('request',watchOriginal);
+
     // Traversing an in-document anchor restores the query, category and results together.
     await goto('resources.html?q=VIF&kind='+encodeURIComponent('评估指标'));
     const vifLink = page.locator('#resource-search a[href="metrics.html#definition-VIF"]');
@@ -50,7 +74,7 @@ const serve = require('./browser_test_server.cjs');
     assert.equal(await page.locator('#resource-query').inputValue(),'MFNet');
 
     // A late palette must hydrate with its own title, five swatches and downloads.
-    const archive = new URL('palettes.html#palette-288',base).href;
+    const archive = new URL('palettes.html#p%61lette-288',base).href;
     const exported = await (await page.request.get(new URL('downloads/palette-288.json',base).href)).json();
     await page.goto(archive);
     const late = page.locator('#palette-288');
@@ -63,6 +87,7 @@ const serve = require('./browser_test_server.cjs');
     assert.equal(await late.locator('.palette-color-detail').count(),5);
     const library = page.locator('#combined-palettes');
     await library.locator('[data-palette-search-input]').fill(exported.name);
+    await page.waitForURL(url=>url.hash==='#combined-palettes');
     assert.equal(await library.locator('[data-palette-card]').count(),1);
 
     for (const scriptsEnabled of [false, true]) {
@@ -162,6 +187,29 @@ const serve = require('./browser_test_server.cjs');
     assert.ok(linkedRows,'all listed nodes must pass the active deadline filter');
     await page.locator('#calendar-upcoming').uncheck();
     assert.ok(await page.locator('.agenda-list a').count()>0);
+
+    const timezone = page.locator('#calendar-timezone');
+    const month = page.locator('#agenda-month');
+    const kind = page.locator('.agenda-filters [aria-pressed="true"]');
+    const agendaState = async () => [await timezone.inputValue(),await month.inputValue(),await kind.getAttribute('value')];
+    await timezone.selectOption('UTC');
+    await month.selectOption('2027-01');
+    await page.locator('.agenda-filters [value="submission"]').click();
+    await page.locator('[data-card-search]').fill('CVPR');
+    await page.reload();
+    const savedView = ['UTC','2027-01','submission'];
+    assert.deepEqual(await agendaState(),savedView);
+    assert.equal(await page.locator('[data-card-search]').inputValue(),'CVPR');
+    await page.locator('[data-conference-jump]').first().click();
+    await timezone.selectOption('Asia/Shanghai');
+    await month.selectOption('upcoming');
+    await page.locator('.agenda-filters [value="all"]').click();
+    await page.goBack();
+    assert.deepEqual(await agendaState(),savedView);
+    await page.goForward();
+    assert.deepEqual(await agendaState(),['Asia/Shanghai','upcoming','all']);
+    await goto('calendar.html?tz=invalid&month=2027-15&kind=unknown');
+    assert.deepEqual(await agendaState(),['Asia/Shanghai','upcoming','all']);
 
     // Hold the first index request open, then let the retry read the real index.
     let firstRequest;

@@ -302,7 +302,10 @@ for category, title, href, keywords in library:
 assert {row[2] for row in library if row[0]=='期刊推荐'}=={'venues.html#venue-'+v['id'] for v in portal['venues']}
 assert sum(row[0]=='数据资源' for row in library)==len(datasets)
 assert sum(row[0]=='论文阅读' for row in library)==len(articles)
-assert sum(row[0]=='评估指标' for row in library)==len(portal['metrics'])
+assert {row[2] for row in library if row[0]=='评估指标' and row[2].startswith('metrics.html#definition-')} == {
+    'metrics.html#definition-'+m['id'] for m in portal['metrics']
+}
+assert {'submission.html','about.html#updates','papers.html?saved=1'} <= {row[2] for row in library if row[0]=='站内服务'}
 metric_tags = {row[2]:row[3] for row in library if row[0]=='评估指标'}
 for item in portal['metrics']:
     tags = metric_tags['metrics.html#definition-'+item['id']]

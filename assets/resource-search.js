@@ -39,7 +39,7 @@
     }
     const hits = index.filter(r=>(!select.value || r.kind===select.value) && terms.every(t=>r.text.includes(t)));
     if (query) {
-      const score = r => r.label===query ? 3 : r.label.startsWith(query) ? 2 : r.label.includes(query) ? 1 : 0;
+      const score = r => r.label===query ? 4 : r.label.startsWith(query+' · ') ? 3 : r.label.startsWith(query) ? 2 : r.label.includes(query) ? 1 : 0;
       hits.sort((a,b)=>score(b)-score(a));
     }
     list.replaceChildren(...hits.slice(0,limit).map(r=>{
