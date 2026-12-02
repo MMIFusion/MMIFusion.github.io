@@ -104,7 +104,7 @@ def calendar():
                        + ''.join(events) + pending + '</details>')
         ink, _ = conference_design.identity(c)
         cards.append(f'''<article id="{c['id']}" class="conference-card" style="--meeting-ink:{ink}" tabindex="-1" aria-labelledby="{c['id']}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get('pending'))).lower()}" {attrs}>
-<div class="conference-title"><div class="conference-field">{conference_design.mark(c)}{E(c['field'])}</div><span class="ccf-badge ccf-{c['ccf'].lower()}">CCF {E(c['ccf'])}</span><h2 id="{c['id']}-title">{title}</h2><span class="conference-status">{state}</span></div>
+<div class="conference-title"><div class="conference-field">{conference_design.mark(c)}{E(c['field'])}</div><span class="ccf-badge">CCF {E(c['ccf'])}</span><h2 id="{c['id']}-title">{title}</h2><span class="conference-status">{state}</span></div>
 <div class="conference-body">{facts}<p class="conference-description">{E(c['description'])}</p>{details}{pending if not events else ''}{notice}{location_source}</div>
 <div class="source-line conference-sources">{link(c['source'],"会议官网")}<span>核对日期 {E(c.get('verifiedAt',P.get('calendarVerifiedAt')))}</span><a href="{E(feedback(c['source']))}">反馈勘误 →</a><a href="#jump-{c['id']}" aria-label="返回会议直达，{E(c['name'])}">返回直达 ↑</a></div></article>''')
     filters = filterbar('calendar', '搜索会议、地点或方向', [

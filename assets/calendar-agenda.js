@@ -30,6 +30,10 @@
   const nextNodes = [...directory.querySelectorAll('.conference-next')].map(node => ({
     node, card:node.closest('.conference-card'), caption:node.querySelector('dt'), link:node.querySelector('a')
   }));
+  const schedules = [...directory.querySelectorAll('.conference-schedule')].map(details => ({
+    label:details.querySelector('summary span'), rows:[...details.querySelectorAll('.event-row')],
+    hasPending:!!details.querySelector('.conference-pending')
+  }));
   let type = 'all';
   let limit = 6;
   let lastView = '';
@@ -106,6 +110,11 @@
     matchingIds = ids;
     download.disabled = downloading || !ids.length;
     const slice = visible.slice(0,limit);
+    for (const {label,rows,hasPending} of schedules) {
+      const shown = rows.filter(row => !row.hidden).length;
+      const caption = shown ? '查看 '+shown+' 个日程节点' : hasPending ? '查看待更新说明' : '所有节点均已归档';
+      if (label.textContent !== caption) label.textContent = caption;
+    }
     for (const {node,card,caption,link} of nextNodes) {
       const item = nearest.get(card);
       if (node.hidden !== !item) node.hidden = !item;

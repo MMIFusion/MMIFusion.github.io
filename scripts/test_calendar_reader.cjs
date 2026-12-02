@@ -85,6 +85,32 @@ async function exercise(browser, base, width) {
     assert.equal(new Set(identities.map(([ink])=>ink)).size,identities.length);
     assert.equal(new Set(identities.map(([, , mark])=>mark)).size,identities.length);
     assert.ok(identities.every(([ink,cardInk,mark,cardMark])=>ink === cardInk && mark === cardMark));
+    const badges = await page.locator('.conference-card').evaluateAll(cards => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const paint = canvas.getContext('2d',{willReadFrequently:true});
+      // Read both rgb() and color-mix() as sRGB pixel values.
+      function luminance(color) {
+        paint.fillStyle = color;
+        paint.fillRect(0,0,1,1);
+        const channels = Array.from(paint.getImageData(0,0,1,1).data.slice(0,3),value => {
+          const c = value / 255;
+          return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+        });
+        return .2126*channels[0] + .7152*channels[1] + .0722*channels[2];
+      }
+      return cards.map(card => {
+        const badge = getComputedStyle(card.querySelector('.ccf-badge'));
+        const ink = getComputedStyle(card.querySelector('.conference-title')).borderTopColor;
+        const fg = luminance(badge.color), bg = luminance(badge.backgroundColor);
+        return {id:card.id,ink,text:badge.color,fill:badge.backgroundColor,contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)};
+      });
+    });
+    for (const badge of badges) {
+      assert.equal(badge.text,badge.ink,badge.id+' badge must match its conference header');
+      assert.ok(badge.contrast >= 4.5,badge.id+' badge contrast '+badge.contrast.toFixed(2));
+    }
+    assert.equal(new Set(badges.map(badge=>badge.fill)).size,badges.length,'Each conference has its own tinted badge');
     const next = page.locator('#cvpr2027 .conference-next a');
     const href = await next.getAttribute('href');
     assert.ok(href?.startsWith('#cvpr2027-'));
@@ -124,9 +150,23 @@ async function exercise(browser, base, width) {
     const nextLink = nextNode.locator('a');
     assert.equal(await nextLink.getAttribute('href'),'#uist2027-supp');
     assert.equal(await expanded.first().getAttribute('href'),'#uist2027-supp');
+    const uist = page.locator('#uist2027 .conference-schedule');
+    const uistRows = uist.locator('[data-calendar-event]');
+    const totalRows = await uistRows.count();
     await page.locator('#calendar-upcoming').check();
     assert.ok(await page.locator('#uist2027-paper').evaluate(row=>!row.hidden));
+    const keptRows = await uist.locator('[data-calendar-event]:not([hidden])').count();
+    assert.ok(keptRows > 0 && keptRows < totalRows);
+    assert.equal(await uist.locator('summary').innerText(),'查看 '+keptRows+' 个日程节点');
+    await query.fill('AAAI');
+    const aaai = page.locator('#aaai2027 .conference-schedule');
+    assert.equal(await aaai.locator('[data-calendar-event]:not([hidden])').count(),0);
+    assert.equal(await aaai.locator('summary').innerText(),'查看待更新说明');
+    await aaai.locator('summary').click();
+    assert.ok(await aaai.locator('.conference-pending').isVisible());
+    await query.fill('UIST');
     await page.locator('#calendar-upcoming').uncheck();
+    assert.equal(await uist.locator('summary').innerText(),'查看 '+totalRows+' 个日程节点');
     await zone.selectOption('local');  // Still April 7 in Los Angeles.
     assert.equal(await nextLink.getAttribute('href'),'#uist2027-paper');
     assert.equal(await nextNode.locator('dt').textContent(),'今日');
@@ -139,7 +179,8 @@ async function exercise(browser, base, width) {
     assert.match(await expanded.first().innerText(), /主会举办 · 进行中/);
     assert.equal(await nextNode.locator('dt').textContent(),'进行中');
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px calendar precision, date-only deadlines, retry, cross-month and complete filtered ICS.');
+    const lowest = badges.reduce((low,badge)=>badge.contrast < low.contrast ? badge : low);
+    console.log('PASS '+width+'px conference badge contrast (minimum '+lowest.contrast.toFixed(2)+':1, '+lowest.id+'), filtered schedules, calendar dates and ICS.');
   } finally {await page.close();}
 }
 
