@@ -222,7 +222,11 @@
       $('[data-fortune-date]').dateTime = selected;
       $('[data-fortune-verdict]').textContent = sign.label;$('[data-fortune-title]').textContent = sign.title;
       $('[data-fortune-note]').textContent = sign.note;$('[data-fortune-do]').textContent = sign.yes;$('[data-fortune-avoid]').textContent = sign.avoid;
-      calendar.querySelectorAll('[data-day]').forEach(b => {b.setAttribute('aria-pressed',String(b.dataset.day===selected));});
+      calendar.querySelectorAll('[data-day]').forEach(button => {
+        const active = button.dataset.day === selected;
+        button.setAttribute('aria-pressed',String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
     };
     const render = () => {
       const {offset,days} = Core.monthDays(viewYear,viewMonth), today = Core.dateKey();
@@ -242,6 +246,25 @@
       $('[data-month-step="-1"]').disabled=viewYear===1900&&viewMonth===1;
       $('[data-month-step="1"]').disabled=viewYear===2200&&viewMonth===12;detail();
     };
+    calendar.addEventListener('keydown', event => {
+      const day = event.target.closest('button[data-day]')?.dataset.day;
+      if (!day || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const date = new Date(day+'T12:00:00Z');
+      const weekday = (date.getUTCDay()+6)%7;
+      const offset = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-weekday,End:6-weekday}[event.key];
+      if (offset === undefined) return;
+      event.preventDefault();
+      date.setUTCDate(date.getUTCDate()+offset);
+      const year = date.getUTCFullYear(), month = date.getUTCMonth()+1;
+      if (year < 1900 || year > 2200) return;
+      selected = date.toISOString().slice(0,10);
+      followToday = selected === Core.dateKey();
+      if (year !== viewYear || month !== viewMonth) {
+        viewYear = year; viewMonth = month;
+        render();
+      } else detail();
+      calendar.querySelector('[data-day="'+selected+'"]').focus();
+    });
     $$('[data-month-step]').forEach(button => button.addEventListener('click', () => {
       followToday = false;
       const next=new Date(Date.UTC(viewYear,viewMonth-1+Number(button.dataset.monthStep),1));viewYear=next.getUTCFullYear();viewMonth=next.getUTCMonth()+1;

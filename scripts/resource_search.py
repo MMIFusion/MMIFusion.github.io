@@ -24,11 +24,12 @@ def write_index(path, articles, datasets, portal, community):
             entry['city'], *entry['tags'], *entry.get('aliases',[]))
     for entry in portal['conferences']+portal['calendarNotes']:
         add('会议日历', entry['name'], 'calendar.html#'+entry['id'],
-            entry['location'], entry['field'], *entry.get('aliases',[]))
+            entry['location'], entry['field'], 'CCF:'+entry['ccf'], *entry.get('aliases',[]))
     for entry in portal['venues']:
         areas = dict.fromkeys(row['area'] for row in entry.get('ccfListings', []))
+        grades = dict.fromkeys(row['rank'] for row in entry.get('ccfListings', [])) or [entry['ccf']]
         add('期刊推荐', entry['name'], 'venues.html#venue-'+entry['id'], entry['fullName'],
-            entry['type'], 'CCF '+entry['ccf'], *areas, entry.get('recommendation'),
+            entry['type'], *('CCF:'+grade for grade in grades), *areas, entry.get('recommendation'),
             *entry['tags'], *entry.get('aliases',[]))
     for entry in portal['opportunities']:
         add('导师招生', entry['title'], 'opportunities.html#'+entry['id'],

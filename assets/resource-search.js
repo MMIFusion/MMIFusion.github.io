@@ -9,9 +9,11 @@
   const retry = panel.querySelector('[data-retry]');
   const norm = s => s.normalize('NFKC').toLowerCase().trim();
   let pending, index, limit = 12;
+  let returnLink = '';
 
   function render() {
-    const query = norm(input.value), terms = query.split(/\s+/).filter(Boolean);
+    const query = norm(input.value);
+    const terms = query.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
     if (!terms.length && !select.value) {
       status.textContent = '';
       list.replaceChildren(); more.hidden = true; retry.hidden = true;
@@ -50,6 +52,15 @@
     }));
     status.textContent=hits.length ? '共 '+hits.length+' 项，已显示 '+list.children.length+' 项' : '未找到匹配资源，可缩短关键词或切换栏目。';
     more.hidden=limit>=hits.length;
+    if (returnLink) {
+      const link = [...list.querySelectorAll('a')].find(a => a.getAttribute('href') === returnLink);
+      returnLink = '';
+      if (link) requestAnimationFrame(() => {
+        if (!link.isConnected) return;
+        link.focus({preventScroll:true});
+        link.scrollIntoView({block:'nearest',behavior:'instant'});
+      });
+    }
   }
   function change() {
     limit=12;
@@ -57,24 +68,37 @@
     for(const [key,value] of [['q',input.value.trim()],['kind',select.value]]) {
       if(value) url.searchParams.set(key,value); else url.searchParams.delete(key);
     }
-    history.replaceState(history.state,'',url);
+    returnLink = '';
+    history.replaceState({...history.state,resourceSearch:null},'',url);
     render();
   }
-  function restoreSearch() {
+  function remember(origin = '') {
+    const resourceSearch = {query:input.value.trim(),kind:select.value,limit,origin};
+    history.replaceState({...history.state,resourceSearch},'');
+  }
+  function restoreSearch(returning = false) {
     const params = new URLSearchParams(location.search);
     const query = params.get('q') || '';
     const kind = params.get('kind') === '投稿推荐' ? '期刊推荐' : params.get('kind');
     const category = [...select.options].some(o=>o.value===kind) ? kind : '';
-    if (input.value !== query || select.value !== category) limit = 12;
+    const saved = history.state?.resourceSearch;
+    const same = saved?.query === query && saved.kind === category && Number.isSafeInteger(saved.limit);
+    limit = same ? Math.max(12,saved.limit) : 12;
+    returnLink = returning && same ? saved.origin : '';
     input.value = query;
     select.value = category;
     render();
   }
-  addEventListener('popstate',()=>requestAnimationFrame(restoreSearch));
+  addEventListener('popstate',()=>requestAnimationFrame(()=>restoreSearch(true)));
+  addEventListener('pageshow',event=>{if (event.persisted) restoreSearch(true);});
   input.addEventListener('input',change); select.addEventListener('change',change);
   retry.addEventListener('click',render);
-  more.addEventListener('click',()=>{const prev=list.children.length;limit+=12;render();list.children[prev]?.querySelector('a').focus();});
+  more.addEventListener('click',()=>{const prev=list.children.length;limit+=12;remember();render();list.children[prev]?.querySelector('a').focus();});
+  list.addEventListener('click',event=>{
+    const link = event.target.closest('a');
+    if (link && !link.target && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) remember(link.getAttribute('href'));
+  });
   panel.hidden=false;
-  restoreSearch();
+  restoreSearch(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
   if(location.hash==='#resource-search') panel.scrollIntoView({block:'start'});
 })();

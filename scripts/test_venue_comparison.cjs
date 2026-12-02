@@ -51,8 +51,36 @@ async function exercise(browser, base, width) {
     await page.locator('#compare-clear').click();
     await search.fill('加入对比');
     assert.equal(await page.locator('.venue-grid .venue-card:visible').count(),0);
-    await search.fill('CCF A');
-    assert.ok(await page.locator('.venue-grid .venue-card:visible').count()>0);
+    const allCards = page.locator('.venue-grid .venue-card');
+    const grades = await allCards.evaluateAll(cards=>cards.map(card=>JSON.parse(card.dataset.ccf)));
+    for (const [query,rank] of [['CCF A','A'],['ＣＣＦ－Ｂ类','B'],['ccfc','C']]) {
+      await search.fill(query);
+      const total = grades.filter(entry=>entry.includes(rank)).length;
+      assert.equal(await page.locator('.directory-count').innerText(),`匹配 ${total} / ${grades.length} 项`);
+      assert.equal(await page.locator('.venue-card:visible').count(),Math.min(12,total));
+      assert.ok(await page.locator('.venue-card:visible').evaluateAll((cards,r)=>cards.every(card=>JSON.parse(card.dataset.ccf).includes(r)),rank));
+    }
+    await search.fill('CCF A ECCV');
+    assert.equal(await page.locator('.venue-card:visible').count(),0);
+    await search.fill('CCF B ECCV');
+    assert.equal(await page.locator('.venue-card:visible').getAttribute('id'),'venue-eccv');
+    await page.goto(directory+'?q=CCFA#venue-tpami');
+    await page.waitForFunction(()=>document.activeElement.id==='venue-tpami');
+    assert.equal(await search.inputValue(),'CCFA');
+    await search.fill('');
+    const next = page.locator('[data-venue-next]').first();
+    const firstCard = page.locator('.venue-card:visible').first();
+    await next.click();
+    const pageTwoId = await firstCard.getAttribute('id');
+    await next.click();
+    const pageThreeId = await firstCard.getAttribute('id');
+    assert.notEqual(pageTwoId,pageThreeId);
+    await page.goBack();
+    await page.waitForFunction(id=>document.querySelector('.venue-card:not([hidden])')?.id===id,pageTwoId);
+    assert.equal(new URL(page.url()).searchParams.get('page'),'2');
+    await page.goForward();
+    await page.waitForFunction(id=>document.querySelector('.venue-card:not([hidden])')?.id===id,pageThreeId);
+    assert.equal(new URL(page.url()).searchParams.get('page'),'3');
     await page.goto(directory+'?compare=unknown,tip,tip#compare-dialog');
     await page.waitForURL(url=>url.searchParams.get('compare')==='tip' && !url.hash);
     assert.deepEqual(await chosen(),['tip']);

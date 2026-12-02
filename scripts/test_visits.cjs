@@ -48,7 +48,9 @@ function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.g
   if (inline) vm.runInContext(initialValues,context);
   const earlyInstance = context.window.MMIFusionLiveBar;
   const beforeBundle = {count:elements['[data-visit-count]'].textContent,date:date.textContent,
-    clock:clock.children.map(digit=>digit.textContent).join(''),calls:calls.length,ready:bar.dataset.liveReady};
+    clock:clock.children.slice(0,8).map(digit=>digit.textContent).join(''),
+    spokenTime:clock.children.find(child=>child.className==='sr-only')?.textContent,
+    calls:calls.length,ready:bar.dataset.liveReady};
   // The same helper ships inside the deferred bundle for previously cached HTML.
   vm.runInContext(initialValues,context);
   if (earlyInstance) assert.equal(context.window.MMIFusionLiveBar,earlyInstance);
@@ -72,6 +74,7 @@ function setup({legacy, saved, denied=false, motion=false, hostname='mmifusion.g
   assert.equal(opening.beforeBundle.count,'2,981');
   assert.match(opening.beforeBundle.date,/年.*月.*日.*星期/);
   assert.match(opening.beforeBundle.clock,/^\d{2}:\d{2}:\d{2}$/);
+  assert.equal(opening.beforeBundle.spokenTime,opening.beforeBundle.clock);
   assert.equal(opening.beforeBundle.calls,0);
   assert.equal(opening.beforeBundle.ready,'');
   const oldHtml=setup({inline:false,saved:{total:2981,at:Date.now()-1,provider}});

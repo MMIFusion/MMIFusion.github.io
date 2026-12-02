@@ -85,6 +85,13 @@
     const search = directory.querySelector('[data-card-search]');
     const selects = [...directory.querySelectorAll('[data-card-filter]')];
     const paginated = directory.dataset.directory === 'venues';
+    const isCalendar = directory.dataset.directory === 'calendar';
+    const termsFor = value => {
+      const text = norm(value);
+      // A CCF grade is one catalog field, even when written with spaces or a hyphen.
+      return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
+        .trim().split(/\s+/).filter(Boolean);
+    };
     const pageSize = 12;
     let page;
     const readLocation = () => {
@@ -94,7 +101,6 @@
       selects.forEach(select => { select.value = params.get(select.dataset.cardFilter) || ''; });
     };
     readLocation();
-    const isCalendar = directory.dataset.directory === 'calendar';
     // Index card text and filter values once. Paging only changes the cards
     // that enter or leave the visible twelve; comparison selections stay live.
     const records = new Map(cards.map(card => {
@@ -103,7 +109,7 @@
         return [key, JSON.parse(card.dataset[key])];
       }));
       // Keep controls and link captions out of venue matches.
-      const searchText = paginated ? [card.dataset.search, 'CCF '+values.ccf.join(' '), ...Object.values(values).flat(),
+      const searchText = paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
         ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
       ].join(' ') : card.dataset.search;
       return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
@@ -112,8 +118,8 @@
       && activeFilters.every(([key,value]) => record.values[key].includes(value))
       && (!filters.area || !filters.ccf || !record.pairs.length ||
         record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
-    const render = (save = true, hash = '', target = null) => {
-      const terms = norm(search.value).split(/\s+/).filter(Boolean);
+    const render = (historyAction = 'replace', hash = '', target = null) => {
+      const terms = termsFor(search.value);
       const activeFilters = selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]);
       const filters = Object.fromEntries(activeFilters);
       const matches = [];
@@ -154,7 +160,7 @@
         if ($('#calendar-event-summary').textContent !== summary) $('#calendar-event-summary').textContent = summary;
         directory.dispatchEvent(new Event('calendar-filter-change'));
       }
-      if (save) {
+      if (historyAction) {
         const query = new URLSearchParams(location.search);
         const setFilter = (key, value) => {
           if (value) query.set(key, value); else query.delete(key);
@@ -164,7 +170,10 @@
         if (upcoming) setFilter('upcoming', upcoming.checked ? '1' : '');
         if (paginated) setFilter('page', page > 1 ? String(page) : '');
         const url = location.pathname + (query.size ? '?' + query : '') + hash;
-        if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
+        if (url !== location.pathname + location.search + location.hash) {
+          if (historyAction === 'push') history.pushState(null,'',url);
+          else history.replaceState(history.state,'',url);
+        }
         if (isCalendar && !hash) {
           directory.querySelector('[data-conference-jump][aria-current]')?.removeAttribute('aria-current');
           directory.querySelector('.conference-current')?.classList.remove('conference-current');
@@ -177,7 +186,7 @@
     if (paginated) {
       const turn = next => {
         page = next;
-        render();
+        render('push');
         const top = directory.querySelector('[data-venue-pagination]');
         top.focus({preventScroll:true});
         top.scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
@@ -198,7 +207,7 @@
         try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
         const record = records.get(target);
         if (!record) { render(false); return; }
-        if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
+        if (!termsFor(search.value).every(term => record.words.includes(term))) search.value = '';
         selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
         if (paginated) {
           const area = directory.querySelector('[data-card-filter="area"]').value;
@@ -206,7 +215,7 @@
           if (area && ccf.value && record.pairs.length &&
               !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
         }
-        render(true, location.hash, target);
+        render('replace', location.hash, target);
         target.tabIndex = -1;
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'start',behavior:'instant'});
@@ -229,7 +238,7 @@
         const card = target?.closest('.conference-card');
         if (!card || !directory.contains(card)) return;
         // Keep applicable filters, even when some other event in this card has ended.
-        if (!norm(search.value).split(/\s+/).every(term => norm(card.dataset.search).includes(term))) search.value = '';
+        if (!termsFor(search.value).every(term => records.get(card).words.includes(term))) search.value = '';
         selects.forEach(select => {
           if (select.value && !JSON.parse(card.dataset[select.dataset.cardFilter]).includes(select.value)) select.value = '';
         });
@@ -238,7 +247,7 @@
           upcoming.checked = false;
           refreshEvents();
         }
-        render(true,hash);
+        render('replace',hash);
         shortcuts.forEach(link => {
           if (link.hash === '#' + card.id) link.setAttribute('aria-current','location');
           else link.removeAttribute('aria-current');

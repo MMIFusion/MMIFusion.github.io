@@ -53,6 +53,12 @@ async function checkDirectory(browser, base) {
     await page.keyboard.press('ArrowRight');
     await page.waitForFunction(()=>document.querySelector('#palette-gallery-track').scrollLeft > 0);
     assert.equal(await page.evaluate(()=>window.scrollY),top);
+    await page.goto(new URL('about.html#updates',base).href);
+    await page.locator('.back-to-top').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>scrollY === 0 && document.activeElement.matches('.site-header .brand'));
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('.site-header :focus').count());
   } finally {await page.close();}
 }
 

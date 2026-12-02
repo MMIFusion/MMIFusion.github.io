@@ -67,13 +67,57 @@
       group.node.hidden=group.mode!==mode || Boolean(category.value && group.name!==category.value) || !visible;
       group.node.querySelector('h4 small').textContent=visible+' 项';
     }
+    updateGuideLink();
   }
   $('.measure-result-tools').hidden=false;
-  category.addEventListener('change',()=>{updatePickers(mode,category,subcategory,category.value);filterResults();});
-  subcategory.addEventListener('change',filterResults);
+  category.addEventListener('change',()=>{updatePickers(mode,category,subcategory,category.value);filterResults();writeExperiment(true);});
+  subcategory.addEventListener('change',()=>{filterResults();writeExperiment(true);});
   for(const card of all('[data-source]')) renders[card.dataset.source]={card,canvas:card.querySelector('canvas'),name:card.querySelector('[data-image-name]')};
   const methodSelect=$('#metric-fusion-method'), methodField=methodSelect.closest('label');
   const savedMethods={}, realImageCache=new Map();
+  let currentQuery=location.search;
+  function setParam(url,key,value){
+    if(value) url.searchParams.set(key,value); else url.searchParams.delete(key);
+  }
+  function replaceLocation(url){
+    if(url.href!==location.href) history.replaceState(history.state,'',url);
+    currentQuery=location.search;
+  }
+  const methodChoices=kind=>kind==='entrance' ? ['supplied','mean','max'] : ['mean','max'];
+  function writeExperiment(atResults=false){
+    const url=new URL(location.href);
+    setParam(url,'mode',mode==='single'?mode:'');
+    setParam(url,'sample',example==='farm'?'':example);
+    setParam(url,'method',!methodField.hidden && methodSelect.value!==methodChoices(example)[0] ? methodSelect.value : '');
+    setParam(url,'resultCategory',category.value);
+    setParam(url,'resultTopic',subcategory.value);
+    const card=document.getElementById(url.hash.slice(1));
+    if(atResults) url.hash=category.id;
+    else if(guide.contains(card) || (card?.classList.contains('measure-value') && card.closest('[hidden]'))) url.hash='metric-lab';
+    replaceLocation(url);
+    updateGuideLink();
+  }
+  function readExperiment(){
+    const params=new URLSearchParams(location.search);
+    const nextMode=params.get('mode')==='single'?'single':'fusion';
+    const name=params.get('sample');
+    const allowed=name==='custom' || Object.hasOwn(realSamples,name) ||
+      (Object.hasOwn(syntheticSamples,name) && (nextMode==='fusion' || !syntheticSamples[name].fusionOnly));
+    const sample=allowed ? name : 'farm';
+    const choices=methodChoices(sample);
+    const method=choices.includes(params.get('method')) ? params.get('method') : choices[0];
+    const changed=mode!==nextMode || example!==sample ||
+      (nextMode==='fusion' && sample!=='custom' && methodSelect.value!==method);
+    mode=nextMode;selected[mode]=sample;
+    if(mode==='fusion' && sample!=='custom') savedMethods[sample]=method;
+    return changed;
+  }
+  function readResultFilters(){
+    const params=new URLSearchParams(location.search);
+    const major=params.get('resultCategory') || '',minor=params.get('resultTopic') || '';
+    if(major===category.value && minor===subcategory.value) return;
+    updatePickers(mode,category,subcategory,major,minor);filterResults();
+  }
   function sampleName(kind) {
     if (kind==='custom') return '自己的图片';
     return (realSamples[kind] || syntheticSamples[kind]).name;
@@ -90,7 +134,7 @@
     methodField.hidden=mode!=='fusion' || example==='custom';
     methodSelect.disabled=methodField.hidden;
     if(methodField.hidden) return;
-    const choices=example==='entrance' ? ['supplied','mean','max'] : ['mean','max'];
+    const choices=methodChoices(example);
     methodSelect.replaceChildren(...choices.map(value=>new Option(methods[value],value)));
     methodSelect.value=savedMethods[example] || choices[0];
   }
@@ -371,15 +415,15 @@
   }
   all('[data-metric-mode]').forEach(button=>button.addEventListener('click',()=>{
     if(mode===button.dataset.metricMode) return;
-    mode=button.dataset.metricMode;refreshMode();
+    mode=button.dataset.metricMode;refreshMode();writeExperiment();
   }));
-  select.addEventListener('change',()=>{selected[mode]=example=select.value;syncMethod();run();});
-  methodSelect.addEventListener('change',()=>{savedMethods[example]=methodSelect.value;run();});
+  select.addEventListener('change',()=>{selected[mode]=example=select.value;syncMethod();writeExperiment();run();});
+  methodSelect.addEventListener('change',()=>{savedMethods[example]=methodSelect.value;writeExperiment();run();});
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{
     if(!input.files.length) return;
     const key=input.dataset.metricFile;
     uploads[mode][key]=input.files[0];input.value='';
-    selected[mode]=example='custom';select.value='custom';syncMethod();run();
+    selected[mode]=example='custom';select.value='custom';syncMethod();writeExperiment();run();
   }));
   $('#metric-retry').addEventListener('click',run);
   const guide=document.getElementById('metric-guide');
@@ -387,6 +431,7 @@
   const guideMode=guide.querySelector('#metric-formula-mode');
   const guideCategory=guide.querySelector('#metric-formula-category');
   const guideTopic=guide.querySelector('#metric-formula-subcategory');
+  const guideLink=$('.measure-result-tools a');
   const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_/-]+/g,'');
   const definitions=[...guide.querySelectorAll('.measure-definition')].map(item=>{
     const category=item.closest('.definition-category').dataset.category;
@@ -410,18 +455,42 @@
     guide.querySelector('#metric-formula-count').textContent='共 '+count+' 项';
     guide.querySelector('.definition-empty').hidden=count!==0;
   }
-  function setGuide(selectedMode='',major='',minor=''){
-    query.value='';guideMode.value=selectedMode;
+  function setGuide(selectedMode='',major='',minor='',term=''){
+    query.value=term;guideMode.value=selectedMode;
     updatePickers(selectedMode,guideCategory,guideTopic,major,minor);filterDefinitions();
   }
+  function readGuide(){
+    const params=new URLSearchParams(location.search);
+    const group=params.get('formulaMode');
+    setGuide(['single','fusion'].includes(group)?group:'',params.get('formulaCategory'),params.get('formulaTopic'),params.get('formula')||'');
+  }
+  function guideURL(group=guideMode.value,major=guideCategory.value,minor=guideTopic.value,term=query.value){
+    const url=new URL(location.href);
+    for(const [key,value] of Object.entries({formula:term,formulaMode:group,formulaCategory:major,formulaTopic:minor})) setParam(url,key,value);
+    return url;
+  }
+  function updateGuideLink(){
+    const url=guideURL(mode,category.value,subcategory.value,'');
+    url.hash=guide.id;guideLink.href=url.href;
+  }
+  function rememberGuide(){
+    const url=guideURL();url.hash='metric-guide';replaceLocation(url);
+  }
   guide.querySelector('.definition-tools').hidden=false;
-  query.addEventListener('input',filterDefinitions);
-  guideMode.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value,guideTopic.value);filterDefinitions();});
-  guideCategory.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value);filterDefinitions();});
-  guideTopic.addEventListener('change',filterDefinitions);
-  guide.querySelector('#metric-formula-reset').addEventListener('click',()=>{setGuide();query.focus();});
-  $('.measure-result-tools a').addEventListener('click',()=>setGuide(mode,category.value,subcategory.value));
-  setGuide();
+  query.addEventListener('input',()=>{filterDefinitions();rememberGuide();});
+  guideMode.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value,guideTopic.value);filterDefinitions();rememberGuide();});
+  guideCategory.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value);filterDefinitions();rememberGuide();});
+  guideTopic.addEventListener('change',()=>{filterDefinitions();rememberGuide();});
+  guide.querySelector('#metric-formula-reset').addEventListener('click',()=>{setGuide();rememberGuide();query.focus();});
+  guideLink.addEventListener('click',event=>{
+    if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setGuide(mode,category.value,subcategory.value);
+    if(guideLink.href!==location.href) history.pushState(null,'',guideLink.href);
+    currentQuery=location.search;
+    query.focus({preventScroll:true});guide.scrollIntoView({block:'start'});
+  });
+  readGuide();
 
   // Only horizontally scrollable equations need their own keyboard stop.
   function updateEquation(item){
@@ -446,11 +515,13 @@
   function revealDefinition(hash, scroll=false){
     const item=document.getElementById(hash.slice(1));
     if(!item?.classList.contains('measure-definition')) return;
-    if(item.hidden) setGuide();
+    if(item.hidden){setGuide();replaceLocation(guideURL());}
     item.open=true;
     if(scroll) requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
   }
-  for(const link of all('.measure-value a')) link.addEventListener('click',()=>revealDefinition(link.hash));
+  for(const link of all('.measure-value a')) link.addEventListener('click',event=>{
+    if(!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && link.hash===location.hash) revealDefinition(link.hash,true);
+  });
   function revealResult(hash){
     const card=document.getElementById(hash.slice(1));
     if(!card?.classList.contains('measure-value')) return false;
@@ -458,10 +529,10 @@
     const targetMode=card.dataset.resultGroup || card.dataset.resultExtra;
     if(mode!==targetMode){
       mode=targetMode;
-      refreshMode();
+      refreshMode();writeExperiment();
     }else{
       updatePickers(mode,category,subcategory);
-      filterResults();
+      filterResults();writeExperiment();
     }
     return true;
   }
@@ -474,6 +545,13 @@
     else revealDefinition(location.hash,true);
   }
   addEventListener('hashchange',openFragment);
+  addEventListener('popstate',()=>{
+    if(currentQuery===location.search) return;
+    currentQuery=location.search;
+    if(readExperiment()) refreshMode();
+    readResultFilters();
+    readGuide();openFragment();
+  });
   exporter.addEventListener('click',()=>{
     if(!latest) return;
     const {values,width,height,inputs,mode,example,method}=latest;
@@ -489,7 +567,9 @@
   });
   // Bookmarks to a formula can open without fetching the engine and sample images.
   const readingGuide=guide.contains(document.getElementById(location.hash.slice(1))) && 'IntersectionObserver' in window;
+  readExperiment();
   refreshMode(!readingGuide);
+  readResultFilters();
   openFragment();
   if(readingGuide){
     const headerHeight=document.querySelector('.navigation-surface')?.offsetHeight || 0;

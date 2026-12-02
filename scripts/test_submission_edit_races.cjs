@@ -110,6 +110,14 @@ module.exports=async function testEditRaces(browser,base) {
       await p.reload({waitUntil:'domcontentloaded'});
       await p.locator('#sub-assets .sub-asset-row').waitFor({state:'attached'});
       assert.equal(await source.inputValue(),'图片读取期间补写的新段落','both the image and latest edits are saved');
+      await p.evaluate(()=>SubmissionSource.setSelection(0,2));
+      await p.locator('[data-source-insert="bold"]').click();
+      assert.equal(await source.inputValue(),'**图片**读取期间补写的新段落');
+      const modifier=await p.evaluate(()=>navigator.platform.includes('Mac')?'Meta':'Control');
+      await p.keyboard.press(modifier+'+z');
+      assert.equal(await source.inputValue(),'图片读取期间补写的新段落','one undo reverses toolbar formatting');
+      await p.keyboard.press(modifier+'+Shift+z');
+      assert.equal(await source.inputValue(),'**图片**读取期间补写的新段落','one redo restores the formatting');
     }finally{await ctx.close();}
   }
   console.log('PASS: latest file selection, new draft and edits during image decoding on desktop and mobile.');

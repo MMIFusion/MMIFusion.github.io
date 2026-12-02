@@ -38,6 +38,21 @@ async function checkBeijingMidnight(browser, url) {
     await page.goto(url);
     const detail = page.locator('[data-fortune-date]');
     assert.equal(await detail.getAttribute('datetime'),'2026-12-31');
+    const selectedDay = page.locator('[data-day][tabindex="0"]');
+    assert.equal(await selectedDay.count(),1);
+    await selectedDay.focus();
+    for (const [key,expected] of [
+      ['ArrowRight','2027-01-01'],['Home','2026-12-28'],['End','2027-01-03'],
+      ['ArrowDown','2027-01-10'],['ArrowUp','2027-01-03'],['ArrowLeft','2027-01-02'],
+    ]) {
+      await page.keyboard.press(key);
+      assert.equal(await page.locator('[data-day]:focus').getAttribute('data-day'),expected);
+      assert.equal(await selectedDay.getAttribute('aria-pressed'),'true');
+      assert.equal(await detail.getAttribute('datetime'),expected);
+    }
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('[data-fortune-days] :focus').count(),0);
+    await page.locator('[data-month-today]').click();
     await page.clock.fastForward(20000);
     assert.equal(await detail.getAttribute('datetime'),'2027-01-01');
     assert.equal(await page.locator('[data-day][aria-current=date]').getAttribute('aria-pressed'),'true');

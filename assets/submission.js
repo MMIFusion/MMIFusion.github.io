@@ -260,7 +260,11 @@
   }
   function replaceSelection(value){
     if(editor?.active()){editor.replaceSelection(value);return;}
-    source.setRangeText(value,source.selectionStart,source.selectionEnd,'end');flagEdit(true);
+    const {selectionStart:start,selectionEnd:end}=source;
+    source.focus({preventScroll:true});
+    // The native editing command adds one undo step and dispatches input.
+    if(document.activeElement===source && document.execCommand?.('insertText',false,value))return;
+    source.setRangeText(value,start,end,'end');flagEdit(true);
   }
   const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function markup(a){
@@ -443,7 +447,7 @@
   function showAssets(){
     const el=$('#sub-assets');el.replaceChildren();
     for(const a of assets)el.append(imageRow({name:a.name,src:a.src,copy:()=>copyOne(a.blob),download:()=>directDownload(a.src,a.name),
-      insert:()=>{replaceSelection('\n'+markup(a)+'\n');if(materials.open)materials.close();focusEditor();},
+      insert:()=>{if(materials.open)materials.close();replaceSelection('\n'+markup(a)+'\n');focusEditor();},
       remove:()=>{
         if(source.value.includes(a.path)||[...preview.querySelectorAll('img,[style*="url("]')].some(n=>n.dataset.assetId===a.id || SubmissionRender.singleBackgroundUrl(n.style)===a.src)){feedback('请先从正文中删除这张图，再移除素材。',true);return;}
         URL.revokeObjectURL(a.src);assets=assets.filter(item=>item!==a);showAssets();flagEdit();

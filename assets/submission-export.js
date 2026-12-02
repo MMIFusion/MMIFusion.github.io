@@ -550,7 +550,7 @@
     }
     lines.push('media/ 中是上传的原图，formulas/ 中是公式图，images/ 中是下载的插图。只有实际使用的目录才会出现。',
       '继续编辑时，在主站「我要投稿」打开整个 ZIP，即可恢复原稿、上传图片及素材链接。',
-      manifest.source+' 保留原始输入。manifest.json 记录主题、各级标题样式、原图名称和文件对应关系。');
+      [manifest.source,manifest.alternateSource].filter(Boolean).join('、')+' 保留原始输入。manifest.json 记录主题、各级标题样式、原图名称和文件对应关系。');
     if(manifest.missing.length) lines.push('','待补图片或待修正公式',...manifest.missing.map(m=>[m.reason,m.label,m.source].filter(Boolean).join(' ')));
     return lines.join('\n');
   }
@@ -577,6 +577,12 @@
     // Keep every ZIP importable, including files previously exported with the v1 manifest.
     manifest.bundle=kind==='zip'?'full':kind;
     text(manifest.source,draft.source);
+    const otherMode=draft.mode==='html'?'markdown':'html';
+    if(typeof draft.sources?.[otherMode]==='string'){
+      manifest.alternateSource=otherMode==='markdown'?'source.md':'source-html.txt';
+      text(manifest.alternateSource,draft.sources[otherMode]);
+    }
+    if(items.some(([,blob])=>blob.size>limits.source))throw Error('原稿超过 4 MiB，请分稿后再导出。');
     if(kind!=='html'){
       text('article.md',markdown);
       if(imageMarkdown) text('article-images.md',imageMarkdown);
@@ -587,7 +593,7 @@
     items.push(['manifest.json',manifestFile,true]);
     text('README.txt',bundleNotes(manifest,kind,Boolean(imageMarkdown)));
     for(const [path,blob] of files) items.push([path,blob,false]);
-    if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file) || items[0][1].size>limits.source) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
+    if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file)) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
     for(const [path,blob,compress] of items) zip.file(path,await blob.arrayBuffer(),{compression:compress?'DEFLATE':'STORE',createFolders:false});
     const file=await zip.generateAsync({type:'blob',mimeType:'application/zip',compressionOptions:{level:5}});
     if (file.size>limits.zip) throw Error('投稿包超过 64 MiB，请缩小图片后再导出。');
@@ -663,6 +669,13 @@
       !['source-html.txt','source.md'].includes(manifest.source) || !Array.isArray(manifest.assets) || manifest.assets.length>limits.count ||
       typeof manifest.title!=='string') throw Error('本站无法识别此投稿包的版本或内容。');
     const source=await (await readEntry(zip,index,manifest.source,limits.source)).text(), assets=[],ids=new Set(),paths=new Set();
+    const sources={[manifest.mode]:source};
+    if(manifest.alternateSource!==undefined){
+      const otherMode=manifest.mode==='html'?'markdown':'html';
+      const otherPath=otherMode==='markdown'?'source.md':'source-html.txt';
+      if(manifest.alternateSource!==otherPath || manifest.source===otherPath)throw Error('投稿包的原稿目录无效。');
+      sources[otherMode]=await (await readEntry(zip,index,otherPath,limits.source)).text();
+    }
     for (const r of manifest.assets) {
       if (!r || typeof r.id!=='string' || !r.id || r.id.length>180 || ids.has(r.id) || typeof r.name!=='string' || !safePath(r.path) || !r.path.startsWith('media/') || paths.has(r.path) || !mimeExt[r.mime]) throw Error('投稿包的图片目录无效。');
       const bytes=await readEntry(zip,index,r.path,limits.file);
@@ -683,7 +696,7 @@
     }
     const mappings=Object.create(null);
     for (const [k,v] of Object.entries(manifest.imageUrls||{})) if(k.length<=16000 && wechatUrl(v)) mappings[k]=wechatUrl(v);
-    return {source,title:manifest.title,author:bylineText(manifest.author),affiliation:bylineText(manifest.affiliation),
+    return {source,sources,title:manifest.title,author:bylineText(manifest.author),affiliation:bylineText(manifest.affiliation),
       theme:manifest.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(manifest.headingStyles),mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
   }
   window.SubmissionExport={run,importZip,copyImage,copyText,wechatUrl};

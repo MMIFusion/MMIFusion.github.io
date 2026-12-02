@@ -40,6 +40,9 @@ async function sample(overrides={}) {
   assert.deepEqual(asJSON(malformed.headingStyles),{...defaults,h2:{...defaultHeading,align:'right'}});
   const missing=await importZip(await sample({headingStyles:42}));assert.deepEqual(asJSON(missing.headingStyles),defaults);
   assert.equal(draft.source,'## 实验\n![图](media/a.png)\n$x^2$');
+  assert.deepEqual(asJSON(draft.sources),{markdown:draft.source},'v1 archives can still contain a single original');
+  await assert.rejects(importZip(await sample({alternateSource:'article.html'})),/原稿目录/);
+  await assert.rejects(importZip(await sample({alternateSource:'source-html.txt'})),/缺少或无法读取/);
   assert.equal(draft.assets[0].path,'media/a.png');assert.equal(draft.assets[0].name,'实验原图.png');
   assert.equal(draft.assets[0].blob.type,'image/png');assert.deepEqual(Buffer.from(await draft.assets[0].blob.arrayBuffer()),png);
   assert.ok(draft.assets[1].aliases.includes('assets/favicon.png'));
@@ -66,7 +69,8 @@ async function sample(overrides={}) {
   context.document.createElement=()=>({click(){downloads++;},remove(){}});
   context.setTimeout=(fn,delay)=>setTimeout(fn,delay).unref();
   context.window.SubmissionRender.toMarkdown=()=>draft.source;
-  const portable={...draft,author:'林雨',affiliation:'材料学院',headingStyles,source:'便携稿件',element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
+  const htmlSource='<p style="margin: 7px 0">便携稿件</p>';
+  const portable={...draft,author:'林雨',affiliation:'材料学院',headingStyles,source:'便携稿件',sources:{html:htmlSource},element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
   for(const kind of ['markdown','html','zip','bridge']){
     const result=await run(kind,portable),bundle=await JSZip.loadAsync(await result.blob.arrayBuffer());
     const names=Object.keys(bundle.files),manifest=JSON.parse(await bundle.file('manifest.json').async('string'));
@@ -82,12 +86,17 @@ async function sample(overrides={}) {
     assert.equal(manifest.assets[0].name,'场景原始照片.png');
     const opened=await importZip(result.blob);
     assert.equal(opened.source,portable.source);
+    assert.deepEqual(asJSON(opened.sources),{markdown:portable.source,html:htmlSource});
     assert.equal(opened.author,portable.author);assert.equal(opened.affiliation,portable.affiliation);
     assert.deepEqual(asJSON(opened.headingStyles),headingStyles);
     assert.ok(opened.assets[0].aliases.includes('media/行人.png'));
     assert.deepEqual(Buffer.from(await opened.assets[0].blob.arrayBuffer()),png);
   }
   assert.equal(downloads,3);
+  const markdown='自定义标题\n==========\n\n这是[代码][repo]。\n\n[repo]: https://github.com/MMIFusion\n';
+  const fromHtml=await run('bridge',{...portable,mode:'html',source:htmlSource,sources:{markdown}});
+  const reopened=await importZip(fromHtml.blob);
+  assert.equal(reopened.mode,'html');assert.deepEqual(asJSON(reopened.sources),{html:htmlSource,markdown});
   // Reserved filename characters are only transformed in the public filename.
   const tricky={...portable,author:'Warren/伟',affiliation:'视觉:融合?实验室'};
   const escaped=await run('bridge',tricky);

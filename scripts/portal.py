@@ -78,7 +78,7 @@ def calendar():
             events.append(f'<div class="event-row" id="{e["id"]}" data-calendar-event="{E(json.dumps(e))}"><div><h3>{E(e["label"])}</h3>{time}<small>{E(e["original"])}</small></div><div class="event-actions">{countdown}<a href="downloads/{e["id"]}.ics" download>加入日历 ↓</a>{eventsource}</div></div>')
         reference=c.get('referenceOnly',False)
         status=['届次说明'] if reference else (['已公布日程'] if c['events'] else [])+(['待补充日程'] if c.get('pending') else [])
-        attrs=filterattrs(c,' '.join([c['name'],c['field'],c['description'],c['location'],*c.get('aliases',[])]),field=[c['field']],status=status)
+        attrs=filterattrs(c,' '.join([c['name'],c['field'],c['description'],c['location'],'CCF:'+c['ccf'],*c.get('aliases',[])]),field=[c['field']],status=status)
         pending=f'<div class="conference-pending"><strong>待官方更新</strong><p>{E(c["pending"])}</p></div>' if c.get('pending') else ''
         notice=f'<div class="conference-pending conference-reference"><strong>届次与分类</strong><p>{E(c["notice"])}</p></div>' if reference else ''
         location_source=f'<div class="conference-location-source">{link(c["locationSource"],"举办地来源")}</div>' if c.get('locationSource') else ''

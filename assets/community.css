@@ -23,8 +23,8 @@
 .rank-grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;margin:0}
 .rank-card{display:flex;align-items:flex-start;gap:18px;padding:24px;background:white;border:1px solid #e3dfed;border-radius:14px;box-shadow:0 5px 24px #45306304;transition:transform .22s,box-shadow .22s}
 .rank-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #46326510}
-.rank-number{font:600 29px var(--display);line-height:1.1;color:#a49ab6;min-width:35px;margin-top:4px}
-.rank-number-1,.rank-number-2,.rank-number-3{color:#b67b48}.rank-number-1{color:#a96925}
+.rank-number{font:600 29px var(--display);line-height:1.1;color:#786c90;min-width:35px;margin-top:4px}
+.rank-number-2,.rank-number-3{color:#9b652f}.rank-number-1{color:#93591c}
 .rank-card:has(.rank-number-1){background:linear-gradient(120deg,#fffaf1,#fff 60%);border-color:#ead7bf}
 .rank-body{flex:1;min-width:0}.rank-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#7a7289;margin-bottom:10px}
 .rank-meta>span{color:#735697;font-weight:600}.rank-meta time{font-family:var(--display)}
@@ -49,7 +49,7 @@
 .luck-claim:hover{box-shadow:0 9px 25px #a46ab349;background:linear-gradient(110deg,#7542b7,#a95399)!important}
 .calendar-fortune-link{margin-bottom:25px;color:#9461a3;font-size:16px;font-weight:600}
 .fortune-intro{display:flex;align-items:center;gap:22px;padding:22px 26px;border:1px solid #eadfed;border-radius:13px;background:#faf3fa;margin-bottom:28px}
-.fortune-intro>span{flex:none;color:#9b678b;font-weight:600;font-size:17px;padding-right:24px;border-right:1px solid #e4d0e1}
+.fortune-intro>span{flex:none;color:#895679;font-weight:600;font-size:17px;padding-right:24px;border-right:1px solid #e4d0e1}
 .fortune-intro p{font-size:15px;color:#7a657d;line-height:1.85}.fortune-intro a{color:#784ca1;text-decoration:underline;text-underline-offset:3px}
 .fortune-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:27px;align-items:stretch}
 .fortune-calendar{padding:30px;background:white;border:1px solid #e4ddeb;border-radius:18px;box-shadow:0 10px 40px #55356805}
@@ -68,7 +68,7 @@
 .fortune-advice{width:100%;margin:24px 0;text-align:left;display:grid;gap:12px}.fortune-advice>div{display:flex;align-items:center;gap:12px;padding:13px 15px;background:#fff7;border-radius:9px}
 .fortune-advice dt{font-size:18px;color:#ae7290;font-weight:600}.fortune-advice dd{font-size:14px;line-height:1.8;color:#786580;margin:0}.fortune-detail .button{width:100%;margin-top:auto;font-size:16px}.fortune-detail-note{font-size:12px;color:#8d7b97;margin-top:16px}
 .submission-checklist{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:38px 0;padding:31px;border:1px solid #e5dfea;border-radius:15px;background:white}
-.submission-checklist h2{font-size:26px;line-height:1.6;color:#564069;margin:10px 0}.submission-checklist p:not(.eyebrow){font-size:15px;color:#85748e;line-height:1.9}
+.submission-checklist h2{font-size:26px;line-height:1.6;color:#564069;margin:10px 0}.submission-checklist p:not(.eyebrow){font-size:15px;color:#74627d;line-height:1.9}
 .submission-checks{display:grid;gap:13px;align-content:center}.submission-checks label{font-size:16px;display:flex;gap:10px;align-items:center;color:#63516d}.submission-checks input{width:18px;height:18px;accent-color:#8d60b1;flex:none}
 .luck-modal-open{overflow:hidden}.luck-dialog{width:min(480px,calc(100% - 30px));max-height:calc(100dvh - 30px);overflow-y:auto;margin:auto;border:1px solid #d9c6e4;border-radius:24px;padding:40px 35px 25px;background:radial-gradient(ellipse at 60% 10%,#fff5de,#f6eafa 65%,#eee4fb);color:#674677;text-align:center;box-shadow:0 25px 100px #18112555}
 .luck-dialog::backdrop{background:#18132c99;backdrop-filter:blur(7px)}.luck-dialog[open]{animation:luck-appear .35s ease-out}
@@ -76,8 +76,8 @@
 .luck-dialog .eyebrow{font-size:10px!important;color:#a17b9a;letter-spacing:1.3px;margin-top:8px}.luck-seal{width:140px;height:140px;margin:26px auto;border:1px solid #d7abc7;border-radius:50%;box-shadow:0 0 0 9px #fff5,0 0 0 10px #e5cddd;display:grid;place-items:center;background:linear-gradient(140deg,#fff9ed,#f1d6ec);font-size:43px;font-weight:650;color:#b16b8f;letter-spacing:3px}
 .luck-dialog h2{font-size:25px;line-height:1.6;letter-spacing:-.5px}.luck-message{font-size:17px;line-height:1.9;color:#8b6c94;min-height:65px;margin:14px 0 20px}.luck-dialog .luck-claim{width:100%;font-size:18px}.luck-saved{font-size:13px;color:#917898;margin:16px 0}.luck-dialog .text-link{justify-content:center;color:#9474a5;font-size:14px}.luck-footnote{font-size:12px;color:#a087a6;margin-top:22px}.luck-confetti{position:absolute;top:52%;left:50%;pointer-events:none;width:1px;height:1px}.luck-confetti i{position:absolute;width:7px;height:12px;border-radius:2px;animation:luck-burst 1.3s ease-out forwards}
 .cooperation-banner{padding:42px;border:1px solid #d8cce9;background:linear-gradient(120deg,#211d39,#4d3265);color:white;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:40px;overflow:hidden;margin-bottom:30px}.cooperation-banner>div{max-width:750px}.cooperation-banner .eyebrow{color:#c7abd8}.cooperation-banner h2{font-size:32px;margin:13px 0;line-height:1.6}.cooperation-banner p:not(.eyebrow){font-size:17px;color:#cec1dc;line-height:1.95}.cooperation-mark{font:600 37px var(--display);letter-spacing:-2px;line-height:1.2;color:#c5aad5;transform:rotate(-9deg);padding:25px 30px;border:1px solid #c1a1cf50;border-radius:18px;flex:none}
-.cooperation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.cooperation-grid article{padding:29px;border:1px solid #e3dbea;border-radius:14px;background:white}.cooperation-grid article>span{font:500 12px var(--display);color:#9975ae;letter-spacing:1.2px}.cooperation-grid h2{font-size:26px;margin:18px 0 13px;color:#5a3e70}.cooperation-grid p{font-size:16px;color:#807189;line-height:1.95;min-height:125px}.cooperation-grid a{font-size:15px;color:#9260b0;font-weight:600;display:inline-block;margin-top:22px}
-.cooperation-contact{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:32px;margin-top:30px;border-radius:14px;background:#f0ebf7;border:1px solid #dfd2ed}.cooperation-contact>div:first-child{max-width:760px}.cooperation-contact h2{font-size:25px;color:#5a426e}.cooperation-contact p{font-size:16px;color:#7f6b8e;margin-top:12px;line-height:1.9}.cooperation-contact p.small-note{font-size:13px}.cooperation-contact>div:last-child{display:flex;flex-direction:column;align-items:center;gap:16px;flex:none}
+.cooperation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.cooperation-grid article{padding:29px;border:1px solid #e3dbea;border-radius:14px;background:white}.cooperation-grid article>span{font:500 12px var(--display);color:#815d97;letter-spacing:1.2px}.cooperation-grid h2{font-size:26px;margin:18px 0 13px;color:#5a3e70}.cooperation-grid p{font-size:16px;color:#807189;line-height:1.95;min-height:125px}.cooperation-grid a{font-size:15px;color:#9260b0;font-weight:600;display:inline-block;margin-top:22px}
+.cooperation-contact{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:32px;margin-top:30px;border-radius:14px;background:#f0ebf7;border:1px solid #dfd2ed}.cooperation-contact>div:first-child{max-width:760px}.cooperation-contact h2{font-size:25px;color:#5a426e}.cooperation-contact p{font-size:16px;color:#725e80;margin-top:12px;line-height:1.9}.cooperation-contact p.small-note{font-size:13px}.cooperation-contact>div:last-child{display:flex;flex-direction:column;align-items:center;gap:16px;flex:none}
 .no-js .daily-bar [data-luck-open],.no-js [data-luck-open].luck-claim,.no-js .fortune-calendar,.no-js .month-controls,.no-js .submission-checks{display:none}.no-js .fortune-layout{grid-template-columns:1fr}
 html[data-motion=off] .luck-confetti{display:none}
 

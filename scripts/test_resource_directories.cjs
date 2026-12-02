@@ -73,6 +73,39 @@ const serve = require('./browser_test_server.cjs');
     await datasetLink.waitFor();
     assert.equal(await page.locator('#resource-query').inputValue(),'MFNet');
 
+    // Exact CCF grades and keywords must agree with the individual directories.
+    await goto('resources.html?kind='+encodeURIComponent('期刊推荐')+'&q=CCFA');
+    const searchResults = page.locator('#resource-search li a');
+    const searchStatus = page.locator('#resource-search [role=status]');
+    const portal = await (await page.request.get(new URL('data/portal.json',base).href)).json();
+    const gradeACount = portal.venues.filter(venue=>venue.ccfListings?.some(entry=>entry.rank==='A')).length;
+    await searchResults.first().waitFor();
+    assert.equal(await searchStatus.innerText(),`共 ${gradeACount} 项，已显示 12 项`);
+    await page.locator('#resource-search select').selectOption('会议日历');
+    await page.locator('#resource-query').fill('ＣＣＦ－Ｂ类 ECCV');
+    assert.equal(await searchResults.count(),1);
+    assert.match(await searchResults.first().getAttribute('href'),/^calendar\.html#eccv/);
+
+    // Returning from a later result or reloading keeps the reader's place.
+    await page.locator('#resource-search select').selectOption('期刊推荐');
+    await page.locator('#resource-query').fill('');
+    await page.locator('#resource-search [data-more]').click();
+    const origin = searchResults.nth(18);
+    const originHref = await origin.getAttribute('href');
+    await origin.click();
+    await page.waitForURL(new URL(originHref,base).href);
+    await page.goBack();
+    await page.waitForFunction(href=>document.activeElement.getAttribute('href')===href,originHref);
+    assert.equal(await searchResults.count(),24);
+    await page.reload();
+    await searchResults.nth(23).waitFor();
+    await page.locator('#resource-query').fill('CCFA');
+    assert.equal(await searchResults.count(),12);
+    await goto('calendar.html?q='+encodeURIComponent('CCF-B ECCV')+'#eccv');
+    await page.waitForFunction(()=>document.activeElement.id==='eccv');
+    assert.equal(await page.locator('[data-card-search]').inputValue(),'CCF-B ECCV');
+    assert.equal(await page.locator('.conference-card:visible').count(),1);
+
     // A late palette must hydrate with its own title, five swatches and downloads.
     const archive = new URL('palettes.html#p%61lette-288',base).href;
     const exported = await (await page.request.get(new URL('downloads/palette-288.json',base).href)).json();

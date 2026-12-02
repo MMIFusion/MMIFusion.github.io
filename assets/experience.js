@@ -170,7 +170,10 @@
   addEventListener('resize', scheduleProgress);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
   progress();
-  $('.back-to-top')?.addEventListener('click', () => scrollTo({top:0,behavior:motion?'smooth':'instant'}));
+  backToTop?.addEventListener('click', event => {
+    if (event.detail === 0) $('.site-header .brand')?.focus({preventScroll:true});
+    scrollTo({top:0,behavior:motion?'smooth':'instant'});
+  });
   $$('.resource-nav a').forEach(link => {
     if (new URL(link.href).pathname === location.pathname && !link.hash) link.setAttribute('aria-current','page');
   });

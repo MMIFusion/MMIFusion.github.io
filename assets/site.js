@@ -507,6 +507,13 @@
     const search = directory.querySelector('[data-card-search]');
     const selects = [...directory.querySelectorAll('[data-card-filter]')];
     const paginated = directory.dataset.directory === 'venues';
+    const isCalendar = directory.dataset.directory === 'calendar';
+    const termsFor = value => {
+      const text = norm(value);
+      // A CCF grade is one catalog field, even when written with spaces or a hyphen.
+      return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
+        .trim().split(/\s+/).filter(Boolean);
+    };
     const pageSize = 12;
     let page;
     const readLocation = () => {
@@ -516,7 +523,6 @@
       selects.forEach(select => { select.value = params.get(select.dataset.cardFilter) || ''; });
     };
     readLocation();
-    const isCalendar = directory.dataset.directory === 'calendar';
     // Index card text and filter values once. Paging only changes the cards
     // that enter or leave the visible twelve; comparison selections stay live.
     const records = new Map(cards.map(card => {
@@ -525,7 +531,7 @@
         return [key, JSON.parse(card.dataset[key])];
       }));
       // Keep controls and link captions out of venue matches.
-      const searchText = paginated ? [card.dataset.search, 'CCF '+values.ccf.join(' '), ...Object.values(values).flat(),
+      const searchText = paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
         ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
       ].join(' ') : card.dataset.search;
       return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
@@ -534,8 +540,8 @@
       && activeFilters.every(([key,value]) => record.values[key].includes(value))
       && (!filters.area || !filters.ccf || !record.pairs.length ||
         record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
-    const render = (save = true, hash = '', target = null) => {
-      const terms = norm(search.value).split(/\s+/).filter(Boolean);
+    const render = (historyAction = 'replace', hash = '', target = null) => {
+      const terms = termsFor(search.value);
       const activeFilters = selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]);
       const filters = Object.fromEntries(activeFilters);
       const matches = [];
@@ -576,7 +582,7 @@
         if ($('#calendar-event-summary').textContent !== summary) $('#calendar-event-summary').textContent = summary;
         directory.dispatchEvent(new Event('calendar-filter-change'));
       }
-      if (save) {
+      if (historyAction) {
         const query = new URLSearchParams(location.search);
         const setFilter = (key, value) => {
           if (value) query.set(key, value); else query.delete(key);
@@ -586,7 +592,10 @@
         if (upcoming) setFilter('upcoming', upcoming.checked ? '1' : '');
         if (paginated) setFilter('page', page > 1 ? String(page) : '');
         const url = location.pathname + (query.size ? '?' + query : '') + hash;
-        if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
+        if (url !== location.pathname + location.search + location.hash) {
+          if (historyAction === 'push') history.pushState(null,'',url);
+          else history.replaceState(history.state,'',url);
+        }
         if (isCalendar && !hash) {
           directory.querySelector('[data-conference-jump][aria-current]')?.removeAttribute('aria-current');
           directory.querySelector('.conference-current')?.classList.remove('conference-current');
@@ -599,7 +608,7 @@
     if (paginated) {
       const turn = next => {
         page = next;
-        render();
+        render('push');
         const top = directory.querySelector('[data-venue-pagination]');
         top.focus({preventScroll:true});
         top.scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
@@ -620,7 +629,7 @@
         try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
         const record = records.get(target);
         if (!record) { render(false); return; }
-        if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
+        if (!termsFor(search.value).every(term => record.words.includes(term))) search.value = '';
         selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
         if (paginated) {
           const area = directory.querySelector('[data-card-filter="area"]').value;
@@ -628,7 +637,7 @@
           if (area && ccf.value && record.pairs.length &&
               !record.pairs.some(pair => pair[0] === area && pair[1] === ccf.value)) ccf.value = '';
         }
-        render(true, location.hash, target);
+        render('replace', location.hash, target);
         target.tabIndex = -1;
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'start',behavior:'instant'});
@@ -651,7 +660,7 @@
         const card = target?.closest('.conference-card');
         if (!card || !directory.contains(card)) return;
         // Keep applicable filters, even when some other event in this card has ended.
-        if (!norm(search.value).split(/\s+/).every(term => norm(card.dataset.search).includes(term))) search.value = '';
+        if (!termsFor(search.value).every(term => records.get(card).words.includes(term))) search.value = '';
         selects.forEach(select => {
           if (select.value && !JSON.parse(card.dataset[select.dataset.cardFilter]).includes(select.value)) select.value = '';
         });
@@ -660,7 +669,7 @@
           upcoming.checked = false;
           refreshEvents();
         }
-        render(true,hash);
+        render('replace',hash);
         shortcuts.forEach(link => {
           if (link.hash === '#' + card.id) link.setAttribute('aria-current','location');
           else link.removeAttribute('aria-current');
@@ -908,7 +917,10 @@
   addEventListener('resize', scheduleProgress);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
   progress();
-  $('.back-to-top')?.addEventListener('click', () => scrollTo({top:0,behavior:motion?'smooth':'instant'}));
+  backToTop?.addEventListener('click', event => {
+    if (event.detail === 0) $('.site-header .brand')?.focus({preventScroll:true});
+    scrollTo({top:0,behavior:motion?'smooth':'instant'});
+  });
   $$('.resource-nav a').forEach(link => {
     if (new URL(link.href).pathname === location.pathname && !link.hash) link.setAttribute('aria-current','page');
   });
@@ -986,12 +998,14 @@
       .sort((a,b) => b.total-a.total || b.at-a.at)[0] || null;
   }
   function paintClock(clock, value, animateDigit) {
-    if (clock.children.length !== value.length) {
+    if (clock.children.length !== value.length + 1) {
+      const reading = document.createElement('span');
+      reading.className = 'sr-only';
       clock.replaceChildren(...[...value].map(char => {
         const digit = document.createElement('span');
         digit.className = char === ':' ? 'clock-separator' : 'clock-digit';
         digit.textContent = char;digit.setAttribute('aria-hidden','true');return digit;
-      }));
+      }), reading);
     } else {
       [...value].forEach((char,index) => {
         const digit = clock.children[index];
@@ -1000,7 +1014,8 @@
         if (animateDigit) animateDigit(digit);
       });
     }
-    clock.setAttribute('aria-label','北京时间 '+value);
+    const reading = clock.children[value.length];
+    if (reading.textContent !== value) reading.textContent = value;
   }
   window.MMIFusionLiveBar = {dateFormat,clockFormat,paintClock,cacheKey,legacyKey,provider,readCache};
   const bar = document.querySelector('.daily-bar');
@@ -1250,7 +1265,11 @@
       $('[data-fortune-date]').dateTime = selected;
       $('[data-fortune-verdict]').textContent = sign.label;$('[data-fortune-title]').textContent = sign.title;
       $('[data-fortune-note]').textContent = sign.note;$('[data-fortune-do]').textContent = sign.yes;$('[data-fortune-avoid]').textContent = sign.avoid;
-      calendar.querySelectorAll('[data-day]').forEach(b => {b.setAttribute('aria-pressed',String(b.dataset.day===selected));});
+      calendar.querySelectorAll('[data-day]').forEach(button => {
+        const active = button.dataset.day === selected;
+        button.setAttribute('aria-pressed',String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
     };
     const render = () => {
       const {offset,days} = Core.monthDays(viewYear,viewMonth), today = Core.dateKey();
@@ -1270,6 +1289,25 @@
       $('[data-month-step="-1"]').disabled=viewYear===1900&&viewMonth===1;
       $('[data-month-step="1"]').disabled=viewYear===2200&&viewMonth===12;detail();
     };
+    calendar.addEventListener('keydown', event => {
+      const day = event.target.closest('button[data-day]')?.dataset.day;
+      if (!day || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const date = new Date(day+'T12:00:00Z');
+      const weekday = (date.getUTCDay()+6)%7;
+      const offset = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-weekday,End:6-weekday}[event.key];
+      if (offset === undefined) return;
+      event.preventDefault();
+      date.setUTCDate(date.getUTCDate()+offset);
+      const year = date.getUTCFullYear(), month = date.getUTCMonth()+1;
+      if (year < 1900 || year > 2200) return;
+      selected = date.toISOString().slice(0,10);
+      followToday = selected === Core.dateKey();
+      if (year !== viewYear || month !== viewMonth) {
+        viewYear = year; viewMonth = month;
+        render();
+      } else detail();
+      calendar.querySelector('[data-day="'+selected+'"]').focus();
+    });
     $$('[data-month-step]').forEach(button => button.addEventListener('click', () => {
       followToday = false;
       const next=new Date(Date.UTC(viewYear,viewMonth-1+Number(button.dataset.monthStep),1));viewYear=next.getUTCFullYear();viewMonth=next.getUTCMonth()+1;

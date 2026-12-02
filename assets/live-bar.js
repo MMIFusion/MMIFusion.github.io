@@ -17,12 +17,14 @@
       .sort((a,b) => b.total-a.total || b.at-a.at)[0] || null;
   }
   function paintClock(clock, value, animateDigit) {
-    if (clock.children.length !== value.length) {
+    if (clock.children.length !== value.length + 1) {
+      const reading = document.createElement('span');
+      reading.className = 'sr-only';
       clock.replaceChildren(...[...value].map(char => {
         const digit = document.createElement('span');
         digit.className = char === ':' ? 'clock-separator' : 'clock-digit';
         digit.textContent = char;digit.setAttribute('aria-hidden','true');return digit;
-      }));
+      }), reading);
     } else {
       [...value].forEach((char,index) => {
         const digit = clock.children[index];
@@ -31,7 +33,8 @@
         if (animateDigit) animateDigit(digit);
       });
     }
-    clock.setAttribute('aria-label','北京时间 '+value);
+    const reading = clock.children[value.length];
+    if (reading.textContent !== value) reading.textContent = value;
   }
   window.MMIFusionLiveBar = {dateFormat,clockFormat,paintClock,cacheKey,legacyKey,provider,readCache};
   const bar = document.querySelector('.daily-bar');

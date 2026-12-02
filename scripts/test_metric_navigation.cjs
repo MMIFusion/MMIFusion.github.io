@@ -24,6 +24,10 @@ async function checkWeakNetwork(browser,base){
     await page.waitForFunction(()=>document.querySelector('#definition-VIF').open);
     await page.locator('#metric-formula-query').fill('Q^{AB/F}');
     assert.ok(await page.locator('#definition-Qabf').isVisible());
+    await page.reload();
+    assert.equal(await page.locator('#metric-formula-query').inputValue(),'Q^{AB/F}');
+    assert.equal(await page.locator('#metric-formula-count').innerText(),'共 1 项');
+    assert.ok(await page.locator('#definition-Qabf').isVisible());
     await page.locator('#metric-formula-query').fill('Cross entropy');
     assert.ok(await page.locator('#definition-CE').isVisible());
     for(const [alias,id] of [['FMIedge','FMI-EDGE'],['SSIMa','SSIM'],['DenseFuse MS_SSIM','MEF-SSIM'],['NestFuse VIF','VIFF']]){
@@ -103,7 +107,13 @@ async function checkWeakNetwork(browser,base){
     const p = selector=>page.locator(selector);
     const ready = ()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled,null,{timeout:120000});
     await p('#metric-example').selectOption('black-white');
+    await p('#metric-fusion-method').selectOption('max');
     await ready();
+    await p('.measure-quick a[href="#result-fused-EN"]').click();
+    await page.reload();
+    await ready();
+    assert.equal(await p('#metric-example').inputValue(),'black-white');
+    assert.equal(await p('#metric-fusion-method').inputValue(),'max');
     assert.equal(await p('#metric-fused-en').innerText(),'0.0000');
     assert.equal(await p('#metric-vif').innerText(),'无定义');
 
@@ -115,6 +125,25 @@ async function checkWeakNetwork(browser,base){
     }));
     assert.ok(metadata.length>=200 && metadata.every(Boolean));
     await p('#metric-category').selectOption({label:'像素误差'});
+    const formulaLink=new URL(await p('.measure-result-tools a').getAttribute('href'));
+    assert.equal(formulaLink.searchParams.get('formulaCategory'),'像素误差');
+    assert.equal(formulaLink.searchParams.get('method'),'max');
+    assert.equal(new URL(page.url()).hash,'#metric-category','changing the results must retire the previous shortcut target');
+    await page.reload();
+    await ready();
+    assert.equal(await p('#metric-category').inputValue(),'像素误差');
+    await p('.measure-result-tools a').click();
+    assert.equal(await p('#metric-formula-category').inputValue(),'像素误差');
+    await p('#metric-formula-query').fill('MSE');
+    assert.ok(await p('#definition-MSE').isVisible());
+    await page.goBack();
+    assert.equal(await p('#metric-formula-category').inputValue(),'');
+    assert.equal(await p('#metric-category').inputValue(),'像素误差');
+    await page.goForward();
+    assert.equal(await p('#metric-formula-category').inputValue(),'像素误差');
+    assert.equal(await p('#metric-formula-query').inputValue(),'MSE');
+    await page.goBack();
+    assert.equal(await p('#metric-category').inputValue(),'像素误差');
     await p('[data-metric-mode="fusion"]').click();
     assert.equal(await p('#metric-category').inputValue(),'像素误差');
     assert.ok(await p('#result-Qabf').isHidden());
@@ -233,6 +262,13 @@ async function checkWeakNetwork(browser,base){
     assert.deepEqual(await samplePixel('#metric-preview canvas'),[255,255,255,255]);
     await page.keyboard.press('Escape');
     await p('#metric-preview').waitFor({state:'hidden'});
+    const uploadLink=new URL(page.url());
+    assert.equal(uploadLink.searchParams.get('mode'),'single');
+    assert.equal(uploadLink.searchParams.get('sample'),'custom');
+    assert.ok(!uploadLink.href.includes('transparent'));
+    await page.reload();
+    await page.waitForFunction(()=>document.querySelector('#metric-message').textContent.includes('请选择一张图'));
+    assert.ok(await p('#metric-export').isDisabled());
     assert.deepEqual(errors,[]);
     console.log('PASS 32 shortcuts, 8×4 desktop / 3-column mobile, all sources/directions, filters, history, CSV, uploads and main-thread fallback.');
   } finally {
