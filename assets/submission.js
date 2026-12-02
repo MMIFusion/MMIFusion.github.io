@@ -195,7 +195,12 @@
       if(at!==version)return;
       current=null;rendered=-1;preview.replaceChildren(textNode('p','预览暂未生成，请检查原稿。','sub-empty-preview'));
       showWarnings([error.message||'无法完成排版']);showFormulaRows();
-    }finally{if(at===version){preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();}}
+    }finally{
+      if(at===version){
+        studio.removeAttribute('data-opening');
+        preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();
+      }
+    }
   }
   function replaceDraft(data,draftAssets=[],isEdited=true) {
     draftSession++;importRequest++;

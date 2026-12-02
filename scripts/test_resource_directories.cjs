@@ -1,11 +1,14 @@
-// Run against a built, locally served site with BASE_URL and a Chromium installation.
+// Run after scripts/build.py; BASE_URL and CHROME_PATH may override the local defaults.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
+const serve = require('./browser_test_server.cjs');
 
 (async () => {
-  const base = process.env.BASE_URL || 'http://127.0.0.1:8775/';
-  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+  const local = process.env.BASE_URL ? null : await serve();
+  let browser;
   try {
+    const base = process.env.BASE_URL || local.url;
+    browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const page = await browser.newPage({viewport:{width:390,height:844}, reducedMotion:'reduce'});
     const goto = file=>page.goto(new URL(file,base).href);
     const errors = [];
@@ -28,6 +31,87 @@ const {chromium} = require('playwright');
       assert.ok(await page.locator('.directory-empty').isVisible());
     }
 
+    // Traversing an in-document anchor restores the query, category and results together.
+    await goto('resources.html?q=VIF&kind='+encodeURIComponent('评估指标'));
+    const vifLink = page.locator('#resource-search a[href="metrics.html#definition-VIF"]');
+    await vifLink.waitFor();
+    await page.locator('.skip-link').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#resource-search select').selectOption('数据资源');
+    await page.locator('#resource-query').fill('MFNet');
+    const datasetLink = page.locator('#resource-search a[href="datasets.html#dataset=mfnet"]');
+    await datasetLink.waitFor();
+    await page.goBack();
+    await vifLink.waitFor();
+    assert.equal(await page.locator('#resource-query').inputValue(),'VIF');
+    assert.equal(await page.locator('#resource-search select').inputValue(),'评估指标');
+    await page.goForward();
+    await datasetLink.waitFor();
+    assert.equal(await page.locator('#resource-query').inputValue(),'MFNet');
+
+    // Two same-origin documents click in one turn, before either receives a
+    // storage event. Both article IDs and both sets of stars must survive.
+    await page.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
+    await goto('papers.html');
+    await page.evaluate(()=>{
+      const other = document.createElement('iframe');
+      other.id = 'other-papers';
+      other.src = 'papers.html';
+      other.hidden = true;
+      document.body.append(other);
+    });
+    const other = page.frameLocator('#other-papers');
+    await other.locator('#page-info').filter({hasText:'1 /'}).waitFor({state:'attached'});
+    const ids = await page.evaluate(()=>{
+      const first = document.querySelector('[data-bookmark]');
+      const second = document.querySelector('#other-papers').contentDocument.querySelectorAll('[data-bookmark]')[1];
+      first.click();second.click();
+      return [first.dataset.bookmark,second.dataset.bookmark];
+    });
+    await page.waitForFunction(ids=>{
+      const documents = [document,document.querySelector('#other-papers').contentDocument];
+      return ids.every(id=>documents.every(doc=>
+        doc.querySelector('[data-bookmark="'+id+'"]').getAttribute('aria-pressed')==='true'));
+    },ids);
+    await page.locator('#saved-only').check();
+    assert.equal(await page.locator('#article-list > article').count(),2);
+    await other.locator('[data-bookmark="'+ids[0]+'"]').evaluate(button=>button.click());
+    await page.waitForFunction(()=>document.querySelectorAll('#article-list > article').length===1);
+    assert.equal(await page.locator('#article-list [data-bookmark]').getAttribute('data-bookmark'),ids[1]);
+
+    await page.reload();
+    assert.equal(await page.locator('#article-list [data-bookmark]').getAttribute('data-bookmark'),ids[1]);
+    await goto('index.html');
+    const homeStar = page.locator('[data-bookmark]:visible').first();
+    const homeId = await homeStar.getAttribute('data-bookmark');
+    await page.evaluate(id=>{
+      localStorage.clear();
+      localStorage.setItem('mmifusion-bookmarks-v1',JSON.stringify([id]));
+    },homeId);
+    await page.reload();
+    assert.equal(await homeStar.getAttribute('aria-pressed'),'true','existing bookmarks still appear on the homepage');
+    await homeStar.click();
+    await goto('papers.html?saved=1');
+    assert.equal(await page.locator('#article-list > article').count(),0,'cancelling a legacy bookmark survives navigation');
+    await goto('index.html');
+    await homeStar.click();
+    await goto('papers.html?saved=1');
+    assert.equal(await page.locator('#article-list [data-bookmark]').getAttribute('data-bookmark'),homeId);
+
+    const privatePage = await browser.newPage();
+    try {
+      await privatePage.addInitScript(()=>Object.defineProperty(window,'localStorage',{
+        get(){throw new DOMException('Storage disabled','SecurityError');}
+      }));
+      await privatePage.goto(new URL('papers.html',base).href);
+      await privatePage.locator('#article-list [data-bookmark]').first().click();
+      await privatePage.locator('#saved-only').check();
+      const sessionStar = privatePage.locator('#article-list [data-bookmark]');
+      assert.equal(await sessionStar.count(),1);
+      await sessionStar.click();
+      await privatePage.locator('#empty-results').waitFor();
+    } finally { await privatePage.close(); }
+
     await page.clock.install({time:new Date('2026-12-02T02:00:00Z')});
     await goto('calendar.html');
     await page.locator('#agenda-month').selectOption('2026-11');
@@ -45,6 +129,9 @@ const {chromium} = require('playwright');
     await page.route('**/data/resource-index.json*', route=>firstRequest(route),{times:1});
     await goto('resources.html?q=VIF');
     const held = await received;
+    await page.locator('#resource-query').fill('');
+    await page.locator('#resource-query').fill('VIF');
+    assert.match(await page.locator('#resource-search [role=status]').innerText(),/正在加载/);
     await page.clock.fastForward(16000);
     const retry = page.locator('#resource-search [data-retry]');
     await retry.waitFor();
@@ -53,6 +140,9 @@ const {chromium} = require('playwright');
     await page.locator('#resource-search a[href="metrics.html#definition-VIF"]').waitFor();
     assert.ok(await retry.isHidden());
     assert.deepEqual(errors,[]);
-    console.log('PASS: team/admission anchors and browser history, calendar month filters, stalled resource search and retry.');
-  } finally { await browser.close(); }
+    console.log('PASS: team/admission anchors and browser history, calendar month filters, resource search history and retry, concurrent saves and removals.');
+  } finally {
+    await browser?.close();
+    if (local) await new Promise(resolve=>local.server.close(resolve));
+  }
 })().catch(error=>{console.error(error);process.exitCode=1;});

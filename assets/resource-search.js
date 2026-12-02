@@ -18,8 +18,8 @@
       return;
     }
     if (!index) {
+      status.textContent = '正在加载检索目录…'; retry.hidden = true;
       if (!pending) {
-        status.textContent = '正在加载检索目录…'; retry.hidden = true;
         const controller = new AbortController();
         const timeout = setTimeout(()=>controller.abort(),15000);
         pending = fetch(panel.dataset.index,{signal:controller.signal}).then(response => {
@@ -29,7 +29,7 @@
           index = rows.map(([kind,title,url,keywords])=>({kind,title,url,label:norm(title),text:norm([kind,title,keywords].join(' '))}));
           render();
         }).catch(()=>{
-          if (input.value || select.value) {
+          if (norm(input.value) || select.value) {
             status.textContent = '检索目录暂时无法加载，也可使用下方栏目入口。';
             retry.hidden = false;
           }
@@ -60,14 +60,21 @@
     history.replaceState(history.state,'',url);
     render();
   }
-  const params=new URLSearchParams(location.search);
-  input.value=params.get('q') || '';
-  const kind=params.get('kind')==='投稿推荐' ? '期刊推荐' : params.get('kind');
-  if([...select.options].some(o=>o.value===kind))select.value=kind;
+  function restoreSearch() {
+    const params = new URLSearchParams(location.search);
+    const query = params.get('q') || '';
+    const kind = params.get('kind') === '投稿推荐' ? '期刊推荐' : params.get('kind');
+    const category = [...select.options].some(o=>o.value===kind) ? kind : '';
+    if (input.value !== query || select.value !== category) limit = 12;
+    input.value = query;
+    select.value = category;
+    render();
+  }
+  addEventListener('popstate',()=>requestAnimationFrame(restoreSearch));
   input.addEventListener('input',change); select.addEventListener('change',change);
   retry.addEventListener('click',render);
   more.addEventListener('click',()=>{const prev=list.children.length;limit+=12;render();list.children[prev]?.querySelector('a').focus();});
   panel.hidden=false;
-  render();
+  restoreSearch();
   if(location.hash==='#resource-search') panel.scrollIntoView({block:'start'});
 })();

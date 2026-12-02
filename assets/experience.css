@@ -37,7 +37,6 @@ html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:a
 .calendar-view-options label{display:inline-flex;align-items:center;gap:9px;font-size:16px;font-weight:600;cursor:pointer}
 .calendar-view-options p{font-size:15px;color:var(--red)}
 .calendar-view-options>span{font-size:14px;color:var(--muted)}
-.event-row{scroll-margin-top:112px}
 .event-imminent .countdown,.deadline-teaser.event-imminent strong{color:#a44522}
 .event-imminent .event-actions:before{content:'即将截止';display:block;margin-bottom:4px;font-size:13px;color:#a44522;font-weight:650}
 .event-ended h3{color:var(--muted)}
@@ -50,7 +49,6 @@ html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:a
 .portal-dialog{overscroll-behavior:contain}
 .portal-dialog .dialog-heading{position:sticky;top:-28px;background:#fff;padding-block:12px;z-index:1}
 .portal-dialog .dialog-heading button{min-width:44px;min-height:44px;border-radius:50%;background:var(--wash)}
-.submission-preview textarea{scroll-margin-top:120px}
 @media(max-width:640px){.submission-preview textarea{height:300px;min-height:0}}
 @media(max-width:640px){.calendar-view-options{padding:18px}.calendar-view-options>span{flex-basis:100%}.deadline-empty{grid-column:1/-1}.event-imminent .event-actions{flex-wrap:wrap}.event-imminent .event-actions:before{flex-basis:100%;margin-bottom:0}.portal-dialog .dialog-heading{top:-18px}}
 

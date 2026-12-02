@@ -255,7 +255,7 @@
 .sub-asset-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
 .sub-assets button { border: 1px solid var(--sub-line); border-radius: 5px; padding: 3px 7px; background: white; color: var(--sub-dark); font-size: 13px; }
 .sub-delivery {
-  gap: 18px clamp(18px,4vw,56px); scroll-margin-top: 155px; margin-top: clamp(20px,2vw,28px); padding: clamp(19px,2.4vw,33px); border: 1px solid #dfd7eb;
+  gap: 18px clamp(18px,4vw,56px); margin-top: clamp(20px,2vw,28px); padding: clamp(19px,2.4vw,33px); border: 1px solid #dfd7eb;
   border-radius: 14px; background: linear-gradient(112deg,#f0ecf8,#f8f7fb 78%);
 }
 .sub-delivery h2 { font-size: clamp(23px,1.9vw,28px); }
@@ -344,7 +344,7 @@
   .sub-materials-body { padding-inline: 15px; }
   .sub-studio-dialog header .sub-button, .sub-image-add { min-height: 42px; }
   .sub-asset-actions button { padding-block: 7px; }
-  .sub-delivery { flex-wrap: wrap; scroll-margin-top: 124px; }
+  .sub-delivery { flex-wrap: wrap; }
   .sub-qr-viewport { width: 116px; }
 }
 @media screen and (max-width:640px) { .sub-studio { --sub-nav-edge: 140px; } }
@@ -459,3 +459,8 @@
 .sub-ink-actions label { font-weight: 600; font-size: 14px; }
 .sub-ink-actions input { width: 43px; height: 33px; border: 1px solid var(--sub-line); border-radius: 5px; background: white; cursor: pointer; }
 .sub-ink-body .sub-help { margin: 12px 0 0; }
+
+/* The workbench grows when a saved draft and its preview arrive. Let the
+   browser anchor the contact section itself during a direct navigation. */
+html:has(#sub-deliver:target):has(#submission-studio[data-opening]) { scroll-behavior:auto; }
+#submission-studio:has(> #sub-deliver:target) > .sub-workbench { overflow-anchor:none; }

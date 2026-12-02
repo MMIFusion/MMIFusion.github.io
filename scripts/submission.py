@@ -48,7 +48,7 @@ def style_controls():
 
 
 def submission():
-    return '''<div class="wrap sub-studio" id="submission-studio" data-pane="edit" data-scroll-mode="page">
+    return '''<div class="wrap sub-studio" id="submission-studio" data-opening data-pane="edit" data-scroll-mode="page">
   <header class="sub-intro">
     <div class="sub-title-group"><span class="sub-mark" aria-hidden="true"><i></i></span>
       <div><h1>我要投稿</h1><p>向公众号「多模态信息融合」投稿论文解读、数据集介绍与研究笔记。</p></div>

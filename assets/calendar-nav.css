@@ -19,8 +19,7 @@
 .conference-nav-more a{min-height:40px;padding:8px 13px;font:600 15px/1.4 var(--display)}
 .conference-nav-more small{display:none}
 .conference-nav-more a>b{font-size:15px;margin-left:7px}
-.page-calendar .conference-card{scroll-margin-top:150px;transition:border-color .25s,box-shadow .25s}
-.page-calendar .event-row{scroll-margin-top:150px}
+.page-calendar .conference-card{transition:border-color .25s,box-shadow .25s}
 .page-calendar .conference-card:target,.page-calendar .conference-card.conference-current{border-color:#a28ac9;box-shadow:0 0 0 3px #9a7fc914,var(--shadow)}
 .page-calendar .conference-card:focus-visible{outline:2px solid #6b43d9;outline-offset:4px}
 .conference-location-source{font-size:13px;margin-top:18px}

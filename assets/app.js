@@ -2,6 +2,14 @@
 (() => {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
+  const missingPageFeedback = $('[data-missing-page-feedback]');
+  if (missingPageFeedback) {
+    const link = new URL(missingPageFeedback.href);
+    const source = new URL(link.searchParams.get('source'));
+    source.pathname = location.pathname;
+    link.searchParams.set('source', source.href);
+    missingPageFeedback.href = link.href;
+  }
   const menu = $('.menu-toggle');
   const header = $('.site-header');
   const setMenuOpen = open => {
@@ -86,9 +94,9 @@
     });
   }
 
-  const bookmarkKey = 'mmifusion-bookmarks-v1';
-  let saved;
-  try { const raw = JSON.parse(localStorage.getItem(bookmarkKey) || '[]'); saved = new Set(Array.isArray(raw) ? raw.filter(id => typeof id === 'string') : []); } catch { saved = new Set(); }
+  const legacyBookmarks = 'mmifusion-bookmarks-v1';
+  const bookmarkPrefix = 'mmifusion-bookmark-v2:';
+  let saved = new Set();
   const bookmarkButtons = new Map();
   for (const button of document.querySelectorAll('[data-bookmark]')) {
     const id = button.dataset.bookmark;
@@ -106,24 +114,61 @@
   };
   let onBookmarkChange = () => {};
   if (bookmarkButtons.size) {
+    const sessionOnly = new Map();
+    const setChoice = (selection,id,active) => {
+      if (active) selection.add(id); else selection.delete(id);
+    };
+    const restoreBookmarks = () => {
+      const next = new Set();
+      try {
+        const stored = localStorage.getItem(legacyBookmarks);
+        if (stored) {
+          let ids;
+          try { ids = JSON.parse(stored); } catch { /* Ignore damaged legacy data. */ }
+          if (Array.isArray(ids)) {
+            for (const id of ids) if (typeof id === 'string') next.add(id);
+          }
+        }
+        for (const key of Object.keys(localStorage)) {
+          if (!key.startsWith(bookmarkPrefix)) continue;
+          const value = localStorage.getItem(key);
+          if (value === '0' || value === '1') setChoice(next,key.slice(bookmarkPrefix.length),value === '1');
+        }
+      } catch { return; }
+      for (const [id,active] of sessionOnly) setChoice(next,id,active);
+      const previous = saved;
+      saved = next;
+      let changed = false;
+      for (const id of new Set([...previous, ...next])) {
+        if (previous.has(id) === next.has(id)) continue;
+        if (bookmarkButtons.has(id)) syncBookmark(bookmarkButtons.get(id), id);
+        changed = true;
+      }
+      if (changed) onBookmarkChange();
+    };
+    restoreBookmarks();
     bookmarkButtons.forEach(syncBookmark);
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-bookmark]');
       if (!button) return;
-      const id = button.dataset.bookmark;
-      if (saved.has(id)) saved.delete(id); else saved.add(id);
-      try { localStorage.setItem(bookmarkKey, JSON.stringify([...saved])); }
-      catch { toast('浏览器无法保存收藏，本次打开期间仍然可用'); }
-      syncBookmark(bookmarkButtons.get(id), id);onBookmarkChange();
+      const id = button.dataset.bookmark, active = !saved.has(id);
+      setChoice(saved,id,active);
+      // One synchronous write per article lets independent tabs save different
+      // articles safely. A zero also overrides a bookmark from the old array.
+      try {
+        localStorage.setItem(bookmarkPrefix+id,active ? '1' : '0');
+        sessionOnly.delete(id);
+      } catch {
+        sessionOnly.set(id,active);
+        toast('浏览器无法保存收藏，本次打开期间仍然可用');
+      }
+      syncBookmark(bookmarkButtons.get(id),id);
+      onBookmarkChange();
     });
     addEventListener('storage', event => {
-      if (event.key !== bookmarkKey && event.key !== null) return;
-      try {
-        const value = JSON.parse(event.newValue || '[]');
-        saved = new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []);
-        bookmarkButtons.forEach(syncBookmark);onBookmarkChange();
-      } catch { /* Keep last valid selection. */ }
+      if (event.key === null || event.key === legacyBookmarks || event.key.startsWith(bookmarkPrefix)) restoreBookmarks();
     });
+    addEventListener('pageshow', event => { if (event.persisted) restoreBookmarks(); });
   }
 
   const collection = $('.collection');

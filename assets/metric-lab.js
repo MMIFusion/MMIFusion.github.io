@@ -28,7 +28,7 @@
   if(!lab) return;
   const $=s=>lab.querySelector(s), all=s=>[...lab.querySelectorAll(s)];
   const select=$('#metric-example'), message=$('#metric-message'), info=$('#metric-image-info'), exporter=$('#metric-export');
-  const files={}, selected={}, renders={};
+  const uploads={single:{},fusion:{}}, selected={}, renders={};
   const category=$('#metric-category'), subcategory=$('#metric-subcategory');
   const fusedStats=$('.measure-fused-stats');
   const resultCards=activeMode=>all('[data-result-group="'+activeMode+'"],[data-result-extra="'+activeMode+'"]');
@@ -79,7 +79,7 @@
     return (realSamples[kind] || syntheticSamples[kind]).name;
   }
   function inputName(kind,key) {
-    if (kind==='custom') return files[key]?.name || '待选择';
+    if (kind==='custom') return uploads[mode][key]?.name || '待选择';
     const sample=syntheticSamples[kind];
     if (mode==='single') return sampleName(kind);
     if (key==='fused') return sampleName(kind)+' · '+methods[methodSelect.value];
@@ -239,7 +239,7 @@
     controller?.abort();controller=new AbortController();const {signal}=controller;
     clearResults();message.textContent='正在读取图片…';
     $('#metric-retry').hidden=true;
-    const slots=keys();
+    const slots=keys(), files=uploads[mode];
     try{
       const inputs=await Promise.all(slots.map(async key=>{
         const source=example==='custom' ? files[key] : [mode,example,key,key==='fused' ? methodSelect.value : ''].join('/');
@@ -337,7 +337,7 @@
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{
     if(!input.files.length) return;
     const key=input.dataset.metricFile;
-    files[key]=input.files[0];input.value='';
+    uploads[mode][key]=input.files[0];input.value='';
     selected[mode]=example='custom';select.value='custom';syncMethod();run();
   }));
   $('#metric-retry').addEventListener('click',run);

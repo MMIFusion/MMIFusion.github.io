@@ -232,6 +232,7 @@
   const calendar = $('[data-fortune-days]');
   if (calendar) {
     let selected = Core.dateKey(), viewYear = Number(selected.slice(0,4)), viewMonth = Number(selected.slice(5,7));
+    let followToday = true;
     const detail = () => {
       const sign = Core.fortune(selected);
       $('[data-fortune-date]').textContent = dateFormat.format(new Date(selected+'T04:00:00Z'));
@@ -252,25 +253,59 @@
         if(day===today){button.classList.add('day-today');button.setAttribute('aria-current','date');}
         button.setAttribute('aria-label',`${day}${day===today?' 今天':''}，趣味日签：${sign.label}`);
         number.textContent=String(Number(day.slice(8)));label.textContent=sign.label;button.append(number,label);
-        button.addEventListener('click',()=>{selected=day;detail();animate($('.fortune-detail'),[{opacity:.5,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});});
+        button.addEventListener('click',()=>{selected=day;followToday=day===Core.dateKey();detail();animate($('.fortune-detail'),[{opacity:.5,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});});
         calendar.append(button);
       });
       $('[data-month-step="-1"]').disabled=viewYear===1900&&viewMonth===1;
       $('[data-month-step="1"]').disabled=viewYear===2200&&viewMonth===12;detail();
     };
     $$('[data-month-step]').forEach(button => button.addEventListener('click', () => {
+      followToday = false;
       const next=new Date(Date.UTC(viewYear,viewMonth-1+Number(button.dataset.monthStep),1));viewYear=next.getUTCFullYear();viewMonth=next.getUTCMonth()+1;
       selected=`${viewYear}-${String(viewMonth).padStart(2,'0')}-01`;render();
     }));
-    $('[data-month-today]').addEventListener('click', () => {selected=Core.dateKey();viewYear=Number(selected.slice(0,4));viewMonth=Number(selected.slice(5,7));render();});
-    document.addEventListener('mmi-date-change', render);render();
-  }
-  const checks = store.read('mmifusion-submission-checks-v1',{});
-  $$('[data-submission-check]').forEach(input => {
-    input.checked = checks?.[input.dataset.submissionCheck] === true;
-    input.addEventListener('change', () => {
-      const values=Object.fromEntries($$('[data-submission-check]').map(i=>[i.dataset.submissionCheck,i.checked]));
-      if(!store.write('mmifusion-submission-checks-v1',values))announce('当前浏览器无法保存勾选，本次打开期间仍然可用。');
+    const selectToday = () => {
+      followToday = true;
+      selected = Core.dateKey();
+      viewYear = Number(selected.slice(0,4));
+      viewMonth = Number(selected.slice(5,7));
+      render();
+    };
+    $('[data-month-today]').addEventListener('click', selectToday);
+    document.addEventListener('mmi-date-change', () => {
+      const focusedDay = calendar.contains(document.activeElement) && document.activeElement.dataset.day;
+      if (followToday) selectToday(); else render();
+      if (focusedDay) calendar.querySelector('[data-day="'+(followToday ? selected : focusedDay)+'"]')?.focus({preventScroll:true});
     });
-  });
+    render();
+  }
+  const checklist = $$('[data-submission-check]');
+  if (checklist.length) {
+    const legacyKey = 'mmifusion-submission-checks-v1', prefix = 'mmifusion-submission-check-v2:';
+    const unsaved = new Map();
+    const restore = () => {
+      const legacy = store.read(legacyKey,{});
+      for (const input of checklist) {
+        const name = input.dataset.submissionCheck;
+        // Separate keys allow two tabs to change different items at the same time.
+        const value = store.read(prefix+name,legacy?.[name] === true);
+        input.checked = unsaved.has(name) ? unsaved.get(name) : value === true;
+      }
+    };
+    restore();
+    for (const input of checklist) {
+      input.addEventListener('change', () => {
+        const name = input.dataset.submissionCheck;
+        if (store.write(prefix+name,input.checked)) unsaved.delete(name);
+        else {
+          unsaved.set(name,input.checked);
+          announce('当前浏览器无法保存勾选，本次打开期间仍然可用。');
+        }
+      });
+    }
+    window.addEventListener('storage', event => {
+      if (event.key === null || event.key === legacyKey || event.key.startsWith(prefix)) restore();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  }
 })();

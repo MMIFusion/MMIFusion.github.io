@@ -4,6 +4,14 @@
 (() => {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
+  const missingPageFeedback = $('[data-missing-page-feedback]');
+  if (missingPageFeedback) {
+    const link = new URL(missingPageFeedback.href);
+    const source = new URL(link.searchParams.get('source'));
+    source.pathname = location.pathname;
+    link.searchParams.set('source', source.href);
+    missingPageFeedback.href = link.href;
+  }
   const menu = $('.menu-toggle');
   const header = $('.site-header');
   const setMenuOpen = open => {
@@ -88,9 +96,9 @@
     });
   }
 
-  const bookmarkKey = 'mmifusion-bookmarks-v1';
-  let saved;
-  try { const raw = JSON.parse(localStorage.getItem(bookmarkKey) || '[]'); saved = new Set(Array.isArray(raw) ? raw.filter(id => typeof id === 'string') : []); } catch { saved = new Set(); }
+  const legacyBookmarks = 'mmifusion-bookmarks-v1';
+  const bookmarkPrefix = 'mmifusion-bookmark-v2:';
+  let saved = new Set();
   const bookmarkButtons = new Map();
   for (const button of document.querySelectorAll('[data-bookmark]')) {
     const id = button.dataset.bookmark;
@@ -108,24 +116,61 @@
   };
   let onBookmarkChange = () => {};
   if (bookmarkButtons.size) {
+    const sessionOnly = new Map();
+    const setChoice = (selection,id,active) => {
+      if (active) selection.add(id); else selection.delete(id);
+    };
+    const restoreBookmarks = () => {
+      const next = new Set();
+      try {
+        const stored = localStorage.getItem(legacyBookmarks);
+        if (stored) {
+          let ids;
+          try { ids = JSON.parse(stored); } catch { /* Ignore damaged legacy data. */ }
+          if (Array.isArray(ids)) {
+            for (const id of ids) if (typeof id === 'string') next.add(id);
+          }
+        }
+        for (const key of Object.keys(localStorage)) {
+          if (!key.startsWith(bookmarkPrefix)) continue;
+          const value = localStorage.getItem(key);
+          if (value === '0' || value === '1') setChoice(next,key.slice(bookmarkPrefix.length),value === '1');
+        }
+      } catch { return; }
+      for (const [id,active] of sessionOnly) setChoice(next,id,active);
+      const previous = saved;
+      saved = next;
+      let changed = false;
+      for (const id of new Set([...previous, ...next])) {
+        if (previous.has(id) === next.has(id)) continue;
+        if (bookmarkButtons.has(id)) syncBookmark(bookmarkButtons.get(id), id);
+        changed = true;
+      }
+      if (changed) onBookmarkChange();
+    };
+    restoreBookmarks();
     bookmarkButtons.forEach(syncBookmark);
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-bookmark]');
       if (!button) return;
-      const id = button.dataset.bookmark;
-      if (saved.has(id)) saved.delete(id); else saved.add(id);
-      try { localStorage.setItem(bookmarkKey, JSON.stringify([...saved])); }
-      catch { toast('浏览器无法保存收藏，本次打开期间仍然可用'); }
-      syncBookmark(bookmarkButtons.get(id), id);onBookmarkChange();
+      const id = button.dataset.bookmark, active = !saved.has(id);
+      setChoice(saved,id,active);
+      // One synchronous write per article lets independent tabs save different
+      // articles safely. A zero also overrides a bookmark from the old array.
+      try {
+        localStorage.setItem(bookmarkPrefix+id,active ? '1' : '0');
+        sessionOnly.delete(id);
+      } catch {
+        sessionOnly.set(id,active);
+        toast('浏览器无法保存收藏，本次打开期间仍然可用');
+      }
+      syncBookmark(bookmarkButtons.get(id),id);
+      onBookmarkChange();
     });
     addEventListener('storage', event => {
-      if (event.key !== bookmarkKey && event.key !== null) return;
-      try {
-        const value = JSON.parse(event.newValue || '[]');
-        saved = new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []);
-        bookmarkButtons.forEach(syncBookmark);onBookmarkChange();
-      } catch { /* Keep last valid selection. */ }
+      if (event.key === null || event.key === legacyBookmarks || event.key.startsWith(bookmarkPrefix)) restoreBookmarks();
     });
+    addEventListener('pageshow', event => { if (event.persisted) restoreBookmarks(); });
   }
 
   const collection = $('.collection');
@@ -1175,6 +1220,7 @@
   const calendar = $('[data-fortune-days]');
   if (calendar) {
     let selected = Core.dateKey(), viewYear = Number(selected.slice(0,4)), viewMonth = Number(selected.slice(5,7));
+    let followToday = true;
     const detail = () => {
       const sign = Core.fortune(selected);
       $('[data-fortune-date]').textContent = dateFormat.format(new Date(selected+'T04:00:00Z'));
@@ -1195,26 +1241,60 @@
         if(day===today){button.classList.add('day-today');button.setAttribute('aria-current','date');}
         button.setAttribute('aria-label',`${day}${day===today?' 今天':''}，趣味日签：${sign.label}`);
         number.textContent=String(Number(day.slice(8)));label.textContent=sign.label;button.append(number,label);
-        button.addEventListener('click',()=>{selected=day;detail();animate($('.fortune-detail'),[{opacity:.5,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});});
+        button.addEventListener('click',()=>{selected=day;followToday=day===Core.dateKey();detail();animate($('.fortune-detail'),[{opacity:.5,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});});
         calendar.append(button);
       });
       $('[data-month-step="-1"]').disabled=viewYear===1900&&viewMonth===1;
       $('[data-month-step="1"]').disabled=viewYear===2200&&viewMonth===12;detail();
     };
     $$('[data-month-step]').forEach(button => button.addEventListener('click', () => {
+      followToday = false;
       const next=new Date(Date.UTC(viewYear,viewMonth-1+Number(button.dataset.monthStep),1));viewYear=next.getUTCFullYear();viewMonth=next.getUTCMonth()+1;
       selected=`${viewYear}-${String(viewMonth).padStart(2,'0')}-01`;render();
     }));
-    $('[data-month-today]').addEventListener('click', () => {selected=Core.dateKey();viewYear=Number(selected.slice(0,4));viewMonth=Number(selected.slice(5,7));render();});
-    document.addEventListener('mmi-date-change', render);render();
-  }
-  const checks = store.read('mmifusion-submission-checks-v1',{});
-  $$('[data-submission-check]').forEach(input => {
-    input.checked = checks?.[input.dataset.submissionCheck] === true;
-    input.addEventListener('change', () => {
-      const values=Object.fromEntries($$('[data-submission-check]').map(i=>[i.dataset.submissionCheck,i.checked]));
-      if(!store.write('mmifusion-submission-checks-v1',values))announce('当前浏览器无法保存勾选，本次打开期间仍然可用。');
+    const selectToday = () => {
+      followToday = true;
+      selected = Core.dateKey();
+      viewYear = Number(selected.slice(0,4));
+      viewMonth = Number(selected.slice(5,7));
+      render();
+    };
+    $('[data-month-today]').addEventListener('click', selectToday);
+    document.addEventListener('mmi-date-change', () => {
+      const focusedDay = calendar.contains(document.activeElement) && document.activeElement.dataset.day;
+      if (followToday) selectToday(); else render();
+      if (focusedDay) calendar.querySelector('[data-day="'+(followToday ? selected : focusedDay)+'"]')?.focus({preventScroll:true});
     });
-  });
+    render();
+  }
+  const checklist = $$('[data-submission-check]');
+  if (checklist.length) {
+    const legacyKey = 'mmifusion-submission-checks-v1', prefix = 'mmifusion-submission-check-v2:';
+    const unsaved = new Map();
+    const restore = () => {
+      const legacy = store.read(legacyKey,{});
+      for (const input of checklist) {
+        const name = input.dataset.submissionCheck;
+        // Separate keys allow two tabs to change different items at the same time.
+        const value = store.read(prefix+name,legacy?.[name] === true);
+        input.checked = unsaved.has(name) ? unsaved.get(name) : value === true;
+      }
+    };
+    restore();
+    for (const input of checklist) {
+      input.addEventListener('change', () => {
+        const name = input.dataset.submissionCheck;
+        if (store.write(prefix+name,input.checked)) unsaved.delete(name);
+        else {
+          unsaved.set(name,input.checked);
+          announce('当前浏览器无法保存勾选，本次打开期间仍然可用。');
+        }
+      });
+    }
+    window.addEventListener('storage', event => {
+      if (event.key === null || event.key === legacyKey || event.key.startsWith(prefix)) restore();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  }
 })();
 

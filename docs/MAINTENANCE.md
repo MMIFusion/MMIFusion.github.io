@@ -63,7 +63,7 @@
 
 构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图脚本在 `downloads/` 维护。
 
-收藏仅存当前浏览器的 localStorage（键 `mmifusion-bookmarks-v1`），不跨设备同步。图片只在内存中计算，不上传、不持久保存。推荐资源表单只生成预览与 GitHub 链接，维护者在仓库 Issues 中审核后手动更新数据。
+收藏保存在当前浏览器的 localStorage 中。首页和论文目录共用 `mmifusion-bookmark-v2:<文章ID>`，值为 1 表示收藏，0 表示已取消。旧版 `mmifusion-bookmarks-v1` 数组中的收藏继续显示，每篇文章以其最新选择为准。图片只在内存中计算，不上传、不持久保存。推荐资源表单只生成预览与 GitHub 链接，维护者在仓库 Issues 中审核后手动更新数据。
 
 网站 PV 于 2026-11-17 从旧 JSONP 接口迁至 `https://bsz.saop.cc/api`（[公开 API 契约](https://github.com/AdingApkgg/bsz/blob/main/backend/README.md)）。用户确认最后看到的 1,100 次作为历史保留基数；迁移前已用只读 GET 确认新接口的 `site_pv` 为 0。页面显示 `1100 + site_pv`，不把缓存再叠加到基数上；接口验证和线上核验访问也会计入。基数存于 `scripts/community.py` 的 `data-visit-baseline`，不要随着发布递增。该保留值不是从旧服务完整导出的明细。
 
@@ -147,10 +147,10 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 `scripts/community.py` 生成首页榜单、状态栏、广告合作与趣味日历；`assets/community.css` / `community.js` 管理样式和交互，`community-core.js` 只包含北京时间日期及确定性的日签规则。
 
-- 榜单数据：`data/article-stats.json`。合并脚本同步更新文章和统计。旧表 J/K/N/O 对应阅读/点赞/在看/转发，新表 I/AC/AB/U 对应阅读次数/点赞/在看/分享次数；不用“阅读人数”替代“阅读次数”。本批合并后，237 篇保留 2026-10-28 快照，8 篇保留 2026-11-12 快照，40 篇采用 2026-11-30 快照。每条记录带 `snapshotDate`，榜单卡片展示各篇统计日期。缺值不转成 0。按主指标、阅读数降序，再按 ID 升序取前 10。按用户后续要求，论文列表新增公众号收藏数：两批壹伴表 AA 列有值的 48 篇直接采用原值，其余 237 篇为 `null`，界面略去缺失项；新表的历史停供说明仍保留在原始工作簿中。`favoritesAvailable` 表示有至少一条记录，`favoritesComplete` 表示是否全部覆盖。网站星标仍只存 `mmifusion-bookmarks-v1`，转发不回写公众号计数。
+- 榜单数据：`data/article-stats.json`。合并脚本同步更新文章和统计。旧表 J/K/N/O 对应阅读/点赞/在看/转发，新表 I/AC/AB/U 对应阅读次数/点赞/在看/分享次数；不用“阅读人数”替代“阅读次数”。本批合并后，237 篇保留 2026-10-28 快照，8 篇保留 2026-11-12 快照，40 篇采用 2026-11-30 快照。每条记录带 `snapshotDate`，榜单卡片展示各篇统计日期。缺值不转成 0。按主指标、阅读数降序，再按 ID 升序取前 10。按用户后续要求，论文列表新增公众号收藏数：两批壹伴表 AA 列有值的 48 篇直接采用原值，其余 237 篇为 `null`，界面略去缺失项；新表的历史停供说明仍保留在原始工作簿中。`favoritesAvailable` 表示有至少一条记录，`favoritesComplete` 表示是否全部覆盖。网站星标按文章 ID 保存在当前浏览器中，转发不回写公众号计数。
 - 网站 PV：使用官方不蒜子脚本，仅在 `mmifusion.github.io` 运行；本地预览与隔离测试不计数。通过隐藏返回节点读取真实总值后做数字动画，超时显示 `—` 并提供不可用状态。不能以浏览器 localStorage 或随机数冒充全站访问量。上线验证会产生少量真实访问，旧站访问不能追溯补齐。
 - 日期统一使用 `Asia/Shanghai`，每秒更新；跨北京时间午夜刷新今日标识。趣味日签由日期字符串确定，没有接入传统黄历，也不预测录用。改文案可编辑 `community-core.js`，不要改真实会议数据来配合趣味内容。
-- 好运数与检查清单仅存本机（`mmifusion-luck-v1`、`mmifusion-submission-checks-v1`），好运按北京时间每日归零。动效遵循全站暂停与系统减少动态效果设置，键盘和关闭操作应保持可用。
+- 好运数与检查清单仅存本机。好运使用 `mmifusion-luck-v1`，按北京时间每日归零。检查清单按项保存到 `mmifusion-submission-check-v2:`，未单独修改过的项目沿用 `mmifusion-submission-checks-v1` 中的勾选。动效遵循全站暂停与系统减少动态效果设置，键盘和关闭操作应保持可用。
 - 验证：`node scripts/test_community.cjs` 检查跨年、午夜与闰年；浏览器检查导航跟随、四榜顺序、收藏同步、分享、日历翻月、好运领取与 QR 扫描。
 
 状态栏使用深色背景与 16–18 px 文本，时钟 / 访问量为 29–35 px；窄屏通过分行保持字号。时钟只对变化的数字播放短动画，完整时间放在 time 的 aria-label 中，不逐秒朗读。状态栏光轨、呼吸光点、好运流光和悬停反馈均遵循全站动效暂停设置；暂停装饰动画不停止真实时钟更新。
@@ -160,6 +160,8 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 目录与筛选范围见 [VENUES.md](VENUES.md)。修改 `data/portal.json` 的 `venues`；每项维护 `focus`、分类与 PDF 页码、研究范围、条件性选刊思路、官方入口和资料日期。跨学科收录记入 `ccfListings`，每行包括 `area`、`rank`、`page`、`number`。目录独有条目使用 `catalogOnly` 标明来源。编辑标记 `recommendation` 可取「图像融合重点」或「视觉相关」，其他条目省略。新增侧重时同步 `venueFocusOrder`。不要把“相关方向”写成官方录用承诺，不要将未收录期刊归入 CCF。每页 12 项，搜索/筛选覆盖全部条目，对比跨页保留。新增汉字后重新生成字体子集。
 
 ## 性能维护
+
+站内锚点通过根元素的 `scroll-padding-top` 为两排置顶导航留出一次空间。普通卡片和段落只需按排版增加少量间距。
 
 滚动进度仅更新进度条元素自己的 CSS 变量，不要写到 `html` / `body`，否则会使所有后代样式随滚动重算。日期文字只在北京时间日期变化时更新；时钟与原装饰动画保留。
 

@@ -17,9 +17,9 @@ class Page(HTMLParser):
             article = articles[attrs['data-article-id']]
             assert json.loads(attrs['data-article-topics']) == article['topics']
             assert attrs['data-article-venue'] == article['venue']
-        if tag == 'img' and attrs.get('src','').startswith('assets/qr/'):
+        if tag == 'img' and attrs.get('src','').lstrip('/').startswith('assets/qr/'):
             assert attrs.get('loading') == 'lazy'
-        if tag == 'img': assert attrs.get('src') != 'assets/avatar.png'
+        if tag == 'img': assert attrs.get('src','').lstrip('/') != 'assets/avatar.png'
         assert 'data-visit-hint' not in attrs
 
 for page in (ROOT/'dist').glob('*.html'):
@@ -54,7 +54,7 @@ for rule in re.findall(r'@font-face\{([^}]+)\}', font_css):
 assert claimed and len(preloads) == 2
 for page in (ROOT/'dist').glob('*.html'):
     actual = set(re.findall(r'<link rel="preload" href="([^"]+)" as="font"', page.read_text()))
-    assert actual == preloads, page.name
+    assert {url.removeprefix('/') for url in actual} == preloads, page.name
 
 for names,target in [(performance.CSS,'site.css'),(performance.JS,'site.js')]:
     bundle = (ROOT/'assets'/target).read_text()

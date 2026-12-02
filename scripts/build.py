@@ -15,7 +15,7 @@ import json
 import shutil
 from pathlib import Path
 from collections import Counter
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist'
@@ -82,7 +82,8 @@ def header(active, filename):
 <a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div></div></div>'''
 
 def footer(filename, title):
-    return f'''<footer class="site-footer"><div class="wrap footer-main"><div><a class="brand" href="index.html"><img src="assets/avatar.png" width="40" height="40" alt=""><span><strong>多模态信息融合</strong><small>CONNECTING MODALITIES. SHARING KNOWLEDGE.</small></span></a><p>一起读论文、找资源，探索多模态研究。</p></div><div class="footer-links"><a href="papers.html">文章目录</a><a href="resources.html">学术资源</a><a href="about.html#connect" data-qr-open>扫码关注与交流</a><a href="about.html">关于我们</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}">反馈问题</a>{ext(SITE['github'],'GitHub')}</div></div><div class="wrap footer-bottom"><span>© 2026 公众号「多模态信息融合」</span><span>文章索引更新至 {DATA['latestArticleDate'].replace('-','.')} · <a href="about.html#updates">内容更新日志</a></span></div></footer>'''
+    feedback_attribute = ' data-missing-page-feedback' if filename == '404.html' else ''
+    return f'''<footer class="site-footer"><div class="wrap footer-main"><div><a class="brand" href="index.html"><img src="assets/avatar.png" width="40" height="40" alt=""><span><strong>多模态信息融合</strong><small>CONNECTING MODALITIES. SHARING KNOWLEDGE.</small></span></a><p>一起读论文、找资源，探索多模态研究。</p></div><div class="footer-links"><a href="papers.html">文章目录</a><a href="resources.html">学术资源</a><a href="about.html#connect" data-qr-open>扫码关注与交流</a><a href="about.html">关于我们</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}"{feedback_attribute}>反馈问题</a>{ext(SITE['github'],'GitHub')}</div></div><div class="wrap footer-bottom"><span>© 2026 公众号「多模态信息融合」</span><span>文章索引更新至 {DATA['latestArticleDate'].replace('-','.')} · <a href="about.html#updates">内容更新日志</a></span></div></footer>'''
 
 def page(filename, title, body, active='resources', description=None, extras=''):
     if filename=='calendar.html':
@@ -101,7 +102,11 @@ def page(filename, title, body, active='resources', description=None, extras='')
     doc=re.sub(r'((?:href|src|data-worker-src)=")(?P<asset>assets/[^"?]+\.(?:css|js|woff2))"',
         lambda m: m.group(1)+m.group('asset')+'?v='+hashlib.sha256((ROOT/m.group('asset')).read_bytes()).hexdigest()[:12]+'"', doc)
     if filename=='404.html':
-        doc=doc.replace('<head>', '<head><base href="/"><meta name="robots" content="noindex">')
+        doc=doc.replace('<head>', '<head><meta name="robots" content="noindex">')
+        # Pages serves this document at arbitrary paths. Keep fragment links on the
+        # requested page and resolve site assets and navigation from the site root.
+        doc=re.sub(r'(\s(?:href|src|data-original-src)=")(?!#)([^"]+)(")',
+                   lambda m: m[1]+urljoin('/',m[2])+m[3], doc)
     (OUT/filename).write_text(doc)
 
 def modules():
@@ -328,7 +333,7 @@ def main():
                  '<script defer src="assets/submission-draft.js"></script><script defer src="assets/submission-source.js"></script>'
                  '<script defer src="assets/submission-view.js"></script><script defer src="assets/submission-style.js"></script>'
                  '<script defer src="assets/submission.js"></script>'))
-    page('404.html','页面未找到','<section class="wrap empty-feature"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>这一页暂时没有找到。</h1><p>回到资源目录，继续探索感兴趣的内容。</p><a class="button primary" href="/">返回首页 →</a></section>')
+    page('404.html','页面未找到','<section class="wrap empty-feature"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>这一页暂时没有找到。</h1><p>可以搜索论文、数据集和其他学术资源，也可以返回首页。</p><a class="button primary" href="resources.html#resource-search">搜索学术资源 →</a> <a class="button secondary" href="/">返回首页</a></section>')
     (OUT/'.nojekyll').touch()
     (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+SITE['url']+'/sitemap.xml\n')
     urls=''.join(f'<url><loc>{SITE["url"]}/{p.name if p.name!="index.html" else ""}</loc></url>' for p in sorted(OUT.glob('*.html')) if p.name!='404.html')

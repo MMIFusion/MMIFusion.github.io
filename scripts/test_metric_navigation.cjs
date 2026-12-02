@@ -1,16 +1,19 @@
-// With a local copy served at BASE_URL, run: node scripts/test_metric_navigation.cjs
+// Run after scripts/build.py. BASE_URL and CHROME_PATH can override the local defaults.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const {chromium} = require('playwright');
+const serve = require('./browser_test_server.cjs');
 
 (async () => {
-  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH});
+  const local=process.env.BASE_URL?null:await serve();
+  let browser;
   try {
+    browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
     const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     page.setDefaultTimeout(20000);
     const errors = [];
     page.on('pageerror', error=>errors.push(error.message));
-    const base = new URL('metrics.html',process.env.BASE_URL || 'http://127.0.0.1:8775/').href;
+    const base = new URL('metrics.html',process.env.BASE_URL || local.url).href;
     await page.goto(base,{waitUntil:'domcontentloaded'});
     const pythonInfo = page.locator('details.measure-code-release');
     await pythonInfo.locator('summary').click();
@@ -126,9 +129,24 @@ const {chromium} = require('playwright');
     await ready();await page.evaluate(()=>window.resumeDecode());
     assert.equal(await p('#metric-fused-en').innerText(),'0.0000');
     assert.match(await p('#metric-image-info').innerText(),/latest\.png/);
+    await p('[data-metric-mode="single"]').click();
+    await f.setInputFiles({name:'single-checker.png',mimeType:'image/png',buffer:Buffer.from(images[1],'base64')});
+    await ready();
+    assert.match(await p('#metric-image-info').innerText(),/single-checker\.png/);
+    await p('[data-metric-mode="fusion"]').click();
+    await ready();
+    assert.equal(await p('#metric-fused-en').innerText(),'0.0000','single-image measurements preserve the fusion experiment');
+    const previousCsv=page.waitForEvent('download');
+    await p('#metric-export').click();
+    const exported=await fs.readFile(await (await previousCsv).path(),'utf8');
+    assert.ok(exported.includes('"ir.png","vis.png","latest.png"') && !exported.includes('single-checker'));
+    await p('[data-metric-mode="single"]').click();
+    await ready();
+    assert.match(await p('#metric-image-info').innerText(),/single-checker\.png/);
     assert.deepEqual(errors,[]);
     console.log('PASS 32 shortcuts, 8×4 desktop / 3-column mobile, all sources/directions, filters, history, CSV, uploads and main-thread fallback.');
   } finally {
-    await browser.close();
+    await browser?.close();
+    if(local)await new Promise(resolve=>local.server.close(resolve));
   }
 })().catch(error=>{console.error(error);process.exitCode=1;});
