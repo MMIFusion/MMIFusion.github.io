@@ -201,6 +201,7 @@
     "HIST-COR",
     "DIFF-EN",
     "VIF",
-    "CE"
+    "CE",
+    "FMI-EDGE"
   ]
 }

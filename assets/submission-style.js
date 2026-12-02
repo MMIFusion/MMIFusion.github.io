@@ -15,6 +15,8 @@
     const filter = studio.querySelector('#sub-gallery-category');
     const sections = [];
     const notes = {
+      derivation:'双边定理框 · 推导步骤', failure:'暖色观察栏 · 图底标线', facing:'双色并排表 · 居中篇名',
+      bilingual:'斜体原文 · 独立译段', milestones:'年份色签 · 分行节点', errata:'划去原文 · 绿色订正',
       ablation:'上下横线 · 隔行对照表', replica:'方框清单 · 深底代码', walkthrough:'折线章节 · 代码侧栏',
       datasheet:'字段底色 · 键值表格', pipeline:'中文章节 · 分步色条', gallerynote:'居中横线 · 留边图版',
       synopsis:'双线引文 · 罗马条目', questions:'描边问句 · 缩进答复', fieldbook:'横线纸 · 楷体笔记',
@@ -27,6 +29,12 @@
     const table = '| 模态 | 场景线索 |\n| --- | --- |\n| 红外 | 热目标 |\n| 可见光 | 表面纹理 |';
     const defaultText = '## 方法与观察\n\n同一场景中，红外突出目标，可见光保留纹理。\n\n> 从目标轮廓读到背景细节。';
     const specimens = {
+      derivation:'## 从定义出发\n\n> 若两路权重之和为 1，输入相等时，加权平均保持原值。\n\n1. 将两路输入都记为 x。\n2. 提取公因子 x。',
+      failure:'## 失效场景\n\n> 高温背景下，热目标的边缘变得难以辨认。\n\n- 放大目标与背景的交界处\n- 对照两路输入的边缘',
+      facing:'## 两种融合策略\n\n| 逐像素均值 | 逐像素最大值 |\n| --- | --- |\n| 两路取平均 | 保留较大值 |',
+      bilingual:'## 从原句到译文\n\n> The two sensors capture different cues.\n\n两种传感器记录的线索各有不同。',
+      milestones:'## 年度计划示例\n\n1. **三月** 核对传感器配准\n2. **六月** 比较融合策略',
+      errata:'## 更正记录\n\n~~两个输入都来自红外相机~~\n\n**更正：一个来自红外相机，另一个来自可见光相机。**',
       ablation:'## 对照实验\n\n| 设置 | 比较项 |\n| --- | --- |\n| 基线 | 共用编码器 |\n| 对照 | 独立编码器 |',
       replica:'## 复现前检查\n\n- 确认输入图像已配准\n- 记录归一化范围',
       walkthrough:'## 逐行读代码\n\n```python\nfused = (ir + vis) / 2\n```',

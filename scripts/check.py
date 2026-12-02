@@ -225,9 +225,13 @@ for category in ('teams','opportunities','venues','datasets'):
     for record in records:
         assert urlsplit(record['source']).scheme=='https'
 for record in portal['opportunities']:
-    assert record['teamId'] in {team['id'] for team in portal['teams']}
-    assert 'teams.html#' + record['teamId'] in pages['opportunities.html'].links
-    assert 'opportunities.html#' + record['id'] in pages['teams.html'].links
+    profile = record.get('teamId')
+    if profile:
+        assert profile in {team['id'] for team in portal['teams']}
+        assert 'teams.html#' + profile in pages['opportunities.html'].links
+        assert 'opportunities.html#' + record['id'] in pages['teams.html'].links
+    else:
+        assert record['source'] in pages['opportunities.html'].links
 # Keep the directory personal: a grouped import must not silently combine people.
 assert len({t['name'] for t in portal['teams']})==len(portal['teams'])
 assert [t['name'] for t in portal['teams'][:4]]==['马佳义','刘日升','吴小俊','刘羽']

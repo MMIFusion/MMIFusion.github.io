@@ -655,11 +655,12 @@
         if (scroll) {
           target.tabIndex = -1;
           target.focus({preventScroll:true});
-          target.scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
+          const reducedMotion = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({block:'start',behavior:reducedMotion ? 'instant' : 'smooth'});
         }
       };
       directory.addEventListener('click', event => {
-        const link = event.target.closest('[data-conference-jump], .agenda-list a');
+        const link = event.target.closest('[data-conference-jump], .agenda-list a, .conference-next a');
         if (!link) return;
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

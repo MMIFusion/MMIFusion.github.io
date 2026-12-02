@@ -157,7 +157,7 @@ async function check(base) {
     assert.equal(new Set(diagrams.map(d=>d.arrow)).size,diagrams.length);
     for(const diagram of diagrams)assert.equal(diagram.end,'url(#'+diagram.arrow+')');
     const category=loc('#sub-gallery-category');
-    for(const label of ['实验与复现','专题与交流']){
+    for(const label of ['解读与辨析','实验与复现','专题与交流']){
       await category.selectOption(label);
       assert.equal(await gallery.locator('[data-theme-choice]:visible').count(),6);
       assert.deepEqual(await gallery.locator('.sub-gallery-body > h3:visible').allTextContents(),[label]);

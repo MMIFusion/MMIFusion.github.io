@@ -64,13 +64,28 @@
   transform: rotate(var(--poster-angle, -1.3deg));
   box-shadow: 2px 6px 12px #2f27372e;
 }
-/* Only the poster under the pointer tilts; the rail itself scrolls natively. */
+/* Browsers without scroll timelines use a static angle and a hover tilt. */
 .palette-gallery-card:nth-child(even) { --poster-angle: 1.3deg; }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   html:not([data-motion="off"]) .palette-gallery-stage img { transition: transform .32s ease-out; }
   html:not([data-motion="off"]) .palette-gallery-card:is(:hover,:focus-visible) .palette-gallery-stage img {
     transform: perspective(650px) rotateY(-7deg) rotateZ(-2deg) scale(1.02);
   }
+  /* Match the original perspective as a card crosses its rail, without JS card measurements. */
+  @supports (animation-timeline: view(inline)) {
+    html:not([data-motion="off"]) .palette-showcase .palette-gallery-card {
+      view-timeline: --poster-pass inline;
+    }
+    html:not([data-motion="off"]) .palette-showcase .palette-gallery-stage img {
+      animation: poster-turn 1s linear both;
+      animation-timeline: --poster-pass;
+      transition: none;
+    }
+  }
+}
+@keyframes poster-turn {
+  from { transform: perspective(650px) rotateY(-11.25deg) rotateZ(3deg); }
+  to { transform: perspective(650px) rotateY(11.25deg) rotateZ(-3deg); }
 }
 @media (scripting: none) {
   .palette-gallery-stage noscript { display: contents; }

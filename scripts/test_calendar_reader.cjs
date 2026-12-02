@@ -11,6 +11,7 @@ async function exercise(browser, base, width) {
     const fullPath = '**/downloads/mmifusion-calendar.ics';
     const errors = [];
     page.on('pageerror',error=>errors.push(error.message));
+    await page.clock.setFixedTime(new Date('2026-12-02T04:00:00Z'));
     await page.goto(base+'calendar.html?q=IEEE+VR&month=2027-01&kind=submission#agenda');
     const download = page.locator('#agenda-export');
     const note = page.locator('#agenda-export-note');
@@ -75,6 +76,25 @@ async function exercise(browser, base, width) {
     assert.match(await page.locator('#cvpr2027 .conference-facts').innerText(), /06\.22.*06\.24/);
     assert.match(await page.locator('#neurips2027 .conference-facts').innerText(), /待官方确认/);
     assert.equal(await page.locator('#eccv .conference-facts').count(), 0);
+    const identities = await page.locator('[data-conference-jump]').evaluateAll(links => links.map(link => {
+      const card = document.getElementById(link.hash.slice(1));
+      return [link.style.getPropertyValue('--meeting-ink'),card.style.getPropertyValue('--meeting-ink'),
+        link.querySelector('path').getAttribute('d'),card.querySelector('.conference-mark path').getAttribute('d')];
+    }));
+    assert.equal(identities.length,17);
+    assert.equal(new Set(identities.map(([ink])=>ink)).size,identities.length);
+    assert.equal(new Set(identities.map(([, , mark])=>mark)).size,identities.length);
+    assert.ok(identities.every(([ink,cardInk,mark,cardMark])=>ink === cardInk && mark === cardMark));
+    const next = page.locator('#cvpr2027 .conference-next a');
+    const href = await next.getAttribute('href');
+    assert.ok(href?.startsWith('#cvpr2027-'));
+    await next.click();
+    assert.equal(new URL(page.url()).hash, href);
+    assert.equal(await page.locator('#cvpr2027 details').evaluate(el=>el.open),true);
+    await page.locator('#cvpr2027 a[href="#jump-cvpr2027"]').click();
+    assert.equal(new URL(page.url()).hash,'#jump-cvpr2027');
+    await page.locator('#jump-eccv').click();
+    assert.equal(await page.locator('#jump-eccv').getAttribute('aria-current'),'location');
     assert.deepEqual(errors,[]);
     console.log('PASS '+width+'px calendar precision, date-only deadlines, retry, cross-month and complete filtered ICS.');
   } finally {await page.close();}

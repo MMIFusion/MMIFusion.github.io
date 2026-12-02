@@ -10,7 +10,7 @@ const f=Uint8Array.from(a,(v,i)=>(v+b[i]+1)>>1), black=new Uint8Array(n);
 
 // Independently calculated with NumPy covariance/CDF arrays, complex FFTs,
 // and Gaussian arrays; the Haar score also agrees with the authors' implementation.
-const expected={'fmi-pixel':.3818167404387405,'fmi-grad':.41155411388319024,'fmi-dct':.3902978567435336,'fmi-wavelet':.4149206431852651,
+const expected={'fmi-pixel':.3818167404387405,'fmi-grad':.41155411388319024,'fmi-edge':.859496279283452,'fmi-dct':.3902978567435336,'fmi-wavelet':.4149206431852651,
   haarpsi:.5519828724264215,viff:.1298739442857406,qcb:.6001916251025582,qcv:1847.5808002927486};
 const odd=measure(a,b,f,width,height);
 assert.deepEqual(Object.keys(odd).sort(),catalog.map(row=>row.id.toLowerCase()).sort());
@@ -26,17 +26,21 @@ const tie=measure(a,black,black,width,height),reversed=measure(black,a,black,wid
 near(tie.viff,1); near(reversed.viff,2.3120198316447353e-6,1e-11);
 assert.equal(reversed.qcb,0);assert.ok(reversed.qcv>0);
 const zeros=measure(black,black,black,width,height);
-for(const k of ['fmi-pixel','fmi-grad','fmi-dct','fmi-wavelet','viff'])near(zeros[k],1);
+for(const k of ['fmi-pixel','fmi-grad','fmi-edge','fmi-dct','fmi-wavelet','viff'])near(zeros[k],1);
 for(const k of ['haarpsi','qcb','qcv'])assert.equal(zeros[k],null);
 const tiny=Uint8Array.of(0),one=measure(tiny,tiny,tiny,1,1);
 assert.equal(one.viff,null);assert.equal(one['fmi-grad'],null);
+assert.equal(one['fmi-edge'],null);
+// One thinned Sobel edge column intersects three of the 18 possible window columns.
+const flat20=new Uint8Array(400),step20=flat20.map((_,i)=>i%20>=10?255:0);
+near(measure(flat20,step20,flat20,20,20)['fmi-edge'],11/12);
 assert.ok(supportsFullTransform(1920,1080));
 assert.ok(!supportsFullTransform(1921,1080));assert.ok(!supportsFullTransform(8193,1));
 const stripe=Uint8Array.from({length:8193},(_,i)=>i%256);
 const long=measure(stripe,stripe,stripe,8193,1);
 for(const k of ['fmi-dct','fmi-wavelet','qcv','qcb'])assert.equal(long[k],null);
 near(long.haarpsi,1);
-console.log('PASS 8 feature and perceptual fusion measures, numerical references, identity, black sources, VIFF ties and Fourier work limits.');
+console.log('PASS 9 feature and perceptual fusion measures, Sobel edge FMI, numerical references, identity, black sources, VIFF ties and Fourier work limits.');
 
 // Unrelated flat patches are exactly independent. Sub-epsilon-scale positive
 // normalized information is distinguishable from entropy subtraction roundoff.

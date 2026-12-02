@@ -26,6 +26,10 @@ async function checkWeakNetwork(browser,base){
     assert.ok(await page.locator('#definition-Qabf').isVisible());
     await page.locator('#metric-formula-query').fill('Cross entropy');
     assert.ok(await page.locator('#definition-CE').isVisible());
+    for(const [alias,id] of [['FMIedge','FMI-EDGE'],['SSIMa','SSIM'],['DenseFuse MS_SSIM','MEF-SSIM'],['NestFuse VIF','VIFF']]){
+      await page.locator('#metric-formula-query').fill(alias);
+      assert.ok(await page.locator('#definition-'+id).isVisible(),alias);
+    }
     await page.locator('#metric-formula-query').fill('SSIM');
     assert.ok(await page.locator('#definition-SSIM').isVisible());
     assert.deepEqual([engineRequests,samples.length],[0,0],'formula readers do not load example images or the engine');
@@ -44,6 +48,7 @@ async function checkWeakNetwork(browser,base){
     assert.equal(engineRequests,2);
     await stalledEngine.abort().catch(()=>{});
     assert.equal(await page.locator('#metric-vif').innerText(),'0.4400');
+    assert.equal(await page.locator('#metric-fmi-edge').innerText(),'0.8889');
 
     let stalledImage;
     const pattern='**/metric-samples/entrance-ir.png*';
@@ -209,6 +214,7 @@ async function checkWeakNetwork(browser,base){
     const previousCsv=page.waitForEvent('download');
     await p('#metric-export').click();
     const exported=await fs.readFile(await (await previousCsv).path(),'utf8');
+    assert.ok(exported.split(/\r?\n/)[0].includes('FMI-EDGE'));
     assert.ok(exported.includes('"ir.png","vis.png","latest.png"') && !exported.includes('single-checker'));
     await p('[data-metric-mode="single"]').click();
     await ready();

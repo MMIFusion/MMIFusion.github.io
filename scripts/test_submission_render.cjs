@@ -142,7 +142,7 @@ async function checkRichTextFidelity(page){
 
 async function checkResearchTemplates(page){
   const rows=await page.evaluate(async()=>{
-    const source=['## 章节','','正文','','### 问题','','> 原文','','1. 步骤','','```python','run()','```','',
+    const source=['## 章节','','~~原文~~ **订正**','','### 问题','','> 原文','','1. 步骤','','```python','run()','```','',
       '| 字段 | 记录 |','| --- | --- |','| 模态 | 红外 |'].join('\n');
     const features={
       ablation:['h2','borderTopWidth','1px'],replica:['li','borderTopLeftRadius','4px'],
@@ -150,7 +150,10 @@ async function checkResearchTemplates(page){
       pipeline:['ol','listStyleType','decimal-leading-zero'],gallerynote:['h2','textAlign','center'],
       synopsis:['blockquote','borderTopStyle','double'],questions:['h3','borderRightWidth','1px'],
       fieldbook:['ol','listStyleType','decimal-leading-zero'],rebuttal:['blockquote','borderLeftStyle','double'],
-      bulletin:['blockquote','borderRightStyle','dashed'],column:['blockquote','borderRightWidth','2px']
+      bulletin:['blockquote','borderRightStyle','dashed'],column:['blockquote','borderRightWidth','2px'],
+      derivation:['blockquote','borderRightStyle','double'],failure:['blockquote','borderTopStyle','dashed'],
+      facing:['tbody td:nth-child(2)','backgroundColor','rgb(251, 241, 225)'],bilingual:['blockquote','fontStyle','italic'],
+      milestones:['strong','borderTopLeftRadius','2px'],errata:['s','backgroundColor','rgb(248, 232, 235)']
     };
     const read=(html)=>new DOMParser().parseFromString(html,'text/html');
     const result=[];
@@ -174,6 +177,12 @@ async function checkResearchTemplates(page){
     assert.equal(restored,theme);
     assert.deepEqual(values,Array(4).fill(expected),theme+' must preserve its layout in preview, HTML, reopened ZIP and rich text');
   }
+  const imported=await page.evaluate(async()=>{
+    const {element}=await SubmissionRender.render({mode:'html',theme:'errata',source:'<section data-mpa-action-id="x"><blockquote style="margin:3px 0"><strong>旧说明</strong> <s>例外</s></blockquote></section>'});
+    const quote=element.querySelector('blockquote');
+    return [quote.style.marginTop,quote.style.paddingLeft,...Array.from(quote.children,el=>el.style.backgroundColor)];
+  });
+  assert.deepEqual(imported,['3px','','',''],'WeChat HTML keeps its own quotation spacing and inline ink');
 }
 
 async function test() {

@@ -27,6 +27,9 @@
     }
     return {event, type, row, card, name:card.querySelector('h2').textContent};
   });
+  const nextNodes = [...directory.querySelectorAll('.conference-next')].map(node => ({
+    node, card:node.closest('.conference-card'), caption:node.querySelector('dt'), link:node.querySelector('a')
+  }));
   let type = 'all';
   let limit = 6;
   let lastView = '';
@@ -103,6 +106,21 @@
     const slice = visible.slice(0,limit);
     const parts = Object.fromEntries(dayFormat.formatToParts(now).map(p=>[p.type,p.value]));
     const today = parts.year+'-'+parts.month+'-'+parts.day;
+    const nearest = new Map();
+    for (const item of records) {
+      if (!nearest.has(item.card) && !window.MMIFusionCalendar.status(item.event,now).ended) nearest.set(item.card,item);
+    }
+    for (const {node,card,caption,link} of nextNodes) {
+      const item = nearest.get(card);
+      if (node.hidden !== !item) node.hidden = !item;
+      if (!item) continue;
+      const active = item.event.kind === 'date' && item.start <= today && item.end >= today;
+      const heading = active ? '进行中' : '最近节点';
+      const text = item.event.label+' · '+item.start.replaceAll('-','.')+(item.clock ? ' '+item.clock : '');
+      if (caption.textContent !== heading) caption.textContent = heading;
+      if (link.textContent !== text) link.textContent = text;
+      if (link.hash !== '#'+item.event.id) link.href = '#'+item.event.id;
+    }
     const key = JSON.stringify([today,month.value,zone.value,type,visible.length,...slice.map(item=>item.event.id)]);
     if (key === lastView) return;
     lastView = key;

@@ -1,6 +1,6 @@
 # 融合团队目录维护说明
 
-初版根据用户提供的 27 组资料（20 组已有简介、7 组原为名单占位），拆分为 34 位研究者，一人一卡。前四位固定为马佳义、刘日升、吴小俊、刘羽；其余按学术资历、研究关联与同校归组形成编辑顺序，不作为量化声誉排名。初版核对日期为 2026-11-11。2026-12-02 增补张强、赵峰、肖刚，现有 37 张个人卡片、22 条招生及报考信息。
+初版根据主编提供的 27 组资料，整理为 34 张个人卡片。前四位固定为马佳义、刘日升、吴小俊、刘羽。后续编排参考图像融合代表方法、公共评测基准与持续的研究工作。新增成员由主编逐一核对。
 
 ## 来源与编辑规则
 
@@ -15,7 +15,7 @@
 - `cities` 支持多地区筛选；未知地区明确显示，不猜测。
 - `aliases` 兼容原资料中的错字或旧机构搜索，页面显示规范姓名与核实后的机构。
 - 保留已有 `jiayi-ma`、`vlog` 锚点及 `vlog-open` 招生关联，复制链接直达条目。
-- 展示顺序沿用既有编排：张星辰、赵子祥依次置于徐涵之前；末尾先列佛山地区（李小松、黎熹来），再列云南地区（李华锋、张亚飞、杨扬、钱文华）。其余研究者的相对顺序保持不变。
+- 图像融合代表作与基准优先展示，如李树涛的引导滤波融合、李辉的 DenseFuse、刘晋源的 TarDAL 和张星辰的 VIFB。相关卡片附原论文或作者项目。读者仍可按地区和院校筛选。
 
 ## 本轮关键校正
 
@@ -44,36 +44,33 @@
 | 刘日升 | 大连理工大学 | [Source](https://rsliu.tech/) | official |
 | 吴小俊 | 江南大学 | [Source](https://kjc.jiangnan.edu.cn/jgsz/wxj1.htm) | official |
 | 刘羽 | 合肥工业大学 | [Source](https://yuliu316316.github.io/) | official |
-| 何友 | 清华大学 | [Source](https://ioe.sigs.tsinghua.edu.cn/2022/0328/c4348a31571/page.psp) | official |
 | 李树涛 | 长安大学 | [Source](https://www.chd.edu.cn/info/1059/1048.htm) | official |
-| 卢湖川 | 大连理工大学 | [Source](https://faculty.dlut.edu.cn/Huchuan_Lu/zh_CN/index.htm) | official |
+| 李辉 | 江南大学 | [Source](https://hli1221.github.io/) | official |
 | 刘晋源 | 大连理工大学 | [Source](https://faculty.dlut.edu.cn/liujinyuan1/zh_CN/index.htm) | official |
-| 赵文达 | 大连理工大学 | [Source](https://faculty.dlut.edu.cn/wdzhao/zh_CN/index.htm) | official |
-| 胡清华 | 天津大学 | [Source](https://cic.tju.edu.cn/faculty/huqinghua/index.html) | official |
-| 曹兵 | 天津大学 | [Source](https://bcaosudo.github.io/) | official |
-| 江俊君 | 哈尔滨工业大学 | [Source](https://homepage.hit.edu.cn/jiangjunjun) | official |
-| 徐迈 | 北京航空航天大学 | [Source](https://shi.buaa.edu.cn/MaiXu/zh_CN/) | official |
-| 朱鹏飞 | 东南大学 | [Source](https://aiskyeye.com/) | official |
 | 张星辰 | 英国埃克塞特大学 | [Source](https://xingchenzhang.github.io/) | official |
 | 赵子祥 | ETH Zürich | [Source](https://zhaozixiang1228.github.io/) | official |
 | 徐涵 | 东南大学 | [Source](https://automation.seu.edu.cn/xh/) | official |
+| 唐霖峰 | 武汉大学 | [Source](https://linfeng-tang.github.io/zh/) | official |
+| 李华锋 | 昆明理工大学 | [Source](https://lhf12278.github.io/) | official |
 | 邓良剑 | 电子科技大学 | [Source](https://yjsjy.uestc.edu.cn/gmis/jcsjgl/dsfc/dsgrjj/20071?yxsh=11) | official |
-| 李辉 | 江南大学 | [Source](https://hli1221.github.io/) | official |
-| 徐天阳 | 江南大学 | [Source](https://xu-tianyang.github.io/) | official |
+| 徐爽 | 西北工业大学 | [Source](https://shuangxu96.github.io/) | official |
+| 赵文达 | 大连理工大学 | [Source](https://faculty.dlut.edu.cn/wdzhao/zh_CN/index.htm) | official |
+| 曹兵 | 天津大学 | [Source](https://bcaosudo.github.io/) | official |
+| 王泽宇 | 大连民族大学 | [Source](https://new.dlnu.edu.cn/comd/info/1235/1046.htm) | official |
+| 张亚飞 | 昆明理工大学 | [Source](https://xzy.kmust.edu.cn/info/1127/3838.htm) | official |
+| 李杏峰 | 西南科技大学 | [Source](https://lee-xingfeng.github.io/) | official |
+| 姜智颖 | 大连海事大学 | [Source](https://ist.dlmu.edu.cn/info/1287/6828.htm) | official |
 | 祝闯 | 北京邮电大学 | [Source](https://github.com/bupt-ai-cz) | official |
+| 钱文华 | 云南大学 | [Source](https://www.ise.ynu.edu.cn/faculty/152/) | official |
+| 黎熹来 | 佛山大学 | [Source](https://github.com/ixilai/UP-Fusion) | publication |
+| 李小松 | 佛山大学 | [学校硕导名录](https://www.fosu.edu.cn/master) | official |
+| 何友 | 清华大学 | [Source](https://ioe.sigs.tsinghua.edu.cn/2022/0328/c4348a31571/page.psp) | official |
+| 卢湖川 | 大连理工大学 | [Source](https://faculty.dlut.edu.cn/Huchuan_Lu/zh_CN/index.htm) | official |
+| 胡清华 | 天津大学 | [Source](https://cic.tju.edu.cn/faculty/huqinghua/index.html) | official |
+| 江俊君 | 哈尔滨工业大学 | [Source](https://homepage.hit.edu.cn/jiangjunjun) | official |
+| 徐迈 | 北京航空航天大学 | [Source](https://shi.buaa.edu.cn/MaiXu/zh_CN/) | official |
+| 朱鹏飞 | 东南大学 | [Source](https://aiskyeye.com/) | official |
+| 徐天阳 | 江南大学 | [Source](https://xu-tianyang.github.io/) | official |
+| 杨扬 | 云南师范大学 | [Source](https://cic.ynnu.edu.cn/info/1056/1078.htm) | official |
 | 岳裕丰 | 北京理工大学 | [Source](https://yfyue-bit.github.io/) | official |
 | 王海鹏 | 海军研究院 | [Source](https://icus.c2.org.cn/uploads/admin/202604213007/69e6e23002bad.pdf) | conference |
-| 徐爽 | 西北工业大学 | [Source](https://shuangxu96.github.io/) | official |
-| 李杏峰 | 西南科技大学 | [Source](https://lee-xingfeng.github.io/) | official |
-| 唐霖峰 | 武汉大学 | [Source](https://linfeng-tang.github.io/zh/) | official |
-| 王泽宇 | 大连民族大学 | [Source](https://new.dlnu.edu.cn/comd/info/1235/1046.htm) | official |
-| 姜智颖 | 大连海事大学 | [Source](https://ist.dlmu.edu.cn/info/1287/6828.htm) | official |
-| 张强 | 西安电子科技大学 | [研究方向与成果](https://faculty.xidian.edu.cn/ZQ2/zh_CN/zhym/336358/list/index.htm) | official |
-| 赵峰 | 中国科学技术大学 | [学院主页](https://auto.ustc.edu.cn/2021/0510/c25976a484874/page.htm) | official |
-| 肖刚 | 上海交通大学 | [项目与研究介绍](https://aitri.sjtu.edu.cn/expert/info/09798) | official |
-| 李小松 | 佛山大学 | [学校硕导名录](https://www.fosu.edu.cn/master) | official |
-| 黎熹来 | 佛山大学 | [Source](https://github.com/ixilai/UP-Fusion) | publication |
-| 李华锋 | 昆明理工大学 | [Source](https://lhf12278.github.io/) | official |
-| 张亚飞 | 昆明理工大学 | [Source](https://xzy.kmust.edu.cn/info/1127/3838.htm) | official |
-| 杨扬 | 云南师范大学 | [Source](https://cic.ynnu.edu.cn/info/1056/1078.htm) | official |
-| 钱文华 | 云南大学 | [Source](https://www.ise.ynu.edu.cn/faculty/152/) | official |

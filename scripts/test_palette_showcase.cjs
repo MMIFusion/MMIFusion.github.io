@@ -139,6 +139,38 @@ async function hoverFirst(page) {
   await card.hover();
 }
 
+async function checkContinuousHover(browser, base) {
+  const context = await browser.newContext({viewport:{width:1440,height:900}});
+  try {
+    await context.route('https://**/*', route => route.abort());
+    const page = await context.newPage();
+    const rail = page.locator(trackSelector);
+    await page.goto(new URL('index.html#palette-showcase',base).href);
+    await rail.scrollIntoViewIfNeeded();
+    await rail.evaluate(el => {
+      window.posterStyleWrites = 0;
+      new MutationObserver(records => {window.posterStyleWrites += records.length;})
+        .observe(el,{attributes:true,attributeFilter:['style'],subtree:true});
+    });
+    await hoverFirst(page);
+    await waitToMove(page,0);
+    const initial = await offset(page);
+    await page.waitForTimeout(500);
+    const distance = await offset(page) - initial;
+    assert(distance > 10 && distance < 120, 'Continuous hover should glide through part of a card');
+    await page.mouse.move(1,2);
+    const end = await rail.evaluate(el => {
+      el.scrollTo({left:el.scrollWidth,behavior:'instant'}); return el.scrollLeft;
+    });
+    await rail.hover();
+    await page.waitForFunction(([s,end]) => document.querySelector(s).scrollLeft < end-15,[trackSelector,end]);
+    await page.mouse.move(1,2);
+    assert.equal(await page.evaluate(() => window.posterStyleWrites),0,'Gliding must not rewrite individual poster styles');
+  } finally {
+    await context.close();
+  }
+}
+
 async function activateCard(page, library, action) {
   const address = page.url();
   const origin = await page.evaluate(() => performance.timeOrigin);
@@ -256,6 +288,7 @@ async function checkPage(browser, base, options, verify) {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const desktop = {viewport:{width:1440,height:900}};
     await checkDeferredPosters(browser, local.url);
+    await checkContinuousHover(browser, local.url);
     const homePosters = await checkPage(browser, local.url, desktop, verifyPointer);
     const library = new URL('palettes.html#palette-showcase', local.url).href;
     assert.deepEqual(await checkPage(browser, library, desktop, verifyPointer), homePosters,

@@ -41,4 +41,4 @@ def showcase(*, link_to_library=True):
 <div class="palette-gallery-head"><div><h2 id="palette-showcase-title">{title}</h2><p>从 {len(cards)} 张论文配色拆解里，找下一幅模型图的灵感。</p></div>
 <div class="palette-gallery-controls" hidden><button type="button" data-gallery-prev aria-controls="palette-gallery-track" aria-label="向前浏览配色">←</button><button type="button" data-gallery-next aria-controls="palette-gallery-track" aria-label="向后浏览配色">→</button></div></div>
 <div class="palette-gallery-track" id="palette-gallery-track"{rail_access}>{''.join(cards)}</div>
-<div class="palette-gallery-foot"><span><span class="palette-gallery-auto-hint">悬停轮播 · 移开暂停</span><span class="palette-gallery-touch-hint">左右滑动浏览</span><span class="palette-gallery-static-hint">横向浏览配色</span></span>{more}</div></section>'''
+<div class="palette-gallery-foot"><span><span class="palette-gallery-auto-hint">悬停连续滑动 · 移开暂停</span><span class="palette-gallery-touch-hint">左右滑动浏览</span><span class="palette-gallery-static-hint">横向浏览配色</span></span>{more}</div></section>'''

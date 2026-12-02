@@ -28,6 +28,20 @@
     "sourceLabel": "Haghighat 等 · Fast-FMI 作者实现"
   },
   {
+    "id": "FMI-EDGE",
+    "name": "二值边缘特征互信息",
+    "group": "fusion",
+    "category": "信息传递",
+    "subcategory": "局部特征互信息",
+    "unit": "指数",
+    "tex": "\\frac{1}{2N}\\sum_{S\\in\\{A,B\\}}\\sum_j\\frac{2[H(P_j)+H(R_j)-H(J_j)]}{H(P_j)+H(R_j)}",
+    "formula": "对每个源与融合图的 3×3 特征窗计算局部归一化互信息，再对两源与全部有效窗取均值。",
+    "description": "对 IR、VIS、融合图分别做 Sobel 边缘检测。以梯度幅值平方均值的 4 倍为阈值，沿主梯度方向细化，再用 Fast-FMI 比较两路与融合图的 3×3 二值边缘窗。边界采用复制填充，平台峰保留右侧或下侧像素。",
+    "caution": "Haghighat 作者 fmi.m 省略特征参数时实际使用 edge。需要至少 3×3 像素；相同的边缘窗记 1。三张图均无边缘也会得到 1，因此请结合 Qabf 或原图核对细节。",
+    "source": "https://github.com/mhaghighat/fmi/blob/master/fmi.m#L54-L85",
+    "sourceLabel": "Haghighat 等 · Fast-FMI 作者实现"
+  },
+  {
     "id": "FMI-DCT",
     "name": "余弦变换特征互信息",
     "group": "fusion",

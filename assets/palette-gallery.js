@@ -9,43 +9,52 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hover = matchMedia('(any-hover: hover)');
   const motionAllowed = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
-  let active = false, nearby = false, inside = false, playing = false, direction = 1;
-  let timer, stops = [], limit = 0;
+  let active = false, nearby = false, inside = false, direction = 1;
+  let stops = [], limit = 0;
+  let frame = 0, lastTime = 0, position = 0;
 
   function mount(card) {
     const template = card.querySelector('template');
     if (template) template.replaceWith(template.content);
   }
   function boundaries() {
-    const atStart = rail.scrollLeft <= 1, atEnd = rail.scrollLeft >= limit - 1;
+    const left = rail.scrollLeft;
+    const atStart = left <= 1, atEnd = left >= limit - 1;
     if (previous.disabled !== atStart) previous.disabled = atStart;
     if (next.disabled !== atEnd) next.disabled = atEnd;
   }
   function measure() {
     limit = Math.max(0,rail.scrollWidth - rail.clientWidth);
     stops = cards.map(card => Math.min(card.offsetLeft,limit));
+    position = rail.scrollLeft;
     boundaries();
   }
   function move(sign) {
     const left = rail.scrollLeft;
     const target = sign > 0 ? stops.find(n => n > left + 2) : stops.slice().reverse().find(n => n < left - 2);
-    if (target === undefined) return false;
-    rail.scrollTo({left:target,behavior:motionAllowed() ? 'smooth' : 'instant'});
-    return true;
+    if (target !== undefined) rail.scrollTo({left:target,behavior:motionAllowed() ? 'smooth' : 'instant'});
   }
   function stop() {
-    clearTimeout(timer);
-    if (playing) rail.scrollTo({left:rail.scrollLeft,behavior:'instant'});
-    playing = false;
+    cancelAnimationFrame(frame);
+    frame = lastTime = 0;
   }
-  function advance() {
-    if (!move(direction)) { direction = -direction; move(direction); }
-    // Give readers time to look at a poster between browser-managed slides.
-    timer = setTimeout(advance,1900);
+  function glide(time) {
+    if (lastTime) {
+      // Keep the original 72 CSS pixels/second. Only the native rail moves here.
+      position = Math.max(0,Math.min(limit,position + direction * Math.min(time - lastTime,50) * .072));
+      rail.scrollLeft = position;
+      if (position >= limit) direction = -1;
+      else if (position <= 0) direction = 1;
+    }
+    lastTime = time;
+    frame = requestAnimationFrame(glide);
   }
   function syncPlayback() {
     if (!nearby || !inside || !hover.matches || !motionAllowed() || !limit || document.hidden) { stop(); return; }
-    if (!playing) { playing = true; advance(); }
+    if (frame) return;
+    position = rail.scrollLeft;
+    rail.scrollTo({left:position,behavior:'instant'});
+    frame = requestAnimationFrame(glide);
   }
   function activate() {
     if (active) return;

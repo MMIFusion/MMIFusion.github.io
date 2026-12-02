@@ -10,7 +10,7 @@
 
 ## 团队、招生与投稿方向
 
-团队目录共 37 位研究者。初版 34 位来自用户提供的压缩包，随后依据学校导师主页、项目与论文补入张强、赵峰、肖刚。22 条招生及报考信息分别注明公开招募、公布方向或导师资格咨询。原资料中的姓名与机构差异、访问限制和逐项入口见 [团队目录维护说明](TEAMS.md)。社区成员名称、顺序与成员展示状态来自用户明确要求。
+团队目录收录主编提供的 34 位研究者，以公开论文、作者项目和教师页补充研究资料。22 条招生及报考信息分别注明公开招募、公布方向或导师资格咨询，独立招生条目直接链接校方原文。个人资料的核对入口见[团队目录维护说明](TEAMS.md)。社区成员名称、顺序与展示状态按主编要求维护。
 
 - [马佳义官方主页](https://jiayi-ma.github.io/index.html)：武汉大学，图像匹配 / 配准、信息融合与视觉感知等研究方向。未据此推定当前招生名额。
 - [刘日升 / VLOG 官方主页](https://rsliu.tech/)：大连理工大学，视觉、学习与优化。
@@ -31,7 +31,7 @@
 
 ## 图像与融合评估
 
-[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 128 项单图、72 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。[指标覆盖对照](METRIC-COVERAGE.md)列出 VIFB、MEFB、MFIFB、IBSI 纹理矩阵及自然图像质量模型。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
+[Evaluation for Image Fusion](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion)作为完整评估工具箱入口。网页实现使用 128 项单图、73 项三图协议。每个指标的公式、窗口、聚合方式与无定义条件列在评估页。[指标覆盖对照](METRIC-COVERAGE.md)列出 VIFB、MEFB、MFIFB、IBSI 纹理矩阵及自然图像质量模型。五尺度 MS-SSIM 采用两源分别比较后取均值，权重见 [Wang 等的原论文](https://www.cns.nyu.edu/pub/lcv/wang03b.pdf)，尺度边界采用 [TensorFlow 的五尺度约定](https://www.tensorflow.org/api_docs/python/tf/image/ssim_multiscale)。可用 [Wang 等人的 SSIM 项目页](https://ece.uwaterloo.ca/~z70wang/research/ssim/) 和 [LIVE 的 VIF 资料](https://live.ece.utexas.edu/research/Quality/VIF.htm) 查阅原始定义。
 
 [PIQE](https://www.mathworks.com/help/images/ref/piqe.html) 评估单张图像的感知质量。[NLPD](https://github.com/Valerolaparra/NLPD) 与 [PSNR-HVS / HVS-M](https://ponomarenko.info/psnrhvsm.htm) 分别与两路源图比较，聚合方式见每项公式。[MEF-SSIM](https://ece.uwaterloo.ca/~z70wang/publications/TIP_MEF_SSIM.pdf) 面向同一场景的不同曝光图像。
 

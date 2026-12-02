@@ -156,6 +156,61 @@
     return sum/(2*(w-2)*(h-2));
   }
 
+  function sobelEdges(image,w,h){
+    const energy=new Float32Array(image.length),axis=new Uint8Array(image.length);
+    let total=0;
+    for(let y=0;y<h;y++){
+      const top=Math.max(0,y-1)*w,mid=y*w,bottom=Math.min(h-1,y+1)*w;
+      for(let x=0;x<w;x++){
+        const l=Math.max(0,x-1),r=Math.min(w-1,x+1),i=mid+x;
+        const dx=image[top+r]-image[top+l]+2*(image[mid+r]-image[mid+l])+image[bottom+r]-image[bottom+l];
+        const dy=image[bottom+l]-image[top+l]+2*(image[bottom+x]-image[top+x])+image[bottom+r]-image[top+r];
+        energy[i]=dx*dx+dy*dy;
+        total+=energy[i];
+        axis[i]=(Math.abs(dx)>=Math.abs(dy)?1:0)|(Math.abs(dy)>=Math.abs(dx)?2:0);
+      }
+    }
+    const cutoff=4*total/image.length;
+    const edges=new Uint8Array(image.length);
+    for(let i=0;i<energy.length;i++){
+      const e=energy[i];
+      if(e<=cutoff)continue;
+      const x=i%w;
+      // Replicate the border and keep the right/lower sample on equal peaks.
+      if(((axis[i]&1) && e>=energy[x>0?i-1:i] && e>energy[x<w-1?i+1:i]) ||
+         ((axis[i]&2) && e>=energy[i>=w?i-w:i] && e>energy[i+w<energy.length?i+w:i])) edges[i]=1;
+    }
+    return edges;
+  }
+
+  function edgeFmi(planes,w,h){
+    const [a,b,f]=planes.map(image=>sobelEdges(image,w,h));
+    const marginals=new Array(512),scores=new Map();
+    const mass=doubles(17),xs=new Uint8Array(17),ys=new Uint8Array(17);
+    function row(image,i){return image[i]|(image[i+1]<<1)|(image[i+2]<<2);}
+    function code(image,i){return row(image,i)|(row(image,i+w)<<3)|(row(image,i+2*w)<<6);}
+    function marginal(mask){
+      if(!marginals[mask]){
+        const plane=Uint8Array.from({length:9},(_,j)=>(mask>>j)&1);
+        const m=patch();readPatch(m,plane,0,3);marginals[mask]=m;
+      }
+      return marginals[mask];
+    }
+    function score(left,right){
+      if(left===right)return 1;
+      if(!left||!right)return 0;
+      const key=left*512+right;
+      if(!scores.has(key))scores.set(key,localFmi(marginal(left),marginal(right),mass,xs,ys));
+      return scores.get(key);
+    }
+    let total=0;
+    for(let y=0;y<h-2;y++)for(let x=0;x<w-2;x++){
+      const i=y*w+x,fc=code(f,i);
+      total+=score(code(a,i),fc)+score(code(b,i),fc);
+    }
+    return total/(2*(w-2)*(h-2));
+  }
+
   // Discrete Meyer analysis taps (PyWavelets dmey). Highpass follows the quadrature mirror.
   const meyerHalf=[-1.009999956941423e-12, 8.519459636796214e-09, -1.111944952595278e-08, -1.0798819539621958e-08, 6.066975741351135e-08, -1.0866516536735883e-07, 8.200680650386481e-08, 1.1783004497663934e-07, -5.506340565252278e-07, 1.1307947017916706e-06, -1.489549216497156e-06, 7.367572885903746e-07, 3.20544191334478e-06, -1.6312699734552807e-05, 6.554305930575149e-05, -0.0006011502343516092, -0.002704672124643725, 0.002202534100911002, 0.006045814097323304, -0.006387718318497156, -0.011061496392513451, 0.015270015130934803, 0.017423434103729693, -0.03213079399021176, -0.024348745906078023, 0.0637390243228016, 0.030655091960824263, -0.13284520043622938, -0.035087555656258346, 0.44459300275757724, 0.7445855923188063];
   const meyerLow=[0,...meyerHalf,...meyerHalf.slice(0,-1).reverse()];
@@ -379,6 +434,7 @@
     const tf=fftFits ? transforms(w,h) : null;
     const patches=w>=3&&h>=3;
     return {'fmi-pixel':fmi(planes,w,h),'fmi-grad':patches?fmi(planes.map(p=>gradientX(p,w,h)),w,h):null,
+      'fmi-edge':patches?edgeFmi(planes,w,h):null,
       'fmi-dct':tf&&patches?fmi(planes.map(p=>tf.dct2(p)),w,h):null,
       'fmi-wavelet':tf&&patches?fmi(planes.map(p=>waveletTiles(p,w,h)),2*Math.floor((w+61)/2),2*Math.floor((h+61)/2)):null,
       haarpsi:haarPSI(planes,w,h),viff:viff(planes,w,h),

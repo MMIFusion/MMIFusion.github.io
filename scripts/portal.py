@@ -3,6 +3,7 @@ import html
 import json
 from pathlib import Path
 from urllib.parse import urlencode
+import conference_design
 from metric_catalog import export_columns, load_portal
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -55,9 +56,17 @@ def calendar():
     primary=[('CVPR','cvpr2027'),('ICCV','iccv2027'),('ECCV','eccv'),('AAAI','aaai2027'),('ACM MM','acmmm2027'),('ICLR','iclr2027'),('NeurIPS','neurips2027')]
     pinned = {identity for _, identity in primary}
     more = [(c['name'].removesuffix(' 2027'), c['id']) for c in entries if c['id'] not in pinned]
+    conferences = {c['id']:c for c in entries}
     def navlinks(items):
-        return ''.join(f'<a href="#{identity}" data-conference-jump><span>{label}</span><small>{"届次说明" if identity=="eccv" else "2027"}</small><b aria-hidden="true">↓</b></a>' for label,identity in items)
-    navigation=f'<nav class="conference-navigation" aria-label="会议快捷导航"><div class="conference-nav-heading"><strong>会议直达</strong><span>选择会议，查看投稿与举办日程</span></div><div class="conference-nav-primary">{navlinks(primary)}</div><div class="conference-nav-more"><span>更多方向</span>{navlinks(more)}</div></nav>'
+        links = []
+        for label, identity in items:
+            conference = conferences[identity]
+            ink, _ = conference_design.identity(conference)
+            field = '届次说明' if conference.get('referenceOnly') else conference['field']
+            links.append(f'<a id="jump-{identity}" href="#{identity}" data-conference-jump style="--meeting-ink:{ink}">'
+                         f'{conference_design.mark(conference)}<span>{E(label)}</span><small>{E(field)}</small></a>')
+        return ''.join(links)
+    navigation=f'<nav class="conference-navigation" aria-label="会议快捷导航"><div class="conference-nav-heading"><h2>会议直达</h2><a href="#conference-directory">查看会议卡片 ↓</a></div><div class="conference-nav-primary">{navlinks(primary)}</div><div class="conference-nav-more">{navlinks(more)}</div></nav>'
     for c in entries:
         events=[]
         for e in c['events']:
@@ -85,17 +94,19 @@ def calendar():
             dates = f'<time datetime="{first}">{first:%Y.%m.%d}</time>'
             if final != first:
                 dates += f' – <time datetime="{final}">{final.strftime("%m.%d" if final.year==first.year else "%Y.%m.%d")}</time>'
+        next_node = '<div class="conference-next" hidden><dt>最近节点</dt><dd><a></a></dd></div>' if events else ''
         facts = (f'<dl class="conference-facts"><div><dt>{date_label}</dt><dd>{dates}</dd></div>'
-                 f'<div><dt>举办地</dt><dd>{E(c["location"])}</dd></div></dl>') if not reference else ''
+                 f'<div><dt>举办地</dt><dd>{E(c["location"])}</dd></div>{next_node}</dl>') if not reference else ''
         state = '届次说明' if reference else ('部分日程已公布' if events and pending else '已公布日程' if events else '日程待确认')
         details = ''
         if events:
             details = (f'<details class="conference-schedule"><summary><span>查看 {len(events)} 个日程节点</span></summary>'
                        + ''.join(events) + pending + '</details>')
-        cards.append(f'''<article id="{c['id']}" class="conference-card" tabindex="-1" aria-labelledby="{c['id']}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get('pending'))).lower()}" {attrs}>
-<div class="conference-title"><div class="conference-field">{E(c['field'])}</div><span class="ccf-badge ccf-{c['ccf'].lower()}">CCF {E(c['ccf'])}</span><h2 id="{c['id']}-title">{title}</h2><span class="conference-status">{state}</span></div>
+        ink, _ = conference_design.identity(c)
+        cards.append(f'''<article id="{c['id']}" class="conference-card" style="--meeting-ink:{ink}" tabindex="-1" aria-labelledby="{c['id']}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get('pending'))).lower()}" {attrs}>
+<div class="conference-title"><div class="conference-field">{conference_design.mark(c)}{E(c['field'])}</div><span class="ccf-badge ccf-{c['ccf'].lower()}">CCF {E(c['ccf'])}</span><h2 id="{c['id']}-title">{title}</h2><span class="conference-status">{state}</span></div>
 <div class="conference-body">{facts}<p class="conference-description">{E(c['description'])}</p>{details}{pending if not events else ''}{notice}{location_source}</div>
-<div class="source-line conference-sources">{link(c['source'],"会议官网")}<span>核对日期 {E(c.get('verifiedAt',P.get('calendarVerifiedAt')))}</span><a href="{E(feedback(c['source']))}">反馈勘误 →</a></div></article>''')
+<div class="source-line conference-sources">{link(c['source'],"会议官网")}<span>核对日期 {E(c.get('verifiedAt',P.get('calendarVerifiedAt')))}</span><a href="{E(feedback(c['source']))}">反馈勘误 →</a><a href="#jump-{c['id']}" aria-label="返回会议直达，{E(c['name'])}">返回直达 ↑</a></div></article>''')
     filters = filterbar('calendar', '搜索会议、地点或方向', [
         ('field', '领域', list(dict.fromkeys(c['field'] for c in entries))),
         ('status', '日程', ['已公布日程','待补充日程','届次说明'])])
@@ -124,7 +135,8 @@ def teams(articles):
     article_texts = [normalize(' '.join([a['title'], a['section'], a['venue'], *a['topics']])) for a in articles]
     admissions = {}
     for entry in P['opportunities']:
-        admissions.setdefault(entry['teamId'], []).append(entry)
+        if entry.get('teamId'):
+            admissions.setdefault(entry['teamId'], []).append(entry)
     cards=[]
     for t in P['teams']:
         entries = admissions.get(t['id'], [])
@@ -160,11 +172,12 @@ def opportunities():
         words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['status'], o['description'], *o['types'], *o['tags']])
         attrs = filterattrs(o, words, city=[o['city']], institution=[o['institution']], type=o['types'])
         extra_links = ''.join(link(item['url'], item['label']) for item in o.get('links', []))
+        profile = f'<a href="teams.html#{E(o["teamId"])}" class="text-link">了解团队 →</a>' if o.get('teamId') else ''
         expiry = f' data-admission-expires="{E(o["expires"])}"' if o.get('expires') else ''
         cards.append(f'''<article class="opportunity-card" id="{E(o['id'])}" {attrs}>
 <div class="opportunity-header"><div><p class="eyebrow">{E(o['institution'])} · {E(o['city'])}</p><h2>{E(o['title'])}</h2><p>{E(o['team'])}</p></div><span class="status-label"{expiry}>{E(o['status'])}</span></div>
 {tags(o['types'])}<p>{E(o['description'])}</p><details><summary>申请准备与联系渠道</summary><p>{E(o['requirements'])}</p></details>
-<div class="card-actions">{link(o['source'],o.get('sourceLabel','查看招生原文'),'button primary')}{extra_links}<a href="teams.html#{E(o['teamId'])}" class="text-link">了解团队 →</a><button class="text-link" data-copy-link="opportunities.html#{E(o['id'])}">复制条目链接</button></div>
+<div class="card-actions">{link(o['source'],o.get('sourceLabel','查看招生原文'),'button primary')}{extra_links}{profile}<button class="text-link" data-copy-link="opportunities.html#{E(o['id'])}">复制条目链接</button></div>
 {source(o['source'],o.get('verifiedAt'))}</article>''')
     return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜索学校、导师或研究方向",filters)}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>申请批次、剩余名额和材料要求以院校或导师最新公布的信息为准。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
 
@@ -299,7 +312,10 @@ def metrics():
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
       <noscript><p class="note-box">下方可查看指标公式。启用 JavaScript 后可以选择样例或自己的图像在线计算。</p></noscript>
       <section class="measure-guide" id="metric-guide" aria-labelledby="metric-guide-title"><header class="section-heading"><div><h2 id="metric-guide-title">指标公式与计算说明</h2><p>F 为评估图或融合图，A 和 B 分别为红外与可见光输入，N 为像素数。点击指标可展开公式、计算约定与适用条件。</p></div></header>
-      <details class="measure-protocol" id="metric-coverage"><summary>常用基准覆盖与指标选择</summary><p>做红外与可见光融合，可先查看<a class="text-link" href="#definition-Qabf">边缘保留（Qabf）</a>、<a class="text-link" href="#definition-MI">互信息（MI）</a>与<a class="text-link" href="#definition-QP">相位一致性（QP）</a>。多曝光可查看 <a class="text-link" href="#definition-MEF-SSIM">MEF-SSIM</a>。相同指标在不同工具中可能使用不同的窗口和边界处理，展开条目可核对本站公式。</p><p>复现 CDDFuse 时，作者代码的 VIFF 函数对应本站 <a class="text-link" href="#definition-VIF">VIF</a>。其 MI 以 nat 计，本站 bit 值乘 ln 2 即可换算。其 SSIM 对两路求和，本站取均值，复现时还需核对窗口。{link("https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py","查看 CDDFuse 作者实现")}</p><p>复现 VIFB 的交叉熵可选 <a class="text-link" href="#definition-CE">CE</a>。若源图的某个灰度在融合图中消失，CE 跳过该灰度，<a class="text-link" href="#definition-OCE">OCE</a> 则返回正无穷。</p><p>单图统计中的共生、游程、连通区和邻域指标描述纹理。<a class="text-link" href="#definition-NIQE">NIQE</a> 衡量图像与自然照片统计的距离，<a class="text-link" href="#definition-BRISQUE">BRISQUE</a> 根据自然图像训练模型预测失真程度。评价红外图时，可将这些结果与目标边缘、可见光纹理及融合对照分数一起解读。</p><p>{link("https://github.com/MMIFusion/MMIFusion.github.io/blob/main/docs/METRIC-COVERAGE.md","查看基准清单、同义指标与适用范围")}</p></details>
+      <details class="measure-protocol" id="metric-coverage"><summary>常用基准覆盖与指标选择</summary><p>做红外与可见光融合，可先查看<a class="text-link" href="#definition-Qabf">边缘保留（Qabf）</a>、<a class="text-link" href="#definition-MI">互信息（MI）</a>与<a class="text-link" href="#definition-QP">相位一致性（QP）</a>。多曝光可查看 <a class="text-link" href="#definition-MEF-SSIM">MEF-SSIM</a>。相同指标在不同工具中可能使用不同的窗口和边界处理，展开条目可核对本站公式。</p><p>复现 CDDFuse 时，作者代码的 VIFF 函数对应本站 <a class="text-link" href="#definition-VIF">VIF</a>。其 MI 以 nat 计，本站 bit 值乘 ln 2 即可换算。其 SSIM 对两路求和，本站取均值，复现时还需核对窗口。{link("https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py","查看 CDDFuse 作者实现")}</p>
+      <p>DenseFuse 与 NestFuse 的 SSIMa 对两路 SSIM 取均值，可查<a class="text-link" href="#definition-SSIM">SSIM</a>。DenseFuse 的 MS_SSIM 引用 Ma 等的<a class="text-link" href="#definition-MEF-SSIM">多曝光结构相似性</a>，NestFuse 的 VIF 引用 Han 等的<a class="text-link" href="#definition-VIFF">融合视觉保真度</a>。{link("https://arxiv.org/pdf/1804.08361#page=6","DenseFuse 公式（8）")} · {link("https://arxiv.org/pdf/2007.00328#page=6","NestFuse 公式（11）")}</p>
+      <p>运行 Fast-FMI 时，作者的 fmi.m 省略特征参数会选择<a class="text-link" href="#definition-FMI-EDGE">二值边缘（FMI-EDGE）</a>。要比较原始灰度，在作者函数中指定 none，对应本站<a class="text-link" href="#definition-FMI-PIXEL">像素版</a>。{link("https://github.com/mhaghighat/fmi/blob/master/fmi.m#L54-L85","查看特征选择代码")}</p>
+      <p>复现 VIFB 的交叉熵可选 <a class="text-link" href="#definition-CE">CE</a>。若源图的某个灰度在融合图中消失，CE 跳过该灰度，<a class="text-link" href="#definition-OCE">OCE</a> 则返回正无穷。</p><p>单图统计中的共生、游程、连通区和邻域指标描述纹理。<a class="text-link" href="#definition-NIQE">NIQE</a> 衡量图像与自然照片统计的距离，<a class="text-link" href="#definition-BRISQUE">BRISQUE</a> 根据自然图像训练模型预测失真程度。评价红外图时，可将这些结果与目标边缘、可见光纹理及融合对照分数一起解读。</p><p>{link("https://github.com/MMIFusion/MMIFusion.github.io/blob/main/docs/METRIC-COVERAGE.md","查看基准清单、同义指标与适用范围")}</p></details>
       <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或用途" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><label>指标大类<select id="metric-formula-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-formula-subcategory"><option value="">全部用途</option></select></label><p id="metric-formula-count" role="status"></p></div>
       <p class="definition-empty" hidden>没有匹配的指标。<button class="text-link" type="button" id="metric-formula-reset">清除筛选</button></p>
       <div class="measure-definitions">{''.join(definitions)}</div></section>

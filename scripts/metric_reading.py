@@ -19,8 +19,10 @@ BENCHMARK_NAMES = {
     'EI': ('Edge intensity',), 'EN': ('Entropy',), 'MI': ('Mutual information',),
     'SF': ('Spatial frequency',), 'SCD': ('Sum of the correlations of differences',),
     'Qabf': ('Q^{AB/F}', 'Q_AB/F', 'QAB/F'), 'NABF': ('N^{AB/F}', 'N_AB/F'),
-    'QY': ('Yang_Qy',), 'FMI-WAVELET': ('FMI_w', 'FMI_wavelet'),
-    'VIF': ('CDDFuse VIFF',), 'VIFF': ('Han VIFF',), 'OCE': ('Overall cross entropy',),
+    'QY': ('Yang_Qy',), 'FMI-WAVELET': ('FMI_w', 'FMIw', 'FMI_wavelet'),
+    'FMI-DCT': ('FMI_dct', 'FMIdct'), 'FMI-EDGE': ('FMIedge', 'FMI_edge', 'Fast-FMI default'),
+    'SSIM': ('SSIMa',), 'MEF-SSIM': ('DenseFuse MS_SSIM',),
+    'VIF': ('CDDFuse VIFF',), 'VIFF': ('Han VIFF', 'Q_VIFF', 'NestFuse VIF'), 'OCE': ('Overall cross entropy',),
 }
 
 # Interpretation is conditional on what the metric measures. In particular,
@@ -30,7 +32,7 @@ LABELS = {
     'zero': '◎ 接近 0 更好', 'balanced': '◎ 越接近 2 越均衡', 'descriptive': '◇ 无固定优劣',
 }
 _RULES = (
-    ('higher', '同一组输入下，数值越大，融合图与源图共享的统计信息通常越多。', 'MI NMI JOINT-MI CMI-IR CMI-VIS QMI QTE QNCIE Q-ARIMOTO Q-NAVA-2010 FMI-PIXEL FMI-GRAD FMI-DCT FMI-WAVELET'),
+    ('higher', '同一组输入下，数值越大，融合图与源图共享的统计信息通常越多。', 'MI NMI JOINT-MI CMI-IR CMI-VIS QMI QTE QNCIE Q-ARIMOTO Q-NAVA-2010 FMI-PIXEL FMI-GRAD FMI-EDGE FMI-DCT FMI-WAVELET'),
     ('higher', '数值越大，与源图的正向相关或一致性越强。跨模态解读需考虑源图之间的差异。', 'CC CCC EPI SPEARMAN KENDALL'),
     ('higher', '数值越大，两路差分所体现的互补信息通常保留得越充分。', 'SCD'),
     ('higher', '数值越大，按本项定义衡量的结构或视觉特征通常保留得越充分。', 'Qabf QS QE QC Qw QY QP Q-M CQ-M QCB'),

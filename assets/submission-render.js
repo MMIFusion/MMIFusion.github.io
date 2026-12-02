@@ -244,6 +244,60 @@
         p:'margin:0 0 15px;line-height:2;',blockquote:'margin:22px 8% 22px 0;padding:8px 13px;border:0;border-right:2px solid #71869a;background:transparent;',
         hr:'width:22%;margin:26px 0 26px auto;border-top:2px dotted #71869a;'
       }
+    },
+    derivation: {
+      ink:'#26333a',accent:'#235b70',pale:'#eaf3f6',line:'#afccd4',heading:typefaces.serif,
+      sectionStyle:'plain',sectionNumber:'decimal',subStyle:'underline',
+      blocks:{
+        blockquote:'margin:16px 3%;padding:8px 13px;border:0;border-left:3px double #30758b;border-right:3px double #30758b;background:#f2f8f9;',
+        ol:'list-style-type:lower-roman;padding-left:2.15em;',li:'margin:8px 0;padding-left:3px;',
+        code:'background:#eaf3f6;border-bottom:1px solid #87adba;',hr:'width:28%;margin:22px auto;border-top:1px solid #638993;'
+      }
+    },
+    failure: {
+      ink:'#392e2c',accent:'#974831',pale:'#faeee8',line:'#dcbcac',heading:typefaces.sans,
+      sectionStyle:'corner',subStyle:'plain',frameImageParagraphs:true,
+      blocks:{
+        figure:'margin:18px 0;padding:8px 8px 11px;border:0;border-bottom:4px solid #a9593b;background:#f6ede6;',
+        figcaption:'text-align:left;color:#6f4234;margin:7px 0 0;',
+        blockquote:'margin:14px 0;padding:10px 13px;border:0;border-left:5px solid #a9593b;border-top:1px dashed #c49580;background:#fcf5ec;',
+        ul:'list-style-type:circle;',li:'margin:6px 0;padding-bottom:3px;'
+      }
+    },
+    facing: {
+      ink:'#233c3c',accent:'#24615c',pale:'#e7f3ef',line:'#adc9be',heading:typefaces.sans,
+      titleStyle:'plain',titleAlign:'center',sectionStyle:'rules',subStyle:'plain',
+      comparisonColumns:['#e7f3ef','#fbf1e1'],
+      blocks:{
+        th:'border:0;border-top:2px solid #46655d;border-bottom:1px solid #8faba1;background:#fff;padding:8px;',
+        td:'border:1px solid white;padding:9px 8px;',blockquote:'margin:15px 0;padding:7px 0;border:0;border-bottom:2px dotted #8faba1;background:transparent;'
+      }
+    },
+    bilingual: {
+      ink:'#2d2e41',accent:'#4d5085',pale:'#eeeef8',line:'#bfc1dc',heading:typefaces.serif,
+      sectionStyle:'underline',subStyle:'plain',
+      blocks:{
+        blockquote:'margin:20px 0 7px;padding:10px 14px;border:0;border-top:1px solid #696e9d;border-bottom:1px solid #c0c3d9;background:#f2f3fa;font-style:italic;',
+        p:'margin:0 0 16px;line-height:1.95;',hr:'width:14%;margin:22px auto;border-top:3px double #777ca1;'
+      }
+    },
+    milestones: {
+      ink:'#34352f',accent:'#55613a',pale:'#f0f3e7',line:'#c1c8ae',heading:typefaces.sans,
+      titleStyle:'plain',sectionStyle:'plain',subStyle:'badge',
+      blocks:{
+        ol:'padding-left:2em;list-style-type:decimal-leading-zero;',li:'margin:0;padding:7px 8px;border-bottom:1px solid #c1c8ae;',
+        strong:'padding:1px 5px;border-radius:2px;background:#e8eed9;color:#3c5024;font-weight:700;',
+        blockquote:'margin:14px 0;padding:4px 10px;border:0;border-left:2px dotted #87956d;background:transparent;'
+      }
+    },
+    errata: {
+      ink:'#3a3037',accent:'#84395b',pale:'#f9edf2',line:'#d6b9c5',heading:typefaces.sans,
+      sectionStyle:'frame',subStyle:'plain',
+      blocks:{
+        s:'color:#754856;background:#f8e8eb;text-decoration:line-through;',del:'color:#754856;background:#f8e8eb;text-decoration:line-through;',
+        strong:'color:#295549;background:#e4f2e9;border-bottom:1px solid #63947e;font-weight:700;',
+        blockquote:'padding:8px 12px;border:1px dotted #b58c9c;background:#fff;',hr:'margin:18px 0;border-top:1px dashed #b58c9c;'
+      }
     }
   };
   const headingChoices = {
@@ -795,6 +849,8 @@
   // box so our Markdown margins, rules and cell padding do not leak into it.
   const importedBlocks={
     p:'margin:0;line-height:inherit;text-align:inherit;',
+    blockquote:'margin:0;color:inherit;line-height:inherit;',
+    strong:'font-weight:700;',b:'font-weight:700;',s:'text-decoration:line-through;',del:'text-decoration:line-through;',
     ol:'margin:0;padding-left:1.65em;list-style-type:decimal;',ul:'margin:0;padding-left:1.5em;list-style-type:disc;',
     li:'margin:0;line-height:inherit;text-align:inherit;',figure:'margin:0;',figcaption:'margin:0;',
     table:'margin:0;max-width:100%;border-collapse:collapse;table-layout:auto;font:inherit;',
@@ -1200,6 +1256,14 @@
         for(const tableBody of n.tBodies){
           for(let i=0;i<tableBody.rows.length;i+=2){
             for(const cell of tableBody.rows[i].cells)if(!cell.style.backgroundColor)cell.style.backgroundColor=t.stripeRows;
+          }
+        }
+      }
+      if(!html && t.comparisonColumns && tag==='table' && Array.from(n.rows).every(row=>row.cells.length===2)){
+        for(const tableBody of n.tBodies){
+          for(const row of tableBody.rows){
+            row.cells[0].style.backgroundColor=t.comparisonColumns[0];
+            row.cells[1].style.backgroundColor=t.comparisonColumns[1];
           }
         }
       }

@@ -157,6 +157,8 @@ def submission():
       <button type="button" role="tab" id="sub-workspace-settings" aria-selected="false" aria-controls="sub-heading-dialog" tabindex="-1">自定义样式</button>
     </div>
     <select id="sub-theme" aria-label="基础模板" hidden>
+                <optgroup label="解读与辨析"><option value="derivation">原理推演</option><option value="failure">失效案例</option><option value="facing">方法对读</option>
+                <option value="bilingual">双语摘译</option><option value="milestones">研究年表</option><option value="errata">论文勘误</option></optgroup>
                 <optgroup label="实验与复现"><option value="ablation">消融对照</option><option value="replica">复现清单</option><option value="walkthrough">代码走读</option>
                 <option value="datasheet">数据档案</option><option value="pipeline">方法拆解</option><option value="gallerynote">影像判读</option></optgroup>
                 <optgroup label="专题与交流"><option value="synopsis">综述导读</option><option value="questions">问题卡片</option><option value="fieldbook">采集手记</option>

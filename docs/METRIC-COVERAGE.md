@@ -8,6 +8,9 @@
 | CDDFuse 的红外与可见光实验 | EN、SD、SF、MI、SCD、VIF、Qabf、SSIM 共 8 项均可计算。作者的 VIFF 函数将两路像素域 VIF 相加，对应本站 VIF。作者代码使用自然对数 MI，本站 bit 值乘 ln 2 即可换算。作者 SSIM 两路求和，本站以两路均值计，比较时还需统一窗口。[实验入口](https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/test_IVF.py) · [作者计算代码](https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py) · [MI 单位](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mutual_info_score.html) |
 | Tang 融合评估工具的 17 个输出 | 结合入口的两个计算分支检查，17 个输出名称均有对应项。FMI_w 对应 FMI-WAVELET，另外两个特征版本分别是 FMI-DCT 和 FMI-PIXEL。普通 SSIM 对两路取均值，多尺度和特征版本仍须按条目核对参数及聚合方式。[MATLAB 计算入口](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion/blob/main/Evaluation/analysis_Reference.m) |
 | 多曝光与多聚焦 | 对照 MEFB、MFIFB 各 20 项清单，逐项映射信息、梯度、结构与感知分数。QP 使用 Zhao 相位一致性定义；MEF-SSIM 面向多曝光。VIF 采用四尺度像素域的双源求和，VIFp 展示双源均值，VIFF 使用 Han 等的融合模型。[MEFB](https://github.com/xingchenzhang/MEFB) · [MFIFB](https://github.com/xingchenzhang/MFIFB) |
+| DenseFuse 与 NestFuse | DenseFuse 的式（8）和 NestFuse 的式（11）都对两路 SSIM 取算术平均（SSIMa）。DenseFuse 对 MS_SSIM 的引文 [28] 是 Ma 等的多曝光融合度量，站内对应 MEF-SSIM；通常的五尺度 MS-SSIM 使用另一套参考图和运算。NestFuse 对 VIF 的引文 [48] 是 Han 等的 VIFF。两文的 FMIdct 和 FMIw 分别归入 FMI-DCT 与 FMI-WAVELET。[DenseFuse 原文](https://arxiv.org/pdf/1804.08361#page=6) · [NestFuse 原文](https://arxiv.org/pdf/2007.00328#page=6) |
+| U2Fusion 与 SEA 的红外/可见光对照实验 | U2Fusion 表 1 的四项为 CC、SSIM、PSNR、SCD。SEA 表 V–VII 涉及 15 个传统指标，各指标族在站内均有对应项；FMI、SSIM 等复算前要确定所用特征与聚合方式。SEA 的分割评价还需模型输出与分割真值，单靠 IR、VIS、F 三张图不能计算 mIoU。[U2Fusion 表 1](https://hanna-xu.github.io/files/TPAMI_U2Fusion.pdf#page=9) · [SEA 原文](https://arxiv.org/html/2410.06811v1#S6) |
+| Fast-FMI 的边缘版本 | 作者 fmi.m 的缺省参数实际为 edge，FMI-EDGE 对三幅图分别取 Sobel 二值边缘，再比较 3×3 局部窗。文献中也写作 FMIedge，MEEAFusion 在 MSRS、TNO 和 RoadScene 的表 1–3 使用这一项。本站另外列出像素、水平梯度、DCT 和小波版本以匹配不同特征选择。相同的空白边缘窗会得到 1，解读分数时应检查原图是否含边缘。[Fast-FMI 参数分支](https://github.com/mhaghighat/fmi/blob/master/fmi.m#L54-L85) · [MEEAFusion 原文](https://www.mdpi.com/1424-8220/24/17/5860) |
 | 经典融合评估 | 对照 Liu 等工具包中的互信息、相关信息熵、边缘保留、空间频率、相位、局部结构、视觉对比与小波方法。Q-M 是网页注明的两层 Haar 版本。QTE、Q-NAVA-2010、Q-ARIMOTO 分别给出熵、阶数与归一化定义。原作者工具里未完成的常零分支不作为独立评价项。[Liu 等工具包](https://github.com/zhengliu6699/imageFusionMetrics) · [Tang 等评估入口](https://github.com/Linfeng-Tang/Evaluation-for-Image-Fusion) |
 | 单图纹理 | 核对 IBSI 的 GLCM（共生）、GLRLM（游程）、GLSZM（连通区面积）、GLDZM（连通区边距）、NGTDM（邻域灰调差）、NGLDM（邻域依赖）。采用全幅矩形、固定 16 级与二维邻域，各组指标均附公式和参数。连通区域按八邻域识别，边距按四邻域计算。各特征使用同一套样例做独立数值比对。[IBSI 定义](https://ibsi.readthedocs.io/en/latest/03_Image_features.html) · [标准矩阵](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) |
 | 无参考自然图像质量 | 使用公开模型及其灰度预处理。NIQE 比较局部统计与自然图像模型。灰度 BRISQUE 将两尺度特征送入 OpenCV 4.11 发布的 LIVE 回归模型，网页条目列有计算精度与退化图像的处理方式。对热红外或合成图，得分用于解释与自然图像统计的偏离，需结合融合任务及输入域理解。[NIQE 作者模型](https://github.com/utlive/niqe) · [OpenCV 4.11 BRISQUE](https://github.com/opencv/opencv_contrib/tree/4.11.0/modules/quality) |
@@ -16,11 +19,12 @@ NIQE 自然图像模型随计算模块提供，原作者声明见[模型文件�
 
 ## 逐项核验记录
 
-本次覆盖 128 项单图度量和 72 项双源对照。每个条目公开公式、参考文献或官方定义、参数与适用条件。部分条目基于已有变换另外定义统计量，例如以 DCT 频谱能量取熵，或在分块熵之间取平均。这些条目的来源标签写明本站口径，读者可以直接核对本页实际使用的定义。[指标目录](../metrics.html)
+本次覆盖 128 项单图度量和 73 项双源对照。每个条目公开公式、参考文献或官方定义、参数与适用条件。部分条目基于已有变换另外定义统计量，例如以 DCT 频谱能量取熵，或在分块熵之间取平均。这些条目的来源标签写明本站口径，读者可以直接核对本页实际使用的定义。[指标目录](../metrics.html)
 
 | 复核对象 | 可复核的证据 |
 | --- | --- |
-| 全部 200 项的公式与数值 | 每个条目同时检查公式、来源、说明、两种实现的数值容差与无定义条件。两组 TNO 图像加上七组人工样例共进行 1,800 次逐项对照；每个指标至少有一个有限参考值。原始对照数据以场景、输入模式和指标 ID 排列。[数值对照表](../scripts/fixtures/metric-results.json) · [检查程序](../scripts/test_metric_parity.py) |
+| 全部 201 项的公式与数值 | 每个条目同时检查公式、来源、说明、两种实现的数值容差与无定义条件。两组 TNO 图像加上七组人工样例共进行 1,809 次逐项对照；每个指标至少有一个有限参考值。原始对照数据以场景、输入模式和指标 ID 排列。[数值对照表](../scripts/fixtures/metric-results.json) · [检查程序](../scripts/test_metric_parity.py) |
+| FMI-EDGE 外部对照 | 按公开验证程序选取 7 个 64×64 图块，以三路原输入重算 Sobel 边缘。21 张二值边缘图全部逐像素一致，7 个融合分数与公开的 Octave 参考值最大绝对差为 1.5×10⁻¹⁵ 以内（包括饱和、低对比和二值输入）。[对照程序及输入图块位置](https://github.com/VuVietAnh2309/fusion-metrics/blob/83c70ddeafe5dac2a3d9066aa253bb8c9f2f0ccc/verify/selftest.py) · [公开参考值](https://github.com/VuVietAnh2309/fusion-metrics/blob/83c70ddeafe5dac2a3d9066aa253bb8c9f2f0ccc/verify/reference_values.json) |
 | IBSI 纹理特征 | 分别核对矩阵定义与特征公式；GLSZM、GLDZM、NGLDM、NGTDM 中的 47 项还对照了 IBSI 官方公开体模的二维分层参考值。全幅灰度图的分级、方向合并方式与体模的 ROI 输入可在条目中核对。[IBSI 体模](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) · [数值测试](../scripts/test_metrics_matrix.cjs) |
 | 自然图像模型与感知质量 | BRISQUE 对照 OpenCV 4.11 的三个实测参考结果，NIQE 检查公开模型、裁剪尺寸和常量区域。MEF-SSIM、FSIM、FMI 等使用对应的数值样例、恒等或边界测试。不同算法的模型、窗口和聚合方式分别注明。[BRISQUE](../scripts/test_metrics_brisque.cjs) · [NIQE](../scripts/test_metrics_natural.cjs) · [MEF-SSIM](../scripts/test_metrics_exposure.cjs) · [FSIM](../scripts/test_metrics_visual.cjs) · [FMI](../scripts/test_metrics_perceptual.cjs) |
 
@@ -28,7 +32,7 @@ NIQE 自然图像模型随计算模块提供，原作者声明见[模型文件�
 
 ### 原文访问与替代核验
 
-本轮按每项保存来源链接，覆盖 91 个不同的来源页面。81 个条目另逐个核对了 IBSI 文档的特征锚点。下表列出本轮无法经条目链接直接读到完整原文的指标，以及实际查到的材料。论文元数据只能确认题名与出处。
+本轮按每项保存来源链接，按去除页内定位后的网址计，共有 93 个来源页面。81 个条目另逐个核对了 IBSI 文档的特征锚点。下表列出本轮无法经条目链接直接读到完整原文的指标，以及实际查到的材料。论文元数据只能确认题名与出处。
 
 | 指标 | 本轮能直接复核的材料 |
 | --- | --- |
