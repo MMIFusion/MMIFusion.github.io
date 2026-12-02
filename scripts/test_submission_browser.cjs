@@ -151,6 +151,19 @@ async function check(base) {
     assert.equal(await gallery.locator('[data-theme-choice][aria-pressed="true"]').getAttribute('data-theme-choice'),'iris');
     assert.equal(await loc('#sub-current-template').innerText(),'鸢尾手记');
     assert.equal(await preview.locator('article').evaluate(el=>JSON.parse(el.dataset.submissionLayout).theme),'iris');
+    const diagrams=await gallery.locator('.sub-gallery-thumb svg').evaluateAll(svgs=>svgs.map(svg=>({
+      arrow:svg.querySelector('marker').id,end:svg.querySelector('[marker-end]').getAttribute('marker-end')
+    })));
+    assert.equal(new Set(diagrams.map(d=>d.arrow)).size,diagrams.length);
+    for(const diagram of diagrams)assert.equal(diagram.end,'url(#'+diagram.arrow+')');
+    const category=loc('#sub-gallery-category');
+    for(const label of ['实验与复现','专题与交流']){
+      await category.selectOption(label);
+      assert.equal(await gallery.locator('[data-theme-choice]:visible').count(),6);
+      assert.deepEqual(await gallery.locator('.sub-gallery-body > h3:visible').allTextContents(),[label]);
+    }
+    await category.selectOption('');
+    assert.equal(await gallery.locator('[data-theme-choice]:visible').count(),await loc('#sub-theme option').count());
     const sampleSource=await source.inputValue();
     await gallery.getByRole('button',{name:'会议论文集',exact:true}).click();await gallery.waitFor({state:'hidden'});await ready();
     assert.equal(await loc('#sub-theme').inputValue(),'proceedings');assert.equal(await source.inputValue(),sampleSource);

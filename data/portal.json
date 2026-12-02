@@ -1062,7 +1062,7 @@
       "description": "围绕表示学习、红外与可见光图像融合和目标跟踪，探索多模态视觉信息的互补表达。",
       "source": "https://kjc.jiangnan.edu.cn/jgsz/wxj1.htm",
       "relatedQuery": "江南大学",
-      "opportunity": null,
+      "opportunity": "xiaojun-wu-programmes",
       "note": "关注模式识别、表示学习与多模态视觉研究；可通过教师主页和学校研究报道了解相关成果。",
       "links": [
         {
@@ -1194,7 +1194,7 @@
       "description": "IIAU 智能图像分析实验室关注多模态大模型、视觉理解和底层图像视频处理，涉及检测、跟踪与分割等任务。",
       "source": "https://faculty.dlut.edu.cn/Huchuan_Lu/zh_CN/index.htm",
       "relatedQuery": "卢湖川",
-      "opportunity": null,
+      "opportunity": "huchuan-lu-enquiry",
       "note": "作为相关方向扩展收录，可从视觉任务、图文理解和底层视觉的交叉角度了解。",
       "links": [
         {
@@ -1280,7 +1280,7 @@
       "description": "关注多模态学习与不确定性建模，研究复杂条件下的信息融合、机器学习和智能无人系统。",
       "source": "https://cic.tju.edu.cn/faculty/huqinghua/index.html",
       "relatedQuery": "天津大学",
-      "opportunity": null,
+      "opportunity": "qinghua-hu-enquiry",
       "note": "研究粒计算、多模态学习与不确定性建模；个人主页提供研究方向与公开成果。",
       "links": [
         {
@@ -1510,7 +1510,7 @@
       "description": "关注计算机视觉、信息融合与图像增强，研究多源视觉信息的表达和图像质量改善。",
       "source": "https://automation.seu.edu.cn/xh/",
       "relatedQuery": "徐涵",
-      "opportunity": null,
+      "opportunity": "han-xu-enquiry",
       "note": "姓名按东南大学自动化学院主页统一为“徐涵”。",
       "links": [
         {
@@ -1599,7 +1599,7 @@
       "description": "研究视觉跟踪、视频理解与跨模态分析，关注流形学习及其在多模态融合与感知中的应用。",
       "source": "https://xu-tianyang.github.io/",
       "relatedQuery": "徐天阳",
-      "opportunity": null,
+      "opportunity": "tianyang-xu-programmes",
       "note": "本人主页与学校教师页分别提供研究成果和个人学术介绍。",
       "links": [
         {
@@ -1725,7 +1725,7 @@
       "description": "研究模型驱动深度学习、高光谱图像恢复与多模态图像融合，关注遥感图像的修复和解译。",
       "source": "https://shuangxu96.github.io/",
       "relatedQuery": "徐爽",
-      "opportunity": null,
+      "opportunity": "shuang-xu-enquiry",
       "note": "西北工业大学数学与统计学院相关研究者；学院介绍与个人主页可交叉查看。",
       "links": [
         {
@@ -1852,6 +1852,111 @@
       "extension": false
     },
     {
+      "id": "qiang-zhang",
+      "name": "张强",
+      "institution": "西安电子科技大学",
+      "city": "西安",
+      "lead": "张强",
+      "members": [
+        "张强"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多模态感知"
+      ],
+      "description": "智能创新技术团队负责人，研究多传感器图像与视频融合，以及可见光与热红外图像在场景理解中的互补作用。",
+      "source": "https://faculty.xidian.edu.cn/ZQ2/zh_CN/index/336357/list/index.htm",
+      "relatedQuery": "张强",
+      "opportunity": "qiang-zhang-admissions",
+      "note": "团队公开的红外与可见光融合方法结合显著性分析与低秩表示。学校资料还列出了多模态分割、显著目标检测和跟踪方面的研究。",
+      "links": [
+        {
+          "label": "研究方向与融合专利",
+          "url": "https://faculty.xidian.edu.cn/ZQ2/zh_CN/zhym/336358/list/index.htm"
+        }
+      ],
+      "verification": "official",
+      "verifiedAt": "2026-12-02",
+      "aliases": [
+        "Qiang Zhang",
+        "西电"
+      ],
+      "extension": false
+    },
+    {
+      "id": "feng-zhao",
+      "name": "赵峰",
+      "institution": "中国科学技术大学",
+      "city": "合肥",
+      "lead": "赵峰",
+      "members": [
+        "赵峰"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "计算机视觉"
+      ],
+      "description": "带领类脑视觉实验室开展视觉计算研究。团队在 CVPR 2024 探索红外与可见光特征之间的高阶交互，希望同时保留热目标和可见光纹理。",
+      "source": "https://auto.ustc.edu.cn/2021/0510/c25976a484874/page.htm",
+      "relatedQuery": "赵峰",
+      "opportunity": "feng-zhao-admissions",
+      "note": "代表论文 Probing Synergistic High-Order Interaction in Infrared and Visible Image Fusion 的通讯作者为赵峰。",
+      "links": [
+        {
+          "label": "类脑视觉实验室",
+          "url": "https://bivlab123.github.io/"
+        },
+        {
+          "label": "CVPR 2024 论文原文",
+          "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Zheng_Probing_Synergistic_High-Order_Interaction_in_Infrared_and_Visible_Image_Fusion_CVPR_2024_paper.pdf"
+        }
+      ],
+      "verification": "official",
+      "verifiedAt": "2026-12-02",
+      "aliases": [
+        "Feng Zhao",
+        "中科大",
+        "USTC",
+        "BIVLab"
+      ],
+      "extension": false
+    },
+    {
+      "id": "gang-xiao",
+      "name": "肖刚",
+      "institution": "上海交通大学",
+      "city": "上海",
+      "lead": "肖刚",
+      "members": [
+        "肖刚"
+      ],
+      "tags": [
+        "红外与可见光",
+        "视频融合",
+        "质量评价"
+      ],
+      "description": "主持红外与可见光动态图像融合研究，关注不同成像条件下两类传感器的信息互补与融合质量评价。",
+      "source": "https://www.aero.sjtu.edu.cn/szdw/szml/45",
+      "relatedQuery": "肖刚",
+      "opportunity": null,
+      "note": "在国家自然科学基金项目 60904096 中研究动态图像融合方法及性能分析。学校的项目介绍还列出了图像退化模型和定量评价体系。",
+      "links": [
+        {
+          "label": "学校项目与研究介绍",
+          "url": "https://aitri.sjtu.edu.cn/expert/info/09798"
+        }
+      ],
+      "verification": "official",
+      "verifiedAt": "2026-12-02",
+      "aliases": [
+        "Gang Xiao",
+        "上海交大"
+      ],
+      "extension": false
+    },
+    {
       "id": "xiaosong-li",
       "name": "李小松",
       "institution": "佛山大学",
@@ -1865,20 +1970,26 @@
         "计算机视觉",
         "视觉测量"
       ],
-      "description": "资料介绍的研究方向包括图像处理、计算机视觉和视觉精密测量，可进一步关注相关图像融合研究。",
-      "source": "https://www.fosu.edu.cn/spoe/yanjiu/ssds/gxgc/11653.html",
+      "description": "研究图像处理和多模态图像融合。公开成果包括结合域变换滤波与稀疏表示的图像融合方法。",
+      "source": "https://www.fosu.edu.cn/master",
       "relatedQuery": "佛山",
-      "opportunity": null,
-      "note": "依据所供资料整理个人研究方向；原教师页暂未完成访问核验，任职信息以学校最新页面为准。",
+      "opportunity": "xiaosong-li-enquiry",
+      "note": "佛山大学在光学工程、光电信息工程两个方向的硕导名录中均列有李小松。可从专利原文查看一种具体的图像融合方法。",
       "links": [
+        {
+          "label": "图像融合专利",
+          "url": "https://patents.google.com/patent/CN115115556B/zh"
+        },
         {
           "label": "Google Scholar",
           "url": "https://scholar.google.com/citations?hl=zh-CN&user=yHlMpnUAAAAJ"
         }
       ],
-      "verification": "archive",
+      "verification": "official",
       "aliases": [],
-      "extension": false
+      "extension": false,
+      "sourceLabel": "学校硕导名录",
+      "verifiedAt": "2026-12-02"
     },
     {
       "id": "xilai-li",
@@ -1935,7 +2046,7 @@
       "description": "关注图像配准与融合、计算机视觉及模式识别，研究多源图像的互补表达与理解。",
       "source": "https://lhf12278.github.io/",
       "relatedQuery": "昆明理工",
-      "opportunity": null,
+      "opportunity": "huafeng-li-enquiry",
       "note": "CVIP 研究方向涉及图像处理与计算机视觉，个人主页和学校教师页提供研究成果。",
       "links": [
         {
@@ -1968,7 +2079,7 @@
       "description": "关注图像处理与模式识别，研究红外与可见光图像融合、任务自适应、图像去雾及跨模态行人重识别。",
       "source": "https://xzy.kmust.edu.cn/info/1127/3838.htm",
       "relatedQuery": "张亚飞",
-      "opportunity": null,
+      "opportunity": "yafei-zhang-enquiry",
       "note": "学院教师主页提供个人研究项目和成果介绍。",
       "links": [],
       "verification": "official",
@@ -2311,6 +2422,309 @@
       "teamId": "zhiying-jiang",
       "expires": null,
       "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "qiang-zhang-admissions",
+      "institution": "西安电子科技大学",
+      "team": "张强 · 智能创新技术团队",
+      "city": "西安",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "多传感器融合",
+        "机器视觉"
+      ],
+      "title": "多模态机器视觉硕博招生",
+      "status": "按年招生",
+      "description": "导师招生页说明每年招收博士和硕士，涉及控制理论与控制工程，也接受电子信息专业硕士。",
+      "requirements": "招生页列出适合的专业背景与联系方式。申请前请向团队确认所报年度的类别和剩余名额。",
+      "source": "https://faculty.xidian.edu.cn/ZQ2/zh_CN/zdylm/429965/list/index.htm",
+      "sourceLabel": "查看导师招生说明",
+      "teamId": "qiang-zhang",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "团队研究方向",
+          "url": "https://faculty.xidian.edu.cn/ZQ2/zh_CN/zhym/336358/list/index.htm"
+        }
+      ]
+    },
+    {
+      "id": "feng-zhao-admissions",
+      "institution": "中国科学技术大学",
+      "team": "赵峰 · 类脑视觉实验室",
+      "city": "合肥",
+      "types": [
+        "硕士",
+        "博士",
+        "博士后"
+      ],
+      "tags": [
+        "视觉计算",
+        "图像融合"
+      ],
+      "title": "类脑视觉实验室硕博与博士后招募",
+      "status": "按年招生",
+      "description": "导师页面列出学硕、专硕、工程博士及多种联培博士渠道。学术博士部分注明校内直博、校内硕转博，另有长期博士后招聘。",
+      "requirements": "按学院页面“研究生招生”一栏核对申请类别。发信时请按导师说明抄送指定联系人。",
+      "source": "https://auto.ustc.edu.cn/2021/0510/c25976a484874/page.htm",
+      "sourceLabel": "查看导师招生说明",
+      "teamId": "feng-zhao",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "实验室主页",
+          "url": "https://bivlab123.github.io/"
+        }
+      ]
+    },
+    {
+      "id": "xiaojun-wu-programmes",
+      "institution": "江南大学",
+      "team": "吴小俊 · 模式识别与计算智能实验室",
+      "city": "无锡",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "模式识别",
+        "视觉信息融合"
+      ],
+      "title": "模式识别与信息融合研究生方向",
+      "status": "招生方向公布",
+      "description": "团队列出的硕士入口有计算机科学与技术和计算机技术，研究方向包括视觉与信息融合，也公开了博士培养方向。",
+      "requirements": "先阅读团队主页中吴小俊本人的条目，再对照学院当年招生专业目录确认导师、专业与可用名额。",
+      "source": "https://github.com/PRCI-Lab/Lab-Members#吴小俊",
+      "sourceLabel": "查看实验室专业说明",
+      "teamId": "xiaojun-wu",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "学院 2027 博士选拔办法",
+          "url": "https://ai.jiangnan.edu.cn/info/1039/2653.htm"
+        }
+      ]
+    },
+    {
+      "id": "tianyang-xu-programmes",
+      "institution": "江南大学",
+      "team": "徐天阳 · 人工智能与计算机学院",
+      "city": "无锡",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "跨模态学习",
+        "视频理解"
+      ],
+      "title": "跨模态学习与视频理解硕博方向",
+      "status": "招生方向公布",
+      "description": "学院列明软件工程博士方向。硕士可选计算机科学与技术、软件工程学硕，或人工智能、计算机技术、软件工程专硕。",
+      "requirements": "请根据学位类别选择专业，并通过教师页中的邮箱确认研究课题与当年指导安排。",
+      "source": "https://ai.jiangnan.edu.cn/info/1009/2094.htm",
+      "sourceLabel": "查看招生方向",
+      "teamId": "tianyang-xu",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "学院 2027 博士选拔办法",
+          "url": "https://ai.jiangnan.edu.cn/info/1039/2653.htm"
+        }
+      ]
+    },
+    {
+      "id": "han-xu-enquiry",
+      "institution": "东南大学",
+      "team": "徐涵 · 自动化学院",
+      "city": "南京",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "图像融合",
+        "图像增强"
+      ],
+      "title": "图像融合与图像增强报考咨询",
+      "status": "导师资格 · 可咨询",
+      "description": "学院教师页列明徐涵为硕士生导师、博士生导师，研究方向包括图像融合和增强。页面提供本人邮箱，未列分年度名额。",
+      "requirements": "可从教师主页选择一项感兴趣的工作，写明准备报考的学位与研究方向，通过本人邮箱咨询。",
+      "source": "https://automation.seu.edu.cn/xh/list.htm",
+      "sourceLabel": "查看导师与联系方式",
+      "teamId": "han-xu",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "huchuan-lu-enquiry",
+      "institution": "大连理工大学",
+      "team": "卢湖川 · 信息与通信工程",
+      "city": "大连",
+      "types": [
+        "博士"
+      ],
+      "tags": [
+        "计算机视觉",
+        "图像处理"
+      ],
+      "title": "计算机视觉博士报考咨询",
+      "status": "导师资格 · 可咨询",
+      "description": "学院师资名录列出卢湖川的博导资格、研究方向和校内邮箱。读者可就计算机视觉、图像处理与模式识别方向咨询。",
+      "requirements": "在师资名录中查找“卢湖川”，使用该行的学校邮箱核实拟申请年度的指导方向与名额。",
+      "source": "https://ice.dlut.edu.cn/szdw/szdw_azc.htm",
+      "sourceLabel": "查看学院师资名录",
+      "teamId": "huchuan-lu",
+      "expires": null,
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "qinghua-hu-enquiry",
+      "institution": "天津大学",
+      "team": "胡清华 · 人工智能学院",
+      "city": "天津",
+      "types": [
+        "博士"
+      ],
+      "tags": [
+        "多模态学习",
+        "不确定性建模"
+      ],
+      "title": "多模态学习博士报考咨询",
+      "status": "导师资格 · 可咨询",
+      "description": "学院列出胡清华的博士生导师资格和个人联系邮箱，研究领域包括多模态学习与不确定性建模。",
+      "requirements": "可在天津大学研招服务系统核对该年度报考信息，再通过教师主页公布的邮箱确认导师的指导安排。",
+      "source": "https://sai.tju.edu.cn/info/1091/3031.htm",
+      "sourceLabel": "查看导师与联系方式",
+      "teamId": "qinghua-hu",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "天津大学研招服务",
+          "url": "https://yzb.tju.edu.cn/fwxt/"
+        }
+      ]
+    },
+    {
+      "id": "shuang-xu-enquiry",
+      "institution": "西北工业大学",
+      "team": "徐爽 · 数学与统计学院",
+      "city": "西安",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "遥感融合",
+        "图像恢复"
+      ],
+      "title": "遥感图像融合与恢复硕士咨询",
+      "status": "导师资格 · 可咨询",
+      "description": "学院介绍列明徐爽的硕导身份。研究涉及全色锐化、遥感图像恢复与解译，可从本人学术主页查阅成果及联系方式。",
+      "requirements": "可先阅读模型驱动遥感融合方面的工作，再联系导师了解当年是否接收相应方向的学生。",
+      "source": "https://math.nwpu.edu.cn/info/1502/37467.htm",
+      "sourceLabel": "查看学院导师介绍",
+      "teamId": "shuang-xu",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "个人主页与邮箱",
+          "url": "https://shuangxu96.github.io/"
+        }
+      ]
+    },
+    {
+      "id": "xiaosong-li-enquiry",
+      "institution": "佛山大学",
+      "team": "李小松 · 光学与光电信息工程",
+      "city": "佛山",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "光学工程",
+        "光电信息工程"
+      ],
+      "title": "光学工程与光电信息工程硕导查询",
+      "status": "学校导师名录",
+      "description": "学校在光学工程、光电信息工程两个方向均列出李小松，可结合自己的报考专业查阅。该名录未公布个人名额。",
+      "requirements": "打开学校研招网“硕士招生”中的学院联系方式，向物理与光电工程学院核对报考方向与导师安排。",
+      "source": "https://www.fosu.edu.cn/master",
+      "sourceLabel": "查看学校硕导名录",
+      "teamId": "xiaosong-li",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "佛山大学研招网",
+          "url": "https://www.fosu.edu.cn/yjszs/"
+        }
+      ]
+    },
+    {
+      "id": "huafeng-li-enquiry",
+      "institution": "昆明理工大学",
+      "team": "李华锋 · 信息工程与自动化学院",
+      "city": "昆明",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "多模态信息融合",
+        "图像处理"
+      ],
+      "title": "多模态信息融合硕博报考咨询",
+      "status": "导师资格 · 可咨询",
+      "description": "学校教师页列明李华锋的硕导、博导资格，以及多模态信息融合、图像处理和模式识别研究方向。",
+      "requirements": "通过学院页面的本人邮箱咨询招生批次和研究方向，个人主页可查看近期成果。",
+      "source": "https://xzy.kmust.edu.cn/info/1127/1305.htm",
+      "sourceLabel": "查看导师与联系方式",
+      "teamId": "huafeng-li",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "导师学术主页",
+          "url": "https://lhf12278.github.io/"
+        }
+      ]
+    },
+    {
+      "id": "yafei-zhang-enquiry",
+      "institution": "昆明理工大学",
+      "team": "张亚飞 · 信息工程与自动化学院",
+      "city": "昆明",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "任务自适应"
+      ],
+      "title": "红外与可见光图像融合硕士咨询",
+      "status": "导师资格 · 可咨询",
+      "description": "学院教师页列出张亚飞的硕导资格、本人邮箱，以及开放场景下红外与可见光融合的在研项目。",
+      "requirements": "可按校方招生章程核对报考条件，联系导师时注明对融合算法或任务自适应研究的兴趣。",
+      "source": "https://xzy.kmust.edu.cn/info/1127/3838.htm",
+      "sourceLabel": "查看导师与联系方式",
+      "teamId": "yafei-zhang",
+      "expires": null,
+      "verifiedAt": "2026-12-02",
+      "links": [
+        {
+          "label": "学校 2027 硕士招生章程",
+          "url": "https://yjs.kmust.edu.cn/info/1254/4412.htm"
+        }
+      ]
     }
   ],
   "venues": [

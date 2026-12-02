@@ -11,7 +11,8 @@ def style_controls():
     choices = {
         'font': [('sans', '黑体'), ('serif', '宋体'), ('kai', '楷体'), ('mono', '等宽')],
         'align': [('left', '左对齐'), ('center', '居中'), ('right', '右对齐')],
-        'style': [('plain', '素标题'), ('underline', '下划线'), ('sidebar', '侧边线'), ('band', '色带'), ('badge', '标签')],
+        'style': [('plain', '素标题'), ('underline', '下划线'), ('sidebar', '侧边线'), ('band', '色带'), ('badge', '标签'),
+                  ('frame', '描边框'), ('rules', '上下横线'), ('corner', '左下折线')],
         'numbering': [('none', '无编号'), ('decimal', '阿拉伯数字'), ('chinese', '中文序号')],
         'pattern': [('plain', '白纸'), ('tint', '浅色'), ('grid', '方格'), ('dots', '点阵'), ('ruled', '横线')],
         'color': [('custom', '自定义')],
@@ -156,6 +157,10 @@ def submission():
       <button type="button" role="tab" id="sub-workspace-settings" aria-selected="false" aria-controls="sub-heading-dialog" tabindex="-1">自定义样式</button>
     </div>
     <select id="sub-theme" aria-label="基础模板" hidden>
+                <optgroup label="实验与复现"><option value="ablation">消融对照</option><option value="replica">复现清单</option><option value="walkthrough">代码走读</option>
+                <option value="datasheet">数据档案</option><option value="pipeline">方法拆解</option><option value="gallerynote">影像判读</option></optgroup>
+                <optgroup label="专题与交流"><option value="synopsis">综述导读</option><option value="questions">问题卡片</option><option value="fieldbook">采集手记</option>
+                <option value="rebuttal">审稿回复</option><option value="bulletin">会讯公告</option><option value="column">学者随笔</option></optgroup>
                 <optgroup label="内容版式"><option value="databrief">数据报告</option><option value="interview">对话访谈</option><option value="logbook">实验日志</option>
                 <option value="glossary">术语词典</option><option value="reference">文献索引</option><option value="lesson">专题讲义</option></optgroup>
                 <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
@@ -166,7 +171,9 @@ def submission():
                 <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>
     </select>
     <template id="sub-gallery-diagram">''' + (Path(__file__).resolve().parents[1] / 'downloads' / 'fusion-diagram.svg').read_text(encoding='utf-8') + '''</template>
-    <div class="sub-gallery-body" id="sub-gallery-body" role="tabpanel" aria-labelledby="sub-workspace-templates"></div>
+    <div class="sub-gallery-body" id="sub-gallery-body" role="tabpanel" aria-labelledby="sub-workspace-templates">
+      <label class="sub-gallery-filter">模板分类<select id="sub-gallery-category"><option value="">全部模板</option></select></label>
+    </div>
     <section class="sub-heading-dialog" id="sub-heading-dialog" role="tabpanel" aria-labelledby="sub-workspace-settings" aria-describedby="sub-heading-note" hidden>
     <div class="sub-heading-body">
       <p id="sub-heading-note">勾选项是当前设置。选择「跟随主题」会随基础样式一起切换。</p>

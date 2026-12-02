@@ -11,17 +11,20 @@
 
   function distribution(x, f, n) {
     let overlap=0, hellSq=0, js=0, w1=0, cdfDiff=0, relativeEntropy=0;
+    let vifbCE=0;
     for (let j=0; j<256; j++) {
       const p=x[j]/n, q=f[j]/n, m=(p+q)/2;
       overlap+=Math.min(p,q);
       hellSq+=(Math.sqrt(p)-Math.sqrt(q))**2;
       if (p) js+=p*Math.log2(p/m)/2;
+      // VIFB accumulates only shared nonzero bins, including negative contributions.
+      if (p && q) vifbCE+=p*Math.log2(p/q);
       relativeEntropy+=x[j] && !f[j] ? Infinity : klMass(x[j],f[j]);
       if (q) js+=q*Math.log2(q/m)/2;
       cdfDiff+=x[j]-f[j];
       w1+=Math.abs(cdfDiff)/n;
     }
-    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1, oce:relativeEntropy/(n*Math.LN2)};
+    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1, ce:vifbCE, oce:relativeEntropy/(n*Math.LN2)};
   }
 
   // One term of generalized KL. The masses have a common scale and can be

@@ -200,6 +200,7 @@
     "HIST-CHI2",
     "HIST-COR",
     "DIFF-EN",
-    "VIF"
+    "VIF",
+    "CE"
   ]
 }

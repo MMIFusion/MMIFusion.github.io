@@ -40,6 +40,14 @@ const tiny = Uint8Array.of(0);
 const unequal = measure([tiny,Uint8Array.of(4),Uint8Array.of(1)],1,1);
 near(unequal.mse,5);near(unequal.rmse,Math.sqrt(5));near(unequal.mae,2);near(unequal.psnr,10*Math.log10(255**2/5));
 for(const id of ['cc','scd','vif','vifp','qabf','ssim','qw','uiqi','nmi']) assert.equal(unequal[id],null,id);
+near(identity.ce,0);
+near(unequal.ce,0);
+assert.equal(unequal.oce,Infinity);
+// One source shares only bin 10 with the fusion. Its CE is (1/2)log2(1/2).
+const mixed=Uint8Array.of(10,10,20,20), oneLevel=Uint8Array.of(10,10,10,10);
+const partial=measure([mixed,oneLevel,oneLevel],2,2);
+near(partial.ce,-0.25);
+assert.equal(partial.oce,Infinity);
 const allBlack=measure([tiny],1,1);
 assert.equal(allBlack.clip,100);assert.equal(allBlack.dr,0);
 assert.equal(allBlack.ei,null);assert.equal(allBlack.ag,null);

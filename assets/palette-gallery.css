@@ -61,8 +61,16 @@
 .palette-gallery-stage img {
   display: block; width: auto; height: 100%; max-height: 100%; max-width: 90%;
   min-height: 0; object-fit: contain;
-  transform: perspective(650px) rotateY(var(--yaw, 0deg)) rotateZ(var(--roll, -1deg));
+  transform: rotate(var(--poster-angle, -1.3deg));
   box-shadow: 2px 6px 12px #2f27372e;
+}
+/* Only the poster under the pointer tilts; the rail itself scrolls natively. */
+.palette-gallery-card:nth-child(even) { --poster-angle: 1.3deg; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  html:not([data-motion="off"]) .palette-gallery-stage img { transition: transform .32s ease-out; }
+  html:not([data-motion="off"]) .palette-gallery-card:is(:hover,:focus-visible) .palette-gallery-stage img {
+    transform: perspective(650px) rotateY(-7deg) rotateZ(-2deg) scale(1.02);
+  }
 }
 @media (scripting: none) {
   .palette-gallery-stage noscript { display: contents; }

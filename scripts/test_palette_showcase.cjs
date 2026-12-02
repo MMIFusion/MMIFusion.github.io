@@ -69,7 +69,15 @@ async function checkDeferredPosters(browser, base) {
       await rail.scrollIntoViewIfNeeded();
       await rail.locator('img').first().waitFor();
       await rail.locator('img').first().evaluate(image => image.decode());
-      assert(requests.length > 0, 'Approaching the gallery should load its artwork');
+      const visibleCards = await rail.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return [...el.children].filter(card => {
+          const rect = card.getBoundingClientRect();
+          return rect.right > bounds.left + 1 && rect.left < bounds.right - 1;
+        }).length;
+      });
+      assert.equal(requests.length, visibleCards, 'Only the posters visible in the initial strip should load');
+      assert(requests.every(url => url.endsWith('-208.webp')), 'Desktop at 1× should load card-sized artwork');
       assert.deepEqual(await stage.evaluate(el => [el.clientWidth, el.clientHeight]), reserved,
         'Loading a poster must keep the space reserved for it');
       await rail.evaluate(el => el.scrollTo({left:el.scrollWidth,behavior:'instant'}));

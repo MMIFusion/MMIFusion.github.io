@@ -140,6 +140,42 @@ async function checkRichTextFidelity(page){
   assert.equal(result.copiedFace,'serif');
 }
 
+async function checkResearchTemplates(page){
+  const rows=await page.evaluate(async()=>{
+    const source=['## 章节','','正文','','### 问题','','> 原文','','1. 步骤','','```python','run()','```','',
+      '| 字段 | 记录 |','| --- | --- |','| 模态 | 红外 |'].join('\n');
+    const features={
+      ablation:['h2','borderTopWidth','1px'],replica:['li','borderTopLeftRadius','4px'],
+      walkthrough:['pre','borderLeftWidth','5px'],datasheet:['tbody td','fontWeight','700'],
+      pipeline:['ol','listStyleType','decimal-leading-zero'],gallerynote:['h2','textAlign','center'],
+      synopsis:['blockquote','borderTopStyle','double'],questions:['h3','borderRightWidth','1px'],
+      fieldbook:['ol','listStyleType','decimal-leading-zero'],rebuttal:['blockquote','borderLeftStyle','double'],
+      bulletin:['blockquote','borderRightStyle','dashed'],column:['blockquote','borderRightWidth','2px']
+    };
+    const read=(html)=>new DOMParser().parseFromString(html,'text/html');
+    const result=[];
+    for(const [theme,[selector,property,expected]] of Object.entries(features)){
+      const draft={mode:'markdown',theme,source,title:'投稿模板',author:'测试',affiliation:'排版'};
+      const {element}=await SubmissionRender.render(draft);
+      const bundle=await SubmissionExport.run('bridge',{...draft,element});
+      const zip=await JSZip.loadAsync(bundle.blob);
+      const standalone=read(await zip.file('article.html').async('string'));
+      const restored=await SubmissionExport.importZip(bundle.blob);
+      const reopened=(await SubmissionRender.render(restored)).element;
+      await SubmissionExport.run('copy',{...draft,element});
+      const [item]=await navigator.clipboard.read();
+      const pasted=read(await (await item.getType('text/html')).text());
+      result.push({theme,expected,restored:restored.theme,values:[element,standalone,reopened,pasted].map(
+        root=>root.querySelector(selector)?.style[property])});
+    }
+    return result;
+  });
+  for(const {theme,expected,restored,values} of rows){
+    assert.equal(restored,theme);
+    assert.deepEqual(values,Array(4).fill(expected),theme+' must preserve its layout in preview, HTML, reopened ZIP and rich text');
+  }
+}
+
 async function test() {
   const url = 'http://127.0.0.1:8138/';
   const root = path.resolve(__dirname,'..');
@@ -365,6 +401,7 @@ $$
     assert(!/data-heading-number|data-source-start|data-source-end|--sub-align-offset/.test(layout.edited));
     assert.match(layout.markdown,/## 景深/);assert.match(layout.read,/## 一、景深/);
     assert.match(layout.copied.font,/serif/);assert.match(layout.copied.paper,/linear-gradient/);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
+    await checkResearchTemplates(page);
     console.log('Submission rendering, clipboard formulas, '+Object.keys(checks.themes).length+' themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');
   } finally {await browser.close();}
 }

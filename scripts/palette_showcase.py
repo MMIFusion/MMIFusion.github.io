@@ -24,7 +24,7 @@ def showcase(*, link_to_library=True):
     cards = []
     for number, height, name, a, b, c in POSTERS:
         shades = f'style="--shade-a:{a};--shade-b:{b};--shade-c:{c}"'
-        image = f'<img src="assets/palette-gallery/{number}.webp" width="512" height="{height}" loading="lazy" alt="{name}的论文插图与配色拆解">'
+        image = f'<img src="assets/palette-gallery/{number}.webp" srcset="assets/palette-gallery/{number}-208.webp 208w, assets/palette-gallery/{number}-384.webp 384w, assets/palette-gallery/{number}.webp 512w" sizes="(max-width: 600px) 194px, (max-width: 920px) 140px, 190px" width="512" height="{height}" loading="lazy" alt="{name}的论文插图与配色拆解">'
         poster = f'<span class="palette-gallery-stage"><template>{image}</template><noscript>{image}</noscript></span>'
         if link_to_library:
             cards.append(f'''<a class="palette-gallery-card" href="palettes.html" aria-label="{name}，进入配色模板" {shades}>

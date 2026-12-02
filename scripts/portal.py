@@ -73,11 +73,29 @@ def calendar():
         pending=f'<div class="conference-pending"><strong>待官方更新</strong><p>{E(c["pending"])}</p></div>' if c.get('pending') else ''
         notice=f'<div class="conference-pending conference-reference"><strong>届次与分类</strong><p>{E(c["notice"])}</p></div>' if reference else ''
         location_source=f'<div class="conference-location-source">{link(c["locationSource"],"举办地来源")}</div>' if c.get('locationSource') else ''
+        title = E(c['name'])
+        if c['name'].endswith(' 2027'):
+            title = E(c['name'][:-5])+' <span>2027</span>'
+        main = next((e for e in c['events'] if e['kind']=='date' and e['label'] in ('主会举办','大会举办')), None)
+        date_label, dates = '会期', '待官方确认'
+        if main:
+            date_label = main['label'].replace('举办','日期')
+            first = date.fromisoformat(main['start'])
+            final = date.fromisoformat(main['endExclusive'])-timedelta(days=1)
+            dates = f'<time datetime="{first}">{first:%Y.%m.%d}</time>'
+            if final != first:
+                dates += f' – <time datetime="{final}">{final.strftime("%m.%d" if final.year==first.year else "%Y.%m.%d")}</time>'
+        facts = (f'<dl class="conference-facts"><div><dt>{date_label}</dt><dd>{dates}</dd></div>'
+                 f'<div><dt>举办地</dt><dd>{E(c["location"])}</dd></div></dl>') if not reference else ''
+        state = '届次说明' if reference else ('部分日程已公布' if events and pending else '已公布日程' if events else '日程待确认')
         details = ''
         if events:
-            details = (f'<details class="conference-schedule"><summary>查看 {len(events)} 个日程节点</summary>'
-                       + ''.join(events) + '</details>')
-        cards.append(f'<article id="{c["id"]}" class="conference-card" tabindex="-1" aria-labelledby="{c["id"]}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get("pending"))).lower()}" {attrs}><div class="conference-title"><div><p class="eyebrow">{E(c["field"])}</p><h2 id="{c["id"]}-title">{E(c["name"])}</h2><div class="conference-meta"><span class="ccf-badge ccf-{c["ccf"].lower()}">CCF {E(c["ccf"])}</span><span>{E(c["location"])}</span></div></div>{link(c["source"],"会议官网")}</div><p class="conference-description">{E(c["description"])}</p>{details}{pending}{notice}{location_source}<div class="source-line"><span>核对日期 {E(c.get("verifiedAt",P.get("calendarVerifiedAt")))}</span><a href="{E(feedback(c["source"]))}">反馈勘误 →</a></div></article>')
+            details = (f'<details class="conference-schedule"><summary><span>查看 {len(events)} 个日程节点</span></summary>'
+                       + ''.join(events) + pending + '</details>')
+        cards.append(f'''<article id="{c['id']}" class="conference-card" tabindex="-1" aria-labelledby="{c['id']}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get('pending'))).lower()}" {attrs}>
+<div class="conference-title"><div class="conference-field">{E(c['field'])}</div><span class="ccf-badge ccf-{c['ccf'].lower()}">CCF {E(c['ccf'])}</span><h2 id="{c['id']}-title">{title}</h2><span class="conference-status">{state}</span></div>
+<div class="conference-body">{facts}<p class="conference-description">{E(c['description'])}</p>{details}{pending if not events else ''}{notice}{location_source}</div>
+<div class="source-line conference-sources">{link(c['source'],"会议官网")}<span>核对日期 {E(c.get('verifiedAt',P.get('calendarVerifiedAt')))}</span><a href="{E(feedback(c['source']))}">反馈勘误 →</a></div></article>''')
     filters = filterbar('calendar', '搜索会议、地点或方向', [
         ('field', '领域', list(dict.fromkeys(c['field'] for c in entries))),
         ('status', '日程', ['已公布日程','待补充日程','届次说明'])])
@@ -93,10 +111,10 @@ def calendar():
 <div class="agenda-filters" role="group" aria-label="时间线节点类型">
 <button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button></div>
 <div class="agenda-results"><p class="agenda-count" role="status"></p><button type="button" class="text-link" id="agenda-export" disabled>下载筛选结果 · ICS ↓</button></div><p class="agenda-export-note" id="agenda-export-note" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
-<div class="schedule-directory-title"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
+<div class="schedule-directory-title" id="conference-directory"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
 <div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未结束节点</label><p id="calendar-event-summary" role="status"></p></div>
 <div class="conference-grid">{''.join(cards)}</div>{empty()}
-<p class="small-note">仅公布日期的节点按全天显示。AoE 为 UTC−12。下载的 ICS 包含本次核对时的日程，后续变更以会议官网为准。</p></section>'''
+<p class="small-note">仅公布日期的节点按官方日期展示，具体时刻以会议官网为准。AoE 为 UTC−12。下载的 ICS 包含本次核对时的日程，后续变更以会议官网为准。</p></section>'''
 
 
 def teams(articles):
@@ -124,11 +142,11 @@ def teams(articles):
 {tags(t['tags'])}<p class="profile-description">{E(t['description'])}</p>
 <details class="team-detail"><summary>研究资料与学术入口<span aria-hidden="true">＋</span></summary><div><p>{E(t['note'])}</p><div class="team-detail-links">{detail_links}</div></div></details>
 <div class="card-actions">{link(t['source'],t.get('sourceLabel','访问主页'))}{reading}{opportunity}<button class="text-link" data-copy-link="teams.html#{t['id']}">复制链接</button></div>
-<div class="source-line"><span>{verification} · {P['teamCollection']['updatedAt']}</span><a href="{E(feedback(t['source'],t['name']+' · 团队信息勘误'))}">反馈勘误 →</a></div></article>''')
+<div class="source-line"><span>{verification} · {E(t.get('verifiedAt', P['teamCollection']['updatedAt']))}</span><a href="{E(feedback(t['source'],t['name']+' · 团队信息勘误'))}">反馈勘误 →</a></div></article>''')
     cities=list(dict.fromkeys(city for t in P['teams'] for city in t.get('cities',[t['city']])))
     institutions=len(set(t['institution'] for t in P['teams']))
     overview=f'<div class="team-overview"><div><p class="eyebrow">PEOPLE, IDEAS & CONNECTIONS</p><h2>找到同行，也找到新的研究线索。</h2><p>一人一卡，从研究方向与所在机构出发，认识图像融合和多模态研究领域的同行。</p></div><div class="team-totals"><div><strong>{len(P["teams"])}</strong><span>位研究者</span></div><div><strong>{institutions}</strong><span>所研究机构</span></div></div></div>'
-    return f'<section class="wrap section compact-top" data-directory="teams">{overview}{filterbar("teams","搜索学者、学校或研究方向",[("institution","机构",list(dict.fromkeys(t["institution"] for t in P["teams"]))),("city","地区",cities),("topic","方向",sorted(set(x for t in P["teams"] for x in t["tags"]))),("admissions","招生信息",["已收录"])])}<p class="team-reading-note">展开资料可查看学者主页、论文与项目。选择招生信息中的「已收录」，可查看附有公开招生说明的导师。</p><div class="profile-grid">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>整理自所提供的团队资料与公开学术主页；任职、成员与研究动态以原始来源为准。</p><a href="contribute.html?type=团队档案" class="text-link">推荐研究团队 →</a></div></section>'
+    return f'<section class="wrap section compact-top" data-directory="teams">{overview}{filterbar("teams","搜索学者、学校或研究方向",[("institution","机构",list(dict.fromkeys(t["institution"] for t in P["teams"]))),("city","地区",cities),("topic","方向",sorted(set(x for t in P["teams"] for x in t["tags"]))),("admissions","招生信息",["已收录"])])}<p class="team-reading-note">展开资料可查看学者主页、论文与项目。选择招生信息中的「已收录」，可查看有公开招生说明或院校报考咨询入口的导师。</p><div class="profile-grid">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>整理自所提供的团队资料与公开学术主页；任职、成员与研究动态以原始来源为准。</p><a href="contribute.html?type=团队档案" class="text-link">推荐研究团队 →</a></div></section>'
 
 def opportunities():
     entries = P['opportunities']
@@ -203,7 +221,7 @@ def venues(articles):
 
 def metrics():
     from metric_formulas import render_metric_formula
-    from metric_reading import COMMON_METRICS, interpretation
+    from metric_reading import BENCHMARK_NAMES, COMMON_METRICS, interpretation
     from metric_catalog import sample_payload
 
     rows = P['metrics']
@@ -253,7 +271,9 @@ def metrics():
                     cards.append(result_card(m, key, order[m["id"]]))
                     ref = link(m['source'], m.get('sourceLabel', '定义参考')) if m.get('source') else ''
                     explanation = interpretation(m['id'])[2]
-                    items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary><p class="measure-interpretation">{direction_badge(m["id"])} {E(explanation)}</p>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
+                    names = BENCHMARK_NAMES.get(m['id'], ())
+                    alternate = f'<p class="measure-aliases">相关写法 · {E("、".join(names))}</p>' if names else ''
+                    items.append(f'<details id="definition-{E(m["id"])}" class="measure-definition"><summary>{label}</summary>{alternate}<p class="measure-interpretation">{direction_badge(m["id"])} {E(explanation)}</p>{render_metric_formula(m)}<p>{E(m["description"])}</p><p>{E(m["caution"])}</p>{ref}</details>')
                 heading = f'<h5>{E(topic)} <small>{len(metrics)} 项</small></h5>'
                 result_topics.append(f'<section class="measure-subcategory" data-subcategory="{E(topic)}">{heading}<div class="measure-values">{"".join(cards)}</div></section>')
                 definition_topics.append(f'<section class="definition-subcategory" data-subcategory="{E(topic)}">{heading}{"".join(items)}</section>')
@@ -279,7 +299,7 @@ def metrics():
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
       <noscript><p class="note-box">下方可查看指标公式。启用 JavaScript 后可以选择样例或自己的图像在线计算。</p></noscript>
       <section class="measure-guide" id="metric-guide" aria-labelledby="metric-guide-title"><header class="section-heading"><div><h2 id="metric-guide-title">指标公式与计算说明</h2><p>F 为评估图或融合图，A 和 B 分别为红外与可见光输入，N 为像素数。点击指标可展开公式、计算约定与适用条件。</p></div></header>
-      <details class="measure-protocol" id="metric-coverage"><summary>常用基准覆盖与指标选择</summary><p>做红外与可见光融合，可先查看<a class="text-link" href="#definition-Qabf">边缘保留（Qabf）</a>、<a class="text-link" href="#definition-MI">互信息（MI）</a>与<a class="text-link" href="#definition-QP">相位一致性（QP）</a>。多曝光可查看 <a class="text-link" href="#definition-MEF-SSIM">MEF-SSIM</a>。相同指标在不同工具中可能使用不同的窗口和边界处理，展开条目可核对本站公式。</p><p>单图统计中的共生、游程、连通区和邻域指标描述纹理。<a class="text-link" href="#definition-NIQE">NIQE</a> 衡量图像与自然照片统计的距离，<a class="text-link" href="#definition-BRISQUE">BRISQUE</a> 根据自然图像训练模型预测失真程度。评价红外图时，可将这些结果与目标边缘、可见光纹理及融合对照分数一起解读。</p><p>{link("https://github.com/MMIFusion/MMIFusion.github.io/blob/main/docs/METRIC-COVERAGE.md","查看基准清单、同义指标与适用范围")}</p></details>
+      <details class="measure-protocol" id="metric-coverage"><summary>常用基准覆盖与指标选择</summary><p>做红外与可见光融合，可先查看<a class="text-link" href="#definition-Qabf">边缘保留（Qabf）</a>、<a class="text-link" href="#definition-MI">互信息（MI）</a>与<a class="text-link" href="#definition-QP">相位一致性（QP）</a>。多曝光可查看 <a class="text-link" href="#definition-MEF-SSIM">MEF-SSIM</a>。相同指标在不同工具中可能使用不同的窗口和边界处理，展开条目可核对本站公式。</p><p>复现 CDDFuse 时，作者代码的 VIFF 函数对应本站 <a class="text-link" href="#definition-VIF">VIF</a>。其 MI 以 nat 计，本站 bit 值乘 ln 2 即可换算。其 SSIM 对两路求和，本站取均值，复现时还需核对窗口。{link("https://github.com/Zhaozixiang1228/MMIF-CDDFuse/blob/main/utils/Evaluator.py","查看 CDDFuse 作者实现")}</p><p>复现 VIFB 的交叉熵可选 <a class="text-link" href="#definition-CE">CE</a>。若源图的某个灰度在融合图中消失，CE 跳过该灰度，<a class="text-link" href="#definition-OCE">OCE</a> 则返回正无穷。</p><p>单图统计中的共生、游程、连通区和邻域指标描述纹理。<a class="text-link" href="#definition-NIQE">NIQE</a> 衡量图像与自然照片统计的距离，<a class="text-link" href="#definition-BRISQUE">BRISQUE</a> 根据自然图像训练模型预测失真程度。评价红外图时，可将这些结果与目标边缘、可见光纹理及融合对照分数一起解读。</p><p>{link("https://github.com/MMIFusion/MMIFusion.github.io/blob/main/docs/METRIC-COVERAGE.md","查看基准清单、同义指标与适用范围")}</p></details>
       <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或用途" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><label>指标大类<select id="metric-formula-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-formula-subcategory"><option value="">全部用途</option></select></label><p id="metric-formula-count" role="status"></p></div>
       <p class="definition-empty" hidden>没有匹配的指标。<button class="text-link" type="button" id="metric-formula-reset">清除筛选</button></p>
       <div class="measure-definitions">{''.join(definitions)}</div></section>

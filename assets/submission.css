@@ -187,6 +187,9 @@
 }
 .sub-gallery-dialog::backdrop { overflow: auto; overscroll-behavior: contain; touch-action: pinch-zoom; }
 .sub-gallery-body { flex: 1; min-height: 0; padding: 0 clamp(12px,2vw,24px) 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: #f8f7fb; }
+.sub-gallery-filter { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; color: #413f55; font-size: 15px; font-weight: 600; }
+.sub-gallery-filter select { max-width: 100%; min-height: 36px; border: 1px solid #cecbdc; border-radius: 7px; padding: 4px 8px; background: #fff; color: inherit; font: inherit; }
+.sub-gallery-grid[hidden] { display: none; }
 .sub-gallery-body > h3 { margin: 18px 0 9px; font-size: 16px; }
 .sub-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,205px),1fr)); gap: 12px; }
 .sub-gallery-card { position: relative; min-width: 0; overflow: clip; contain: paint; border: 1px solid var(--sub-line); border-radius: 10px; background: #fff; }

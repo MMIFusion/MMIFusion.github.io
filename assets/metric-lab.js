@@ -392,7 +392,7 @@
     const category=item.closest('.definition-category').dataset.category;
     const topic=item.closest('.definition-subcategory').dataset.subcategory;
     return {item,category,topic,mode:item.closest('.definition-mode').dataset.mode,
-      text:normalize([item.querySelector('summary').textContent,category,topic].join(' '))};
+      text:normalize([item.querySelector('summary').textContent,item.querySelector('.measure-aliases')?.textContent,category,topic].join(' '))};
   });
   function filterDefinitions(){
     const term=normalize(query.value);

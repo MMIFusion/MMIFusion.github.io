@@ -67,3 +67,49 @@
 #agenda-export:disabled{color:var(--muted);cursor:default}
 .agenda-export-note{margin:.4rem 0;color:var(--muted);font-size:.9rem}
 .agenda-export-note:empty{margin:0}
+
+/* A compact meeting directory with the same dates in its timeline and detail links. */
+.page-calendar .conference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:22px}
+.page-calendar .conference-card{
+  --meeting-ink:#554284;--meeting-tint:#f2eefb;
+  min-width:0;padding:0;border:1px solid #dbd9e8;border-radius:17px;background:white;
+  box-shadow:0 5px 20px #26223d09;
+}
+.page-calendar .conference-card:is([data-field*="多媒体"],[data-field*="多模态"]){--meeting-ink:#28635e;--meeting-tint:#eaf5f2}
+.page-calendar .conference-card:is([data-field*="机器学习"],[data-field*="人工智能"]){--meeting-ink:#355a85;--meeting-tint:#edf3fb}
+.page-calendar .conference-card:is([data-field*="图形"],[data-field*="可视化"],[data-field*="交互"]){--meeting-ink:#805037;--meeting-tint:#f8f0e7}
+.page-calendar .conference-title{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;
+  border-radius:16px 16px 0 0;border-top:4px solid var(--meeting-ink);
+  background:linear-gradient(110deg,var(--meeting-tint),#fbfbfd);padding:16px 22px 18px;
+}
+.conference-field{font-size:14px;font-weight:650;color:var(--meeting-ink)}
+.page-calendar .conference-title .ccf-badge{justify-self:end}
+.page-calendar .conference-title h2{margin:0;font:650 clamp(24px,2.1vw,34px)/1.2 var(--display);letter-spacing:-.025em;overflow-wrap:anywhere}
+.page-calendar .conference-title h2 span{font-size:.65em;color:var(--meeting-ink);font-weight:500;white-space:nowrap}
+.conference-status{align-self:end;font-size:13px;line-height:1.4;color:var(--meeting-ink);text-align:right}
+.conference-body{padding:18px 22px 15px}
+.conference-facts{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;margin:0}
+.conference-facts dt{font-size:13px;color:#575e72;margin:0 0 2px}
+.conference-facts dd{margin:0;color:#252940;font-size:16px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.conference-facts time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.page-calendar .conference-description{margin:12px 0 0;line-height:1.65;color:#53596c}
+.page-calendar .conference-schedule{margin:14px 0 0}
+.page-calendar .conference-schedule summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--meeting-tint);color:var(--meeting-ink);border-radius:7px;padding:8px 12px;list-style:none}
+.conference-schedule summary::-webkit-details-marker{display:none}
+.conference-schedule summary::after{content:"";width:9px;height:9px;margin:0 5px 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.conference-schedule[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+.conference-schedule summary:focus-visible{outline:2px solid var(--meeting-ink);outline-offset:2px}
+.page-calendar .conference-pending{margin:13px 0 0;padding:10px 13px}
+.page-calendar .conference-pending p{line-height:1.6}
+.page-calendar .conference-sources{display:flex;align-items:center;gap:6px 13px;flex-wrap:wrap;border-top:1px solid #e9e8f0;margin:0;padding:8px 22px;font-size:13px;color:#575e72}
+.conference-sources a{display:inline-flex;align-items:center;min-height:32px}
+.conference-sources a:first-child{font-size:15px;font-weight:650;color:var(--meeting-ink);margin-right:auto}
+@media(max-width:900px){.page-calendar .conference-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:540px){
+  .page-calendar .conference-title{padding:13px 15px 14px}
+  .conference-body{padding:14px 15px 12px}
+  .page-calendar .conference-sources{padding:6px 15px}
+  .conference-status{max-width:8em}
+  .conference-facts{grid-template-columns:auto}
+}

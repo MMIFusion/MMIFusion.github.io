@@ -6,7 +6,7 @@ const serve = require('./browser_test_server.cjs');
 
 const targets = [
   ['teams', 'yu-liu'], ['opportunities', 'mifp-admissions'], ['datasets', 'catalog'],
-  ['calendar', 'iccv2027'], ['metrics', 'definition-VIF'], ['resources', 'resource-search'],
+  ['calendar', 'iccv2027'], ['calendar', 'conference-directory'], ['metrics', 'definition-VIF'], ['resources', 'resource-search'],
   ['index', 'popular'], ['about', 'updates'], ['palettes', 'basic-palettes'],
 ];
 

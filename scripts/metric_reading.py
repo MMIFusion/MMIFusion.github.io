@@ -8,10 +8,20 @@ COMMON_METRICS = (
     ('SSIM', '结构相似'), ('MS-SSIM', '多尺度结构'), ('CC', '灰度相关'), ('NABF', '融合伪影'),
     ('FMI-PIXEL', '像素特征互信息'), ('FMI-DCT', '余弦特征互信息'), ('FMI-WAVELET', '小波特征互信息'), ('VIFF', '融合视觉保真'),
     ('Qw', '显著性加权'), ('QY', '局部结构保留'), ('QCB', '显著对比度'), ('QCV', '区域视觉失真'),
-    ('QP', '相位一致性'), ('QNCIE', '非线性信息熵'), ('Q-M', '小波细节保留'), ('LABF', '融合边缘损失'),
+    ('QP', '相位一致性'), ('QNCIE', '非线性信息熵'), ('CE', '交叉熵（VIFB）'), ('LABF', '融合边缘损失'),
     ('PSNR', '峰值信噪比'), ('MSE', '均方误差'), ('RMSE', '均方根误差'), ('FSIM', '特征相似'),
     ('NMI', '归一化互信息'), ('UIQI', '通用质量指数'), ('QS', '局部融合质量'), ('QE', '边缘融合质量'),
 )
+
+# Alternative names used by public infrared/visible benchmarks and their code.
+BENCHMARK_NAMES = {
+    'AG': ('Average gradient',), 'CE': ('Cross entropy', 'metricsCross_entropy'),
+    'EI': ('Edge intensity',), 'EN': ('Entropy',), 'MI': ('Mutual information',),
+    'SF': ('Spatial frequency',), 'SCD': ('Sum of the correlations of differences',),
+    'Qabf': ('Q^{AB/F}', 'Q_AB/F', 'QAB/F'), 'NABF': ('N^{AB/F}', 'N_AB/F'),
+    'QY': ('Yang_Qy',), 'FMI-WAVELET': ('FMI_w', 'FMI_wavelet'),
+    'VIF': ('CDDFuse VIFF',), 'VIFF': ('Han VIFF',), 'OCE': ('Overall cross entropy',),
+}
 
 # Interpretation is conditional on what the metric measures. In particular,
 # dispersion, sharpness and texture on their own are not rankings of overall quality.
@@ -51,6 +61,8 @@ _TEXTURE_PREFIXES = ('GLCM-', 'GLRLM-', 'GLSZM-', 'GLDZM-', 'NGLDM-', 'NGTDM-')
 
 
 def interpretation(metric_id):
+    if metric_id == 'CE':
+        return 'lower', '↓ 基准取低值', 'VIFB 只累加共有灰度。直方图部分重叠时可能为负，完全不相交时也可能为 0。'
     if metric_id.startswith(_TEXTURE_PREFIXES):
         kind = 'descriptive'
         text = '衡量特定的纹理特征。在相同分辨率、量化和取样条件下比较其分布。'

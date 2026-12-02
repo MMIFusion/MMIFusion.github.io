@@ -1,6 +1,8 @@
 """Generate the resource directory's on-demand search index from published records."""
 import json
 
+from metric_reading import BENCHMARK_NAMES
+
 
 def write_index(path, articles, datasets, portal, community):
     rows = []
@@ -16,7 +18,7 @@ def write_index(path, articles, datasets, portal, community):
             entry['title'], entry['category'], entry['task'], entry['paper'], entry['team'])
     for entry in portal['metrics']:
         add('评估指标', entry['id']+' · '+entry['name'], 'metrics.html#definition-'+entry['id'],
-            entry['category'], entry['subcategory'], entry['description'], '单图' if entry['group']=='single' else '融合 IR VIS')
+            entry['category'], entry['subcategory'], entry['description'], *BENCHMARK_NAMES.get(entry['id'], ()), '单图' if entry['group']=='single' else '融合 IR VIS')
     for entry in portal['teams']:
         add('融合团队', entry['name'], 'teams.html#'+entry['id'], entry['institution'],
             entry['city'], *entry['tags'], *entry.get('aliases',[]))

@@ -12,7 +12,13 @@
 
   function initGallery(studio, theme) {
     const body = studio.querySelector('#sub-gallery-body');
+    const filter = studio.querySelector('#sub-gallery-category');
+    const sections = [];
     const notes = {
+      ablation:'上下横线 · 隔行对照表', replica:'方框清单 · 深底代码', walkthrough:'折线章节 · 代码侧栏',
+      datasheet:'字段底色 · 键值表格', pipeline:'中文章节 · 分步色条', gallerynote:'居中横线 · 留边图版',
+      synopsis:'双线引文 · 罗马条目', questions:'描边问句 · 缩进答复', fieldbook:'横线纸 · 楷体笔记',
+      rebuttal:'编号意见 · 双线引文', bulletin:'居中题框 · 虚线提醒', column:'右齐题头 · 首行缩进',
       review:'中文章节 · 长文引文', briefing:'紧凑段落 · 反白表头', protocol:'步骤清单 · 深底代码',
       atlas:'右对齐章节 · 独立图框', letter:'楷体正文 · 首行缩进', proceedings:'章节编号 · 三线表',
       databrief:'间隔底纹 · 数据表', interview:'对话引文 · 圆角问句', logbook:'连续竖线 · 实验步骤',
@@ -21,6 +27,18 @@
     const table = '| 模态 | 场景线索 |\n| --- | --- |\n| 红外 | 热目标 |\n| 可见光 | 表面纹理 |';
     const defaultText = '## 方法与观察\n\n同一场景中，红外突出目标，可见光保留纹理。\n\n> 从目标轮廓读到背景细节。';
     const specimens = {
+      ablation:'## 对照实验\n\n| 设置 | 比较项 |\n| --- | --- |\n| 基线 | 共用编码器 |\n| 对照 | 独立编码器 |',
+      replica:'## 复现前检查\n\n- 确认输入图像已配准\n- 记录归一化范围',
+      walkthrough:'## 逐行读代码\n\n```python\nfused = (ir + vis) / 2\n```',
+      datasheet:'## 样本档案\n\n| 字段 | 记录 |\n| --- | --- |\n| 输入 | 红外与可见光 |\n| 场景 | 夜间街道 |',
+      pipeline:'## 拆解融合步骤\n\n1. 提取亮度信息\n2. 合并局部特征',
+      gallerynote:'## 从图中读结构\n\n![模态输入与融合路径](https://mmifusion.github.io/downloads/fusion-diagram.svg)',
+      synopsis:'## 从文献看问题\n\n> 将不同方法放入同一组假设下比较，才能看清它们各自回答的问题。',
+      questions:'### 两幅图为何要配准？\n\n> 让同一位置对应同一个物体，便于比较局部信息。',
+      fieldbook:'## 傍晚采集\n\n记录同一街角的曝光、热目标与阴影，再对照两幅源图观察。',
+      rebuttal:'## 审稿意见\n\n> 建议说明输入图像如何配准。\n\n回复时可指出相应段落和补充实验。',
+      bulletin:'## 日程提醒\n\n> 摘要登记与全文提交，请分别核对会议官网标注的时区。',
+      column:'## 本周随笔\n\n放大一幅夜间图像，先看看灯下的纹理，再找寻阴影里的轮廓。',
       review:'## 阅读札记\n\n> 对照热目标与路面纹理，观察两种信息如何在一幅图里共存。',
       briefing:'## 研究速览\n\n'+table,
       protocol:'## 输入与配准\n\n- 对齐两幅源图\n- 归一化灰度值\n\n```python\nfused = (ir + vis) / 2\n```',
@@ -36,6 +54,13 @@
     };
     const cards = document.createDocumentFragment();
     let preparing;
+    filter.options[0].textContent = '全部模板（'+theme.options.length+'）';
+    filter.addEventListener('change',() => {
+      for (const {label,heading,grid} of sections) {
+        heading.hidden = grid.hidden = Boolean(filter.value && filter.value !== label);
+      }
+      body.scrollTop = 0;
+    });
     async function build() {
       let sliceStart = performance.now();
       for (const group of theme.querySelectorAll('optgroup')) {
@@ -44,6 +69,8 @@
         const grid = document.createElement('div');
         grid.className = 'sub-gallery-grid';
         cards.append(heading,grid);
+        sections.push({label:group.label,heading,grid});
+        filter.add(new Option(group.label+'（'+group.children.length+'）',group.label));
         for (const option of group.children) {
           const card = document.createElement('div');
           card.className = 'sub-gallery-card';
@@ -64,10 +91,16 @@
           }
           grid.append(card);
           try {
-            const {element} = await window.SubmissionRender.render({source:specimens[option.value] || defaultText,theme:option.value});
-            if (option.value === 'atlas') {
+            const figureSpecimen = option.value === 'gallerynote';
+            const {element} = await window.SubmissionRender.render({source:specimens[option.value] || defaultText,
+              theme:option.value,retainImage:figureSpecimen?() => true:undefined});
+            if (option.value === 'atlas' || figureSpecimen) {
               const diagram = studio.querySelector('#sub-gallery-diagram').content.cloneNode(true);
-              element.querySelector('[data-submission-body]').append(diagram);
+              const arrow = diagram.querySelector('marker');
+              arrow.id = 'sub-diagram-arrow-'+option.value;
+              for (const path of diagram.querySelectorAll('[marker-end]')) path.setAttribute('marker-end','url(#'+arrow.id+')');
+              if (figureSpecimen) element.querySelector('img').replaceWith(diagram);
+              else element.querySelector('[data-submission-body]').append(diagram);
             }
             thumb.append(element);
           } catch { thumb.textContent = option.text; }

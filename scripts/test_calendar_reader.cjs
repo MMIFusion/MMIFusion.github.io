@@ -69,6 +69,12 @@ async function exercise(browser, base, width) {
     assert.equal(requests,1);
     await query.fill('no-conference-matches-this');
     assert.ok(await download.isDisabled());assert.equal(await note.textContent(),'');
+    await query.fill('');
+    const columns = await page.locator('.conference-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+    assert.equal(columns, width < 900 ? 1 : 2);
+    assert.match(await page.locator('#cvpr2027 .conference-facts').innerText(), /06\.22.*06\.24/);
+    assert.match(await page.locator('#neurips2027 .conference-facts').innerText(), /待官方确认/);
+    assert.equal(await page.locator('#eccv .conference-facts').count(), 0);
     assert.deepEqual(errors,[]);
     console.log('PASS '+width+'px calendar precision, date-only deadlines, retry, cross-month and complete filtered ICS.');
   } finally {await page.close();}

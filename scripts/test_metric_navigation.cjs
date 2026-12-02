@@ -22,6 +22,10 @@ async function checkWeakNetwork(browser,base){
     await page.goto('about:blank');
     await page.goto(base+'#definition-VIF');
     await page.waitForFunction(()=>document.querySelector('#definition-VIF').open);
+    await page.locator('#metric-formula-query').fill('Q^{AB/F}');
+    assert.ok(await page.locator('#definition-Qabf').isVisible());
+    await page.locator('#metric-formula-query').fill('Cross entropy');
+    assert.ok(await page.locator('#definition-CE').isVisible());
     await page.locator('#metric-formula-query').fill('SSIM');
     assert.ok(await page.locator('#definition-SSIM').isVisible());
     assert.deepEqual([engineRequests,samples.length],[0,0],'formula readers do not load example images or the engine');
@@ -104,7 +108,7 @@ async function checkWeakNetwork(browser,base){
       return Boolean(card && def.querySelector('a[href^="https://"]') &&
         card.querySelector('.measure-direction').textContent===def.querySelector('.measure-direction').textContent);
     }));
-    assert.ok(metadata.length>=199 && metadata.every(Boolean));
+    assert.ok(metadata.length>=200 && metadata.every(Boolean));
     await p('#metric-category').selectOption({label:'像素误差'});
     await p('[data-metric-mode="fusion"]').click();
     assert.equal(await p('#metric-category').inputValue(),'像素误差');

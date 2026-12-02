@@ -364,5 +364,19 @@
     "caution": "越低表示灰度分布越接近，两源均与融合图同分布时为 0。采用未平滑直方图，源图出现而融合图缺失的灰度会使结果为 +∞。空间排列和配准关系不影响这个统计量。",
     "source": "https://doi.org/10.1201/9781420026986.ch1",
     "sourceLabel": "Blum、Xue 与 Zhang · 第 1 章第 25 页式（1.14）和（1.15）"
+  },
+  {
+    "id": "CE",
+    "name": "交叉熵（VIFB）",
+    "group": "fusion",
+    "category": "信息传递",
+    "subcategory": "信息距离与散度",
+    "unit": "bit",
+    "tex": "\\frac{1}{2}\\sum_{S\\in\\{A,B\\}}\\sum_{i:p_{S,i}p_{F,i}>0}p_{S,i}\\log_2\\frac{p_{S,i}}{p_{F,i}}",
+    "formula": "CE = [C(A,F) + C(B,F)] / 2，C 只累加两图中都出现的灰度。",
+    "description": "复现 VIFB 作者的 Cross entropy 代码。每幅灰度图分别统计 256 个灰度级，只对源图和融合图中均有像素的灰度累加，再对两路取均值。",
+    "caution": "VIFB 按较低值比较。跳过零概率后结果可能为负，直方图完全不相交也会得到 0。解释时可同时查看 OCE，它在源图灰度缺失于融合图时给出 +∞。",
+    "source": "https://github.com/xingchenzhang/VIFB/blob/master/metrics/metricsCross_entropy.m",
+    "sourceLabel": "VIFB 作者代码 · metricsCross_entropy.m"
   }
 ]
