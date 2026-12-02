@@ -63,12 +63,13 @@
     const cards = document.createDocumentFragment();
     let preparing;
     filter.options[0].textContent = '全部模板（'+theme.options.length+'）';
-    filter.addEventListener('change',() => {
+    function filterSections() {
       for (const {label,heading,grid} of sections) {
         heading.hidden = grid.hidden = Boolean(filter.value && filter.value !== label);
       }
       body.scrollTop = 0;
-    });
+    }
+    filter.addEventListener('change',filterSections);
     async function build() {
       let sliceStart = performance.now();
       for (const group of theme.querySelectorAll('optgroup')) {
@@ -121,8 +122,15 @@
     }
     return {
       prepare() { return preparing ||= build(); },
-      show() {
+      show(opening=false) {
         if (cards.childElementCount) body.append(cards);
+        if (opening && filter.value) {
+          const category = theme.selectedOptions[0].parentElement.label;
+          if (filter.value !== category) {
+            filter.value = category;
+            filterSections();
+          }
+        }
         for (const choice of body.querySelectorAll('[data-theme-choice]')) {
           const selected = String(choice.dataset.themeChoice === theme.value);
           if (choice.getAttribute('aria-pressed') !== selected) choice.setAttribute('aria-pressed',selected);
@@ -144,6 +152,7 @@
     const settingsScroller = dialog.querySelector('.sub-heading-body');
     const gallery = initGallery(studio,theme);
     let workspaceRequest = 0;
+    let revealPreset = false;
     let applyingTheme;
     let returnFocus = galleryOpener;
     const sample = studio.querySelector('#sub-style-sample');
@@ -336,10 +345,12 @@
     });
     async function switchWorkspace(tab, button) {
       const request = ++workspaceRequest;
+      if (button) revealPreset = true;
       if (tab === galleryTab) {
         await gallery.prepare();
         if (request !== workspaceRequest) return;
-        gallery.show();
+        gallery.show(revealPreset);
+        revealPreset = false;
       }
       for (const item of [galleryTab,settingsTab]) {
         const active = item === tab;

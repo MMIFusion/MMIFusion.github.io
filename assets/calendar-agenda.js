@@ -33,33 +33,24 @@
   let type = 'all';
   let limit = 6;
   let lastView = '';
-  let dayFormat;
+  let format;
 
   // Only exact instants change their displayed calendar day when switching time zone.
   function prepareDates() {
     const timeZone = zone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : zone.value;
-    const format = window.MMIFusionCalendar.deadlineFormatter(timeZone);
-    dayFormat = new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
+    format = window.MMIFusionCalendar.deadlineFormatter(timeZone);
     const months = new Set();
     for (const item of records) {
       const e = item.event;
-      item.clock = '';
-      if (e.kind === 'deadline') {
-        const local = format(e.at);
-        item.start = item.end = local.date;
-        item.clock = local.clock;
-      } else {
-        item.start = e.start;
-        item.end = new Date(Date.parse(e.endExclusive+'T00:00:00Z')-86400000).toISOString().slice(0,10);
-      }
-      item.order = e.at ? Date.parse(e.at) : Date.parse(e.start+'T00:00:00Z');
+      Object.assign(item,window.MMIFusionCalendar.timelineStart(e,format));
+      item.end = e.kind === 'deadline' ? item.start : new Date(Date.parse(e.endExclusive+'T00:00:00Z')-86400000).toISOString().slice(0,10);
       const cursor = new Date(item.start.slice(0,7)+'-01T00:00:00Z');
       while (cursor.toISOString().slice(0,7) <= item.end.slice(0,7)) {
         months.add(cursor.toISOString().slice(0,7));
         cursor.setUTCMonth(cursor.getUTCMonth()+1);
       }
     }
-    records.sort((a,b) => a.start.localeCompare(b.start) || a.order-b.order || a.name.localeCompare(b.name));
+    records.sort(window.MMIFusionCalendar.compareStarts);
     const selected = month.value;
     month.replaceChildren(new Option('近期与进行中','upcoming'), ...[...months].sort().map(key =>
       new Option(key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月',key)));
@@ -82,8 +73,8 @@
     const name = document.createElement('strong');
     name.textContent = item.name;
     const label = document.createElement('span');
-    const ongoing = item.start < today && item.end >= today;
-    label.textContent = item.event.label + (ongoing ? ' · 进行中' : '');
+    const dateNote = dateCaption(item,today);
+    label.textContent = item.event.label + (dateNote ? ' · '+dateNote : '');
     desc.append(name,label);
     const note = document.createElement('small');
     note.textContent = item.clock || (item.start === item.end ? '仅日期' : '至 '+item.end.slice(item.start.slice(0,4) === item.end.slice(0,4) ? 5 : 0).replaceAll('-','.'));
@@ -92,11 +83,22 @@
     return li;
   }
 
+  function dateCaption(item,today) {
+    if (item.event.kind !== 'date' || today < item.start || today > item.end) return '';
+    return item.start === item.end ? '今日' : '进行中';
+  }
+
   function render() {
     const now = new Date();
+    const today = format(now).date;
+    const nearest = new Map();
     const visible = records.filter(item => {
+      // Floating dates belong to the selected calendar day. Only a published
+      // deadline has a precise instant that can be compared to the clock.
+      const upcoming = window.MMIFusionCalendar.isUpcoming(item.event,now,today);
+      if (upcoming && !nearest.has(item.card)) nearest.set(item.card,item);
       if (item.card.hidden || item.row.hidden || (type !== 'all' && item.type !== type)) return false;
-      if (month.value === 'upcoming') return !window.MMIFusionCalendar.status(item.event,now).ended;
+      if (month.value === 'upcoming') return upcoming;
       return item.start.slice(0,7) <= month.value && item.end.slice(0,7) >= month.value;
     });
     const ids = visible.map(item=>item.event.id);
@@ -104,18 +106,11 @@
     matchingIds = ids;
     download.disabled = downloading || !ids.length;
     const slice = visible.slice(0,limit);
-    const parts = Object.fromEntries(dayFormat.formatToParts(now).map(p=>[p.type,p.value]));
-    const today = parts.year+'-'+parts.month+'-'+parts.day;
-    const nearest = new Map();
-    for (const item of records) {
-      if (!nearest.has(item.card) && !window.MMIFusionCalendar.status(item.event,now).ended) nearest.set(item.card,item);
-    }
     for (const {node,card,caption,link} of nextNodes) {
       const item = nearest.get(card);
       if (node.hidden !== !item) node.hidden = !item;
       if (!item) continue;
-      const active = item.event.kind === 'date' && item.start <= today && item.end >= today;
-      const heading = active ? '进行中' : '最近节点';
+      const heading = dateCaption(item,today) || '最近节点';
       const text = item.event.label+' · '+item.start.replaceAll('-','.')+(item.clock ? ' '+item.clock : '');
       if (caption.textContent !== heading) caption.textContent = heading;
       if (link.textContent !== text) link.textContent = text;
@@ -189,28 +184,49 @@
     else url.searchParams.set('month',month.value);
     if (type === 'all') url.searchParams.delete('kind');
     else url.searchParams.set('kind',type);
-    if (url.href !== location.href) history.replaceState(history.state,'',url);
+    history.replaceState({...history.state,agendaView:null},'',url);
     limit = 6;
     render();
   }
-  function restoreView() {
+  function rememberView(origin = '') {
+    const agendaView = {query:location.search,limit,origin};
+    history.replaceState({...history.state,agendaView},'');
+  }
+  function restoreView(returning = false) {
     const params = new URLSearchParams(location.search);
     prepareDates();
     const requested = params.get('month');
     month.value = [...month.options].some(option => option.value === requested) ? requested : 'upcoming';
     selectType(params.get('kind'));
-    limit = 6;
+    const saved = history.state?.agendaView;
+    const sameView = saved?.query === location.search && Number.isSafeInteger(saved.limit);
+    limit = sameView ? Math.max(6,Math.min(saved.limit,records.length)) : 6;
     render();
+    if (returning && sameView && saved.origin) {
+      // Native history scroll restoration runs after popstate.
+      requestAnimationFrame(() => {
+        if (history.state?.agendaView?.origin !== saved.origin) return;
+        const origin = [...list.querySelectorAll('a')].find(link=>link.hash === saved.origin);
+        if (origin) {
+          origin.focus({preventScroll:true});
+          origin.scrollIntoView({block:'nearest',behavior:'instant'});
+        }
+      });
+    }
   }
   month.addEventListener('change',updateView);
   zone.addEventListener('change',()=>{prepareDates();updateView();});
   tabs.forEach(button=>button.addEventListener('click',()=>{selectType(button.value);updateView();}));
   more.addEventListener('click',()=>{
     const previous=list.children.length;
-    limit+=6;render();
+    limit+=6;rememberView();render();
     list.children[previous]?.querySelector('a').focus({preventScroll:true});
   });
   directory.addEventListener('calendar-filter-change',render);
-  addEventListener('popstate',restoreView);
+  list.addEventListener('click',event=>{
+    const link = event.target.closest('a');
+    if (link && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) rememberView(link.hash);
+  });
+  addEventListener('popstate',()=>restoreView(true));
   restoreView();panel.hidden=false;
 })();

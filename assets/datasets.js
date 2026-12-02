@@ -117,7 +117,8 @@
     const actions = img.closest('figure')?.querySelector('figcaption') || img.closest('.catalog-card')?.querySelector('.catalog-card-links');
     let notice, retry, attempts = 0;
     function failed() {
-      if (!img.isConnected || !actions) return;
+      // A filtered-out card can finish loading before it returns to the list.
+      if (!actions) return;
       if (!notice) {
         notice = document.createElement('span');
         notice.className = 'dataset-image-error';
@@ -158,7 +159,13 @@
     if (!record) return false;
     if (dialog.open && selected?.id === id) return true;
     selected = record;
-    if (trigger || opener?.dataset.datasetOpen !== id) opener = trigger;
+    const triggers = [...record.node.querySelectorAll('[data-dataset-open]')];
+    if (trigger) opener = trigger;
+    else if (history.state?.datasetDetail === id) {
+      // After a reload the browser still has the detail entry, but its original
+      // DOM trigger is gone. Older entries fall back to the card title.
+      opener = triggers[history.state.datasetTrigger] || triggers[0];
+    } else opener = null;
     $('#dataset-dialog-title').textContent = record.name;
     $('#dataset-dialog-subtitle').textContent = record.title;
     const profile = record.profile.cloneNode(true);
@@ -168,7 +175,7 @@
       // When continuing from a previously shared card, Back should point to the
       // card just opened, even after reloading inside the dialog.
       if (location.hash.startsWith('#dataset-card-')) saveState('#'+record.node.id);
-      history.pushState({...history.state, datasetDetail:id},'',location.pathname+location.search+'#dataset='+encodeURIComponent(id));
+      history.pushState({...history.state, datasetDetail:id, datasetTrigger:triggers.indexOf(trigger)},'',location.pathname+location.search+'#dataset='+encodeURIComponent(id));
     }
     if (!dialog.open) {closingFromHistory=false;dialog.showModal();}
     root.classList.add('dataset-modal-open');dialog.scrollTop=0;
@@ -197,7 +204,7 @@
   const returnToCatalog = record => {
     // A direct link has no opener. Reveal its position within the active result set.
     const found = render(false,record);
-    const target = found ? record.node.querySelector('h3 a') : $('#dataset-result-count');
+    const target = found ? (record.node.contains(opener) ? opener : record.node.querySelector('h3 a')) : $('#dataset-result-count');
     saveState('#'+(found ? record.node.id : target.id));
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center',behavior:'instant'});

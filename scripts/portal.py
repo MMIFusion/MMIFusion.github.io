@@ -43,7 +43,7 @@ def deadline_strip():
         date = official_date(event).replace('-', '.')
         cards.append(f'<a href="calendar.html#{E(event["id"])}" class="deadline-teaser"><span>{E(event["title"])}</span><strong>{date}</strong><small>官方日期 · 查看节点详情</small></a>')
     payload = json.dumps(events, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
-    return '<section class="wrap deadline-strip" aria-label="近期学术节点"><div class="deadline-caption"><span class="red-dot"></span><strong>学术日历</strong><a href="calendar.html">查看全部 →</a></div>'+''.join(cards)+'<p class="deadline-empty" hidden>已收录的日程均已结束。<a href="calendar.html">查看往期节点 →</a></p><script type="application/json" id="calendar-teasers">'+payload+'</script></section>'
+    return '<section class="wrap deadline-strip" aria-label="近期学术节点"><div class="deadline-caption"><span class="red-dot"></span><strong>学术日历</strong><a href="calendar.html">查看全部 →</a></div>'+''.join(cards)+'<p class="deadline-empty" hidden>暂无已公布的近期节点。<a href="calendar.html">查看往期节点 →</a></p><script type="application/json" id="calendar-teasers">'+payload+'</script></section>'
 
 def dataset_showcase():
     cards=''.join(f'<article class="dataset-preview"><a class="dataset-visual dataset-{d["id"]}" href="{E(d["catalog"])}"><img src="assets/datasets/{d["id"]}.png" alt="{E(d["name"])} 数据集红外与可见光图像示例" loading="lazy"><span>{E(d["label"])}<b>↗</b></span></a><div class="dataset-body"><p class="eyebrow">OPEN DATA / {E(d["id"].upper())}</p><h3>{E(d["name"])}</h3><p>{E(d["description"])}</p><div class="card-actions"><a class="text-link" href="{E(d["catalog"])}">查看数据档案 →</a>{link(d["source"],"原始项目")}</div></div></article>' for d in P['datasets'])
@@ -115,7 +115,7 @@ def calendar():
 <div class="calendar-mast"><div><p>2027 年度</p><h2>视觉与多模态学术日程</h2><small>依据 CCF 第七版 · 核对至 {E(P['calendarVerifiedAt'])}</small></div>
 <dl><div><dt>A 类会议</dt><dd>{len(P['conferences'])}</dd></div><div><dt>已公布节点</dt><dd>{total_events}</dd></div></dl></div>
 {filters}{navigation}
-<div class="calendar-tools"><label>截止时区 <select id="calendar-timezone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">协调世界时 UTC</option><option value="local">浏览器当地时间</option></select></label>
+<div class="calendar-tools"><label>显示时区 <select id="calendar-timezone"><option value="Asia/Shanghai">北京时间 UTC+8</option><option value="UTC">协调世界时 UTC</option><option value="local">浏览器当地时间</option></select></label>
 <a href="downloads/mmifusion-calendar.ics" download class="button secondary">下载全部日程 · ICS ↓</a></div>
 <section class="agenda-panel" id="agenda" aria-labelledby="agenda-title" hidden>
 <div class="agenda-heading"><h2 id="agenda-title">日程时间线</h2><label>时间范围 <select id="agenda-month"><option value="upcoming">近期与进行中</option></select></label></div>
@@ -123,9 +123,9 @@ def calendar():
 <button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button></div>
 <div class="agenda-results"><p class="agenda-count" role="status"></p><button type="button" class="text-link" id="agenda-export" disabled>下载筛选结果 · ICS ↓</button></div><p class="agenda-export-note" id="agenda-export-note" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
 <div class="schedule-directory-title" id="conference-directory"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
-<div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未结束节点</label><p id="calendar-event-summary" role="status"></p></div>
+<div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未归档节点</label><p id="calendar-event-summary" role="status"></p><span>仅公布日期的节点在 UTC−12 的当日结束后归档，能否提交请以会议官网为准。</span></div>
 <div class="conference-grid">{''.join(cards)}</div>{empty()}
-<p class="small-note">仅公布日期的节点按官方日期展示，具体时刻以会议官网为准。AoE 为 UTC−12。下载的 ICS 包含本次核对时的日程，后续变更以会议官网为准。</p></section>'''
+<p class="small-note">有明确截止时刻的节点随显示时区换算。仅公布日期的节点沿用官方日期，时间线和卡片按所选时区的今天推荐近期节点。AoE 为 UTC−12。ICS 保留核对时的官方日程，后续变更以会议官网为准。</p></section>'''
 
 
 def teams(articles):

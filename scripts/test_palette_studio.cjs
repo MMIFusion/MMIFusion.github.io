@@ -67,12 +67,64 @@ async function checkStudio(browser, base, width) {
     console.log('PASS: '+width+'px custom palette editing, refresh, clipboard links, black dial position, history and all 15 SVG colors.');
   } finally {await context.close();}
 }
+async function checkLibraryHistory(browser, base, width) {
+  const context = await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
+  try {
+    const page = await context.newPage();
+    const file = new URL('palettes.html',base).href;
+    await page.goto(file+'?color=FF88CC&ref=reading#basic-palettes');
+    const basic = page.locator('#basic-palettes');
+    const combined = page.locator('#combined-palettes');
+    const firstId = region => region.locator('[data-palette-card]').first().getAttribute('id');
+    const style = basic.locator('[data-palette-filter="style"]');
+    const [selected] = await style.selectOption({index:1});
+    const first = await firstId(basic);
+    await basic.locator('[data-palette-next]').first().click();
+    const second = await firstId(basic);
+    assert.notEqual(second, first);
+    await page.goBack();
+    await page.waitForFunction(id=>document.querySelector('#basic-palettes [data-palette-card]').id===id,first);
+    assert.equal(await style.inputValue(),selected);
+    await page.goForward();
+    await page.waitForFunction(id=>document.querySelector('#basic-palettes [data-palette-card]').id===id,second);
+    await combined.locator('[data-palette-search-input]').fill('#123456');
+    const matched = await firstId(combined);
+    const shared = page.url();
+    assert.equal(new URL(shared).hash,'#combined-palettes');
+    await page.reload();
+    for (const target of [page,await context.newPage()]) {
+      if (target!==page) await target.goto(shared);
+      assert.equal(await firstId(target.locator('#basic-palettes')),second);
+      assert.equal(await target.locator('#combined-palettes [data-palette-search-input]').inputValue(),'#123456');
+      assert.equal(await firstId(target.locator('#combined-palettes')),matched);
+      assert.equal(await target.locator('[data-studio-hex]').inputValue(),'#FF88CC');
+      assert.equal(new URL(target.url()).searchParams.get('ref'),'reading');
+    }
+    await page.locator('[data-studio-hex]').fill('#123');
+    const studioLink = page.url();
+    await page.locator('[data-studio-match]').click();
+    assert.equal(new URL(page.url()).hash,'#basic-palettes');
+    assert.equal(await basic.locator('[data-palette-search-input]').inputValue(),'#112233');
+    await page.goBack();
+    await page.waitForFunction(id=>document.querySelector('#basic-palettes [data-palette-card]').id===id,second);
+    assert.equal(page.url(),studioLink);
+    assert.equal(await page.locator('[data-studio-hex]').inputValue(),'#112233');
+    // A legacy link to a specific card still works if the URL also contains incompatible filters.
+    await page.goto(shared.split('#')[0]+'#palette-288');
+    await page.locator('#palette-288').waitFor();
+    assert.equal(await firstId(basic),second);
+    console.log('PASS '+width+'px palette filters, paging, shared links, studio match and legacy card anchors.');
+  } finally {await context.close();}
+}
 (async()=>{
   const local = process.env.BASE_URL ? null : await serve();
   let browser;
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
-    for (const width of [390,1280]) await checkStudio(browser,process.env.BASE_URL || local.url,width);
+    for (const width of [390,1280]) {
+      await checkStudio(browser,process.env.BASE_URL || local.url,width);
+      await checkLibraryHistory(browser,process.env.BASE_URL || local.url,width);
+    }
   } finally {
     await browser?.close();
     if (local) await new Promise(resolve=>local.server.close(resolve));

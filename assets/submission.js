@@ -250,7 +250,10 @@
       if(request!==modeRequest || at!==version)return;
       if(!current||rendered!==version){feedback('请等待当前稿件完成预览后再切换。',true);return;}
       const body=stableBody();
-      sources[next]=next==='html'?body.innerHTML:SubmissionRender.toMarkdown(body);
+      if(next==='html'){
+        for(const node of body.querySelectorAll('[data-source-ink]'))node.removeAttribute('data-source-ink');
+        sources[next]=body.innerHTML;
+      }else sources[next]=SubmissionRender.toMarkdown(body);
     }
     sources[mode]=source.value;mode=next;source.value=sources[mode]||'';
     setModeControls();editor?.refresh();flagEdit();

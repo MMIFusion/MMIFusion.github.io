@@ -21,7 +21,19 @@
       return {date:p.year+'-'+p.month+'-'+p.day, clock:p.hour+':'+p.minute+(p.second==='00' ? '' : ':'+p.second)};
     };
   }
-  const api = {status,deadlineFormatter};
+  function timelineStart(event,format) {
+    if (event.kind === 'date') return {start:event.start,clock:'',order:-Infinity};
+    const {date,clock} = format(event.at);
+    return {start:date,clock,order:Date.parse(event.at)};
+  }
+  function compareStarts(a,b) {
+    // Date-only events precede timed deadlines on the same day. Keep source order for ties.
+    return a.start.localeCompare(b.start) || (a.order === b.order ? 0 : a.order-b.order);
+  }
+  function isUpcoming(event,now,today) {
+    return event.kind === 'date' ? today < event.endExclusive : +now < Date.parse(event.at);
+  }
+  const api = {status,deadlineFormatter,timelineStart,compareStarts,isUpcoming};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MMIFusionCalendar = api;
 })(typeof window === 'undefined' ? globalThis : window);

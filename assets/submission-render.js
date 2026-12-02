@@ -342,6 +342,7 @@
   }
   const blockTags = new Set('address article aside blockquote dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main ol p pre section table ul'.split(' '));
   const contentTags = new Set('a abbr article b blockquote br caption code col colgroup dd del div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img kbd li mark ol p pre s section small span strong sub sup table tbody td tfoot th thead tr u ul'.split(' '));
+  const inkTags = new Set('a b del em i mark s strong sub sup u'.split(' '));
   function looksLikeHtml(value) {
     let start=value.trimStart();
     while(start.startsWith('<!--')){
@@ -862,7 +863,10 @@
     importLayout(css,to.style);
     for(const prop of ['color','background-color','border-color']){
       const val=css.getPropertyValue(prop);
-      if(safeColor(val))to.style.setProperty(prop,val);
+      if(safeColor(val)){
+        to.style.setProperty(prop,val);
+        if(prop!=='border-color' && inkTags.has(to.localName))to.dataset.sourceInk=(to.dataset.sourceInk?to.dataset.sourceInk+' ':'')+prop;
+      }
     }
     if(/^(?:left|right|center|justify|inherit)$/.test(css.textAlign))to.style.textAlign=css.textAlign;
     if(/^(?:bold|normal|[1-9]00)$/.test(css.fontWeight))to.style.fontWeight=css.fontWeight;
@@ -1358,6 +1362,8 @@
       for(const el of [clone,...clone.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
         el.removeAttribute('data-source-start');el.removeAttribute('data-source-end');el.style.removeProperty('--sub-align-offset');
       }
+      clone.removeAttribute('data-source-ink');
+      for(const el of clone.querySelectorAll('[data-source-ink]'))el.removeAttribute('data-source-ink');
       // An empty source line terminates a raw HTML block in CommonMark.
       return clone.outerHTML.replace(/\r\n?|\n/g,'&#10;');
     }
@@ -1401,6 +1407,22 @@
         return n.getAttribute('display')==='true'||n.dataset.display==='block'?block('$$\n'+tex+'\n$$'):'$'+tex+'$';
       }
       if(n.hasAttribute('data-mathml'))return n.getAttribute('data-mathml');
+      // Markdown's emphasis and link syntax cannot carry an author's ink.
+      // Keep the semantic wrapper and let nested text, formulae and images
+      // use their normal Markdown conversion.
+      if(inkTags.has(tag) && n.dataset.sourceInk){
+        const shell=document.createElement(tag);
+        for(const prop of ['color','background-color']){
+          const color=n.style.getPropertyValue(prop);
+          if(n.dataset.sourceInk.split(' ').includes(prop) && safeColor(color))shell.style.setProperty(prop,color);
+        }
+        if(tag==='a'){
+          if(n.hasAttribute('href'))shell.setAttribute('href',n.getAttribute('href'));
+          if(n.title)shell.title=n.title;
+        }
+        const close='</'+tag+'>';
+        return shell.outerHTML.slice(0,-close.length)+children(n)+close;
+      }
       if(tag==='img'){
         const src=n.getAttribute('src');if(!src)return escapeMd(n.alt||'');
         if(n.style.width!=='100%' || n.style.aspectRatio)return portableHtml(n);

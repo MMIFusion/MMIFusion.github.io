@@ -433,8 +433,13 @@ $$
     assert.equal(await sharedZip.file(sharedManifest.source).async('string'),edited);
     assert.equal(await sharedZip.file(sharedManifest.assets[0].path).async('base64'),contents.img);
     assert.equal(await p.evaluate(()=>window.shareAttempts),0);
+    await galleryOpener.click();await category.selectOption('解读与辨析');
+    await p.keyboard.press('Escape');await gallery.waitFor({state:'hidden'});
     await action('new').click();await p.waitForFunction(()=>document.querySelector('#sub-source').value==='');
     assert.equal(await loc('#sub-theme').inputValue(),'iris','every new manuscript starts with 鸢尾手记');
+    await galleryOpener.click();
+    assert.equal(await gallery.locator('[aria-pressed="true"][data-theme-choice]:visible').getAttribute('data-theme-choice'),'iris');
+    await p.keyboard.press('Escape');await gallery.waitFor({state:'hidden'});
     assert.equal(await author.inputValue(),'汐萌');assert.equal(await affiliation.inputValue(),'多模态信息融合');
     await loc('#sub-file').setInputFiles({name:zip.suggestedFilename(),mimeType:'application/zip',buffer:zipData});
     await p.waitForFunction(expected=>document.querySelector('#sub-preview h2')?.innerText===expected,headingText);await ready();

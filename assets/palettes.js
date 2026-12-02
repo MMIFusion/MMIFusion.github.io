@@ -68,6 +68,7 @@
     const selects = [...section.querySelectorAll('[data-palette-filter]')];
     const pagers = [...section.querySelectorAll('[data-palette-pagination]')];
     const pageSize = 12;
+    const prefix = section.id.replace('-palettes','') + '-';
     let page = 1;
     function createCard(record) {
       const card = cardTemplate.cloneNode(true);
@@ -111,7 +112,7 @@
       show();
       return record.card;
     }
-    function render() {
+    function render(targetCard) {
       const terms = norm(input.value).split(/\s+/).filter(Boolean);
       // Require # for three-digit shorthand so normal short words still work.
       const candidate = terms.length === 1 && (/^#/.test(terms[0]) || terms[0].length === 6) ? parseHex(terms[0]) : null;
@@ -128,6 +129,16 @@
         matches = pool.map(record => ({record, d:Math.min(...record.colors.map(distance))}))
           .sort((a,b) => a.d - b.d).slice(0, pageSize).map(v => v.record);
         nearby = true;
+      }
+      if (targetCard) {
+        let index = matches.indexOf(targetCard);
+        if (index < 0) {
+          reset();
+          matches = records;
+          nearby = false;
+          index = byId.get(targetCard.id);
+        }
+        page = Math.floor(index / pageSize) + 1;
       }
       const pages = Math.max(1, Math.ceil(matches.length / pageSize));
       page = Math.max(1, Math.min(page, pages));
@@ -148,34 +159,61 @@
     function currentCardId() {
       try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
     }
-    function clearCardHash() {
-      if (byId.has(currentCardId())) history.replaceState(history.state, '', location.pathname + location.search + '#' + section.id);
-    }
     const reset = () => {input.value = '';selects.forEach(s => {s.value = '';});page = 1;};
-    const filter = () => {page = 1;clearCardHash();render();};
+    function remember(push = false) {
+      const url = new URL(location.href);
+      const set = (key,value) => {
+        if (value) url.searchParams.set(prefix+key,value);
+        else url.searchParams.delete(prefix+key);
+      };
+      set('q',input.value.trim());
+      selects.forEach(select=>set(select.dataset.paletteFilter,select.value));
+      set('page',page > 1 ? String(page) : '');
+      url.hash = section.id;
+      if (url.href === location.href) return;
+      if (push) history.pushState(null,'',url);
+      else history.replaceState(history.state,'',url);
+    }
+    const filter = () => {page = 1;render();remember();};
     input.addEventListener('input', filter);
     selects.forEach(select => select.addEventListener('change', filter));
     section.querySelectorAll('[data-palette-reset]').forEach(button => button.addEventListener('click', () => {
-      reset(); clearCardHash(); render(); input.focus({preventScroll:true});
+      reset(); render(); remember(); input.focus({preventScroll:true});
     }));
-    section.addEventListener('palette-match',event => {reset();input.value = event.detail;filter();input.focus();});
+    section.addEventListener('palette-match',event => {
+      reset(); input.value = event.detail; render(); remember(true);
+      section.scrollIntoView({block:'start'}); input.focus({preventScroll:true});
+    });
     pagers.forEach(pager => {
       pager.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
         page += button.hasAttribute('data-palette-next') ? 1 : -1;
-        clearCardHash();render();
+        render();remember(true);
         pagers[0].focus({preventScroll:true});
         pagers[0].scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
       }));
     });
-    function revealHash() {
-      const index = byId.get(currentCardId());
-      if (index === undefined) return;
-      reset();page = Math.floor(index / pageSize) + 1;render();
-      records[index].card.focus({preventScroll:true});records[index].card.scrollIntoView({block:'start',behavior:'instant'});
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      input.value = params.get(prefix+'q') || '';
+      selects.forEach(select=>{
+        const value = params.get(prefix+select.dataset.paletteFilter);
+        select.value = [...select.options].some(option=>option.value===value) ? value : '';
+      });
+      const requested = Number(params.get(prefix+'page'));
+      page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
+      const target = records[byId.get(currentCardId())];
+      render(target);
+      if (target) {
+        target.card.focus({preventScroll:true});
+        target.card.scrollIntoView({block:'start',behavior:'instant'});
+      }
     }
-    render();
-    addEventListener('hashchange', revealHash);
-    if (location.hash) requestAnimationFrame(revealHash);
+    // One history traversal can fire both popstate and hashchange.
+    let restoreFrame;
+    const scheduleRestore = () => {cancelAnimationFrame(restoreFrame);restoreFrame=requestAnimationFrame(restore);};
+    addEventListener('popstate',scheduleRestore);
+    addEventListener('hashchange',scheduleRestore);
+    restore();
   });
 
   const studio = document.querySelector('[data-palette-studio]');
@@ -391,7 +429,10 @@
     finishGesture();
     event.currentTarget.dataset.copy = colorURL(new URL(location.pathname,location.origin)).href;
   });
-  match.addEventListener('click',() => document.querySelector('#basic-palettes').dispatchEvent(new CustomEvent('palette-match',{detail:seed})));
+  match.addEventListener('click',() => {
+    finishGesture();
+    document.querySelector('#basic-palettes').dispatchEvent(new CustomEvent('palette-match',{detail:seed}));
+  });
   download.addEventListener('click',() => {
     const blocks = rows.map((row,i) => {
       const y = 36+i*130;

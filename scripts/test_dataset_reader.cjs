@@ -45,6 +45,21 @@ async function check(browser, base, mobile) {
     await page.waitForURL(url=>url.hash==='#dataset-card-vista');
     await focusOn(title('vista'));
 
+    // Open from a later batch in a sorted list, then refresh inside the dialog.
+    // Escape/Back should resume at the original link, including an image trigger.
+    await visit('?sort=name#catalog');await page.locator('#dataset-more').click();
+    const later=page.locator('#dataset-results > article').nth(17);
+    const laterId=await later.getAttribute('data-dataset-id');
+    const imageTrigger='[data-dataset-id="'+laterId+'"] .catalog-card-image';
+    await page.locator(imageTrigger).click();await dialog.waitFor();await page.reload();await dialog.waitFor();
+    if (mobile) await close.tap(); else await page.goBack();
+    await dialog.waitFor({state:'hidden'});await focusOn(imageTrigger);
+    assert.equal(new URL(page.url()).searchParams.get('page'),'2');
+    assert.equal(await page.locator('#dataset-sort').inputValue(),'name');
+    await page.keyboard.press('Tab');
+    const nextId=await page.locator('#dataset-results > article').nth(18).getAttribute('data-dataset-id');
+    await focusOn(title(nextId));
+
     await visit('?q=TNO#dataset=rgbd1k');await dialog.waitFor();
     await close.click();await focusOn('#dataset-result-count');
     assert.equal(await page.locator('#dataset-search').inputValue(),'TNO');
@@ -54,14 +69,17 @@ async function check(browser, base, mobile) {
     // Only break the lightweight DDL-12 preview. The full-resolution link stays available.
     const previews=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/image-previews.json'),'utf8'));
     const original='assets/dataset-catalog/ddl-12.png',previewPath=previews[original].src;
-    let offline=true,fullSize=0;
+    let offline=true,fullSize=0,holdRequest;
     const loaded=[];
     page.on('request',req=>{
       const target=new URL(req.url());
       if(target.pathname.endsWith('/'+previewPath)) loaded.push(target);
       if(target.pathname.endsWith('/'+original)) fullSize++;
     });
-    await page.route('**/'+previewPath+'*',route=>offline?route.abort():route.continue());
+    await page.route('**/'+previewPath+'*',route=>{
+      if (holdRequest) {holdRequest(route);holdRequest=null;return;}
+      return offline?route.abort():route.continue();
+    });
     await visit('#dataset=ddl-12');await dialog.waitFor();
     const figure=dialog.locator('figure').first();
     await figure.scrollIntoViewIfNeeded();
@@ -78,9 +96,18 @@ async function check(browser, base, mobile) {
     assert.equal(fullSize,0);
 
     offline=true;
+    const pending=new Promise(resolve=>{holdRequest=resolve;});
     await visit('?q=DDL-12#catalog');
     const card=page.locator('[data-dataset-id="ddl-12"]');
     await card.locator('.catalog-card-image').scrollIntoViewIfNeeded();
+    const route=await pending;
+    await card.locator('img').evaluate(image=>{
+      window.datasetPreviewFailed=new Promise(resolve=>image.addEventListener('error',()=>resolve(image.isConnected),{once:true}));
+    });
+    await page.locator('#dataset-search').fill('MFNet');await card.waitFor({state:'detached'});
+    await route.abort();
+    assert.equal(await page.evaluate(()=>window.datasetPreviewFailed),false);
+    await page.locator('#dataset-search').fill('DDL-12');
     const retryCard=card.getByRole('button',{name:/重新加载/});
     await retryCard.waitFor();
     await retryCard.click();

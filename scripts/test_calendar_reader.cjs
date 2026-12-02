@@ -95,6 +95,49 @@ async function exercise(browser, base, width) {
     assert.equal(new URL(page.url()).hash,'#jump-cvpr2027');
     await page.locator('#jump-eccv').click();
     assert.equal(await page.locator('#jump-eccv').getAttribute('aria-current'),'location');
+    // A reader can return to an item beyond the first page or reload the expanded list.
+    await page.goto(base+'calendar.html?month=2027-01#agenda');
+    await page.locator('.agenda-more').click();
+    const expanded = page.locator('.agenda-list a');
+    const shown = await expanded.count();
+    assert.ok(shown>6);
+    await page.reload();
+    assert.equal(await expanded.count(),shown);
+    const origin = expanded.nth(shown-1);
+    const originHash = await origin.getAttribute('href');
+    await origin.click();
+    await page.goBack();
+    await page.waitForFunction(hash=>document.activeElement?.closest('.agenda-list a')?.hash === hash,originHash);
+    assert.equal(await expanded.count(),shown);
+    await page.goForward();
+    assert.equal(new URL(page.url()).hash,originHash);
+
+    // Official date-only values stay floating; the reader's current calendar date does not.
+    await page.clock.setFixedTime(new Date('2027-04-07T17:00:00Z'));
+    await page.goto(base+'index.html');
+    const home = await page.locator('.deadline-teaser:visible').evaluateAll(links=>links.map(link=>link.hash));
+    assert.equal(home[0],'#uist2027-supp');
+    await page.goto(base+'calendar.html#agenda');
+    assert.deepEqual(await expanded.evaluateAll(links=>links.slice(0,3).map(link=>link.hash)),home);
+    await page.goto(base+'calendar.html?q=UIST#agenda');
+    const nextNode = page.locator('#uist2027 .conference-next');
+    const nextLink = nextNode.locator('a');
+    assert.equal(await nextLink.getAttribute('href'),'#uist2027-supp');
+    assert.equal(await expanded.first().getAttribute('href'),'#uist2027-supp');
+    await page.locator('#calendar-upcoming').check();
+    assert.ok(await page.locator('#uist2027-paper').evaluate(row=>!row.hidden));
+    await page.locator('#calendar-upcoming').uncheck();
+    await zone.selectOption('local');  // Still April 7 in Los Angeles.
+    assert.equal(await nextLink.getAttribute('href'),'#uist2027-paper');
+    assert.equal(await nextNode.locator('dt').textContent(),'今日');
+    assert.match(await expanded.first().innerText(), /全文提交截止 · 今日/);
+    await zone.selectOption('Asia/Shanghai');
+    await month.selectOption('2027-04');
+    assert.deepEqual(await savedCalendar(),[master.get('uist2027-paper'),master.get('uist2027-supp')]);
+    await page.clock.setFixedTime(new Date('2027-10-27T02:00:00Z'));
+    await page.goto(base+'calendar.html?q=UIST#agenda');
+    assert.match(await expanded.first().innerText(), /主会举办 · 进行中/);
+    assert.equal(await nextNode.locator('dt').textContent(),'进行中');
     assert.deepEqual(errors,[]);
     console.log('PASS '+width+'px calendar precision, date-only deadlines, retry, cross-month and complete filtered ICS.');
   } finally {await page.close();}

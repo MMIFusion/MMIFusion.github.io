@@ -401,7 +401,19 @@
       return {date:p.year+'-'+p.month+'-'+p.day, clock:p.hour+':'+p.minute+(p.second==='00' ? '' : ':'+p.second)};
     };
   }
-  const api = {status,deadlineFormatter};
+  function timelineStart(event,format) {
+    if (event.kind === 'date') return {start:event.start,clock:'',order:-Infinity};
+    const {date,clock} = format(event.at);
+    return {start:date,clock,order:Date.parse(event.at)};
+  }
+  function compareStarts(a,b) {
+    // Date-only events precede timed deadlines on the same day. Keep source order for ties.
+    return a.start.localeCompare(b.start) || (a.order === b.order ? 0 : a.order-b.order);
+  }
+  function isUpcoming(event,now,today) {
+    return event.kind === 'date' ? today < event.endExclusive : +now < Date.parse(event.at);
+  }
+  const api = {status,deadlineFormatter,timelineStart,compareStarts,isUpcoming};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MMIFusionCalendar = api;
 })(typeof window === 'undefined' ? globalThis : window);
@@ -439,7 +451,10 @@
   const calendarEvents = $$('[data-calendar-event]').map(node => ({node,event:JSON.parse(node.dataset.calendarEvent)}));
   const teaserCards = $$('.deadline-teaser');
   const teaserData = $('#calendar-teasers');
-  const teaserEvents = teaserData ? JSON.parse(teaserData.textContent) : [];
+  const beijingTime = teaserData && window.MMIFusionCalendar.deadlineFormatter('Asia/Shanghai');
+  const teaserEvents = teaserData ? JSON.parse(teaserData.textContent)
+    .map(event=>({event,...window.MMIFusionCalendar.timelineStart(event,beijingTime)}))
+    .sort(window.MMIFusionCalendar.compareStarts) : [];
   const countdown = status => {
     if (status.ended) return '已截止';
     const minutes = Math.floor(status.remaining / 60000);
@@ -465,21 +480,22 @@
       if (dateLabel) setText(dateLabel, status.ended ? '日期已过' : '按官方日期显示');
     });
     if (!teaserData) return;
-    const selected = teaserEvents.map(event => ({event, status:window.MMIFusionCalendar.status(event, now)}))
-      .filter(({status}) => !status.ended)
-      .sort((a,b) => a.status.order - b.status.order).slice(0,teaserCards.length);
+    const today = beijingTime(now).date;
+    const selected = teaserEvents.filter(({event})=>window.MMIFusionCalendar.isUpcoming(event,now,today)).slice(0,teaserCards.length);
     teaserCards.forEach((card,index) => {
       const record = selected[index];
       card.hidden = !record;
       if (!record) return;
-      const {event,status} = record;
+      const {event} = record;
+      const status = window.MMIFusionCalendar.status(event,now);
       const href = 'calendar.html#' + event.id;
       if (card.getAttribute('href') !== href) card.setAttribute('href', href);
       card.classList.toggle('event-imminent',status.imminent);
       setText(card.querySelector('span'),event.title);
       const deadline = event.kind === 'deadline';
       setText(card.querySelector('strong'),deadline ? countdown(status) : event.start.replaceAll('-','.'));
-      const note = deadline ? (status.imminent ? '72 小时内截止 · 请留足上传时间' : '距离截止 · 实时更新') : '官方日期 · 具体时刻未列明';
+      const dateNote = event.start < today ? '进行中 · 官方日期' : (event.start === today ? '今日 · 官方日期' : '官方日期 · 具体时刻未列明');
+      const note = deadline ? (status.imminent ? '72 小时内截止 · 请留足上传时间' : '距离截止 · 实时更新') : dateNote;
       setText(card.querySelector('small'),note);
     });
     $('.deadline-empty').hidden = selected.length > 0;
@@ -556,7 +572,7 @@
       if (directory.dataset.directory === 'calendar') {
         const visible = calendarEvents.filter(({node}) => !node.hidden && !node.closest('.conference-card').hidden);
         const pending = cards.filter(card => !card.hidden && card.dataset.pending === 'true').length;
-        const summary = `显示 ${visible.length} 个已公布节点 · ${visible.filter(r => !r.status.ended).length} 个未结束${pending ? ` · ${pending} 场待补充日程` : ''}`;
+        const summary = `显示 ${visible.length} 个已公布节点 · ${visible.filter(r => !r.status.ended).length} 个未归档${pending ? ` · ${pending} 场待补充日程` : ''}`;
         if ($('#calendar-event-summary').textContent !== summary) $('#calendar-event-summary').textContent = summary;
         directory.dispatchEvent(new Event('calendar-filter-change'));
       }

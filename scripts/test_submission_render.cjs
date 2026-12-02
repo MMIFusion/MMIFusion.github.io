@@ -114,6 +114,23 @@ async function checkRichTextFidelity(page){
     // paragraph can be represented in ordinary Markdown.
     const plain=(await S.render({mode:'html',source:'<p><strong>标题：</strong>English <span style="font-weight:bold">署名</span> <a href="https://example.org/" title="查看原文">链接</a></p>'})).element;
     const inline=body((await S.render({mode:'markdown',source:S.toMarkdown(S.toEditableBody(plain))})).element);
+    const markedSource='<p>实验 <strong style="color:#aa2143">误差 <em>下降</em></strong> 与 '+
+      '<a style="color:#005530" href="https://example.org/paper" title="原文">论文</a>，'+
+      '<mark style="background:#bbddff">注释</mark>。</p>';
+    const colored=(await S.render({mode:'html',source:markedSource})).element;
+    const coloredDraft={mode:'html',theme:'iris',title:'',source:markedSource,element:colored};
+    await SubmissionExport.run('copy',coloredDraft);
+    const coloredClip=await navigator.clipboard.read(),clipboardHtml=await (await coloredClip[0].getType('text/html')).text();
+    const archive=await JSZip.loadAsync((await SubmissionExport.run('bridge',coloredDraft)).blob);
+    const archivedMd=await archive.file('article.md').async('string'), archivedHtml=await archive.file('article.html').async('string');
+    const editorMd=S.toMarkdown(S.toEditableBody(colored));
+    const inks=[];
+    for(const draft of [editorMd,archivedMd]){
+      const rendered=(await S.render({mode:'markdown',source:draft})).element;
+      inks.push([rendered.querySelector('strong').style.color,rendered.querySelector('strong em').textContent,
+        rendered.querySelector('a').style.color,rendered.querySelector('a').title,rendered.querySelector('a').href,
+        rendered.querySelector('mark').style.backgroundColor]);
+    }
     const draft={mode:'html',theme:'journal',source,title:'',element:article};
     await SubmissionExport.run('copy',draft);
     const [clip]=await navigator.clipboard.read();
@@ -129,7 +146,8 @@ async function checkRichTextFidelity(page){
         paras[2].innerText,paras[3].querySelector('a')?.title];
       el.remove();return metrics;
     };
-    return {views:[article,converted,reopened].map(read),insets:[body(article),body(converted).firstElementChild,body(reopened)].map(b=>b.style.paddingRight),
+    return {inks,clean:[editorMd,archivedMd,archivedHtml,clipboardHtml].every(text=>!text.includes('data-source-ink')),
+      views:[article,converted,reopened].map(read),insets:[body(article),body(converted).firstElementChild,body(reopened)].map(b=>b.style.paddingRight),
       inline:[inline.querySelector('strong')?.textContent,inline.querySelector('span')?.style.fontWeight,inline.querySelector('a')?.title],
       copiedFace:copied.querySelector('p[style*="right"] span').style.fontFamily};
   });
@@ -137,6 +155,8 @@ async function checkRichTextFidelity(page){
   for(const view of result.views)assert.deepEqual(view,expected);
   assert.deepEqual(result.insets,['13px','13px','13px']);
   assert.deepEqual(result.inline,['标题：','bold','查看原文']);
+  assert.ok(result.clean);
+  for(const ink of result.inks)assert.deepEqual(ink,['rgb(170, 33, 67)','下降','rgb(0, 85, 48)','原文','https://example.org/paper','rgb(187, 221, 255)']);
   assert.equal(result.copiedFace,'serif');
 }
 
