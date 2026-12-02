@@ -1,5 +1,6 @@
 """Original editorial cover art. Decorative graphics, not paper figures or results."""
 import html
+import hashlib
 import math
 import re
 
@@ -13,21 +14,37 @@ COVERS = {
     '8717e19cbb41': ('roads', 'sky', 'CausalDrive', 'CAUSAL WORLD MODEL'),
     '892ff5d355df': ('patches', 'sage', 'DA-IVIF', 'REAL-WORLD DEGRADATION'),
     'cd7dc0320b57': ('light', 'rose', 'UAVLight', 'MULTI-LIGHT RECONSTRUCTION'),
+    '133edb45a35d': ('ribbons', 'ochre', 'GenRF', 'REGISTRATION / RESTORATION / FUSION'),
+    'b8fff7da770b': ('frustum', 'blue', 'LIFT', 'FREE-VIEW FUSION'),
+    'c0993b651443': ('prism', 'iris', 'ApexFuse', 'IMAGE FUSION'),
+    '4b227afb9ef4': ('terrain', 'lilac', 'CVPR 2026', 'SPATIAL INTELLIGENCE'),
+    'bed5c36209f5': ('frames', 'teal', '单目深度', 'DEPTH / TEMPORAL CONSISTENCY'),
 }
-STYLES = [('connections','teal'),('layers','lilac'),('geometry','violet'),('points','blue'),
-          ('thermal','copper'),('roads','sky'),('patches','sage'),('light','rose')]
 E = lambda value: html.escape(str(value), quote=True)
 
-def profile(article):
-    if article['id'] in COVERS: return COVERS[article['id']]
-    seed = int(article['id'], 16)
-    motif, palette = STYLES[seed % len(STYLES)]
+def method_name(article):
     words = re.findall(r'[A-Za-z][A-Za-z0-9]*(?:[-–][A-Za-z0-9]+)*',article['title'])
     excluded={'INFFUS','TPAMI','TIP','TMM','IJCV','CVPR','ICCV','ECCV','NeurIPS','ICLR','ICML','AAAI','ACM','MM','Information','Fusion'}
-    method = next((w for w in words if w not in excluded and 3<=len(w)<=18),'MMIFUSION')
-    return motif,palette,method,'RESEARCH / '+article['date'][:4]
+    return next((w for w in words if w not in excluded and 3<=len(w)<=18),'MMIFUSION')
 
-def artwork(motif, seed):
+def featured_covers(articles):
+    """Assign one distinct silhouette to every paper visible across the four tabs."""
+    unique = {article['id']: article for article in articles}
+    profiles = {key: COVERS[key] for key in unique if key in COVERS}
+    used = {item[0] for item in profiles.values()}
+    styles = {motif: palette for motif, palette, *_ in COVERS.values()}
+    for key in sorted(unique.keys() - profiles.keys()):
+        # Rank the available designs by article ID, independently of tab or card order.
+        choices = styles.keys() - used
+        if not choices:
+            raise ValueError('Add more reading cover motifs for this many featured papers')
+        motif = max(choices, key=lambda name: hashlib.sha256(f'{key}/{name}'.encode()).digest())
+        article = unique[key]
+        profiles[key] = (motif, styles[motif], method_name(article), 'RESEARCH / '+article['date'][:4])
+        used.add(motif)
+    return profiles
+
+def artwork(motif, seed, custom=False):
     parts=[]
     if motif=='connections':
         points=[(74,65),(104,43),(132,75),(74,116),(116,139),(158,106),(202,56),(235,88),(205,133)]
@@ -78,16 +95,49 @@ def artwork(motif, seed):
                 for k in range(3):parts.append(f'<path d="M{x+9} {y+10+k*9}h25" stroke="var(--art-line)" stroke-dasharray="3 3"/>')
             else:parts.append(f'<circle cx="{x+22}" cy="{y+19}" r="10" fill="none" stroke="var(--art-second)"/><circle cx="{x+22}" cy="{y+19}" r="3" fill="var(--art-second)"/>')
             parts.append('</g>')
-    else:
+    elif motif=='light':
         parts.append('<g fill="none" stroke="var(--art-line)"><path d="M76 145 158 180 247 135 167 105Z M76 145V97l91-43 80 35v46 M167 54v51" opacity=".6"/><ellipse cx="169" cy="106" rx="87" ry="36" transform="rotate(-28 169 106)" stroke-dasharray="3 6"/></g>')
         for j,(x,y) in enumerate([(113,71),(223,77),(153,156)]):
             parts.append(f'<g class="art-light" style="--layer:{j}"><circle cx="{x}" cy="{y}" r="21" fill="var(--art-accent)" opacity=".10"/><circle cx="{x}" cy="{y}" r="9" fill="var(--art-second)"/><path d="M{x-29} {y}h9 M{x+20} {y}h9 M{x} {y-29}v9 M{x} {y+20}v9" stroke="var(--art-line)"/></g>')
+    elif motif=='ribbons':
+        # Three streams join into a single ribbon.
+        for y, bend, color in [(44, 10, 'second'), (98, 142, 'accent'), (152, 198, 'line')]:
+            parts.append(f'<path d="M69 {y} C120 {bend} 148 114 181 104 S224 63 252 78" stroke="var(--art-{color})" stroke-width="11" opacity=".24"/>')
+            parts.append(f'<path d="M69 {y} C120 {bend} 148 114 181 104 S224 63 252 78" stroke="var(--art-{color})" stroke-width="2"/>')
+            parts.append(f'<circle cx="69" cy="{y}" r="5" fill="var(--cover-bg)" stroke="var(--art-{color})" stroke-width="2"/>')
+        parts.append('<circle cx="181" cy="104" r="13" fill="var(--cover-bg)" stroke="var(--art-line)"/><circle class="art-pulse" cx="181" cy="104" r="5" fill="var(--art-second)"/>')
+    elif motif=='frustum':
+        # A camera, a projected image plane and an arc of viewpoints.
+        parts.append('<path d="M85 109 183 44 228 63 228 140 182 157Z M85 109 228 63 M85 109 182 157 M85 109 228 140" fill="var(--art-accent)" fill-opacity=".08" stroke="var(--art-line)" stroke-width="1.4"/><path d="m183 44 45 19v77l-46 17Z" fill="var(--art-accent)" fill-opacity=".16" stroke="var(--art-accent)" stroke-width="2"/><path d="m187 124 12-26 7 11 16-32v55l-35 13Z" fill="var(--art-second)" opacity=".7"/><path class="art-trace" d="M73 63 C30 121 110 190 199 176" stroke="var(--art-line)" stroke-dasharray="4 6"/><circle cx="85" cy="109" r="7" fill="var(--art-second)"/><circle cx="85" cy="109" r="15" stroke="var(--art-second)" opacity=".6"/>')
+    elif motif=='prism':
+        parts.append('<g stroke-linejoin="round" stroke="var(--art-line)"><path d="M70 161 126 77 170 134 203 92 253 158 176 179Z" fill="var(--art-accent)" fill-opacity=".18"/><path d="M97 149 165 35 198 119 237 148 175 171Z" fill="var(--art-accent)" fill-opacity=".64" stroke-width="1.6"/><path d="m165 35 10 136 23-52Z" fill="var(--art-second)" fill-opacity=".82"/><path d="M97 149 165 35l-23 103 33 33Z" fill="var(--cover-bg)" fill-opacity=".65"/><path d="m97 149 45-11 56-19 39 29" fill="none"/></g><circle cx="165" cy="35" r="4" fill="var(--art-second)"/>')
+    elif motif=='terrain':
+        def vertex(x, y):
+            height = 54 * math.exp(-((x-3.2)**2+(y-2.5)**2)/3.8)
+            return f'{69+x*20+y*14:.1f},{102-x*6+y*12-height:.1f}'
+        for y in range(5):
+            for x in range(6):
+                points = ' '.join([vertex(x,y),vertex(x+1,y),vertex(x+1,y+1),vertex(x,y+1)])
+                parts.append(f'<polygon points="{points}" fill="var(--art-accent)" fill-opacity="{.10+y*.07:.2f}" stroke="var(--art-line)" stroke-width="1"/>')
+    elif motif=='frames':
+        for j in range(3):
+            x, y = 76 + j*33, 39 + j*18
+            parts.append(f'<g transform="translate({x} {y})"><rect width="99" height="80" rx="5" fill="var(--cover-bg)" stroke="var(--art-line)" stroke-width="1.6"/><path d="M5 70 29 38 42 51 62 24 94 54v20H5Z" fill="var(--art-accent)" fill-opacity="{.18+j*.14}"/><path d="m5 70 24-32 13 13 20-27 32 30" stroke="var(--art-line)"/><circle cx="23" cy="20" r="7" fill="var(--art-second)"/></g>')
+        parts.append('<path class="art-trace" d="M93 151 146 177h78" fill="none" stroke="var(--art-line)" stroke-dasharray="3 6"/>')
+    else:
+        raise ValueError(f'Unknown reading cover motif {motif!r}')
+    if custom:
+        # Older and future selections may reuse a motif. Give each uncurated
+        # article its own visible contour and illustration angle as well.
+        contour = ' '.join(f'{66+i*16},{181-2*int(digit,16)}' for i,digit in enumerate(f'{seed:012x}'))
+        parts = [f'<polyline points="{contour}" fill="none" stroke="var(--art-line)" stroke-opacity=".55"/>',
+                 f'<g transform="rotate({seed%25-12} 164 103)">', *parts, '</g>']
     return f'<svg class="cover-art art-{motif}" viewBox="0 0 280 210" fill="none" aria-hidden="true" focusable="false">{"".join(parts)}</svg>'
 
-def cover(article, index, record=None, context='reading'):
-    motif,palette,method,caption=profile(article)
+def cover(article, index, profile, record=None, context='reading'):
+    motif,palette,method,caption=profile
     seed=int(article['id'],16)
-    art=artwork(motif,seed)
+    art=artwork(motif,seed,custom=article['id'] not in COVERS)
     metrics=''
     description=''
     if record:

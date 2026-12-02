@@ -5,6 +5,7 @@ import hashlib
 import re
 import portal
 import design
+import palette_showcase
 import community
 import performance
 import submission
@@ -156,7 +157,7 @@ def title_block(en, title, desc, current=None):
 
 def home():
     stats=f'<div class="wrap community-stats"><div><strong>{len(ARTICLES)}<span>篇</span></strong><p>公众号文章，持续积累</p></div><div><strong>{len(MODULES):02d}<span>个</span></strong><p>栏目连接研究每一步</p></div><div><strong>03<span>类</span></strong><p>方向专题，从问题出发</p></div><a href="about.html#members"><img src="assets/avatar.png" width="48" height="48" alt=""><span>一个热爱分享的研究社区<strong>认识多模态信息融合 ↗</strong></span></a></div>'
-    return design.hero(len(ARTICLES))+stats+portal.deadline_strip()+community.fortune_teaser()+design.reading_room(ARTICLES)+design.research_paths(ARTICLES)+portal.dataset_showcase()+design.tool_spotlight()+community.ranking(ARTICLES)+f'<section class="wrap section" id="explore"><div class="section-heading"><div><p class="eyebrow">05 / YOUR RESEARCH COMPANION</p><h2>研究的每一步，都有一个入口。</h2><p>找论文、做实验、准备投稿，或认识下一位同行。</p></div><a class="text-link" href="resources.html">全部资源 ↗</a></div>{modules()}</section>'+connect_section()
+    return design.hero(len(ARTICLES))+stats+portal.deadline_strip()+community.fortune_teaser()+palette_showcase.showcase()+design.reading_room(ARTICLES)+design.research_paths(ARTICLES)+portal.dataset_showcase()+design.tool_spotlight()+community.ranking(ARTICLES)+f'<section class="wrap section" id="explore"><div class="section-heading"><div><p class="eyebrow">05 / YOUR RESEARCH COMPANION</p><h2>研究的每一步，都有一个入口。</h2><p>找论文、做实验、准备投稿，或认识下一位同行。</p></div><a class="text-link" href="resources.html">全部资源 ↗</a></div>{modules()}</section>'+connect_section()
 
 def resources():
     digest = hashlib.sha256((ROOT/'data/resource-index.json').read_bytes()).hexdigest()[:12]
@@ -308,7 +309,7 @@ def main():
     shutil.copytree(ROOT/'downloads', OUT/'downloads', ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     (OUT/'data').mkdir()
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
-    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/reading-covers.css">')
+    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/reading-covers.css"><link rel="stylesheet" href="assets/palette-gallery.css"><script defer src="assets/palette-gallery.js"></script>')
     page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" defer></script>')
     page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/datasets.js" defer></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}</div>','papers')

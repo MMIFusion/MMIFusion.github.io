@@ -6,6 +6,7 @@ import csv
 import re
 import zipfile
 from metric_catalog import EXTENSIONS, load_portal
+from cover_art import featured_covers
 from collections import Counter
 from pathlib import Path
 from html.parser import HTMLParser
@@ -30,11 +31,14 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.ids, self.h1, self.articles, self.datasets = [], [], 0, [], []
+        self.reading_covers = []
     def handle_starttag(self, tag, attrs):
         attrs=dict(attrs)
         if tag=='h1': self.h1+=1
         if 'id' in attrs: self.ids.append(attrs['id'])
         if 'data-article-id' in attrs: self.articles.append(attrs['data-article-id'])
+        if 'data-cover-article' in attrs:
+            self.reading_covers.append((attrs['data-cover-article'], attrs['data-cover-art']))
         if 'data-dataset-id' in attrs: self.datasets.append(attrs['data-dataset-id'])
         if tag=='a' and urlsplit(attrs.get('href','')).path=='datasets.html' and attrs.get('target'):
             errors.append('Dataset navigation must stay inside the main website')
@@ -57,6 +61,16 @@ for name,page in pages.items():
         if parsed.fragment and target in pages and parsed.fragment not in pages[target].ids:
             errors.append(f'{name}: missing anchor {link}')
 assert set(pages['papers.html'].articles)==set(ids), 'Full archive is incomplete'
+
+reading_covers = pages['index.html'].reading_covers
+assert reading_covers, 'Homepage reading covers are missing'
+assert len(set(reading_covers)) == len(dict(reading_covers)), 'One paper has different cover motifs across tabs'
+assert len(set(reading_covers)) == len({motif for _, motif in reading_covers}), 'Different featured papers share a cover motif'
+# Exercise uncurated additions too. All twelve would collide under the old ID-modulo assignment.
+future_papers = [dict(id=f'{index:010x}3b', title=f'Paper {index}', date='2026-12-02') for index in range(12)]
+future_covers = featured_covers(future_papers)
+assert len({profile[0] for profile in future_covers.values()}) == len(future_papers)
+assert featured_covers(reversed(future_papers)) == future_covers
 
 # Dataset content is a local, self-contained catalogue. Preserve original image bytes
 # and stable IDs while allowing deliberate future additions to the main data file.
