@@ -742,6 +742,11 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let motion = root.dataset.motion !== 'off';
+  let followsSystem = true;
+  try {
+    const saved = localStorage.getItem('mmifusion-motion');
+    followsSystem = saved !== 'on' && saved !== 'off';
+  } catch { /* Follow the system until a choice is made on this page. */ }
   const running = new Set();
   const syncMotion = () => {
     root.dataset.motion = motion ? 'on' : 'off';
@@ -756,11 +761,17 @@
   };
   syncMotion();
   $('.motion-toggle')?.addEventListener('click', () => {
+    followsSystem = false;
     motion = !motion;
     try { localStorage.setItem('mmifusion-motion', motion ? 'on' : 'off'); } catch { /* Session preference still applies. */ }
     syncMotion();
   });
-  reduced.addEventListener('change', event => { if (event.matches) { motion = false; syncMotion(); } });
+  reduced.addEventListener('change', event => {
+    if (followsSystem) {
+      motion = !event.matches;
+      syncMotion();
+    }
+  });
 
   const scenes = {
     vision:['红外','热辐射 · 目标线索','可见光','纹理 · 颜色信息','互补信息，融合表达'],

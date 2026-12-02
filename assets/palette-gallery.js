@@ -3,93 +3,176 @@
   const section = document.querySelector('#palette-showcase');
   if (!section) return;
   const rail = section.querySelector('.palette-gallery-track');
-  const cards = Array.from(rail.children);
+  const strip = rail.querySelector('.palette-gallery-strip');
+  const cards = Array.from(strip.children);
   const previous = section.querySelector('[data-gallery-prev]');
   const next = section.querySelector('[data-gallery-next]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hover = matchMedia('(any-hover: hover)');
+  const viewTurns = CSS.supports('animation-timeline: view(inline)') && matchMedia('(hover: hover)').matches;
   const motionAllowed = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
+  const speed = .072; // CSS pixels per millisecond in the straight part of the glide.
   let active = false, nearby = false, inside = false, direction = 1;
-  let stops = [], limit = 0;
-  let frame = 0, lastTime = 0, position = 0;
+  let width = 0, limit = 0, stops = [], arrowTarget = null;
+  let posters, lookingAhead = false, pressed = null;
+  let glide = null, turns = [], ramp, duration, positions;
 
+  // Each end uses a short, constant-acceleration turn. Between them distance
+  // and elapsed time are proportional, irrespective of display refresh rate.
+  function timeAt(x) {
+    const bend = 2*ramp/speed;
+    if (x < ramp) return bend*Math.sqrt(x/ramp);
+    if (x > limit-ramp) return duration-bend*Math.sqrt((limit-x)/ramp);
+    return bend+(x-ramp)/speed;
+  }
+  function animate(element, points, transform) {
+    return element.animate(points.map(x => ({
+      transform:transform(x), offset:timeAt(x)/duration,
+      easing:x === 0 ? 'cubic-bezier(.333333,0,.666667,.333333)'
+            : x === limit-ramp ? 'cubic-bezier(.333333,.666667,.666667,1)' : 'linear'
+    })),{duration,iterations:Infinity,direction:'alternate',fill:'both'});
+  }
+  function turnPoster(card) {
+    if (!glide || !viewTurns) return;
+    const image = card.querySelector('img');
+    if (!image) return;
+    // Match the native view timeline at handoff. The image crosses the rail
+    // between these two offsets; its angle is constant outside that range.
+    const start = card.offsetLeft-width, end = card.offsetLeft+card.offsetWidth;
+    const points = [...positions, ...[start,end].filter(x => x > ramp && x < limit-ramp)].sort((a,b) => a-b);
+    const turn = animate(image,points,x => {
+      const progress = Math.max(0,Math.min(1,(x-start)/(end-start)));
+      return 'perspective(650px) rotateY('+(-11.25+22.5*progress)+'deg) rotateZ('+(3-6*progress)+'deg)';
+    });
+    if (glide.startTime !== null) turn.startTime = glide.startTime;
+    else turn.currentTime = glide.currentTime;
+    turns.push(turn);
+  }
   function mount(card) {
     const template = card.querySelector('template');
-    if (template) template.replaceWith(template.content);
+    if (!template) return;
+    if (lookingAhead) template.content.querySelector('img').loading = 'eager';
+    template.replaceWith(template.content);
+    posters?.unobserve(card);
+    turnPoster(card);
+  }
+  function observePosters(ahead) {
+    lookingAhead = ahead;
+    posters?.disconnect();
+    if (!('IntersectionObserver' in window)) { cards.forEach(mount); return; }
+    posters = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) mount(entry.target);
+    },{root:rail, rootMargin:ahead ? '0px 160px' : '0px', threshold:.001});
+    cards.filter(card => card.querySelector('template')).forEach(card => posters.observe(card));
+  }
+  function prepareBrowse() {
+    if (!lookingAhead) observePosters(true);
   }
   function boundaries() {
+    if (glide) return;
     const left = rail.scrollLeft;
-    const atStart = left <= 1, atEnd = left >= limit - 1;
+    const atStart = left <= 1, atEnd = left >= limit-1;
     if (previous.disabled !== atStart) previous.disabled = atStart;
     if (next.disabled !== atEnd) next.disabled = atEnd;
   }
-  function measure() {
-    limit = Math.max(0,rail.scrollWidth - rail.clientWidth);
-    stops = cards.map(card => Math.min(card.offsetLeft,limit));
-    position = rail.scrollLeft;
-    boundaries();
-  }
-  function move(sign) {
-    const left = rail.scrollLeft;
-    const target = sign > 0 ? stops.find(n => n > left + 2) : stops.slice().reverse().find(n => n < left - 2);
-    if (target !== undefined) rail.scrollTo({left:target,behavior:motionAllowed() ? 'smooth' : 'instant'});
-  }
   function stop() {
-    cancelAnimationFrame(frame);
-    frame = lastTime = 0;
-  }
-  function glide(time) {
-    if (lastTime) {
-      // Keep the original 72 CSS pixels/second. Only the native rail moves here.
-      position = Math.max(0,Math.min(limit,position + direction * Math.min(time - lastTime,50) * .072));
-      rail.scrollLeft = position;
-      if (position >= limit) direction = -1;
-      else if (position <= 0) direction = 1;
-    }
-    lastTime = time;
-    frame = requestAnimationFrame(glide);
+    if (!glide) return;
+    // Commit the painted subpixel position before native input takes over.
+    const left = rail.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+    direction = glide.effect.getComputedTiming().currentIteration % 2 ? -1 : 1;
+    glide.cancel(); glide = null;
+    for (const turn of turns) turn.cancel();
+    turns = [];
+    rail.scrollTo({left,behavior:'instant'});
+    boundaries();
   }
   function syncPlayback() {
     if (!nearby || !inside || !hover.matches || !motionAllowed() || !limit || document.hidden) { stop(); return; }
-    if (frame) return;
-    position = rail.scrollLeft;
-    rail.scrollTo({left:position,behavior:'instant'});
-    frame = requestAnimationFrame(glide);
+    if (glide || typeof strip.animate !== 'function') return;
+    const left = Math.max(0,Math.min(limit,rail.scrollLeft));
+    if (left === limit) direction = -1;
+    if (!left) direction = 1;
+    arrowTarget = null;
+    prepareBrowse();
+    // Native scroll offsets are rounded by some browsers. A single transform
+    // moves the strip with subpixel precision without a main-thread frame loop.
+    rail.scrollTo({left:0,behavior:'instant'});
+    glide = animate(strip,positions,x => 'translate3d('+(-x)+'px,0,0)');
+    glide.currentTime = direction > 0 ? timeAt(left) : 2*duration-timeAt(left);
+    cards.forEach(turnPoster);
+    previous.disabled = next.disabled = false;
+  }
+  function measure() {
+    const newWidth = rail.clientWidth;
+    if (newWidth === width) return;
+    stop(); arrowTarget = null;
+    width = newWidth;
+    limit = Math.max(0,rail.scrollWidth-width);
+    stops = cards.map(card => Math.min(card.offsetLeft,limit));
+    ramp = Math.min(6,limit/4);
+    duration = (limit+2*ramp)/speed;
+    positions = [0,ramp,limit-ramp,limit];
+    boundaries(); syncPlayback();
+  }
+  function move(sign) {
+    activate(); stop();
+    const left = arrowTarget ?? rail.scrollLeft;
+    const target = sign > 0 ? stops.find(x => x > left+2) : stops.slice().reverse().find(x => x < left-2);
+    if (target === undefined) return;
+    arrowTarget = target;
+    prepareBrowse();
+    for (const card of cards) {
+      if (card.offsetLeft < target+width && card.offsetLeft+card.offsetWidth > target) mount(card);
+    }
+    rail.scrollTo({left:target,behavior:motionAllowed() ? 'smooth' : 'instant'});
   }
   function activate() {
     if (active) return;
     active = true;
-    measure();
+    observePosters(false); measure();
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(rail);
     else addEventListener('resize',measure);
-    if ('IntersectionObserver' in window) {
-      const posters = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.intersectionRatio <= 0) continue;
-          mount(entry.target); posters.unobserve(entry.target);
-        }
-      },{root:rail, threshold:.001});
-      cards.forEach(card=>posters.observe(card));
-    } else cards.forEach(mount);
+  }
+  function yieldToReader() {
+    inside = false; arrowTarget = null; stop();
   }
   rail.addEventListener('pointerenter', event => {
-    inside = event.pointerType === 'mouse' || event.pointerType === 'pen';
+    inside = !event.buttons && (event.pointerType === 'mouse' || event.pointerType === 'pen');
     syncPlayback();
   });
   rail.addEventListener('pointerleave', () => { inside = false; stop(); });
-  rail.addEventListener('pointerdown', stop);
-  rail.addEventListener('keydown', stop);
-  rail.addEventListener('wheel', stop, {passive:true});
+  rail.addEventListener('pointerdown', event => {
+    pressed = event.pointerId;
+    yieldToReader(); prepareBrowse();
+  });
+  window.addEventListener('pointerup', event => {
+    if (event.pointerId !== pressed) return;
+    pressed = null;
+    if (event.pointerType === 'touch' || !rail.contains(event.target) || !window.getSelection()?.isCollapsed) return;
+    inside = true; syncPlayback();
+  });
+  rail.addEventListener('pointercancel', () => { pressed = null; yieldToReader(); });
+  rail.addEventListener('focusin', event => {
+    if (event.target.matches(':focus-visible')) yieldToReader();
+  });
+  rail.addEventListener('keydown', yieldToReader);
+  rail.addEventListener('wheel', () => { yieldToReader(); prepareBrowse(); }, {passive:true});
   rail.addEventListener('scroll', boundaries, {passive:true});
-  previous.addEventListener('click', () => {activate();stop();move(-1);});
-  next.addEventListener('click', () => {activate();stop();move(1);});
+  rail.addEventListener('scrollend', () => {
+    if (arrowTarget !== null && Math.abs(rail.scrollLeft-arrowTarget) < 1) arrowTarget = null;
+  });
+  previous.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  const controls = section.querySelector('.palette-gallery-controls');
+  controls.addEventListener('pointerenter', prepareBrowse);
+  controls.addEventListener('focusin', prepareBrowse);
   reduced.addEventListener('change', syncPlayback);
   hover.addEventListener('change', syncPlayback);
   document.addEventListener('visibilitychange', syncPlayback);
-  window.addEventListener('pagehide', () => {inside=false;stop();});
+  window.addEventListener('pagehide', yieldToReader);
   new MutationObserver(syncPlayback).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
   section.classList.add('is-ready');
-  section.querySelector('.palette-gallery-controls').hidden = false;
+  controls.hidden = false;
   if ('IntersectionObserver' in window) {
     const visibility = new IntersectionObserver(([entry]) => {
       nearby = entry.isIntersecting;

@@ -71,7 +71,7 @@ async function checkDeferredPosters(browser, base) {
       await rail.locator('img').first().evaluate(image => image.decode());
       const visibleCards = await rail.evaluate(el => {
         const bounds = el.getBoundingClientRect();
-        return [...el.children].filter(card => {
+        return [...el.querySelectorAll('.palette-gallery-card')].filter(card => {
           const rect = card.getBoundingClientRect();
           return rect.right > bounds.left + 1 && rect.left < bounds.right - 1;
         }).length;
@@ -116,15 +116,19 @@ async function checkViewport(page) {
   assert(dimensions.section.left >= 0 && dimensions.section.right <= dimensions.viewport + 1);
 }
 
-const offset = page => page.locator(trackSelector).evaluate(el => el.scrollLeft);
-const waitToMove = (page, original) => page.waitForFunction(([selector, previous]) => {
-  return Math.abs(document.querySelector(selector).scrollLeft - previous) > 12;
-}, [trackSelector, original], {timeout: 3500});
+// Read the visible card position for both compositor motion and native scrolling.
+const offset = page => page.locator(trackSelector).evaluate(rail =>
+  rail.getBoundingClientRect().left - rail.querySelector('.palette-gallery-card').getBoundingClientRect().left);
+const waitToMove = (page, original, direction = 0) => page.waitForFunction(([selector, previous, direction]) => {
+  const rail = document.querySelector(selector);
+  const delta = rail.getBoundingClientRect().left - rail.querySelector('.palette-gallery-card').getBoundingClientRect().left - previous;
+  return (direction ? delta * direction : Math.abs(delta)) > 12;
+}, [trackSelector, original, direction], {timeout: 3500});
 
 async function checkCardsInView(page, expected, peek) {
   const ratios = await page.locator(trackSelector).evaluate(track => {
     const bounds = track.getBoundingClientRect();
-    return Array.from(track.children, card => {
+    return Array.from(track.querySelectorAll('.palette-gallery-card'), card => {
       const rect = card.getBoundingClientRect();
       return Math.max(0, Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left)) / rect.width;
     });
@@ -149,23 +153,58 @@ async function checkContinuousHover(browser, base) {
     await rail.scrollIntoViewIfNeeded();
     await rail.evaluate(el => {
       window.posterStyleWrites = 0;
-      new MutationObserver(records => {window.posterStyleWrites += records.length;})
-        .observe(el,{attributes:true,attributeFilter:['style'],subtree:true});
+      const observer = new MutationObserver(records => {window.posterStyleWrites += records.length;});
+      for (const card of el.querySelectorAll('.palette-gallery-card')) {
+        observer.observe(card,{attributes:true,attributeFilter:['style'],subtree:true});
+      }
     });
     await hoverFirst(page);
     await waitToMove(page,0);
-    const initial = await offset(page);
-    await page.waitForTimeout(500);
-    const distance = await offset(page) - initial;
+    const samples = await rail.evaluate(rail => new Promise(resolve => {
+      const card = rail.querySelector('.palette-gallery-card');
+      const samples = [];
+      function sample(now) {
+        samples.push({x:card.getBoundingClientRect().left,time:now});
+        if (now - samples[0].time < 500) requestAnimationFrame(sample);
+        else resolve(samples);
+      }
+      requestAnimationFrame(sample);
+    }));
+    const distance = samples[0].x - samples.at(-1).x;
     assert(distance > 10 && distance < 120, 'Continuous hover should glide through part of a card');
+    assert(samples.some(({x}) => {
+      const travel = samples[0].x - x;
+      return Math.abs(travel - Math.round(travel)) > .15;
+    }), 'Hover should cover fractional CSS pixels between frames on a standard-density screen');
+    // A touch on a hybrid device must take over at the displayed position.
+    const handoff = await rail.evaluate(async el => {
+      const card = el.querySelector('.palette-gallery-card');
+      const start = card.getBoundingClientRect().left;
+      el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',isPrimary:true}));
+      const touchStart = card.getBoundingClientRect().left;
+      await new Promise(resolve => setTimeout(resolve,120));
+      const held = card.getBoundingClientRect().left;
+      el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'touch',isPrimary:true}));
+      return [start,touchStart,held];
+    });
+    assert(Math.abs(handoff[0]-handoff[1]) <= 1,'Giving control to touch must not jump to the old native scroll position');
+    assert(Math.abs(handoff[1]-handoff[2]) <= 1,'A held touch should pause automatic motion');
     await page.mouse.move(1,2);
     const end = await rail.evaluate(el => {
       el.scrollTo({left:el.scrollWidth,behavior:'instant'}); return el.scrollLeft;
     });
     await rail.hover();
-    await page.waitForFunction(([s,end]) => document.querySelector(s).scrollLeft < end-15,[trackSelector,end]);
+    await waitToMove(page,end,-1);
     await page.mouse.move(1,2);
     assert.equal(await page.evaluate(() => window.posterStyleWrites),0,'Gliding must not rewrite individual poster styles');
+    const secondStop = await rail.evaluate(el => {
+      el.scrollTo({left:0,behavior:'instant'});
+      const cards = el.querySelectorAll('.palette-gallery-card');
+      return cards[2].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+    });
+    await page.locator('[data-gallery-next]').dblclick({delay:20});
+    await page.waitForFunction(([selector,target]) => Math.abs(document.querySelector(selector).scrollLeft-target) <= 2,
+      [trackSelector,secondStop],{timeout:3500});
   } finally {
     await context.close();
   }
@@ -191,17 +230,24 @@ async function verifyPointer(page, section, library) {
   const scrollY = await page.evaluate(() => window.scrollY);
   await hoverFirst(page);
   await waitToMove(page, start);
+  const rail = page.locator(trackSelector);
+  await rail.evaluate(el => el.addEventListener('pointerleave',() => {
+    window.galleryOffsetAtLeave = el.getBoundingClientRect().left -
+      el.querySelector('.palette-gallery-card').getBoundingClientRect().left;
+  },{once:true,capture:true}));
   await page.mouse.move(1, 2);
   const stopped = await offset(page);
+  assert(Math.abs(stopped - await page.evaluate(() => window.galleryOffsetAtLeave)) <= 1,
+    'Leaving the rail must not change the displayed position');
   await page.waitForTimeout(350);
   assert(Math.abs(await offset(page) - stopped) <= 2, 'Leaving the cards must pause at the current position');
   assert.equal(await page.evaluate(() => window.scrollY), scrollY, 'Hover must not scroll the document');
   const next = page.locator('[data-gallery-next]');
   await next.click();
   await waitToMove(page, stopped);
-  const point = await page.locator(trackSelector).evaluate(track => {
+  const point = await rail.evaluate(track => {
     const box = track.getBoundingClientRect();
-    const cards = Array.from(track.children, card => card.getBoundingClientRect());
+    const cards = Array.from(track.querySelectorAll('.palette-gallery-card'), card => card.getBoundingClientRect());
     const card = cards.find(rect => rect.left >= box.left && rect.right <= box.right);
     return {x:card.x + card.width / 2, y:card.y + card.height / 2};
   });
@@ -210,6 +256,7 @@ async function verifyPointer(page, section, library) {
   assert(await page.evaluate(({x,y}) => !!document.elementFromPoint(x,y)?.closest('.palette-gallery-card'), point),
     'A rotating card must remain the pointer target');
   await activateCard(page, library, () => page.mouse.click(point.x, point.y));
+  if (library) await waitToMove(page,await offset(page));
 }
 
 async function verifyDisabledMotion(page, section) {
@@ -295,8 +342,15 @@ async function checkPage(browser, base, options, verify) {
       'The palette page should show the same posters in the same order as the homepage');
     await checkPage(browser, local.url, {...desktop,reducedMotion:'reduce'}, verifyDisabledMotion);
     await checkPage(browser, local.url, desktop, async (page, section) => {
+      const state = () => page.locator('html').getAttribute('data-motion');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(() => document.documentElement.dataset.motion === 'off');
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.waitForFunction(() => document.documentElement.dataset.motion === 'on');
       await page.locator('.motion-toggle').click();
-      assert.equal(await page.locator('html').getAttribute('data-motion'), 'off');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      assert.equal(await state(), 'off', 'An explicit pause should survive system preference changes');
       await verifyDisabledMotion(page, section);
     });
     for (const width of [320,390]) {
@@ -304,7 +358,7 @@ async function checkPage(browser, base, options, verify) {
       await checkPage(browser, local.url, phone, verifyTouch);
       await checkPage(browser, library, phone, verifyTouch);
     }
-    console.log('PASS: both gallery placements, matching posters, library color codes and non-navigating cards, homepage links, hover pause, keyboard and phone swipes.');
+    console.log('PASS: both galleries, poster loading, subpixel hover, pause and touch handoff, repeated arrow clicks, card links, keyboard and phone swipes.');
   } finally {
     await browser?.close();
     await new Promise(resolve => local.server.close(resolve));
