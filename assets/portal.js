@@ -98,7 +98,10 @@
         const key = select.dataset.cardFilter;
         return [key, JSON.parse(card.dataset[key])];
       }));
-      const searchText = paginated ? [card.dataset.search, card.textContent, ...values.focus].join(' ') : card.dataset.search;
+      // Keep controls and link captions out of venue matches.
+      const searchText = paginated ? [card.dataset.search, 'CCF '+values.ccf.join(' '), ...Object.values(values).flat(),
+        ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
+      ].join(' ') : card.dataset.search;
       return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
     }));
     const matchesFilters = (record, terms, filters, activeFilters) => terms.every(term => record.words.includes(term))
@@ -187,7 +190,8 @@
     if (!isCalendar) {
       const restoreCard = () => {
         readLocation();
-        const target = document.getElementById(location.hash.slice(1));
+        let target;
+        try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
         const record = records.get(target);
         if (!record) { render(false); return; }
         if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
@@ -299,84 +303,5 @@
     });
     addEventListener('popstate', restoreZone);
     restoreZone();
-  }
-
-  const compare = $$('[data-compare]');
-  if (compare.length) {
-    const dialog = $('#compare-dialog'), selected = () => compare.filter(c => c.checked);
-    const syncCompare = () => {
-      $('.comparison-bar').classList.toggle('has-selection', selected().length > 0);
-      $('#compare-open').disabled = selected().length < 2;
-      $('#compare-clear').disabled = selected().length === 0;
-      $('#compare-count').textContent = selected().length ? `已选择 ${selected().length} 项 · 可对比 2–3 项` : '选择 2–3 个期刊或会议进行对比';
-      $('#compare-selection').textContent = selected().map(c => c.closest('.venue-card').querySelector('h2').textContent).join(' / ');
-    };
-    compare.forEach(c => c.addEventListener('change', () => {
-      if (selected().length > 3) {c.checked=false;notify('一次最多对比 3 项，请先取消已选项目。');}
-      syncCompare();
-    }));
-    $('#compare-clear').addEventListener('click', () => {compare.forEach(c => {c.checked=false;});syncCompare();});
-    syncCompare();
-    $('#compare-open').addEventListener('click', () => {
-      const container = $('#compare-content'); container.replaceChildren();
-      selected().forEach(c => {
-        const original = c.closest('.venue-card'), clone = original.cloneNode(true);
-        clone.hidden = false; clone.removeAttribute('id'); clone.removeAttribute('data-directory-card'); clone.querySelector('.compare-check').remove();
-        container.append(clone);
-      });
-      dialog.showModal();
-      document.documentElement.classList.add('compare-modal-open');
-    });
-    dialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('compare-modal-open');
-      $('#compare-open').focus({preventScroll:true});
-    });
-    dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-  }
-
-  const form = $('#contribution-form');
-  if (form) {
-    const params = new URLSearchParams(location.search);
-    const type = form.elements.type, initial = params.get('type');
-    if ([...type.options].some(o => o.value === initial)) type.value = initial;
-    const source = form.elements.source;
-    const descriptionHint = form.elements.description.placeholder;
-    const syncResourceHint = () => {
-      form.elements.description.placeholder = type.value === '数据集'
-        ? '请附全部论文作者（按原文顺序）、团队与机构、输入模态、任务、规模、划分、开放状态、使用许可及示例图来源。'
-        : descriptionHint;
-    };
-    type.addEventListener('change',syncResourceHint);syncResourceHint();
-    for (const key of ['title','source']) {
-      if (params.has(key)) form.elements[key].value = params.get(key).slice(0,form.elements[key].maxLength);
-    }
-    if (initial === '内容勘误' && params.has('source')) {
-      form.elements.description.placeholder = '请说明哪里有误、建议如何修改；如有新的官方说明，请一并附上链接。';
-      $('#submission-help').textContent = '已带入反馈页面或原始来源，请补充需要更正的内容。';
-    }
-    source.addEventListener('input', () => source.setCustomValidity(''));
-    form.addEventListener('input', () => {
-      $('#submission-text').hidden = true;
-      $('#submission-actions').hidden = true;
-      $('#submission-help').textContent = '内容已修改，请重新生成投稿预览。';
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      let url; try { url = new URL(source.value); } catch { return; }
-      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) { source.setCustomValidity('请输入不含账号密码的 http 或 https 官方链接'); source.reportValidity(); return; }
-      const title = form.elements.title.value.trim(), description = form.elements.description.value.trim();
-      if (!title || !description) { notify('请填写名称与简介'); return; }
-      const text = `资源类型：${type.value}\n名称：${title}\n官方来源：${url.href}\n\n简介与补充信息：\n${description}\n\n通过多模态信息融合主站整理`;
-      $('#submission-text').value = text; $('#submission-text').hidden = false; $('#submission-actions').hidden = false;
-      $('#submission-help').textContent = '草稿已生成。请检查来源与内容，再复制或继续提交。';
-      $('#submission-github').href = 'https://github.com/MMIFusion/MMIFusion.github.io/issues/new?' + new URLSearchParams({title:`[${type.value}] ${title}`, body:text});
-      const preview = $('#submission-text');
-      if (matchMedia('(max-width: 900px)').matches) {
-        preview.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth',block:'center'});
-      }
-      preview.focus({preventScroll:true});
-    });
-    $('#submission-copy').addEventListener('click', () => copy($('#submission-text').value));
   }
 })();

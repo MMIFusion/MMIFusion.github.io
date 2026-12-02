@@ -95,7 +95,31 @@
     methodSelect.value=savedMethods[example] || choices[0];
   }
   const keys=()=>mode==='single' ? ['fused'] : ['ir','vis','fused'];
-  let mode='fusion', example='farm', controller, latest;
+  let mode='fusion', example='farm', controller, latest, engineRequest, deferredLab;
+  let engineAttempts=0, workerURL=lab.dataset.workerSrc;
+  function loadEngine() {
+    if(window.FusionMetrics) return Promise.resolve(window.FusionMetrics);
+    message.textContent='正在加载指标计算组件…';
+    if(engineRequest) return engineRequest;
+    const script=document.createElement('script');
+    const url=new URL(lab.dataset.workerSrc,document.baseURI);
+    if(engineAttempts) url.searchParams.set('retry',String(engineAttempts));
+    engineAttempts++;
+    script.src=url.href;
+    engineRequest=new Promise((resolve,reject)=>{
+      const fail=()=>reject(Error('指标计算组件加载失败，请检查网络后点击「重新计算」。'));
+      const timer=setTimeout(fail,20000);
+      script.onload=()=>{
+        clearTimeout(timer);
+        if(!window.FusionMetrics){fail();return;}
+        workerURL=script.src;
+        resolve(window.FusionMetrics);
+      };
+      script.onerror=()=>{clearTimeout(timer);fail();};
+      document.head.append(script);
+    }).finally(()=>{script.onload=script.onerror=null;script.remove();engineRequest=null;});
+    return engineRequest;
+  }
   const builtInResults=new Map();
   const sampleData=JSON.parse($('#metric-sample-scores')?.textContent || '{}');
   for(const [exampleName,{prefix}] of Object.entries(realSamples)){
@@ -177,7 +201,11 @@
     const path='assets/metric-samples/'+prefix+'-'+key+'.png'+(sampleData.version ? '?v='+sampleData.version : '');
     if(!realImageCache.has(path)) {
       const image=new Image();image.src=path;
-      realImageCache.set(path,image.decode().then(()=>image).catch(()=>{
+      const ready=new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>{image.removeAttribute('src');reject();},20000);
+        image.decode().then(()=>resolve(image),reject).finally(()=>clearTimeout(timer));
+      });
+      realImageCache.set(path,ready.catch(()=>{
         realImageCache.delete(path);
         throw Error('样例暂未加载成功，请重试或选择本地图片。');
       }));
@@ -191,10 +219,12 @@
     if(key!=='fused' || mode==='single' || method==='supplied') return sceneImage(prefix,key);
     const sources=await Promise.all(['ir','vis'].map(role=>sceneImage(prefix,role)));
     if(signal.aborted) return null;
+    const engine=await loadEngine();
+    if(signal.aborted) return null;
     const {naturalWidth:w,naturalHeight:h}=sources[0];
     const planes=sources.map(image=>{
       const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-      return window.FusionMetrics.readGray(canvas,image);
+      return engine.readGray(canvas,image);
     });
     const combine=fusionOperator(method);
     return grayFrame(w,h,(_x,_y,i)=>combine(planes[0][i],planes[1][i]));
@@ -217,7 +247,7 @@
           payload={planes,width,height,progress:true};transfer=planes.map(plane=>plane.buffer);
         }
         payload.reportFusedStats=images.length===3;
-        worker=new Worker(lab.dataset.workerSrc);
+        worker=new Worker(workerURL);
         return await new Promise((resolve,reject)=>{
           const abort=()=>reject(Error('已切换图像'));
           signal.addEventListener('abort',abort,{once:true});
@@ -241,6 +271,7 @@
     return window.FusionMetrics.finishPage(planes,width,height,basic,onPartial,signal);
   }
   async function run() {
+    deferredLab?.disconnect();deferredLab=null;
     controller?.abort();controller=new AbortController();const {signal}=controller;
     clearResults();message.textContent='正在读取图片…';
     $('#metric-retry').hidden=true;
@@ -266,6 +297,8 @@
       const limit=mode==='single'?16000000:4000000;
       if(w*h>limit) throw Error('当前模式每张最多 '+(limit/10000)+' 万像素，请裁剪后重新选择。');
       info.textContent=(example==='custom' ? slots.map(k=>files[k].name).join(' / ') : inputName(example,'fused'))+' · '+w+' × '+h+' px';
+      await loadEngine();
+      if(signal.aborted) return;
       message.textContent='正在计算…';
       const fields=resultCards(mode).map(card=>[card.querySelector('strong'),card.dataset.metricId.toLowerCase()]);
       const skipped=new Set(mode==='fusion' && !window.MMIFusionPerceptual.supportsFullTransform(w,h) ? ['fmi-dct','fmi-wavelet','qcb','qcv'] : []);
@@ -312,7 +345,7 @@
       $('#metric-retry').hidden=false;
     }
   }
-  function refreshMode() {
+  function refreshMode(startCalculation=true) {
     lab.dataset.mode=mode;
     const single=mode==='single';
     $('.measure-quick').hidden=single;
@@ -334,7 +367,7 @@
     example=selected[mode]||'farm';select.value=example;syncMethod();
     const count=all('[data-result-group="'+mode+'"]').length;
     $('#metric-hint').textContent=single?'每张最多 1600 万像素。选择图片后自动计算 '+count+' 项指标。':'三张图需完成配准，宽高一致。每张最多 400 万像素，选齐后计算 '+count+' 项融合对照指标，同时报告融合图的 '+fusedStats.querySelectorAll('.measure-value').length+' 项单图统计。';
-    run();
+    if(startCalculation) run();
   }
   all('[data-metric-mode]').forEach(button=>button.addEventListener('click',()=>{
     if(mode===button.dataset.metricMode) return;
@@ -454,6 +487,15 @@
     link.download=['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-')+'.csv';
     link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  refreshMode();
+  // Bookmarks to a formula can open without fetching the engine and sample images.
+  const readingGuide=guide.contains(document.getElementById(location.hash.slice(1))) && 'IntersectionObserver' in window;
+  refreshMode(!readingGuide);
   openFragment();
+  if(readingGuide){
+    const headerHeight=document.querySelector('.navigation-surface')?.offsetHeight || 0;
+    deferredLab=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)) run();
+    },{rootMargin:'-'+headerHeight+'px 0px 0px'});
+    requestAnimationFrame(()=>deferredLab?.observe(lab));
+  }
 })();

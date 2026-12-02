@@ -197,8 +197,8 @@ def venues(articles):
 <p class="small-note venue-reading-note">级别与学科按 CCF 第七版正式目录标注。方向标签及投稿建议由本站整理，具体征稿范围请以刊会官网为准。</p>
 {pagination}<div class="venue-grid">{''.join(cards)}</div>{empty()}{pagination}
 <details class="venue-basis" id="ccf-basis"><summary>分类依据与排序说明</summary><p>收录《{E(P['venueClassification']['title'])}》的全部期刊和会议。跨学科条目共用一张卡片，可按各自对应的学科和级别检索。Information Fusion 等目录外资源标为「领域补充」。</p><p>图像融合核心 A 类刊会优先，随后是视觉与成像方向，其余刊会按级别浏览。本站的展示顺序仅用于查找投稿方向。{link(P['venueClassification']['source'],'CCF 目录说明')}</p></details>
-<div class="comparison-bar"><div><span id="compare-count" role="status">选择 2–3 个期刊或会议进行对比</span><small id="compare-selection"></small></div><div class="comparison-actions"><button class="text-link" type="button" id="compare-clear" disabled>清空所选</button><button class="button secondary" id="compare-open" disabled>比较所选项目 →</button></div></div>
-<dialog id="compare-dialog" class="portal-dialog" aria-labelledby="compare-title"><div class="dialog-heading"><h2 id="compare-title">期刊与会议对比</h2><button type="button" data-close-dialog aria-label="关闭对比" autofocus>×</button></div><div id="compare-content"></div></dialog></section>'''
+<div class="comparison-bar"><button type="button" id="compare-manage" aria-expanded="false" aria-controls="compare-selection">管理已选</button><div class="compare-summary"><span id="compare-count" role="status">选择 2–3 个期刊或会议进行对比</span><div id="compare-selection" role="group" aria-label="已选刊会"></div></div><div class="comparison-actions"><button class="text-link" type="button" id="compare-clear" disabled>清空所选</button><button class="button secondary" id="compare-open" disabled>比较所选项目 →</button></div></div>
+<dialog id="compare-dialog" class="portal-dialog" aria-labelledby="compare-title"><div class="dialog-heading"><h2 id="compare-title">期刊与会议对比</h2><button type="button" data-close-dialog aria-label="关闭对比" autofocus>×</button></div><button type="button" class="text-link compare-share" data-copy data-copy-feedback="已复制对比链接">复制对比链接</button><div id="compare-content"></div></dialog></section>'''
 
 
 def metrics():
@@ -289,7 +289,22 @@ def downloads():
     return f'''<section class="wrap section compact-top"><div class="section-heading"><div><p class="eyebrow">READY FOR YOUR NEXT FIGURE</p><h2>下载后，就能开始画。</h2><p>本站原创基础模板，均可直接下载。示意数据仅用于演示排版。</p></div></div><div class="download-grid"><article class="download-card template-feature"><span class="file-type">SVG · 可编辑</span><h3>双模态融合框架图</h3><img src="downloads/fusion-diagram.svg" width="640" height="260" alt="可编辑双模态融合框架图示例"><p>包含两路输入、编码器、融合模块和输出。可在矢量编辑器中修改。</p><a class="button secondary" href="downloads/fusion-diagram.svg" download>下载框架图 ↓</a></article><article class="download-card"><span class="file-type">PYTHON · MATPLOTLIB</span><h3>论文折线图模板</h3><p>三组演示方法、明确的线型与标记，运行后导出 PDF 和 PNG。数据集中在脚本开头，便于替换。</p><div class="line-preview" aria-hidden="true"><span>——●—— 方法 A</span><span>– – ■ – – 方法 B</span><span>····▲···· 方法 C</span></div><a class="button secondary" href="downloads/plot_template.py" download>下载绘图脚本 ↓</a></article></div></section>'''
 
 def contribute():
-    return '''<section class="wrap section compact-top contribute-layout"><form id="contribution-form" class="contribution-form"><h2>让好的资源，被更多同行找到。</h2><p>填写后生成投稿内容，可复制，或带到 GitHub 继续提交。</p><label>资源类型<select name="type" required><option>论文推荐</option><option>数据集</option><option>评估指标</option><option>团队档案</option><option>会议日程</option><option>会议期刊</option><option>招生信息</option><option>配色模板</option><option>内容勘误</option></select></label><label>名称 / 标题<input name="title" required maxlength="150" placeholder="例如：一个红外与可见光视频融合数据集"></label><label>官方来源链接<input name="source" type="url" required maxlength="1000" placeholder="https://…"></label><label>简介与补充信息<textarea name="description" required maxlength="4000" rows="6" placeholder="请写明用途、研究方向。会议信息请补充年份与时区，招生信息请补充有效时间。"></textarea></label><button class="button primary" type="submit">生成投稿内容 →</button><p class="small-note">此页不会自动发送信息。GitHub 提交需要你登录账号并确认发布。</p></form><aside class="submission-preview"><p class="eyebrow">CONTRIBUTION PREVIEW</p><h2>投稿预览</h2><p id="submission-help" role="status">完成左侧信息后，在这里检查生成的内容。</p><textarea id="submission-text" readonly rows="13" aria-label="生成的投稿内容" hidden></textarea><div class="card-actions" id="submission-actions" hidden><button id="submission-copy" class="button secondary">复制内容</button><a id="submission-github" class="button primary" target="_blank" rel="noopener noreferrer">前往 GitHub 提交 ↗</a></div><div class="note-box"><strong>推荐内容需要什么？</strong><p>真实名称、原始来源和简要说明。团队及论文信息请保留完整作者与机构；失效链接、过期日期也欢迎反馈。</p></div></aside></section>'''
+    return '''<section class="wrap section compact-top contribute-layout">
+<form id="contribution-form" class="contribution-form">
+<h2>让好的资源，被更多同行找到。</h2><p>填写后生成投稿内容，可复制，或带到 GitHub 继续提交。</p>
+<label>资源类型<select name="type" required disabled><option>论文推荐</option><option>数据集</option><option>评估指标</option><option>团队档案</option><option>会议日程</option><option>会议期刊</option><option>招生信息</option><option>配色模板</option><option>内容勘误</option></select></label>
+<label>名称 / 标题<input name="title" required disabled maxlength="150" placeholder="例如：一个红外与可见光视频融合数据集"></label>
+<label>官方来源链接<input name="source" type="url" required disabled maxlength="1000" placeholder="https://…"></label>
+<label>简介与补充信息<textarea name="description" required disabled maxlength="4000" rows="6" placeholder="请写明用途、研究方向。会议信息请补充年份与时区，招生信息请补充有效时间。"></textarea></label>
+<div class="card-actions"><button class="button primary" type="submit" disabled>生成投稿内容 →</button><button class="button secondary" type="button" id="contribution-clear" hidden>清除本次填写</button></div>
+<p class="small-note" id="contribution-save-note">填写内容暂存在当前浏览器标签页。提交到 GitHub 时，请登录并确认发布。</p>
+<p class="small-note" id="contribution-fallback">也可直接前往 <a class="text-link" href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new" target="_blank" rel="noopener noreferrer">GitHub 填写 ↗</a></p>
+</form>
+<aside class="submission-preview"><p class="eyebrow">CONTRIBUTION PREVIEW</p><h2>投稿预览</h2>
+<p id="submission-help" role="status">填好表单后，可在这里核对内容。</p>
+<textarea id="submission-text" readonly rows="13" aria-label="生成的投稿内容" hidden></textarea>
+<div class="card-actions" id="submission-actions" hidden><button id="submission-copy" class="button secondary">复制内容</button><a id="submission-github" class="button primary" target="_blank" rel="noopener noreferrer">前往 GitHub 提交 ↗</a></div>
+<div class="note-box"><strong>推荐内容需要什么？</strong><p>真实名称、原始来源和简要说明。团队及论文信息请保留完整作者与机构；失效链接、过期日期也欢迎反馈。</p></div></aside></section><script defer src="assets/contribution.js"></script>'''
 
 def build_downloads(palettes, basic_palettes=()):
     from palette_library import color_detail, write_archives

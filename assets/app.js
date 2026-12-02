@@ -252,19 +252,26 @@
       button.setAttribute('aria-pressed', String(active));
     });
   };
-  const saveState = () => {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries({q:state.query,section:state.section,topic:state.topic,venue:state.venue})) {
-      if (value) params.set(key, value);
+  const summary = collection.querySelector('.result-summary');
+  const hasSavedInCollection = () => records.some(({article}) => saved.has(article.id));
+  const saveState = action => {
+    const params = new URLSearchParams(location.search);
+    for (const [key, value] of Object.entries({
+      q:state.query, section:state.section, topic:state.topic, venue:state.venue,
+      saved:state.saved ? '1' : '', sort:state.sort === 'newest' ? '' : state.sort,
+      page:state.page > 1 ? String(state.page) : '',
+    })) {
+      if (value) params.set(key,value); else params.delete(key);
     }
-    if (state.saved) params.set('saved', '1');
-    if (state.sort !== 'newest') params.set('sort', state.sort);
-    if (state.page > 1) params.set('page', String(state.page));
     const suffix = params.toString();
-    const target = location.pathname + (suffix ? `?${suffix}` : '') + location.hash;
-    if (target !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', target);
+    const fragment = action === 'push' ? '#'+summary.id : location.hash;
+    const target = location.pathname + (suffix ? `?${suffix}` : '') + fragment;
+    if (target !== location.pathname + location.search + location.hash) {
+      if (action === 'push') history.pushState(null, '', target);
+      else history.replaceState(history.state, '', target);
+    }
   };
-  const render = (updateURL = true) => {
+  const render = (historyAction = 'replace') => {
     const terms = norm(state.query).split(' ').filter(Boolean);
     filtered = records.filter(({article, searchable}) =>
       (!state.saved || saved.has(article.id)) &&
@@ -279,18 +286,27 @@
     const list = $('#article-list'), displayed = [...list.children];
     if (displayed.length !== selected.length || displayed.some((node,index) => node !== selected[index].node)) list.replaceChildren(...selected.map(record => record.node));
     $('#empty-results').hidden = filtered.length > 0;
-    $('#empty-results h3').textContent = state.saved ? '当前筛选下暂无收藏' : '没有找到匹配的文章';
-    $('#empty-results p').textContent = state.saved ? '点击文章旁的星标收藏，或清除其他筛选条件。收藏保存在当前浏览器。' : '试试方法名、研究方向，或缩短关键词。';
-    $('#result-count').textContent = `共 ${filtered.length} 篇文章`;
+    if (!filtered.length) {
+      const [title, hint, action] = !state.saved
+        ? ['没有找到匹配的文章', '试试方法名、研究方向，或缩短关键词。', '清除筛选']
+        : hasSavedInCollection()
+          ? ['当前筛选下暂无收藏', '清除其他筛选条件，即可查看本栏已收藏的文章。', '查看本栏收藏']
+          : ['本栏还没有收藏的文章', '浏览文章时，点击旁边的星标即可加入收藏。收藏保存在当前浏览器。', '浏览本栏文章'];
+      $('#empty-results h3').textContent = title;
+      $('#empty-results p').textContent = hint;
+      $('#empty-results [data-reset]').textContent = action;
+    }
+    $('#result-count').textContent = totalPages > 1
+      ? `共 ${filtered.length} 篇文章 · 第 ${state.page} / ${totalPages} 页` : `共 ${filtered.length} 篇文章`;
     $('#pagination').hidden = filtered.length <= pageSize;
     $('#page-info').textContent = `${state.page} / ${totalPages}`;
     $('#prev-page').disabled = state.page === 1;
     $('#next-page').disabled = state.page === totalPages;
     syncControls();
-    if (updateURL) saveState();
+    if (historyAction) saveState(historyAction);
   };
-  const reset = () => {
-    state = {query:'',section:'',topic:'',venue:'',sort:'newest',page:1,saved:false};
+  const reset = (keepSaved = false) => {
+    state = {query:'',section:'',topic:'',venue:'',sort:'newest',page:1,saved:keepSaved};
     render();
   };
   try {
@@ -323,19 +339,21 @@
     venue?.addEventListener('change', () => { state.venue = venue.value; state.page = 1; render(); });
     sort?.addEventListener('change', () => { state.sort = sort.value; state.page = 1; render(); });
     buttons.forEach(button => button.addEventListener('click', () => { state.section = button.dataset.section; state.page = 1; render(); }));
-    $('#reset-filters')?.addEventListener('click', reset);
-    $('[data-reset]')?.addEventListener('click', () => { reset(); search?.focus(); });
+    $('#reset-filters')?.addEventListener('click', () => reset());
+    $('[data-reset]')?.addEventListener('click', () => {
+      const keepSaved = state.saved && hasSavedInCollection();
+      reset(keepSaved);
+      summary.focus();
+    });
     for (const [id, step] of [['prev-page', -1], ['next-page', 1]]) {
       $(`#${id}`).addEventListener('click', () => {
         state.page += step;
-        render();
-        const summary = collection.querySelector('.result-summary');
-        summary.tabIndex = -1;
+        render('push');
         summary.focus({preventScroll:true});
         summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
       });
     }
-    addEventListener('popstate', () => { state = loadState(); render(false); });
+    addEventListener('popstate', () => { state = loadState(); render(null); });
     document.addEventListener('keydown', (event) => {
       if (event.key === '/' && !event.isComposing && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
         event.preventDefault();

@@ -254,19 +254,26 @@
       button.setAttribute('aria-pressed', String(active));
     });
   };
-  const saveState = () => {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries({q:state.query,section:state.section,topic:state.topic,venue:state.venue})) {
-      if (value) params.set(key, value);
+  const summary = collection.querySelector('.result-summary');
+  const hasSavedInCollection = () => records.some(({article}) => saved.has(article.id));
+  const saveState = action => {
+    const params = new URLSearchParams(location.search);
+    for (const [key, value] of Object.entries({
+      q:state.query, section:state.section, topic:state.topic, venue:state.venue,
+      saved:state.saved ? '1' : '', sort:state.sort === 'newest' ? '' : state.sort,
+      page:state.page > 1 ? String(state.page) : '',
+    })) {
+      if (value) params.set(key,value); else params.delete(key);
     }
-    if (state.saved) params.set('saved', '1');
-    if (state.sort !== 'newest') params.set('sort', state.sort);
-    if (state.page > 1) params.set('page', String(state.page));
     const suffix = params.toString();
-    const target = location.pathname + (suffix ? `?${suffix}` : '') + location.hash;
-    if (target !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', target);
+    const fragment = action === 'push' ? '#'+summary.id : location.hash;
+    const target = location.pathname + (suffix ? `?${suffix}` : '') + fragment;
+    if (target !== location.pathname + location.search + location.hash) {
+      if (action === 'push') history.pushState(null, '', target);
+      else history.replaceState(history.state, '', target);
+    }
   };
-  const render = (updateURL = true) => {
+  const render = (historyAction = 'replace') => {
     const terms = norm(state.query).split(' ').filter(Boolean);
     filtered = records.filter(({article, searchable}) =>
       (!state.saved || saved.has(article.id)) &&
@@ -281,18 +288,27 @@
     const list = $('#article-list'), displayed = [...list.children];
     if (displayed.length !== selected.length || displayed.some((node,index) => node !== selected[index].node)) list.replaceChildren(...selected.map(record => record.node));
     $('#empty-results').hidden = filtered.length > 0;
-    $('#empty-results h3').textContent = state.saved ? '当前筛选下暂无收藏' : '没有找到匹配的文章';
-    $('#empty-results p').textContent = state.saved ? '点击文章旁的星标收藏，或清除其他筛选条件。收藏保存在当前浏览器。' : '试试方法名、研究方向，或缩短关键词。';
-    $('#result-count').textContent = `共 ${filtered.length} 篇文章`;
+    if (!filtered.length) {
+      const [title, hint, action] = !state.saved
+        ? ['没有找到匹配的文章', '试试方法名、研究方向，或缩短关键词。', '清除筛选']
+        : hasSavedInCollection()
+          ? ['当前筛选下暂无收藏', '清除其他筛选条件，即可查看本栏已收藏的文章。', '查看本栏收藏']
+          : ['本栏还没有收藏的文章', '浏览文章时，点击旁边的星标即可加入收藏。收藏保存在当前浏览器。', '浏览本栏文章'];
+      $('#empty-results h3').textContent = title;
+      $('#empty-results p').textContent = hint;
+      $('#empty-results [data-reset]').textContent = action;
+    }
+    $('#result-count').textContent = totalPages > 1
+      ? `共 ${filtered.length} 篇文章 · 第 ${state.page} / ${totalPages} 页` : `共 ${filtered.length} 篇文章`;
     $('#pagination').hidden = filtered.length <= pageSize;
     $('#page-info').textContent = `${state.page} / ${totalPages}`;
     $('#prev-page').disabled = state.page === 1;
     $('#next-page').disabled = state.page === totalPages;
     syncControls();
-    if (updateURL) saveState();
+    if (historyAction) saveState(historyAction);
   };
-  const reset = () => {
-    state = {query:'',section:'',topic:'',venue:'',sort:'newest',page:1,saved:false};
+  const reset = (keepSaved = false) => {
+    state = {query:'',section:'',topic:'',venue:'',sort:'newest',page:1,saved:keepSaved};
     render();
   };
   try {
@@ -325,19 +341,21 @@
     venue?.addEventListener('change', () => { state.venue = venue.value; state.page = 1; render(); });
     sort?.addEventListener('change', () => { state.sort = sort.value; state.page = 1; render(); });
     buttons.forEach(button => button.addEventListener('click', () => { state.section = button.dataset.section; state.page = 1; render(); }));
-    $('#reset-filters')?.addEventListener('click', reset);
-    $('[data-reset]')?.addEventListener('click', () => { reset(); search?.focus(); });
+    $('#reset-filters')?.addEventListener('click', () => reset());
+    $('[data-reset]')?.addEventListener('click', () => {
+      const keepSaved = state.saved && hasSavedInCollection();
+      reset(keepSaved);
+      summary.focus();
+    });
     for (const [id, step] of [['prev-page', -1], ['next-page', 1]]) {
       $(`#${id}`).addEventListener('click', () => {
         state.page += step;
-        render();
-        const summary = collection.querySelector('.result-summary');
-        summary.tabIndex = -1;
+        render('push');
         summary.focus({preventScroll:true});
         summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
       });
     }
-    addEventListener('popstate', () => { state = loadState(); render(false); });
+    addEventListener('popstate', () => { state = loadState(); render(null); });
     document.addEventListener('keydown', (event) => {
       if (event.key === '/' && !event.isComposing && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
         event.preventDefault();
@@ -482,7 +500,10 @@
         const key = select.dataset.cardFilter;
         return [key, JSON.parse(card.dataset[key])];
       }));
-      const searchText = paginated ? [card.dataset.search, card.textContent, ...values.focus].join(' ') : card.dataset.search;
+      // Keep controls and link captions out of venue matches.
+      const searchText = paginated ? [card.dataset.search, 'CCF '+values.ccf.join(' '), ...Object.values(values).flat(),
+        ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
+      ].join(' ') : card.dataset.search;
       return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
     }));
     const matchesFilters = (record, terms, filters, activeFilters) => terms.every(term => record.words.includes(term))
@@ -571,7 +592,8 @@
     if (!isCalendar) {
       const restoreCard = () => {
         readLocation();
-        const target = document.getElementById(location.hash.slice(1));
+        let target;
+        try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
         const record = records.get(target);
         if (!record) { render(false); return; }
         if (!norm(search.value).split(/\s+/).every(term => record.words.includes(term))) search.value = '';
@@ -683,85 +705,6 @@
     });
     addEventListener('popstate', restoreZone);
     restoreZone();
-  }
-
-  const compare = $$('[data-compare]');
-  if (compare.length) {
-    const dialog = $('#compare-dialog'), selected = () => compare.filter(c => c.checked);
-    const syncCompare = () => {
-      $('.comparison-bar').classList.toggle('has-selection', selected().length > 0);
-      $('#compare-open').disabled = selected().length < 2;
-      $('#compare-clear').disabled = selected().length === 0;
-      $('#compare-count').textContent = selected().length ? `已选择 ${selected().length} 项 · 可对比 2–3 项` : '选择 2–3 个期刊或会议进行对比';
-      $('#compare-selection').textContent = selected().map(c => c.closest('.venue-card').querySelector('h2').textContent).join(' / ');
-    };
-    compare.forEach(c => c.addEventListener('change', () => {
-      if (selected().length > 3) {c.checked=false;notify('一次最多对比 3 项，请先取消已选项目。');}
-      syncCompare();
-    }));
-    $('#compare-clear').addEventListener('click', () => {compare.forEach(c => {c.checked=false;});syncCompare();});
-    syncCompare();
-    $('#compare-open').addEventListener('click', () => {
-      const container = $('#compare-content'); container.replaceChildren();
-      selected().forEach(c => {
-        const original = c.closest('.venue-card'), clone = original.cloneNode(true);
-        clone.hidden = false; clone.removeAttribute('id'); clone.removeAttribute('data-directory-card'); clone.querySelector('.compare-check').remove();
-        container.append(clone);
-      });
-      dialog.showModal();
-      document.documentElement.classList.add('compare-modal-open');
-    });
-    dialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('compare-modal-open');
-      $('#compare-open').focus({preventScroll:true});
-    });
-    dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-  }
-
-  const form = $('#contribution-form');
-  if (form) {
-    const params = new URLSearchParams(location.search);
-    const type = form.elements.type, initial = params.get('type');
-    if ([...type.options].some(o => o.value === initial)) type.value = initial;
-    const source = form.elements.source;
-    const descriptionHint = form.elements.description.placeholder;
-    const syncResourceHint = () => {
-      form.elements.description.placeholder = type.value === '数据集'
-        ? '请附全部论文作者（按原文顺序）、团队与机构、输入模态、任务、规模、划分、开放状态、使用许可及示例图来源。'
-        : descriptionHint;
-    };
-    type.addEventListener('change',syncResourceHint);syncResourceHint();
-    for (const key of ['title','source']) {
-      if (params.has(key)) form.elements[key].value = params.get(key).slice(0,form.elements[key].maxLength);
-    }
-    if (initial === '内容勘误' && params.has('source')) {
-      form.elements.description.placeholder = '请说明哪里有误、建议如何修改；如有新的官方说明，请一并附上链接。';
-      $('#submission-help').textContent = '已带入反馈页面或原始来源，请补充需要更正的内容。';
-    }
-    source.addEventListener('input', () => source.setCustomValidity(''));
-    form.addEventListener('input', () => {
-      $('#submission-text').hidden = true;
-      $('#submission-actions').hidden = true;
-      $('#submission-help').textContent = '内容已修改，请重新生成投稿预览。';
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      let url; try { url = new URL(source.value); } catch { return; }
-      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) { source.setCustomValidity('请输入不含账号密码的 http 或 https 官方链接'); source.reportValidity(); return; }
-      const title = form.elements.title.value.trim(), description = form.elements.description.value.trim();
-      if (!title || !description) { notify('请填写名称与简介'); return; }
-      const text = `资源类型：${type.value}\n名称：${title}\n官方来源：${url.href}\n\n简介与补充信息：\n${description}\n\n通过多模态信息融合主站整理`;
-      $('#submission-text').value = text; $('#submission-text').hidden = false; $('#submission-actions').hidden = false;
-      $('#submission-help').textContent = '草稿已生成。请检查来源与内容，再复制或继续提交。';
-      $('#submission-github').href = 'https://github.com/MMIFusion/MMIFusion.github.io/issues/new?' + new URLSearchParams({title:`[${type.value}] ${title}`, body:text});
-      const preview = $('#submission-text');
-      if (matchMedia('(max-width: 900px)').matches) {
-        preview.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth',block:'center'});
-      }
-      preview.focus({preventScroll:true});
-    });
-    $('#submission-copy').addEventListener('click', () => copy($('#submission-text').value));
   }
 })();
 

@@ -25,3 +25,23 @@
 .page-venues :is(.venue-card,.venue-pagination){scroll-margin-top:10px}
 @media(max-width:640px){.page-venues .directory-toolbar>label:has([data-card-filter="area"]){grid-column:1/-1}}
 @media(max-width:640px){.page-venues .directory-toolbar>label{align-items:stretch}.page-venues .directory-toolbar select{width:100%}.page-venues .comparison-bar.has-selection{bottom:64px}}
+
+.page-venues:not(.compare-ready) :is(.compare-check,.comparison-bar){visibility:hidden}
+#compare-selection:not(:empty){display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:6px}
+#compare-selection button{max-width:100%;padding:3px 9px;background:#f4f1fb;color:#554084;border:1px solid #dcd4eb;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:14px}
+#compare-selection button:focus-visible,.compare-share:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.compare-share{margin:4px 0 16px}
+@media(max-width:640px){.page-venues .comparison-bar>div:first-child{max-width:100%}#compare-selection button{max-width:min(100%,15ch);min-height:29px}}
+
+#compare-manage{display:none}
+@media(max-width:640px),(max-height:520px){
+  .page-venues .comparison-bar.has-selection{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;padding:6px 10px}
+  .comparison-bar.has-selection #compare-manage{display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:6px;min-height:40px;padding:4px 7px;color:#554084;background:transparent;border:0;font:inherit;white-space:nowrap}
+  #compare-manage::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  #compare-manage[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+  .comparison-bar.has-selection .comparison-actions{display:contents}
+  .comparison-bar.has-selection #compare-open{grid-column:2;grid-row:1;min-height:40px;padding:7px 10px}
+  .comparison-bar.has-selection .compare-summary{grid-column:1/-1;grid-row:2}
+  .comparison-bar.has-selection #compare-clear{grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}
+  .comparison-bar.has-selection #compare-manage[aria-expanded=false]~.compare-summary,.comparison-bar.has-selection #compare-manage[aria-expanded=false]~.comparison-actions #compare-clear{display:none}
+}

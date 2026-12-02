@@ -4,6 +4,69 @@ const fs = require('node:fs/promises');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkWeakNetwork(browser,base){
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  page.setDefaultTimeout(15000);
+  try{
+    let engineRequests=0, stalledEngine;
+    const samples=[];
+    page.on('request',request=>{if(request.url().includes('/metric-samples/')) samples.push(request.url());});
+    await page.route('**/assets/metrics-core.js*',route=>{
+      if(++engineRequests===1){stalledEngine=route;return;}
+      return route.continue();
+    });
+    await page.goto(base+'#metric-guide');
+    await page.locator('#metric-formula-query').waitFor();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.deepEqual([engineRequests,samples.length],[0,0],'the lab behind the fixed header is not visible');
+    await page.goto('about:blank');
+    await page.goto(base+'#definition-VIF');
+    await page.waitForFunction(()=>document.querySelector('#definition-VIF').open);
+    await page.locator('#metric-formula-query').fill('SSIM');
+    assert.ok(await page.locator('#definition-SSIM').isVisible());
+    assert.deepEqual([engineRequests,samples.length],[0,0],'formula readers do not load example images or the engine');
+
+    await page.clock.install();
+    const pending=page.waitForRequest('**/assets/metrics-core.js*');
+    await page.locator('#metric-example').scrollIntoViewIfNeeded();
+    await pending;
+    await page.clock.fastForward(21000);
+    await page.locator('#metric-retry').waitFor();
+    assert.match(await page.locator('#metric-message').innerText(),/指标计算组件加载失败/);
+    assert.ok(await page.locator('#metric-export').isDisabled());
+    await page.locator('#metric-retry').click();
+    const ready=()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled);
+    await ready();
+    assert.equal(engineRequests,2);
+    await stalledEngine.abort().catch(()=>{});
+    assert.equal(await page.locator('#metric-vif').innerText(),'0.4400');
+
+    let stalledImage;
+    const pattern='**/metric-samples/entrance-ir.png*';
+    await page.route(pattern,route=>{stalledImage=route;},{times:1});
+    const image=page.waitForRequest(pattern);
+    await page.locator('#metric-example').selectOption('entrance');
+    await image;
+    // Network and decoding use real time. Advance only after both unaffected
+    // images have finished, so the simulated timeout applies to IR alone.
+    await page.waitForFunction(()=>['vis','fused'].every(role=>{
+      const card=document.querySelector('[data-source="'+role+'"]');
+      return !card.querySelector('[data-enlarge]').disabled && card.querySelector('[data-image-name]').textContent.includes('行人');
+    }));
+    await page.clock.fastForward(21000);
+    await page.locator('#metric-retry').waitFor();
+    assert.match(await page.locator('#metric-message').innerText(),/样例暂未加载成功/);
+    assert.ok(await page.locator('#metric-export').isDisabled());
+    await page.locator('#metric-retry').click();
+    await ready();
+    assert.equal(await page.locator('#metric-example').inputValue(),'entrance');
+    assert.match(await page.locator('#metric-image-info').innerText(),/行人/);
+    await stalledImage.abort().catch(()=>{});
+    assert.equal(samples.filter(url=>url.includes('entrance-ir.png')).length,2);
+    assert.equal(samples.filter(url=>url.includes('entrance-vis.png')).length,1);
+  }finally{await page.close();}
+}
+
 (async () => {
   const local=process.env.BASE_URL?null:await serve();
   let browser;
@@ -14,6 +77,7 @@ const serve = require('./browser_test_server.cjs');
     const errors = [];
     page.on('pageerror', error=>errors.push(error.message));
     const base = new URL('metrics.html',process.env.BASE_URL || local.url).href;
+    await checkWeakNetwork(browser,base);
     await page.goto(base,{waitUntil:'domcontentloaded'});
     const pythonInfo = page.locator('details.measure-code-release');
     await pythonInfo.locator('summary').click();
