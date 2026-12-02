@@ -12,6 +12,20 @@
   }
   const menu = $('.menu-toggle');
   const header = $('.site-header');
+  // Warm only the HTML of a likely navigation. Normal links still own navigation,
+  // history and focus, and a preview does not execute the destination's visit counter.
+  if (header && window.HTMLScriptElement?.supports?.('speculationrules') && !navigator.connection?.saveData) {
+    const rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({prefetch: [{
+      where: {and: [
+        {href_matches: '/*.html'},
+        {selector_matches: '.site-navigation nav a:not([aria-current]):not([target])'}
+      ]},
+      eagerness: matchMedia('(hover: hover) and (pointer: fine)').matches ? 'moderate' : 'conservative'
+    }]});
+    document.head.append(rules);
+  }
   const setMenuOpen = open => {
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
@@ -337,5 +351,7 @@
     message.className = 'small-note';
     message.textContent = '搜索暂时不可用，仍可浏览下方完整目录并点击阅读。刷新页面可重试。';
     $('.result-summary').after(message);
+  } finally {
+    collection.classList.add('archive-ready');
   }
 })();

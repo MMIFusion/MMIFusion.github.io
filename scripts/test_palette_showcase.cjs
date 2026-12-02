@@ -9,6 +9,7 @@ const cardSelector = '.palette-gallery-card';
 async function checkStructure(page, library) {
   const section = page.locator(showcase);
   await section.scrollIntoViewIfNeeded();
+  await section.locator(cardSelector).first().locator('img').waitFor();
   const following = library ? '.palette-library-intro' : '#reading';
   assert(await section.evaluate((el, selector) => el.nextElementSibling?.matches(selector), following),
     'Gallery should directly precede ' + following);
@@ -18,6 +19,7 @@ async function checkStructure(page, library) {
   const art = [];
   for (const card of await section.locator(cardSelector).all()) {
     await card.scrollIntoViewIfNeeded();
+    await card.locator('img').waitFor();
     art.push(await card.evaluate(async card => {
       const image = card.querySelector('img');
       await image.decode();
@@ -46,6 +48,54 @@ async function checkStructure(page, library) {
     }
   }
   return {section, sources: art.map(cover => cover.src)};
+}
+
+async function checkDeferredPosters(browser, base) {
+  for (const file of ['index.html', 'palettes.html']) {
+    const page = await browser.newPage({viewport:{width:1440,height:720},reducedMotion:'reduce'});
+    try {
+      const requests = [];
+      page.on('request', request => {
+        if (request.url().includes('/assets/palette-gallery/')) requests.push(request.url());
+      });
+      await page.route('https://**/*', route => route.abort());
+      await page.goto(new URL(file, base).href);
+      await page.evaluate(() => document.fonts.ready);
+      const rail = page.locator(trackSelector);
+      await page.waitForFunction(selector => document.querySelector(selector).getBoundingClientRect().top > innerHeight + 320, trackSelector);
+      assert.equal(requests.length, 0, 'Reading the top of the page should not download gallery posters');
+      const stage = rail.locator('.palette-gallery-stage').first();
+      const reserved = await stage.evaluate(el => [el.clientWidth, el.clientHeight]);
+      await rail.scrollIntoViewIfNeeded();
+      await rail.locator('img').first().waitFor();
+      await rail.locator('img').first().evaluate(image => image.decode());
+      assert(requests.length > 0, 'Approaching the gallery should load its artwork');
+      assert.deepEqual(await stage.evaluate(el => [el.clientWidth, el.clientHeight]), reserved,
+        'Loading a poster must keep the space reserved for it');
+      await rail.evaluate(el => el.scrollTo({left:el.scrollWidth,behavior:'instant'}));
+      const last = rail.locator(cardSelector).last().locator('img');
+      await last.waitFor();
+      await last.evaluate(image => image.decode());
+    } finally {
+      await page.close();
+    }
+  }
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await browser.newPage({javaScriptEnabled,viewport:{width:1280,height:800},reducedMotion:'reduce'});
+    try {
+      await page.route('https://**/*', route => route.abort());
+      if (javaScriptEnabled) await page.route('**/assets/palette-gallery.js*', route => route.abort());
+      await page.goto(new URL('palettes.html#palette-showcase', base).href);
+      const rail = page.locator(trackSelector);
+      const images = rail.locator('img');
+      assert.equal(await images.count(), 11, 'All posters should be available with scripting disabled or the gallery script offline');
+      await rail.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+      await images.first().evaluate(image => image.decode());
+      assert(await images.first().isVisible());
+    } finally {
+      await page.close();
+    }
+  }
 }
 
 async function checkViewport(page) {
@@ -197,6 +247,7 @@ async function checkPage(browser, base, options, verify) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const desktop = {viewport:{width:1440,height:900}};
+    await checkDeferredPosters(browser, local.url);
     const homePosters = await checkPage(browser, local.url, desktop, verifyPointer);
     const library = new URL('palettes.html#palette-showcase', local.url).href;
     assert.deepEqual(await checkPage(browser, library, desktop, verifyPointer), homePosters,

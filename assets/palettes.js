@@ -54,25 +54,52 @@
   document.querySelectorAll('[data-palette-library]').forEach(section => {
     const grid = section.querySelector('.palette-grid');
     const guides = JSON.parse(section.querySelector('[data-palette-guides]').textContent);
-    const records = [...grid.children].map(card => {
-      const guide = guides[Number(card.dataset.guide)];
-      const colors = card.querySelector('.palette-actions [data-copy]').dataset.copy.split(', ');
-      const search = norm([card.querySelector('h3').textContent, card.querySelector('.palette-info>p').textContent,
-        card.dataset.family, card.dataset.style, guide.tips, ...guide.uses, ...colors].join(' '));
-      return {card, colors, guide, search, ready:false};
+    const entries = Array.from(section.querySelectorAll('[data-palette-records]')).flatMap(block => JSON.parse(block.textContent));
+    const initialCards = new Map(Array.from(grid.children, card => [card.id, card]));
+    const cardTemplate = grid.firstElementChild.cloneNode(true);
+    cardTemplate.querySelector('noscript')?.remove();
+    const records = entries.map(entry => {
+      const guide = guides[entry.guide];
+      const search = norm([entry.name, entry.note, entry.family, entry.style, guide.tips, ...guide.uses, ...entry.colors].join(' '));
+      return {...entry, guide, search, card:initialCards.get(entry.id), ready:false};
     });
-    const byId = new Map(records.map((r, i) => [r.card.id, i]));
+    const byId = new Map(records.map((record, index) => [record.id, index]));
     const input = section.querySelector('[data-palette-search-input]');
     const selects = [...section.querySelectorAll('[data-palette-filter]')];
     const pagers = [...section.querySelectorAll('[data-palette-pagination]')];
     const pageSize = 12;
     let page = 1;
+    function createCard(record) {
+      const card = cardTemplate.cloneNode(true);
+      card.id = record.id;
+      card.dataset.family = record.family;
+      card.dataset.style = record.style;
+      const meta = card.querySelector('.palette-meta');
+      meta.firstElementChild.textContent = record.family + ' · ' + record.style;
+      meta.lastElementChild.textContent = record.background;
+      card.querySelector('h3').textContent = record.name;
+      card.querySelector('.palette-info>p').textContent = record.note;
+      const tags = record.guide.uses.map(use => {
+        const tag = document.createElement('span');
+        tag.textContent = use;
+        return tag;
+      });
+      card.querySelector('.palette-use-tags').replaceChildren(...tags);
+      card.querySelector('.palette-actions [data-copy]').dataset.copy = record.colors.join(', ');
+      card.querySelector('a[href$=".svg"]').href = 'downloads/' + record.id + '.svg';
+      card.querySelector('a[href$=".json"]').href = 'downloads/' + record.id + '.json';
+      return card;
+    }
     function enhance(record) {
       if (record.ready) return record.card;
+      record.card ??= createCard(record);
       record.ready = true;
       record.card.querySelectorAll('.swatches button').forEach((button, i) => {
-        button.dataset.copy = record.colors[i];
-        button.setAttribute('aria-label',record.guide.roles[i] + '，复制色值 ' + record.colors[i]);
+        const color = record.colors[i];
+        button.style.setProperty('--swatch', color);
+        button.firstElementChild.textContent = color;
+        button.dataset.copy = color;
+        button.setAttribute('aria-label', record.guide.roles[i] + '，复制色值 ' + color);
       });
       const detail = record.card.querySelector('.palette-details');
       const show = () => {
@@ -88,9 +115,9 @@
       const terms = norm(input.value).split(/\s+/).filter(Boolean);
       // Require # for three-digit shorthand so normal short words still work.
       const candidate = terms.length === 1 && (/^#/.test(terms[0]) || terms[0].length === 6) ? parseHex(terms[0]) : null;
-      const pool = records.filter(({card,guide}) => selects.every(select => {
+      const pool = records.filter(record => selects.every(select => {
         const key = select.dataset.paletteFilter;
-        return !select.value || (key === 'use' ? guide.uses.includes(select.value) : card.dataset[key] === select.value);
+        return !select.value || (key === 'use' ? record.guide.uses.includes(select.value) : record[key] === select.value);
       }));
       let matches = candidate ? pool.filter(record => record.colors.includes(candidate))
                               : pool.filter(record => terms.every(term => record.search.includes(term)));

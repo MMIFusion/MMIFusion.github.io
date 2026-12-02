@@ -4,6 +4,7 @@
   if (!section) return;
   const rail = section.querySelector('.palette-gallery-track');
   const cards = Array.from(rail.children);
+  const pending = cards.map(card => card.querySelector('template'));
   const previous = section.querySelector('[data-gallery-prev]');
   const next = section.querySelector('[data-gallery-next]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,13 +13,22 @@
   let step = 0, limit = 0, width = 0, cardWidth = 0, direction = 1;
   let frame = 0, lastTime = 0, position = 0, inside = false;
 
+  function mountPosters(start, end) {
+    for (let i = start; i < end; i++) {
+      if (!pending[i]) continue;
+      pending[i].replaceWith(pending[i].content);
+      pending[i] = null;
+    }
+  }
   function draw() {
     const left = rail.scrollLeft;
     previous.disabled = left <= 1;
     next.disabled = left >= limit - 1;
-    if (!motionAllowed() || !step) return;
+    if (!step) return;
     const first = Math.max(0, Math.floor(left / step));
     const end = Math.min(cards.length, Math.ceil((left + width) / step));
+    mountPosters(Math.max(0, first - 1), Math.min(cards.length, end + 1));
+    if (!motionAllowed()) return;
     for (let i = first; i < end; i++) {
       const center = i * step + cardWidth / 2;
       const distance = (center - left - width / 2) / (width / 2);
@@ -81,8 +91,26 @@
   hover.addEventListener('change', playIfHovered);
   document.addEventListener('visibilitychange', playIfHovered);
   new MutationObserver(playIfHovered).observe(document.documentElement, {attributes: true, attributeFilter: ['data-motion']});
-  new ResizeObserver(measure).observe(rail);
+  function activate() {
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(rail);
+    else window.addEventListener('resize', measure);
+    measure();
+    if (inside) playIfHovered();
+  }
+  // Native lazy loading alone can fetch horizontal neighbors while the entire
+  // gallery is below the fold. Fill its current window shortly before arrival.
   section.classList.add('is-ready');
   section.querySelector('.palette-gallery-controls').hidden = false;
-  measure();
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        activate();
+      }
+    }, {rootMargin: '320px 0px'});
+    observer.observe(rail);
+  } else {
+    activate();
+  }
+  window.addEventListener('beforeprint', () => mountPosters(0, cards.length), {once: true});
 })();

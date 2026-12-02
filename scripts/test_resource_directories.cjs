@@ -49,6 +49,37 @@ const serve = require('./browser_test_server.cjs');
     await datasetLink.waitFor();
     assert.equal(await page.locator('#resource-query').inputValue(),'MFNet');
 
+    // A late palette must hydrate with its own title, five swatches and downloads.
+    const archive = new URL('palettes.html#palette-288',base).href;
+    const exported = await (await page.request.get(new URL('downloads/palette-288.json',base).href)).json();
+    await page.goto(archive);
+    const late = page.locator('#palette-288');
+    await late.waitFor();
+    assert.equal(await late.locator('h3').innerText(),exported.name);
+    assert.deepEqual(await late.locator('.swatches button').evaluateAll(rows=>rows.map(row=>row.dataset.copy)),exported.colors);
+    assert.equal(await late.locator('a[download][href$=".svg"]').getAttribute('href'),'downloads/palette-288.svg');
+    await late.locator('summary').click();
+    await late.locator('.palette-color-detail').first().waitFor();
+    assert.equal(await late.locator('.palette-color-detail').count(),5);
+    const library = page.locator('#combined-palettes');
+    await library.locator('[data-palette-search-input]').fill(exported.name);
+    assert.equal(await library.locator('[data-palette-card]').count(),1);
+
+    for (const scriptsEnabled of [false, true]) {
+      const plain = await browser.newPage({javaScriptEnabled:scriptsEnabled});
+      try {
+        if (scriptsEnabled) await plain.route('**/assets/palettes.js*', route=>route.abort());
+        await plain.goto(archive);
+        const fallback = plain.locator('#palette-288');
+        await fallback.waitFor();
+        assert.equal(await plain.locator('[data-palette-card]').count(),576);
+        assert.equal(await fallback.locator('h3').innerText(),exported.name);
+        assert.ok((await fallback.innerText()).includes(exported.colors[4]));
+        assert.ok(await fallback.locator('a[href="downloads/palette-288.json"]').isVisible());
+        assert.ok(await plain.locator('[data-palette-controls]').first().isHidden());
+      } finally { await plain.close(); }
+    }
+
     // Two same-origin documents click in one turn, before either receives a
     // storage event. Both article IDs and both sets of stars must survive.
     await page.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));

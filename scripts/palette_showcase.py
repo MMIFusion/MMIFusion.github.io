@@ -1,6 +1,8 @@
 """Shared exhibition of the community's paper figure palette studies."""
 
-ASSETS = '<link rel="stylesheet" href="assets/palette-gallery.css"><script defer src="assets/palette-gallery.js"></script>'
+# On a failed script request keep native images and scrolling, even when the
+# preload scanner reports the error before the gallery markup has been parsed.
+ASSETS = '''<link rel="stylesheet" href="assets/palette-gallery.css"><script defer src="assets/palette-gallery.js" onerror="const show=()=>document.querySelectorAll('.palette-gallery-stage template').forEach(t=>t.replaceWith(t.content));if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show()"></script>'''
 
 # Order the opening quartet by visual contrast. Dimensions preserve the complete posters.
 POSTERS = [
@@ -22,7 +24,8 @@ def showcase(*, link_to_library=True):
     cards = []
     for number, height, name, a, b, c in POSTERS:
         shades = f'style="--shade-a:{a};--shade-b:{b};--shade-c:{c}"'
-        poster = f'<span class="palette-gallery-stage"><img src="assets/palette-gallery/{number}.webp" width="512" height="{height}" loading="lazy" alt="{name}的论文插图与配色拆解"></span>'
+        image = f'<img src="assets/palette-gallery/{number}.webp" width="512" height="{height}" loading="lazy" alt="{name}的论文插图与配色拆解">'
+        poster = f'<span class="palette-gallery-stage"><template>{image}</template><noscript>{image}</noscript></span>'
         if link_to_library:
             cards.append(f'''<a class="palette-gallery-card" href="palettes.html" aria-label="{name}，进入配色模板" {shades}>
 {poster}

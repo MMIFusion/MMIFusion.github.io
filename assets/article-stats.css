@@ -34,3 +34,6 @@
  .article-stat-values>div:nth-child(even){border-left:1px solid #ece7f3;padding-left:12px}
  .article-stat-values dd{font-size:23px}
 }
+.js .collection[data-page-size="12"]:not(.archive-ready) #article-list > .article-row:nth-child(n+13) {
+  display: none;
+}

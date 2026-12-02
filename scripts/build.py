@@ -168,21 +168,62 @@ def resources():
     return title_block('THE RESOURCE DIRECTORY','学术资源导航','跨栏目查找论文与工具，或从下方目录进入专题。','学术资源')+f'<section class="wrap section compact-top">{search}{modules()}</section>'
 
 def palette_cards(records, basic=False):
-    # Common role labels and usage instructions are indexed once per series.
-    # The static archive keeps all swatches, tips and download links even without JS.
-    cards, guides, guide_ids = [], [], {}
+    guides, guide_ids, entries = [], {}, []
+    cards, archive = [], []
     for index, record in enumerate(records, 1):
         stem = 'palette-basic-' + record['id'] if basic else f'palette-{index}'
         signature = (record['tips'], tuple(record['roles']), tuple(record['uses']))
         if signature not in guide_ids:
             guide_ids[signature] = len(guides)
             guides.append({key: record[key] for key in ('tips', 'roles', 'uses')})
-        swatches = ''.join(f'<button type="button" style="--swatch:{color}"><span>{color}</span></button>'
-                           for color in record['colors'])
-        uses = ''.join(f'<span>{E(use)}</span>' for use in record['uses'])
-        cards.append(f'''<article class="palette-card" id="{stem}" tabindex="-1" data-palette-card data-family="{E(record['family'])}" data-style="{E(record['style'])}" data-guide="{guide_ids[signature]}"><div class="swatches">{swatches}</div><div class="palette-info"><div class="palette-meta"><span>{E(record['family'])} · {E(record['style'])}</span><span>{E(record['background'])}</span></div><h3>{E(record['name'])}</h3><p>{E(record['note'])}</p><div class="palette-use-tags">{uses}</div><details class="palette-details"><summary>色值详情与使用建议 <span aria-hidden="true">＋</span></summary><noscript><p>{E(record['tips'])} <a href="downloads/{stem}.json">查看 RGB、建议字色与对比度 →</a></p></noscript></details><div class="palette-actions"><button class="text-link" data-copy="{', '.join(record['colors'])}">复制整组色值</button><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值 ↓</a></div></div></article>''')
-    encoded = json.dumps(guides, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
-    return f'<script type="application/json" data-palette-guides>{encoded}</script><div class="palette-grid">' + ''.join(cards) + '</div>'
+        entries.append({key: record[key] for key in ('name', 'note', 'family', 'style', 'background', 'colors')} |
+                       {'id': stem, 'guide': guide_ids[signature]})
+        colors = ', '.join(record['colors'])
+        meta = E(record['family']) + ' · ' + E(record['style'])
+        if index <= 12:
+            swatches = ''.join(f'<button type="button" style="--swatch:{color}"><span>{color}</span></button>'
+                               for color in record['colors'])
+            uses = ''.join(f'<span>{E(use)}</span>' for use in record['uses'])
+            cards.append(f'''<article class="palette-card" id="{stem}" tabindex="-1" data-palette-card data-family="{E(record['family'])}" data-style="{E(record['style'])}"><div class="swatches">{swatches}</div><div class="palette-info"><div class="palette-meta"><span>{meta}</span><span>{E(record['background'])}</span></div><h3>{E(record['name'])}</h3><p>{E(record['note'])}</p><div class="palette-use-tags">{uses}</div><details class="palette-details"><summary>色值详情与使用建议 <span aria-hidden="true">＋</span></summary><noscript><p>{E(record['tips'])} <a href="downloads/{stem}.json">查看 RGB、建议字色与对比度 →</a></p></noscript></details><div class="palette-actions"><button class="text-link" data-copy="{colors}">复制整组色值</button><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值 ↓</a></div></div></article>''')
+        else:
+            # With scripts disabled this is a readable, fully anchored swatch archive.
+            # With scripts enabled the browser skips parsing its off-page DOM.
+            swatches = ''.join(f'<span style="border-top:12px solid {color}">{color}</span>' for color in record['colors'])
+            archive.append(f'''<article class="palette-card" data-palette-card id="{stem}"><div class="palette-info"><h3>{E(record['name'])}</h3><p>{meta} · {E(record['background'])} · {E(record['note'])}</p><div class="palette-values">{swatches}</div><p>{E(' · '.join(record['uses']))} · {E(record['tips'])}</p><div class="palette-actions"><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值与使用建议 ↓</a></div></div></article>''')
+    def json_script(attribute, data):
+        encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+        return f'<script type="application/json" {attribute}>{encoded}</script>'
+
+    # Keep each search-data block beside its no-script rendering so that identical
+    # names and colors share the HTTP compression window, too.
+    blocks = [json_script('data-palette-guides', guides), '<div class="palette-grid">' + ''.join(cards) + '</div>']
+    for start in range(0, len(entries), 12):
+        blocks.append(json_script('data-palette-records', entries[start:start+12]))
+        if start:
+            fallback = ''.join(archive[start-12:start])
+            blocks.append('<noscript><div class="palette-grid" style="margin-top:24px">' + fallback + '</div></noscript>')
+    return ''.join(blocks)
+
+def palette_assets():
+    # A failed deferred script leaves scripting enabled, so the browser will not
+    # expand noscript automatically. Restore the same static archive in that case.
+    fallback = """const restore = () => {
+      for (const section of document.querySelectorAll('[data-palette-library]')) {
+        section.querySelector('[data-palette-controls]').hidden = true;
+        for (const archive of section.querySelectorAll('noscript')) {
+          const content = document.createElement('template');
+          content.innerHTML = archive.textContent;
+          archive.replaceWith(content.content);
+        }
+      }
+      let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+      const target = document.getElementById(id);
+      if (target?.matches('[data-palette-card]') && !window.scrollY) target.scrollIntoView({behavior:'instant'});
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore, {once:true});
+    else restore();"""
+    return ('<link rel="stylesheet" href="assets/palettes.css">'
+            f'<script src="assets/palettes.js" defer onerror="{E(fallback)}"></script>' + palette_showcase.ASSETS)
 
 def palette_studio():
     return '''<section class="wrap palette-studio" id="palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>
@@ -322,7 +363,7 @@ def main():
     page('contribute.html','推荐资源',title_block('BUILD THE COMMONS TOGETHER','一起完善这份资源。','推荐值得分享的研究资源，也欢迎指出已有内容中的错误。','推荐资源')+portal.contribute()+'<noscript><div class="wrap note-box"><p>启用 JavaScript 可生成投稿草稿，也可直接前往 <a href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new">GitHub 提交资源</a>。</p></div></noscript>')
     page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','让学术与科研相关的信息，被合适的人看见。')+community.advertising())
     page('fortune.html','投稿日历',title_block('A LITTLE LUCK, A LOT OF PREPARATION','投稿日历','挑个好日子，带着底气出发。')+community.fortune_page())
-    page('palettes.html','配色模板',palettes(),extras='<link rel="stylesheet" href="assets/palettes.css"><script src="assets/palettes.js" defer></script>'+palette_showcase.ASSETS)
+    page('palettes.html','配色模板',palettes(),extras=palette_assets())
     page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css">')
     page('submission.html','我要投稿',submission.submission(),'submission',
          description='为公众号多模态信息融合排版与投递稿件，支持 Markdown、公众号 HTML、图片、公式及完整投稿包。',
