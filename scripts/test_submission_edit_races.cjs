@@ -23,22 +23,42 @@ module.exports=async function testEditRaces(browser,base) {
         };
       });
       p.on('dialog',d=>d.accept());
+      // Exercise the same failure even on browsers whose native scroll anchoring
+      // happens to compensate for a restored draft on this particular machine.
+      await p.route('**/assets/submission.css*',async route=>{
+        const response=await route.fetch();
+        await route.fulfill({response,body:await response.text()+'\nhtml,body{overflow-anchor:none!important}'});
+      });
       const contact=new URL('submission.html#sub-deliver',base).href;
       const rendered=()=>p.waitForFunction(()=>document.querySelector('#sub-preview article') &&
         document.querySelector('#sub-preview').getAttribute('aria-busy')==='false');
-      async function contactVisible() {
+      async function contactVisible(phase) {
         await rendered();
         await p.evaluate(()=>document.fonts.ready);
-        await p.waitForFunction(()=>{
-          const contact=document.querySelector('#sub-deliver-heading').getBoundingClientRect();
-          const nav=document.querySelector('.resource-nav-shell').getBoundingClientRect();
-          return contact.top>=nav.bottom-1 && contact.bottom<=innerHeight;
-        },null,{timeout:5000});
+        try {
+          await p.waitForFunction(()=>{
+            const heading=document.querySelector('#sub-deliver-heading').getBoundingClientRect();
+            const nav=document.querySelector('.resource-nav-shell').getBoundingClientRect();
+            return heading.top>=nav.bottom-1 && heading.bottom<=innerHeight;
+          },null,{timeout:5000});
+        } catch(error) {
+          const state=await p.evaluate(()=>({
+            scrollY,viewport:innerHeight,documentHeight:document.scrollingElement.scrollHeight,
+            headingTop:document.querySelector('#sub-deliver-heading').getBoundingClientRect().top,
+            navBottom:document.querySelector('.resource-nav-shell').getBoundingClientRect().bottom,
+            opening:document.querySelector('#submission-studio').hasAttribute('data-opening'),
+            previewBusy:document.querySelector('#sub-preview').getAttribute('aria-busy'),
+            navigation:performance.getEntriesByType('navigation')[0]?.type,hash:location.hash,
+          }));
+          const detail=phase+' at '+width+'px: '+JSON.stringify(state);
+          console.error('::error title=Contact fragment::'+detail);
+          throw Error(detail,{cause:error});
+        }
       }
       await p.goto(contact);
-      await contactVisible();
+      await contactVisible('direct');
       await p.reload();
-      await contactVisible();
+      await contactVisible('reload');
       // Hold IndexedDB restoration until the reader has already scrolled away.
       await p.route('**/assets/submission-draft.js*',async route=>{
         const response=await route.fetch();
@@ -58,6 +78,7 @@ module.exports=async function testEditRaces(browser,base) {
       await rendered();
       assert.ok(await p.evaluate(()=>scrollY<2),'restoring a draft respects manual scrolling away from the fragment');
       await p.unroute('**/assets/submission-draft.js*');
+      await p.unroute('**/assets/submission.css*');
       await p.goto(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'});
       await p.waitForFunction(()=>!document.querySelector('.sub-panes').inert);
       const file=p.locator('#sub-file'),source=sourceField(p),fresh=p.locator('[data-sub-action="new"]');

@@ -197,8 +197,11 @@
       showWarnings([error.message||'无法完成排版']);showFormulaRows();
     }finally{
       if(at===version){
-        studio.removeAttribute('data-opening');
         preview.setAttribute('aria-busy','false');setButtons();if(materials.open)showWechatImages();
+        if(studio.hasAttribute('data-opening')){
+          studio.removeAttribute('data-opening');
+          studio.dispatchEvent(new Event('submission-opened'));
+        }
       }
     }
   }

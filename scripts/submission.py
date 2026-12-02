@@ -48,7 +48,9 @@ def style_controls():
 
 
 def submission():
+    fragment = (Path(__file__).resolve().parents[1] / 'assets/submission-fragment.js').read_text()
     return '''<div class="wrap sub-studio" id="submission-studio" data-opening data-pane="edit" data-scroll-mode="page">
+  <script>''' + fragment + '''</script>
   <header class="sub-intro">
     <div class="sub-title-group"><span class="sub-mark" aria-hidden="true"><i></i></span>
       <div><h1>我要投稿</h1><p>向公众号「多模态信息融合」投稿论文解读、数据集介绍与研究笔记。</p></div>
