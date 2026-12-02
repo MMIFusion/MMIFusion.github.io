@@ -36,8 +36,15 @@
   position: relative; padding-block: 3px; scroll-behavior: auto;
 }
 .palette-gallery-strip {
-  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * var(--gap)) / 4);
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((var(--gallery-width,100%) - 3 * var(--gap)) / 4);
   gap: var(--gap); position: relative;
+}
+/* Keep the full row in the scrollable area when its compositor transform moves.
+   A viewport-wide grid with overflowing children changes scrollWidth while gliding. */
+@supports (width: 1cqi) and (overflow: clip) {
+  .palette-gallery-track { container-type: inline-size; --gallery-width: 100cqi; }
+  .palette-gallery-runway { width: max-content; overflow: clip; }
+  .palette-gallery-strip { width: max-content; }
 }
 .palette-showcase.is-ready .palette-gallery-track { scrollbar-width: none; }
 .palette-showcase.is-ready .palette-gallery-track::-webkit-scrollbar { display: none; }
@@ -76,13 +83,15 @@
   }
   /* Match the original perspective as a card crosses its rail, without JS card measurements. */
   @supports (animation-timeline: view(inline)) {
-    html:not([data-motion="off"]) .palette-showcase .palette-gallery-card {
+    html:not([data-motion="off"]) .palette-gallery-strip:not(.is-gliding) .palette-gallery-card {
       view-timeline: --poster-pass inline;
     }
     html:not([data-motion="off"]) .palette-showcase .palette-gallery-stage img {
+      transition: none;
+    }
+    html:not([data-motion="off"]) .palette-gallery-strip:not(.is-gliding) .palette-gallery-stage img {
       animation: poster-turn 1s linear both;
       animation-timeline: --poster-pass;
-      transition: none;
     }
   }
 }
@@ -102,21 +111,25 @@
 }
 .palette-gallery-chips i:nth-child(2) { background: var(--shade-b); }
 .palette-gallery-chips i:nth-child(3) { background: var(--shade-c); }
-.palette-gallery-foot { margin-top: 16px; color: #d1cede; font-size: 13px; }
+.palette-gallery-foot { margin-top: 16px; flex-wrap: wrap; color: #d1cede; font-size: 13px; }
+.palette-gallery-foot [data-gallery-retry] {
+  padding: 4px 8px; border: 1px solid #aaa5ba; border-radius: 5px;
+  background: transparent; color: white; font: inherit;
+}
 .palette-gallery-foot a { color: white; font-size: 15px; font-weight: 600; }
 .palette-gallery-foot a:is(:hover,:focus-visible) { text-decoration: underline; }
 .palette-gallery-touch-hint, .palette-gallery-static-hint { display: none; }
 :where(.palette-showcase:not(.is-ready)) .palette-gallery-auto-hint, html[data-motion="off"] .palette-gallery-auto-hint { display: none; }
 :where(.palette-showcase:not(.is-ready)) .palette-gallery-static-hint, html[data-motion="off"] .palette-gallery-static-hint { display: inline; }
 @media (max-width: 920px) {
-  .palette-gallery-strip { grid-auto-columns: calc((100% - var(--gap)) / 2); }
+  .palette-gallery-strip { grid-auto-columns: calc((var(--gallery-width,100%) - var(--gap)) / 2); }
 }
 @media (max-width: 600px) {
   .palette-showcase { padding: 18px 15px; border-radius: 17px; }
   .palette-gallery-head { align-items: center; margin-bottom: 14px; gap: 4px; }
   .palette-gallery-head p { font-size: 13px; }
   .palette-gallery-track { --gap: 12px; }
-  .palette-gallery-strip { grid-auto-columns: 84%; }
+  .palette-gallery-strip { grid-auto-columns: calc(var(--gallery-width,100%) * .84); }
   .palette-gallery-controls { gap: 2px; }
   .palette-gallery-stage { height: clamp(194px, 55vw, 265px); }
   .palette-gallery-foot { gap: 7px; margin-top: 12px; }

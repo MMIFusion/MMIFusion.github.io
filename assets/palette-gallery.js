@@ -7,14 +7,22 @@
   const cards = Array.from(strip.children);
   const previous = section.querySelector('[data-gallery-prev]');
   const next = section.querySelector('[data-gallery-next]');
+  const retry = section.querySelector('[data-gallery-retry]');
+  const failedPosters = new Set();
+  const retryingPosters = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hover = matchMedia('(any-hover: hover)');
+  const canGlide = typeof strip.animate === 'function';
+  const fixedRunway = CSS.supports('width','1cqi') && CSS.supports('overflow','clip');
   const viewTurns = CSS.supports('animation-timeline: view(inline)') && matchMedia('(hover: hover)').matches;
   const motionAllowed = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
-  const speed = .072; // CSS pixels per millisecond in the straight part of the glide.
+  // At 60 Hz, move one CSS pixel per frame so fine caption strokes stay consistent.
+  const speed = .060;
   let active = false, nearby = false, inside = false, direction = 1;
   let width = 0, limit = 0, stops = [], arrowTarget = null;
-  let posters, lookingAhead = false, pressed = null;
+  let wheeling = false, scrollIdle = 0;
+  let posters, lookingAhead = false, gestureAhead = false, pressed = null;
+  let nativeLeft = 0, cardStep = 0;
   let glide = null, turns = [], ramp, duration, positions;
 
   // Each end uses a short, constant-acceleration turn. Between them distance
@@ -56,21 +64,31 @@
     posters?.unobserve(card);
     turnPoster(card);
   }
-  function observePosters(ahead) {
+  function observePosters(ahead, gesture = false) {
     lookingAhead = ahead;
+    gestureAhead = gesture;
     posters?.disconnect();
     if (!('IntersectionObserver' in window)) { cards.forEach(mount); return; }
+    const connection = navigator.connection;
+    let margin = ahead ? 160 : 0;
+    if (gesture && !['slow-2g','2g','3g'].includes(connection?.effectiveType)) {
+      // A flick can cross several cards before a new thumbnail finishes loading.
+      margin = Math.round(Math.min(rail.clientWidth*2.5, (cardStep || rail.clientWidth)*3));
+    }
+    if (connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches) margin = 0;
     posters = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) mount(entry.target);
-    },{root:rail, rootMargin:ahead ? '0px 160px' : '0px', threshold:.001});
+    },{root:rail, rootMargin:'0px '+margin+'px', threshold:.001});
     cards.filter(card => card.querySelector('template')).forEach(card => posters.observe(card));
   }
-  function prepareBrowse() {
-    if (!lookingAhead) observePosters(true);
+  function prepareBrowse(manual = false) {
+    if (!lookingAhead || (manual === true && !gestureAhead)) observePosters(true,manual === true);
   }
   function boundaries() {
     if (glide) return;
     const left = rail.scrollLeft;
+    // A narrower layout may already have clamped the DOM offset before resize is delivered.
+    if (rail.clientWidth === width) nativeLeft = left;
     const atStart = left <= 1, atEnd = left >= limit-1;
     if (previous.disabled !== atStart) previous.disabled = atStart;
     if (next.disabled !== atEnd) next.disabled = atEnd;
@@ -84,31 +102,49 @@
     for (const turn of turns) turn.cancel();
     turns = [];
     rail.scrollTo({left,behavior:'instant'});
+    strip.classList.remove('is-gliding');
     boundaries();
   }
   function syncPlayback() {
     if (!nearby || !inside || !hover.matches || !motionAllowed() || !limit || document.hidden) { stop(); return; }
-    if (glide || typeof strip.animate !== 'function') return;
+    if (glide || wheeling || arrowTarget !== null || !canGlide) return;
     const left = Math.max(0,Math.min(limit,rail.scrollLeft));
     if (left === limit) direction = -1;
     if (!left) direction = 1;
-    arrowTarget = null;
     prepareBrowse();
     // Native scroll offsets are rounded by some browsers. A single transform
     // moves the strip with subpixel precision without a main-thread frame loop.
-    rail.scrollTo({left:0,behavior:'instant'});
-    glide = animate(strip,positions,x => 'translate3d('+(-x)+'px,0,0)');
+    // Native input can start in either direction even after gliding from zero.
+    // The clipped runway preserves the true scroll extent throughout the trip.
+    const origin = fixedRunway ? Math.round(limit/2) : 0;
+    rail.scrollTo({left:origin,behavior:'instant'});
+    strip.classList.add('is-gliding');
+    glide = animate(strip,positions,x => 'translate3d('+(origin-x)+'px,0,0)');
     glide.currentTime = direction > 0 ? timeAt(left) : 2*duration-timeAt(left);
     cards.forEach(turnPoster);
     previous.disabled = next.disabled = false;
   }
   function measure() {
     const newWidth = rail.clientWidth;
-    if (newWidth === width) return;
+    if (!newWidth || newWidth === width) return;
+    const currentLeft = rail.scrollLeft;
+    const resizedLimit = Math.max(0,rail.scrollWidth-newWidth);
+    const clamped = resizedLimit < limit && currentLeft >= resizedLimit-1;
+    const oldLeft = glide ? rail.getBoundingClientRect().left-strip.getBoundingClientRect().left
+                         : clamped ? Math.max(nativeLeft,currentLeft) : currentLeft;
+    const oldStep = cardStep;
+    const atEnd = limit > 0 && oldLeft >= limit-1;
     stop(); arrowTarget = null;
     width = newWidth;
     limit = Math.max(0,rail.scrollWidth-width);
     stops = cards.map(card => Math.min(card.offsetLeft,limit));
+    cardStep = cards.length > 1 ? cards.at(-1).offsetLeft/(cards.length-1) : 0;
+    if (oldStep) {
+      // The reader keeps the same leading card, including how far it was already clipped.
+      const left = atEnd ? limit : oldLeft/oldStep*cardStep;
+      rail.scrollTo({left,behavior:'instant'});
+      if (gestureAhead) observePosters(true,true);
+    }
     ramp = Math.min(6,limit/4);
     duration = (limit+2*ramp)/speed;
     positions = [0,ramp,limit-ramp,limit];
@@ -119,12 +155,15 @@
     const left = arrowTarget ?? rail.scrollLeft;
     const target = sign > 0 ? stops.find(x => x > left+2) : stops.slice().reverse().find(x => x < left-2);
     if (target === undefined) return;
+    wheeling = false;
     arrowTarget = target;
+    direction = sign;
     prepareBrowse();
     for (const card of cards) {
       if (card.offsetLeft < target+width && card.offsetLeft+card.offsetWidth > target) mount(card);
     }
     rail.scrollTo({left:target,behavior:motionAllowed() ? 'smooth' : 'instant'});
+    waitForNativeScroll();
   }
   function activate() {
     if (active) return;
@@ -134,7 +173,28 @@
     else addEventListener('resize',measure);
   }
   function yieldToReader() {
+    clearTimeout(scrollIdle);
+    wheeling = false;
+    if (arrowTarget !== null) rail.scrollTo({left:rail.scrollLeft,behavior:'instant'});
     inside = false; arrowTarget = null; stop();
+  }
+  function finishNativeScroll() {
+    clearTimeout(scrollIdle);
+    if (arrowTarget !== null && Math.abs(rail.scrollLeft-arrowTarget) > 1) {
+      // A browser focus/scroll-into-view adjustment may interrupt a smooth
+      // step before its destination. User input clears the target explicitly.
+      rail.scrollTo({left:arrowTarget,behavior:motionAllowed() ? 'smooth' : 'instant'});
+      waitForNativeScroll();
+      return;
+    }
+    wheeling = false; arrowTarget = null;
+    syncPlayback();
+  }
+  // Wheel momentum also emits scroll events. Wait until both streams go quiet;
+  // this covers a gesture at the boundary where the offset never changes.
+  function waitForNativeScroll() {
+    clearTimeout(scrollIdle);
+    scrollIdle = setTimeout(finishNativeScroll,180);
   }
   rail.addEventListener('pointerenter', event => {
     inside = !event.buttons && (event.pointerType === 'mouse' || event.pointerType === 'pen');
@@ -143,7 +203,7 @@
   rail.addEventListener('pointerleave', () => { inside = false; stop(); });
   rail.addEventListener('pointerdown', event => {
     pressed = event.pointerId;
-    yieldToReader(); prepareBrowse();
+    yieldToReader(); prepareBrowse(event.pointerType === 'touch');
   });
   window.addEventListener('pointerup', event => {
     if (event.pointerId !== pressed) return;
@@ -156,10 +216,20 @@
     if (event.target.matches(':focus-visible')) yieldToReader();
   });
   rail.addEventListener('keydown', yieldToReader);
-  rail.addEventListener('wheel', () => { yieldToReader(); prepareBrowse(); }, {passive:true});
-  rail.addEventListener('scroll', boundaries, {passive:true});
+  rail.addEventListener('wheel', event => {
+    const horizontal = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+    if (!horizontal || event.ctrlKey) return;
+    stop();
+    arrowTarget = null; wheeling = true;
+    direction = Math.sign(horizontal);
+    prepareBrowse(true); waitForNativeScroll();
+  }, {passive:true});
+  rail.addEventListener('scroll', () => {
+    boundaries();
+    if (wheeling || arrowTarget !== null) waitForNativeScroll();
+  }, {passive:true});
   rail.addEventListener('scrollend', () => {
-    if (arrowTarget !== null && Math.abs(rail.scrollLeft-arrowTarget) < 1) arrowTarget = null;
+    if (arrowTarget !== null && Math.abs(rail.scrollLeft-arrowTarget) <= 1) finishNativeScroll();
   });
   previous.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
@@ -171,7 +241,7 @@
   document.addEventListener('visibilitychange', syncPlayback);
   window.addEventListener('pagehide', yieldToReader);
   new MutationObserver(syncPlayback).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
-  section.classList.add('is-ready');
+  section.classList.toggle('is-ready',canGlide);
   controls.hidden = false;
   if ('IntersectionObserver' in window) {
     const visibility = new IntersectionObserver(([entry]) => {
@@ -182,4 +252,37 @@
     visibility.observe(rail);
   } else { nearby=true; activate(); }
   window.addEventListener('beforeprint', () => cards.forEach(mount), {once:true});
+  function showFailures() {
+    const busy = retryingPosters.size > 0;
+    const visible = busy || failedPosters.size > 0;
+    if (!visible && document.activeElement === retry) {
+      if (!rail.hasAttribute('tabindex')) rail.tabIndex = -1;
+      rail.focus({preventScroll:true});
+    }
+    retry.hidden = !visible;
+    retry.setAttribute('aria-disabled',String(busy));
+    if (visible) retry.textContent = busy ? '正在重载海报…' : '重试 '+failedPosters.size+' 张未加载的海报';
+  }
+  rail.addEventListener('error', event => {
+    if (!(event.target instanceof HTMLImageElement)) return;
+    retryingPosters.delete(event.target);
+    failedPosters.add(event.target);
+    showFailures();
+  },true);
+  rail.addEventListener('load', event => {
+    if (retryingPosters.delete(event.target) || failedPosters.delete(event.target)) showFailures();
+  },true);
+  function retryPosters() {
+    if (retryingPosters.size || !failedPosters.size) return;
+    for (const image of failedPosters) {
+      // Reassign the responsive source set to restart the failed image request
+      // at the current screen density without replacing the animated image.
+      retryingPosters.add(image);
+      image.srcset = image.srcset;
+    }
+    failedPosters.clear();
+    showFailures();
+  }
+  retry.addEventListener('click',retryPosters);
+  window.addEventListener('online',retryPosters);
 })();

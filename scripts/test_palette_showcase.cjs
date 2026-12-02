@@ -116,6 +116,29 @@ async function checkViewport(page) {
   assert(dimensions.section.left >= 0 && dimensions.section.right <= dimensions.viewport + 1);
 }
 
+async function checkPosterRetry(browser, base) {
+  for (const file of ['index.html','palettes.html']) {
+    const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try {
+      let attempts = 0;
+      await page.route('**/assets/palette-gallery/01-208.webp*', route =>
+        ++attempts <= 2 ? route.abort('failed') : route.continue());
+      await page.goto(new URL(file+'#palette-showcase',base).href);
+      const rail = page.locator(trackSelector), retry = page.locator('[data-gallery-retry]');
+      await rail.scrollIntoViewIfNeeded();
+      await retry.waitFor();
+      await retry.click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-gallery-retry]')?.textContent.includes('未加载'));
+      await page.evaluate(() => window.dispatchEvent(new Event('online')));
+      await rail.locator('img').first().evaluate(image => image.decode());
+      assert.equal(attempts,3);
+      assert.ok(await retry.isHidden());
+      assert.equal(new URL(page.url()).pathname,'/'+file);
+    } finally { await page.close(); }
+  }
+}
+
 // Read the visible card position for both compositor motion and native scrolling.
 const offset = page => page.locator(trackSelector).evaluate(rail =>
   rail.getBoundingClientRect().left - rail.querySelector('.palette-gallery-card').getBoundingClientRect().left);
@@ -158,24 +181,72 @@ async function checkContinuousHover(browser, base) {
         observer.observe(card,{attributes:true,attributeFilter:['style'],subtree:true});
       }
     });
+    const fullWidth = await rail.evaluate(el => el.scrollWidth);
     await hoverFirst(page);
     await waitToMove(page,0);
     const samples = await rail.evaluate(rail => new Promise(resolve => {
       const card = rail.querySelector('.palette-gallery-card');
       const samples = [];
       function sample(now) {
-        samples.push({x:card.getBoundingClientRect().left,time:now});
+        samples.push({x:card.getBoundingClientRect().left,time:now,width:rail.scrollWidth});
         if (now - samples[0].time < 500) requestAnimationFrame(sample);
         else resolve(samples);
       }
       requestAnimationFrame(sample);
     }));
     const distance = samples[0].x - samples.at(-1).x;
-    assert(distance > 10 && distance < 120, 'Continuous hover should glide through part of a card');
-    assert(samples.some(({x}) => {
-      const travel = samples[0].x - x;
-      return Math.abs(travel - Math.round(travel)) > .15;
-    }), 'Hover should cover fractional CSS pixels between frames on a standard-density screen');
+    const elapsed = samples.at(-1).time - samples[0].time;
+    assert(Math.abs(1000*distance/elapsed - 60) < 4, 'Hover should cruise at 60 CSS pixels per second');
+    assert(samples.every(sample => sample.width === fullWidth), 'Gliding must preserve the full row width');
+    // At 60 Hz the new speed gives an intentionally even one-pixel cadence.
+    // Seek between ticks to verify subpixel motion even on an exact 60 Hz clock.
+    const betweenTicks = await rail.evaluate(el => {
+      const strip = el.querySelector('.palette-gallery-strip');
+      const glide = strip.getAnimations().find(animation => animation.effect.target === strip);
+      const time = glide.currentTime;
+      const x = strip.getBoundingClientRect().left;
+      glide.currentTime = time + 7.5;
+      const travelled = x - strip.getBoundingClientRect().left;
+      glide.currentTime = time;
+      return travelled;
+    });
+    assert(Math.abs(betweenTicks - .45) < .07, 'The glide should keep subpixel precision between ticks');
+    // Vertical trackpad input scrolls the document without latching the rail.
+    await page.mouse.wheel(0,5);
+    await waitToMove(page,await offset(page),1);
+    // Capture the first painted steps, before hover can resume. At a zero
+    // native origin browsers used to discard the first leftward wheel delta.
+    for (const delta of [60,-60]) {
+      await rail.evaluate(el => {
+        window.firstWheelPosition = null;
+        el.addEventListener('wheel',() => requestAnimationFrame(() => requestAnimationFrame(() => {
+          window.firstWheelPosition = el.getBoundingClientRect().left-el.querySelector('.palette-gallery-card').getBoundingClientRect().left;
+        })),{once:true,passive:true});
+      });
+      const beforeWheel = await offset(page);
+      await page.mouse.wheel(delta,0);
+      await page.waitForFunction(() => window.firstWheelPosition !== null);
+      const afterWheel = await page.evaluate(() => window.firstWheelPosition);
+      assert((afterWheel-beforeWheel)*Math.sign(delta) > 35,'The first horizontal wheel delta should move the displayed strip in either direction');
+      await waitToMove(page,afterWheel,Math.sign(delta));
+    }
+
+    // Re-entering the rail during an arrow animation must keep its destination.
+    await page.mouse.move(1,2);
+    const destination = await rail.evaluate(el => {
+      el.scrollTo({left:0,behavior:'instant'});
+      const target = el.querySelectorAll('.palette-gallery-card')[1].offsetLeft;
+      window.reachedGalleryStop = false;
+      el.addEventListener('scroll',() => {
+        if (Math.abs(el.scrollLeft-target) <= 1) window.reachedGalleryStop = true;
+      });
+      return target;
+    });
+    const box = await rail.boundingBox();
+    await page.locator('[data-gallery-next]').click();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.waitForFunction(() => window.reachedGalleryStop,null,{timeout:3500});
+    await waitToMove(page,destination,1);
     // A touch on a hybrid device must take over at the displayed position.
     const handoff = await rail.evaluate(async el => {
       const card = el.querySelector('.palette-gallery-card');
@@ -195,6 +266,7 @@ async function checkContinuousHover(browser, base) {
     });
     await rail.hover();
     await waitToMove(page,end,-1);
+    assert.equal(await rail.evaluate(el => el.scrollWidth),fullWidth,'The far end must keep the same scroll range');
     await page.mouse.move(1,2);
     assert.equal(await page.evaluate(() => window.posterStyleWrites),0,'Gliding must not rewrite individual poster styles');
     const secondStop = await rail.evaluate(el => {
@@ -297,6 +369,41 @@ async function swipe(page) {
   }
 }
 
+async function checkReadingPosition(browser, base) {
+  const page = await browser.newPage({viewport:{width:1100,height:850},reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('palettes.html#palette-showcase',base).href);
+    const rail = page.locator(trackSelector);
+    await rail.scrollIntoViewIfNeeded();
+    // Start a quarter of the way through the seventh card, rather than exactly at a stop.
+    await rail.evaluate(el => new Promise(resolve => {
+      const cards = el.querySelectorAll('.palette-gallery-card');
+      const stride = cards[7].offsetLeft-cards[6].offsetLeft;
+      el.addEventListener('scroll',() => resolve(),{once:true});
+      el.scrollLeft = cards[6].offsetLeft+stride/4;
+    }));
+    for (const width of [899,390,1100]) {
+      await page.setViewportSize({width,height:850});
+      await page.waitForFunction(selector => {
+        const el = document.querySelector(selector), cards = el.querySelectorAll('.palette-gallery-card');
+        const stride = cards[7].offsetLeft-cards[6].offsetLeft;
+        return Math.abs(el.scrollLeft-cards[6].offsetLeft-stride/4) < 2;
+      },trackSelector);
+    }
+    await rail.evaluate(el => new Promise(resolve => {
+      el.addEventListener('scroll',() => resolve(),{once:true});
+      el.scrollLeft = el.scrollWidth;
+    }));
+    for (const width of [390,1100]) {
+      await page.setViewportSize({width,height:850});
+      await page.waitForFunction(selector => {
+        const el=document.querySelector(selector);
+        return Math.abs(el.scrollWidth-el.clientWidth-el.scrollLeft) < 2;
+      },trackSelector);
+    }
+  } finally { await page.close(); }
+}
+
 async function verifyTouch(page, section, library) {
   await checkCardsInView(page, 1, true);
   const start = await offset(page);
@@ -334,7 +441,9 @@ async function checkPage(browser, base, options, verify) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const desktop = {viewport:{width:1440,height:900}};
+    await checkReadingPosition(browser, local.url);
     await checkDeferredPosters(browser, local.url);
+    await checkPosterRetry(browser, local.url);
     await checkContinuousHover(browser, local.url);
     const homePosters = await checkPage(browser, local.url, desktop, verifyPointer);
     const library = new URL('palettes.html#palette-showcase', local.url).href;
