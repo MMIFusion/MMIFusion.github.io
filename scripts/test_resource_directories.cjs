@@ -98,6 +98,15 @@ const serve = require('./browser_test_server.cjs');
     await goto('papers.html?saved=1');
     assert.equal(await page.locator('#article-list [data-bookmark]').getAttribute('data-bookmark'),homeId);
 
+    // A restored page can have missed storage events while it was frozen.
+    const restoredId = ids.find(id=>id!==homeId);
+    await page.evaluate(id=>{
+      localStorage.setItem('mmifusion-bookmarks-v1',JSON.stringify([id]));
+      window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    },restoredId);
+    assert.deepEqual((await page.locator('#article-list [data-bookmark]').evaluateAll(
+      buttons=>buttons.map(button=>button.dataset.bookmark))).sort(),[homeId,restoredId].sort());
+
     const privatePage = await browser.newPage();
     try {
       await privatePage.addInitScript(()=>Object.defineProperty(window,'localStorage',{
