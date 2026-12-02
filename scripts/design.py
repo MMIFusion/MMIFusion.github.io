@@ -16,21 +16,25 @@ def reading_room(articles):
     stats_by_id = {record['id']:dict(record,snapshotDate=record.get('snapshotDate',stats['snapshotDate'])) for record in stats['records']}
     latest=max(a['date'] for a in articles).replace('-', '.')
     categories=[('latest','最新解读',None),('fusion','图像融合','图像融合'),('perception','三维感知','三维感知'),('benchmark','数据集与基准','数据集与基准')]
-    buttons=''.join(f'<button type="button" data-reading-tab="{key}" aria-pressed="{str(i==0).lower()}" aria-controls="reading-{key}">{name}<span>{sum(a["section"]=="论文解读" and (topic is None or topic in a["topics"]) for a in articles)}</span></button>' for i,(key,name,topic) in enumerate(categories))
     papers = [article for article in articles if article['section'] == '论文解读']
-    selections = {
-        key: [article for article in papers if topic is None or topic in article['topics']][:3]
-        for key, _, topic in categories
-    }
-    profiles = featured_covers(article for selected in selections.values() for article in selected)
-    groups=[]
-    for key,name,_ in categories:
-        selected = selections[key]
+    matches = {key: [a for a in papers if topic is None or topic in a['topics']] for key, _, topic in categories}
+    buttons = []
+    profiles = featured_covers(a for items in matches.values() for a in items[:3])
+    groups = []
+    for key, name, topic in categories:
+        selected = matches[key][:3]
+        count = len(matches[key])
+        filters = {'section':'论文解读'}
+        if topic:
+            filters['topic'] = topic
+        archive = 'papers.html?' + E(urlencode(filters)) + '#article-results'
+        label = f'查看全部 {count} 篇{topic or "论文"}解读'
+        buttons.append(f'<button type="button" data-reading-tab="{key}" aria-pressed="{str(key=="latest").lower()}" aria-controls="reading-{key}">{name}<span>{count}</span></button>')
         cards=[]
         for i,a in enumerate(selected):
-            cards.append(f'''<article class="reading-card">{cover(a,i,profiles[a['id']],stats_by_id.get(a['id']),key)}<div class="reading-card-body"><div class="reading-meta"><span>{E(a['venue'] or '研究解读')}</span><time datetime="{a['date']}">{a['date'].replace('-','.')}</time></div><h3><a href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">{E(a['title'])}</a></h3><div class="reading-tags">{''.join('<span>'+E(t)+'</span>' for t in a['topics'][:2])}</div><a class="reading-link" href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">前往公众号阅读全文 <span>↗</span></a></div></article>''')
-        groups.append(f'<div class="reading-group" id="reading-{key}" data-reading-group="{key}"><h3 class="reading-group-name">{name}</h3><div class="reading-grid">{"".join(cards)}</div></div>')
-    return f'''<section class="wrap section reading-section" id="reading"><div class="section-heading"><div><p class="eyebrow">01 / THE READING ROOM</p><h2>值得读，也值得继续探索。</h2><p>从研究问题出发，读懂方法背后的选择。</p></div><a class="text-link" href="papers.html">全部文章 <span>↗</span></a></div><div class="reading-tabs" aria-label="精选文章分类">{buttons}<a href="papers.html?saved=1">我的收藏 ☆</a></div>{''.join(groups)}<p class="reading-provenance">文章索引截至 {latest} · 会议期刊标签来自原始标题 · 封面为本站主题设计</p></section>'''
+            cards.append(f'''<article class="reading-card">{cover(a,i,profiles[a['id']],stats_by_id.get(a['id']),key)}<div class="reading-card-body"><div class="reading-meta"><span>{E(a['venue'] or '研究解读')}</span><time datetime="{a['date']}">{a['date'].replace('-','.')}</time></div><h3 id="featured-{key}-{a['id']}"><a href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">{E(a['title'])}</a></h3><div class="reading-tags">{''.join('<span>'+E(t)+'</span>' for t in a['topics'][:2])}</div><div class="reading-card-actions"><a class="reading-link" href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">前往公众号阅读全文 <span>↗</span></a><button type="button" class="reading-save" data-bookmark="{a['id']}" aria-describedby="featured-{key}-{a['id']}" aria-pressed="false" title="收藏到当前浏览器">☆<span>收藏</span></button></div></div></article>''')
+        groups.append(f'<div class="reading-group" id="reading-{key}" data-reading-group="{key}"><h3 class="reading-group-name">{name}</h3><div class="reading-grid">{"".join(cards)}</div><a class="text-link reading-archive" href="{archive}">{label} →</a></div>')
+    return f'''<section class="wrap section reading-section" id="reading"><div class="section-heading"><div><p class="eyebrow">01 / THE READING ROOM</p><h2>值得读，也值得继续探索。</h2><p>从研究问题出发，读懂方法背后的选择。</p></div><a class="text-link" href="papers.html">全部文章 <span>↗</span></a></div><div class="reading-tabs" aria-label="精选文章分类" role="group">{''.join(buttons)}<a href="papers.html?saved=1#article-results">我的收藏 ☆</a></div>{''.join(groups)}<p class="reading-provenance">文章索引截至 {latest} · 会议期刊标签来自原始标题 · 封面为本站主题设计</p></section>'''
 
 def research_paths(articles):
     paths=[('01','图像融合','从互补信息，走向融合表征。','红外与可见光、多曝光与多聚焦：跟进方法，回到数据和评测。','图像融合','metrics.html','理解评估指标'),('02','多模态感知','让感知走进更复杂的世界。','三维理解、自动驾驶与跨模态学习，从任务需求发现方法。','三维感知','teams.html','认识研究团队'),('03','配准与恢复','先对齐，再看清。','关注几何对齐、退化建模与恢复过程，建立完整的问题视角。','图像配准','papers.html?topic=图像恢复','继续阅读图像恢复')]

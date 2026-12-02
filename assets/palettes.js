@@ -244,6 +244,44 @@
   }
   const groups = Array.from({length:3},groupView);
   let seed, state = {h:0,s:0,v:1}, rows;
+  const defaultSeed = field.defaultValue;
+  const canonicalState = color => hsvOf(color, {h:0,s:0});
+  let pendingSave = 0;
+  function colorURL(url) {
+    url.searchParams.set('color',seed.slice(1));
+    const canonical = canonicalState(seed);
+    // The same RGB value can describe many dial positions, especially black.
+    if (state.h===canonical.h && state.s===canonical.s && state.v===canonical.v) url.searchParams.delete('hsv');
+    else url.searchParams.set('hsv',[state.h,state.s,state.v].join(','));
+    url.hash = studio.id;
+    return url;
+  }
+  function saveColor() {
+    clearTimeout(pendingSave);
+    pendingSave = 0;
+    const url = colorURL(new URL(location.href));
+    if (url.href!==location.href) history.replaceState(history.state,'',url);
+  }
+  function scheduleSave() {
+    clearTimeout(pendingSave);
+    pendingSave = setTimeout(saveColor,250);
+  }
+  function finishGesture() { if (pendingSave) saveColor(); }
+  function restoreColor() {
+    clearTimeout(pendingSave);
+    pendingSave = 0;
+    const params = new URLSearchParams(location.search);
+    const requested = parseHex(params.get('color') || '');
+    const color = requested || defaultSeed;
+    state = canonicalState(color);
+    if (requested && params.has('hsv')) {
+      const values = params.get('hsv').split(',');
+      const [h,s,v] = values.map(Number);
+      if (values.length===3 && values.every(part => part.trim()!=='') &&
+          h>=0 && h<360 && s>=0 && s<=1 && v>=0 && v<=1 && colorAt(h,s,v)===color) state = {h,s,v};
+    }
+    showColor(color);
+  }
   function showColor(value, syncField=true) {
     seed = value;
     field.setAttribute('aria-invalid','false');
@@ -297,13 +335,17 @@
       status.textContent = '请输入三位或六位 HEX 色值，如 #4978AE。';
       for (const button of studio.querySelectorAll('button')) button.disabled = true;
     }
+    return Boolean(color);
   }
-  picker.addEventListener('input',() => setFromInput(picker.value,true));
-  field.addEventListener('input',() => setFromInput(field.value,false));
+  picker.addEventListener('input',() => {setFromInput(picker.value,true);scheduleSave();});
+  field.addEventListener('input',() => {
+    if (setFromInput(field.value,false)) saveColor();
+  });
   field.addEventListener('blur',() => { if (parseHex(field.value)) field.value = seed; });
   function updateSelection(h, s, v) {
     state = {h:wrapHue(h),s:Math.max(0,Math.min(1,s)),v};
     showColor(colorAt(state.h,state.s,state.v));
+    scheduleSave();
   }
   function pointColor(event) {
     const box = ring.getBoundingClientRect();
@@ -339,6 +381,16 @@
   });
   saturation.addEventListener('input',() => updateSelection(state.h,Number(saturation.value)/100,state.v));
   brightness.addEventListener('input',() => updateSelection(state.h,state.s,Number(brightness.value)/100));
+  for (const input of [saturation,brightness,picker]) input.addEventListener('change',finishGesture);
+  ring.addEventListener('lostpointercapture',finishGesture);
+  ring.addEventListener('keyup',finishGesture);
+  addEventListener('pagehide',finishGesture);
+  addEventListener('popstate',restoreColor);
+  addEventListener('pageshow',event => {if (event.persisted) restoreColor();});
+  control('share')?.addEventListener('click',event => {
+    finishGesture();
+    event.currentTarget.dataset.copy = colorURL(new URL(location.pathname,location.origin)).href;
+  });
   match.addEventListener('click',() => document.querySelector('#basic-palettes').dispatchEvent(new CustomEvent('palette-match',{detail:seed})));
   download.addEventListener('click',() => {
     const blocks = rows.map((row,i) => {
@@ -351,6 +403,6 @@
     const link = document.createElement('a'); link.href = url; link.download = 'mmifusion-'+seed.slice(1)+'.svg'; link.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
-  setFromInput(field.value,true);
+  restoreColor();
   studio.hidden = false;
 })();

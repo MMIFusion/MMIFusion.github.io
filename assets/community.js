@@ -163,23 +163,6 @@
     }
   }
 
-  const rankTabs = $$('[data-rank-tab]'), rankGroups = $$('[data-rank-group]');
-  if (rankTabs.length) {
-    const select = button => {
-      rankTabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab === button)));
-      rankGroups.forEach(group => {group.hidden = group.dataset.rankGroup !== button.dataset.rankTab;});
-      const visible = rankGroups.find(group => !group.hidden);
-      animate(visible,[{opacity:.3,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,easing:'ease-out'});
-    };
-    rankGroups.forEach(group => {group.hidden = group.dataset.rankGroup !== 'reads';});
-    rankTabs.forEach((button,index) => {
-      button.addEventListener('click', () => select(button));
-      button.addEventListener('keydown', event => {
-        const next = event.key === 'ArrowRight' ? (index+1)%rankTabs.length : event.key === 'ArrowLeft' ? (index+rankTabs.length-1)%rankTabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? rankTabs.length-1 : null;
-        if (next === null) return; event.preventDefault();rankTabs[next].focus();select(rankTabs[next]);
-      });
-    });
-  }
   $$('[data-share-url]').forEach(button => button.addEventListener('click', async () => {
     const url = button.dataset.shareUrl, title = button.dataset.shareTitle;
     try {

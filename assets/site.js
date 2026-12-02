@@ -393,7 +393,15 @@
     return {ended:timestamp >= Date.parse(event.endExclusive + 'T12:00:00Z'),
       imminent:false, remaining:null, order:Date.parse(event.start + 'T12:00:00Z')};
   }
-  const api = {status};
+  function deadlineFormatter(timeZone) {
+    const format = new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    return at => {
+      const p = Object.fromEntries(format.formatToParts(new Date(at)).map(part=>[part.type,part.value]));
+      return {date:p.year+'-'+p.month+'-'+p.day, clock:p.hour+':'+p.minute+(p.second==='00' ? '' : ':'+p.second)};
+    };
+  }
+  const api = {status,deadlineFormatter};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MMIFusionCalendar = api;
 })(typeof window === 'undefined' ? globalThis : window);
@@ -685,10 +693,11 @@
     const times = $$('[data-local-time]');
     const renderTimes = () => {
       const zone = timezone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timezone.value;
-      const format = new Intl.DateTimeFormat('zh-CN', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+      const format = window.MMIFusionCalendar.deadlineFormatter(zone);
       for (const el of times) {
         el.dateTime = el.dataset.localTime;
-        el.textContent = format.format(new Date(el.dataset.localTime)) + ' · ' + zone;
+        const local = format(el.dataset.localTime);
+        el.textContent = local.date.replaceAll('-','/') + ' ' + local.clock + ' · ' + zone;
       }
     };
     const restoreZone = () => {
@@ -767,7 +776,6 @@
     }
   }
 
-  const readingTabs = $$('[data-reading-tab]'), groups = $$('[data-reading-group]');
   const covers = $$('.editorial-cover');
   const touchCovers = matchMedia('(hover:none), (pointer:coarse)');
   if (covers.length && 'IntersectionObserver' in window) {
@@ -784,30 +792,59 @@
   } else if (touchCovers.matches) {
     covers.forEach(cover => cover.classList.add('stats-in-view'));
   }
-  if (readingTabs.length) {
-    const select = button => {
-      readingTabs.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-      groups.forEach(group => { group.hidden = group.dataset.readingGroup !== button.dataset.readingTab; });
-      const visible = groups.find(group => !group.hidden);
-      if (motion && visible?.animate) {
-        const animation = visible.animate([{opacity:.3, transform:'translateY(10px)'},{opacity:1, transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+  // Both home selectors have native links in their panels. Keep the active
+  // panel in the URL so returning from a link or reloading restores it.
+  function enableHomeTabs(sectionId, key, duration, offset) {
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+    const attr = 'data-' + key + '-tab';
+    const tabs = [...section.querySelectorAll('['+attr+']')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    if (!tabs.length || panels.some(panel => !panel)) return;
+
+    function select(index, remember) {
+      const button = tabs[index];
+      const changed = button.getAttribute('aria-pressed') !== 'true';
+      tabs.forEach((tab,i) => {
+        tab.setAttribute('aria-pressed', String(i === index));
+        panels[i].hidden = i !== index;
+      });
+      if (!remember) return;
+      const url = new URL(location.href);
+      if (index === 0) url.searchParams.delete(key);
+      else url.searchParams.set(key,button.getAttribute(attr));
+      url.hash = sectionId;
+      if (url.href !== location.href) history.replaceState(history.state,'',url);
+      if (changed && motion && panels[index].animate) {
+        const animation = panels[index].animate([{opacity:.3,transform:'translateY('+offset+'px)'},{opacity:1,transform:'translateY(0)'}],{duration,easing:'ease-out'});
         running.add(animation); animation.onfinish = () => running.delete(animation);
       }
-    };
-    groups.forEach(group => { group.hidden = group.dataset.readingGroup !== readingTabs[0].dataset.readingTab; });
-    readingTabs.forEach((button,index) => {
-      button.addEventListener('click', () => select(button));
+    }
+    function restore() {
+      const fragment = panels.findIndex(panel => '#'+panel.id === location.hash);
+      const value = new URLSearchParams(location.search).get(key);
+      const fromQuery = tabs.findIndex(tab => tab.getAttribute(attr) === value);
+      select(fragment >= 0 ? fragment : Math.max(0,fromQuery),false);
+    }
+    restore();
+    addEventListener('pageshow',event => {if (event.persisted) restore();});
+    addEventListener('popstate',restore);
+    addEventListener('hashchange',restore);
+    tabs.forEach((button,index) => {
+      button.addEventListener('click', () => select(index,true));
       button.addEventListener('keydown', event => {
         let target;
-        if (event.key === 'ArrowRight') target = (index + 1) % readingTabs.length;
-        if (event.key === 'ArrowLeft') target = (index - 1 + readingTabs.length) % readingTabs.length;
+        if (event.key === 'ArrowRight') target = (index+1)%tabs.length;
+        if (event.key === 'ArrowLeft') target = (index+tabs.length-1)%tabs.length;
         if (event.key === 'Home') target = 0;
-        if (event.key === 'End') target = readingTabs.length - 1;
+        if (event.key === 'End') target = tabs.length-1;
         if (target === undefined) return;
-        event.preventDefault(); readingTabs[target].focus(); select(readingTabs[target]);
+        event.preventDefault(); tabs[target].focus(); select(target,true);
       });
     });
   }
+  enableHomeTabs('reading','reading',280,10);
+  enableHomeTabs('popular','rank',350,12);
 
   // Native content is never hidden waiting for an animation library or observer.
   if ('IntersectionObserver' in window) {
@@ -1126,23 +1163,6 @@
     }
   }
 
-  const rankTabs = $$('[data-rank-tab]'), rankGroups = $$('[data-rank-group]');
-  if (rankTabs.length) {
-    const select = button => {
-      rankTabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab === button)));
-      rankGroups.forEach(group => {group.hidden = group.dataset.rankGroup !== button.dataset.rankTab;});
-      const visible = rankGroups.find(group => !group.hidden);
-      animate(visible,[{opacity:.3,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,easing:'ease-out'});
-    };
-    rankGroups.forEach(group => {group.hidden = group.dataset.rankGroup !== 'reads';});
-    rankTabs.forEach((button,index) => {
-      button.addEventListener('click', () => select(button));
-      button.addEventListener('keydown', event => {
-        const next = event.key === 'ArrowRight' ? (index+1)%rankTabs.length : event.key === 'ArrowLeft' ? (index+rankTabs.length-1)%rankTabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? rankTabs.length-1 : null;
-        if (next === null) return; event.preventDefault();rankTabs[next].focus();select(rankTabs[next]);
-      });
-    });
-  }
   $$('[data-share-url]').forEach(button => button.addEventListener('click', async () => {
     const url = button.dataset.shareUrl, title = button.dataset.shareTitle;
     try {

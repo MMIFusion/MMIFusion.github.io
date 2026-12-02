@@ -3,11 +3,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 // Exercise the production counter with controlled network/lifecycle events.
-// Clock, navigation and rankings are independent of this block.
+// Clock, article sharing and the fortune calendar are independent of this block.
 const initialValues = fs.readFileSync(require.resolve('../assets/live-bar.js'),'utf8');
 const source = fs.readFileSync(require.resolve('../assets/community.js'),'utf8');
 const start = source.indexOf('  // Keep the confirmed history;');
-const end = source.indexOf('\n  const rankTabs',start);
+const end = source.indexOf("\n  $$('[data-share-url]')",start);
 assert.ok(start > 0 && end > start);
 const code = source.slice(start,end);
 const cacheKey = 'mmifusion-site-pv-v2', legacyKey = 'mmifusion-site-pv-v1';

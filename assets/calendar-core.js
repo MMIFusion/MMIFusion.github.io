@@ -13,7 +13,15 @@
     return {ended:timestamp >= Date.parse(event.endExclusive + 'T12:00:00Z'),
       imminent:false, remaining:null, order:Date.parse(event.start + 'T12:00:00Z')};
   }
-  const api = {status};
+  function deadlineFormatter(timeZone) {
+    const format = new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    return at => {
+      const p = Object.fromEntries(format.formatToParts(new Date(at)).map(part=>[part.type,part.value]));
+      return {date:p.year+'-'+p.month+'-'+p.day, clock:p.hour+':'+p.minute+(p.second==='00' ? '' : ':'+p.second)};
+    };
+  }
+  const api = {status,deadlineFormatter};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MMIFusionCalendar = api;
 })(typeof window === 'undefined' ? globalThis : window);

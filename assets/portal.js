@@ -283,10 +283,11 @@
     const times = $$('[data-local-time]');
     const renderTimes = () => {
       const zone = timezone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timezone.value;
-      const format = new Intl.DateTimeFormat('zh-CN', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+      const format = window.MMIFusionCalendar.deadlineFormatter(zone);
       for (const el of times) {
         el.dateTime = el.dataset.localTime;
-        el.textContent = format.format(new Date(el.dataset.localTime)) + ' · ' + zone;
+        const local = format(el.dataset.localTime);
+        el.textContent = local.date.replaceAll('-','/') + ' ' + local.clock + ' · ' + zone;
       }
     };
     const restoreZone = () => {

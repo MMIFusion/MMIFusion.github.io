@@ -9,6 +9,9 @@
   const count = panel.querySelector('[role=status]');
   const more = panel.querySelector('.agenda-more');
   const tabs = [...panel.querySelectorAll('.agenda-filters button')];
+  const download = panel.querySelector('#agenda-export');
+  const downloadNote = panel.querySelector('#agenda-export-note');
+  let matchingIds = [], downloading = false, calendarSource;
   const records = [...directory.querySelectorAll('[data-calendar-event]')].map(row => {
     const event = JSON.parse(row.dataset.calendarEvent);
     const card = row.closest('.conference-card');
@@ -32,17 +35,16 @@
   // Only exact instants change their displayed calendar day when switching time zone.
   function prepareDates() {
     const timeZone = zone.value === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : zone.value;
-    const format = new Intl.DateTimeFormat('en-CA', {timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const format = window.MMIFusionCalendar.deadlineFormatter(timeZone);
     dayFormat = new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
     const months = new Set();
     for (const item of records) {
       const e = item.event;
       item.clock = '';
       if (e.kind === 'deadline') {
-        const parts = Object.fromEntries(format.formatToParts(new Date(e.at)).map(p => [p.type,p.value]));
-        item.start = parts.year+'-'+parts.month+'-'+parts.day;
-        item.end = item.start;
-        item.clock = parts.hour+':'+parts.minute;
+        const local = format(e.at);
+        item.start = item.end = local.date;
+        item.clock = local.clock;
       } else {
         item.start = e.start;
         item.end = new Date(Date.parse(e.endExclusive+'T00:00:00Z')-86400000).toISOString().slice(0,10);
@@ -81,7 +83,7 @@
     label.textContent = item.event.label + (ongoing ? ' · 进行中' : '');
     desc.append(name,label);
     const note = document.createElement('small');
-    note.textContent = item.clock || (item.start === item.end ? '全天' : '至 '+item.end.slice(item.start.slice(0,4) === item.end.slice(0,4) ? 5 : 0).replaceAll('-','.'));
+    note.textContent = item.clock || (item.start === item.end ? '仅日期' : '至 '+item.end.slice(item.start.slice(0,4) === item.end.slice(0,4) ? 5 : 0).replaceAll('-','.'));
     link.append(date,desc,note);
     li.append(link);
     return li;
@@ -94,6 +96,10 @@
       if (month.value === 'upcoming') return !window.MMIFusionCalendar.status(item.event,now).ended;
       return item.start.slice(0,7) <= month.value && item.end.slice(0,7) >= month.value;
     });
+    const ids = visible.map(item=>item.event.id);
+    if (ids.join() !== matchingIds.join()) downloadNote.textContent = '';
+    matchingIds = ids;
+    download.disabled = downloading || !ids.length;
     const slice = visible.slice(0,limit);
     const parts = Object.fromEntries(dayFormat.formatToParts(now).map(p=>[p.type,p.value]));
     const today = parts.year+'-'+parts.month+'-'+parts.day;
@@ -104,6 +110,57 @@
     list.replaceChildren(...slice.map(item=>rowLink(item,today)));
     more.hidden = limit >= visible.length;
   }
+  async function downloadMatches() {
+    const ids = matchingIds.slice();
+    if (!ids.length || downloading) return;
+    const range = month.value === 'upcoming' ? '近期' : month.value;
+    downloading = download.disabled = true;
+    try {
+      if (!calendarSource) {
+        downloadNote.textContent = '正在准备日历…';
+        const controller = new AbortController();
+        const timer = setTimeout(()=>controller.abort(),15000);
+        try {
+          const response = await fetch(directory.querySelector('.calendar-tools a[download]').href,{signal:controller.signal,cache:'no-cache'});
+          if (!response.ok) throw Error();
+          const content = await response.text();
+          if (!content.startsWith('BEGIN:VCALENDAR\r\n') || !content.endsWith('END:VCALENDAR\r\n')) throw Error();
+          calendarSource = content;
+        } finally { clearTimeout(timer); }
+      }
+      if (ids.join() !== matchingIds.join()) {
+        downloadNote.textContent = '筛选条件已变更，可下载当前结果。';
+        return;
+      }
+      // Preserve the generated VEVENTs byte-for-byte, including folds, floating dates and UIDs.
+      const remaining = new Set(ids);
+      const content = calendarSource.replace(/^BEGIN:VEVENT\r\n[\s\S]*?^END:VEVENT\r\n/gm, event => {
+        const id = /^UID:([\w-]+)@mmifusion\.github\.io\r$/m.exec(event)?.[1];
+        return remaining.delete(id) ? event : '';
+      });
+      if (remaining.size) { calendarSource = null; throw Error(); }
+      if (navigator.userActivation && !navigator.userActivation.isActive) {
+        downloadNote.textContent = '日历已准备好，再点一次即可保存。';
+        return;
+      }
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));
+      link.href = url;
+      link.download = 'MMIFusion-'+range+'-'+ids.length+'个节点.ics';
+      panel.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      downloadNote.textContent = '已准备 '+ids.length+' 个节点的 ICS 文件。';
+    } catch {
+      downloadNote.textContent = '暂时无法生成日历，请重试或从会议详情下载单个节点。';
+    } finally {
+      downloading = false;
+      download.disabled = !matchingIds.length;
+    }
+  }
+  download.addEventListener('click',downloadMatches);
+
   function selectType(value) {
     type = tabs.some(tab => tab.value === value) ? value : 'all';
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.value === type)));

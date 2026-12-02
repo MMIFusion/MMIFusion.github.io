@@ -1,0 +1,87 @@
+// Compare files saved through the timeline with the same official events in the full calendar.
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const {chromium} = require('playwright');
+const serve = require('./browser_test_server.cjs');
+
+async function exercise(browser, base, width) {
+  const page = await browser.newPage({viewport:{width,height:844}, timezoneId:'America/Los_Angeles', reducedMotion:'reduce'});
+  page.setDefaultTimeout(12000);
+  try {
+    const fullPath = '**/downloads/mmifusion-calendar.ics';
+    const errors = [];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(base+'calendar.html?q=IEEE+VR&month=2027-01&kind=submission#agenda');
+    const download = page.locator('#agenda-export');
+    const note = page.locator('#agenda-export-note');
+    const zone = page.locator('#calendar-timezone');
+    const row = page.locator('.agenda-list a[href="#ieee-vr2027-revision"]');
+    const official = page.locator('#ieee-vr2027-revision time');
+    async function expectTime(expected) {
+      assert.equal(await row.locator(':scope > small').innerText(),expected);
+      assert.ok((await official.textContent()).includes(expected));
+    }
+    await expectTime('19:59:59');
+    await zone.selectOption('UTC');
+    await expectTime('11:59:59');
+    await zone.selectOption('local');
+    await expectTime('03:59:59');
+
+    const fullText = await (await page.request.get(base+'downloads/mmifusion-calendar.ics')).text();
+    const blocks = text=>text.match(/^BEGIN:VEVENT\r\n[\s\S]*?^END:VEVENT\r\n/gm) || [];
+    const master = new Map(blocks(fullText).map(event=>[/^UID:([^@]+)@/m.exec(event)[1],event]));
+    async function savedCalendar() {
+      const pending = page.waitForEvent('download');
+      await download.click();
+      const file = await pending;
+      const text = await fs.readFile(await file.path(),'utf8');
+      assert.ok(text.startsWith('BEGIN:VCALENDAR\r\n') && text.endsWith('END:VCALENDAR\r\n'));
+      return blocks(text);
+    }
+
+    // A failed first request leaves the button usable for the same two selected items.
+    await page.route(fullPath,route=>route.abort(),{times:1});
+    await download.click();
+    await page.waitForFunction(()=>document.querySelector('#agenda-export-note').textContent.includes('请重试'));
+    assert.ok(await download.isEnabled());
+    let requests = 0;
+    await page.route(fullPath,route=>{requests++;return route.continue();});
+    assert.deepEqual(await savedCalendar(),[master.get('ieee-vr2027-revision'),master.get('ieee-vr2027-camera')]);
+    assert.equal(requests,1);
+
+    const query = page.locator('[data-card-search]');
+    const month = page.locator('#agenda-month');
+    await query.fill('UIST');
+    await month.selectOption('2027-04');
+    assert.deepEqual(await page.locator('.agenda-list a > small').allTextContents(),['仅日期','仅日期']);
+    assert.deepEqual(await savedCalendar(),[master.get('uist2027-paper'),master.get('uist2027-supp')]);
+    // A conference crossing February and March appears in the March download with its original boundaries.
+    await query.fill('IEEE VR');await month.selectOption('2027-03');
+    await page.locator('.agenda-filters [value="meeting"]').click();
+    assert.deepEqual(await savedCalendar(),[master.get('ieee-vr2027-main')]);
+    await query.fill('');
+    await month.selectOption('2027-01');
+    await page.locator('.agenda-filters [value="all"]').click();
+    const count = Number((await page.locator('.agenda-count').innerText()).match(/\/\s*(\d+)/)[1]);
+    assert.ok(count>6);
+    assert.equal(await page.locator('.agenda-list li').count(),6);
+    assert.equal((await savedCalendar()).length,count);
+    assert.equal(requests,1);
+    await query.fill('no-conference-matches-this');
+    assert.ok(await download.isDisabled());assert.equal(await note.textContent(),'');
+    assert.deepEqual(errors,[]);
+    console.log('PASS '+width+'px calendar precision, date-only deadlines, retry, cross-month and complete filtered ICS.');
+  } finally {await page.close();}
+}
+
+(async()=>{
+  const local=await serve();
+  let browser;
+  try {
+    browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    for (const width of [390,1280]) await exercise(browser,local.url,width);
+  } finally {
+    await browser?.close();
+    await new Promise(resolve=>local.server.close(resolve));
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});

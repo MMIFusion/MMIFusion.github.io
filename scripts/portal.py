@@ -92,7 +92,7 @@ def calendar():
 <div class="agenda-heading"><h2 id="agenda-title">日程时间线</h2><label>时间范围 <select id="agenda-month"><option value="upcoming">近期与进行中</option></select></label></div>
 <div class="agenda-filters" role="group" aria-label="时间线节点类型">
 <button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button></div>
-<p class="agenda-count" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
+<div class="agenda-results"><p class="agenda-count" role="status"></p><button type="button" class="text-link" id="agenda-export" disabled>下载筛选结果 · ICS ↓</button></div><p class="agenda-export-note" id="agenda-export-note" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
 <div class="schedule-directory-title"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
 <div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未结束节点</label><p id="calendar-event-summary" role="status"></p></div>
 <div class="conference-grid">{''.join(cards)}</div>{empty()}

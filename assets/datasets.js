@@ -32,12 +32,12 @@
   };
   let state = readState();
   let lastCategory;
-  const saveState = () => {
-    const params = new URLSearchParams();
+  const saveState = (hash = location.hash) => {
+    const params = new URLSearchParams(location.search);
+    for (const key of ['q','category','task','sort','page']) params.delete(key);
     for (const key of ['q','category','task']) if (state[key]) params.set(key,state[key]);
     if (state.sort !== 'source') params.set('sort',state.sort);
     if (state.page > 1) params.set('page',state.page);
-    let hash = location.hash;
     if (hash.startsWith('#dataset=') && !byId.has(hashId())) {
       hash = '#catalog';
       $('#dataset-message').hidden = true;
@@ -56,7 +56,7 @@
     task.value = state.task;
     categories.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.datasetCategory === state.category)));
   };
-  const render = (save = true) => {
+  const render = (save = true, target = null) => {
     syncControls();
     const terms = norm(state.q).split(' ').filter(Boolean);
     let ordered = records;
@@ -69,6 +69,8 @@
     }
     const matches = ordered.filter(r => (!state.category || r.category === state.category) && (!state.task || r.task === state.task) && terms.every(term => r.searchable.includes(term)));
     if (state.sort === 'year') matches.sort((a,b)=>b.year-a.year || a.order-b.order);
+    const targetIndex = target ? matches.indexOf(target) : -1;
+    if (targetIndex >= 0) state.page = Math.max(state.page,Math.floor(targetIndex/pageSize)+1);
     state.page = Math.min(state.page,Math.max(1,Math.ceil(matches.length/pageSize)));
     const visible = matches.slice(0,state.page*pageSize);
     const displayed = [...$('#dataset-results').children];
@@ -78,7 +80,8 @@
     $('#dataset-result-count').textContent = `找到 ${matches.length} 项资源 / ${records.length} 项收录`;
     $('#dataset-load-status').textContent = matches.length ? `已显示 ${visible.length} / ${matches.length} 项资源` : '';
     $('#dataset-more').hidden = visible.length >= matches.length;
-    if (save) saveState();
+    if (save) saveState(location.hash.startsWith('#dataset-card-') ? '#catalog' : location.hash);
+    return targetIndex >= 0;
   };
   const reset = () => {state={q:'',category:'',task:'',sort:'source',page:1};render();};
   categories.forEach(button => button.addEventListener('click', () => {
@@ -108,15 +111,47 @@
 
   const boundImages = new WeakSet();
   const bindImageErrors = container => container.querySelectorAll('img').forEach(img => {
-    const failed = () => {
-      if (!img.isConnected) return;
-      const note = document.createElement('span'); note.className='dataset-image-error';note.textContent='示例图暂不可用，完整说明与来源链接仍可查看。';
-      img.replaceWith(note);
-    };
-    if (!boundImages.has(img)) {img.addEventListener('error',failed,{once:true});boundImages.add(img);}
+    if (boundImages.has(img)) return;
+    boundImages.add(img);
+    const imageLink = img.parentElement;
+    const actions = img.closest('figure')?.querySelector('figcaption') || img.closest('.catalog-card')?.querySelector('.catalog-card-links');
+    let notice, retry, attempts = 0;
+    function failed() {
+      if (!img.isConnected || !actions) return;
+      if (!notice) {
+        notice = document.createElement('span');
+        notice.className = 'dataset-image-error';
+        img.after(notice);
+        retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'text-link dataset-image-retry';
+        retry.setAttribute('aria-label','重新加载'+img.alt);
+        actions.append(retry);
+        retry.addEventListener('click', () => {
+          if (retry.getAttribute('aria-disabled') === 'true') return;
+          retry.setAttribute('aria-disabled','true');
+          notice.textContent = '正在加载示例图…';
+          const url = new URL(img.src);
+          url.searchParams.set('retry',String(++attempts));
+          img.loading = 'eager';
+          img.src = url.href;
+        });
+      }
+      img.hidden = true;
+      notice.textContent = '示例图暂未加载';
+      retry.textContent = '重试预览';
+      retry.removeAttribute('aria-disabled');
+    }
+    img.addEventListener('error',failed);
+    img.addEventListener('load', () => {
+      if (!notice) return;
+      if (document.activeElement === retry) imageLink.focus({preventScroll:true});
+      img.hidden = false;
+      notice.remove(); retry.remove(); notice = retry = null;
+    });
     if (img.complete && !img.naturalWidth) failed();
   });
-  let selected = null, opener = null, closingFromHistory = false;
+  let selected = null, opener = null, closingFromHistory = false, returning = false;
   const hashId = () => {try {return location.hash.startsWith('#dataset=') ? decodeURIComponent(location.hash.slice(9)) : null;} catch {return null;}};
   const openDetail = (id, push = false, trigger = null) => {
     const record = byId.get(id);
@@ -130,6 +165,9 @@
     $('#dataset-dialog-content').replaceChildren(profile);
     bindImageErrors(profile);
     if (push && hashId() !== id) {
+      // When continuing from a previously shared card, Back should point to the
+      // card just opened, even after reloading inside the dialog.
+      if (location.hash.startsWith('#dataset-card-')) saveState('#'+record.node.id);
       history.pushState({...history.state, datasetDetail:id},'',location.pathname+location.search+'#dataset='+encodeURIComponent(id));
     }
     if (!dialog.open) {closingFromHistory=false;dialog.showModal();}
@@ -141,22 +179,38 @@
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();openDetail(link.dataset.datasetOpen,true,link);
   }));
-  $('[data-dataset-close]').addEventListener('click', () => dialog.close());
+  const ownsDetailEntry = () => history.length > 1 && !!selected && history.state?.datasetDetail === selected.id && hashId() === selected.id;
+  const dismiss = () => {
+    if (!ownsDetailEntry()) {dialog.close();return;}
+    // Keep the directory inert until Back has actually restored its history entry.
+    if (returning) return;
+    returning = true;
+    history.back();
+  };
+  $('[data-dataset-close]').addEventListener('click',dismiss);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
-    if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) dialog.close();
+    if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) dismiss();
   });
+  const returnToCatalog = record => {
+    // A direct link has no opener. Reveal its position within the active result set.
+    const found = render(false,record);
+    const target = found ? record.node.querySelector('h3 a') : $('#dataset-result-count');
+    saveState('#'+(found ? record.node.id : target.id));
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  };
   dialog.addEventListener('close', () => {
-    // A queued close event may arrive after another deep link has reopened the
-    // dialog. It must not erase the new selection, hash, or scroll lock.
+    // A queued close event may arrive after another deep link has reopened the dialog.
     if (dialog.open) return;
+    const record = selected, owned = ownsDetailEntry();
     root.classList.remove('dataset-modal-open');selected=null;
-    const focusTarget = opener?.getClientRects().length ? opener : search;
-    focusTarget.focus({preventScroll:true});
+    if (opener?.isConnected) opener.focus({preventScroll:true});
     if (closingFromHistory) {closingFromHistory=false;return;}
-    if (history.state?.datasetDetail && history.state.datasetDetail === hashId()) history.back();
-    else if (location.hash.startsWith('#dataset=')) history.replaceState(history.state,'',location.pathname+location.search+'#catalog');
+    if (owned) history.back();
+    else if (location.hash.startsWith('#dataset=') && record) returnToCatalog(record);
   });
   $('[data-dataset-copy]').addEventListener('click', async () => {
     if (!selected) return;
@@ -165,11 +219,20 @@
     catch {window.prompt('请复制条目链接：',url.href);}
   });
   const syncHash = () => {
+    returning=false;
     const id = hashId(), message = $('#dataset-message');message.hidden=true;
     if (id && openDetail(id)) return;
     if (dialog.open) {closingFromHistory=true;dialog.close();}
+    if (location.hash.startsWith('#dataset-card-')) {
+      let cardId;
+      try {cardId = decodeURIComponent(location.hash.slice('#dataset-card-'.length));} catch {return;}
+      const record = byId.get(cardId);
+      if (record) returnToCatalog(record);
+    }
     if (location.hash.startsWith('#dataset=')) {
       message.textContent='没有找到这个数据条目，请通过名称、任务或作者搜索。';message.hidden=false;
+      message.focus({preventScroll:true});
+      message.scrollIntoView({block:'center',behavior:'instant'});
     }
   };
   addEventListener('popstate', () => {state=readState();render(false);syncHash();});

@@ -246,7 +246,7 @@ def palette_studio():
 </div>
 <div class="studio-output">
   <div data-studio-swatches></div>
-  <div class="studio-actions"><button type="button" class="button primary" data-studio-copy data-copy-feedback="已复制三组配色，共 15 个色值">复制全部 15 色</button><button type="button" class="text-link" data-studio-download>下载 SVG ↓</button><button type="button" class="text-link" data-studio-match>找相近基础色 →</button></div>
+  <div class="studio-actions"><button type="button" class="button primary" data-studio-copy data-copy-feedback="已复制三组配色，共 15 个色值">复制全部 15 色</button><button type="button" class="text-link" data-studio-share data-copy data-copy-feedback="已复制当前配色链接">复制配色链接</button><button type="button" class="text-link" data-studio-download>下载 SVG ↓</button><button type="button" class="text-link" data-studio-match>找相近基础色 →</button></div>
 </div></section>'''
 
 def palette_section(basic=False):
