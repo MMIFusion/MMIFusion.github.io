@@ -230,7 +230,7 @@ def palettes():
     family_count=len(COMMUNITY['paletteLibrary']['families'])
     overview=f'''<section class="wrap palette-library-intro"><div><p class="eyebrow">A COLOR LIBRARY FOR YOUR RESEARCH</p><h2>从一个色阶，到整场组会。</h2><p>基础色系负责层级，组会配色负责区分。先选色系，再选用途，找到适合你的那一组。</p></div><div class="palette-library-totals"><div><strong>{len(COMMUNITY['basicPalettes'])}</strong><span>基础色系</span></div><div><strong>{len(COMMUNITY['palettes'])}</strong><span>组会配色</span></div><div><strong>{family_count}</strong><span>色系分组</span></div></div></section>'''
     downloads=f'''<aside class="wrap palette-library-download"><div><strong>整套配色，一次带走。</strong><p>包含全部 SVG、HEX / RGB、使用建议与建议字色，便于直接用于图表和幻灯片。</p></div><div><a href="downloads/palettes-all.zip" download class="button primary">下载全部 {basic_count+meeting_count} 组 ↓</a><a class="text-link" href="downloads/palettes-all.csv" download>CSV 色值表 ↓</a><a class="text-link" href="downloads/palettes-all.json" download>整库 JSON ↓</a></div></aside>'''
-    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+palette_studio()+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
+    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+palette_studio()+palette_showcase.showcase(link_to_library=False)+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
 
 def community_members():
     cards=[]
@@ -309,7 +309,7 @@ def main():
     shutil.copytree(ROOT/'downloads', OUT/'downloads', ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     (OUT/'data').mkdir()
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
-    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/reading-covers.css"><link rel="stylesheet" href="assets/palette-gallery.css"><script defer src="assets/palette-gallery.js"></script>')
+    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/reading-covers.css">'+palette_showcase.ASSETS)
     page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" defer></script>')
     page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/datasets.js" defer></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}</div>','papers')
@@ -322,7 +322,7 @@ def main():
     page('contribute.html','推荐资源',title_block('BUILD THE COMMONS TOGETHER','一起完善这份资源。','推荐值得分享的研究资源，也欢迎指出已有内容中的错误。','推荐资源')+portal.contribute()+'<noscript><div class="wrap note-box"><p>启用 JavaScript 可生成投稿草稿，也可直接前往 <a href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new">GitHub 提交资源</a>。</p></div></noscript>')
     page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','让学术与科研相关的信息，被合适的人看见。')+community.advertising())
     page('fortune.html','投稿日历',title_block('A LITTLE LUCK, A LOT OF PREPARATION','投稿日历','挑个好日子，带着底气出发。')+community.fortune_page())
-    page('palettes.html','配色模板',palettes(),extras='<link rel="stylesheet" href="assets/palettes.css"><script src="assets/palettes.js" defer></script>')
+    page('palettes.html','配色模板',palettes(),extras='<link rel="stylesheet" href="assets/palettes.css"><script src="assets/palettes.js" defer></script>'+palette_showcase.ASSETS)
     page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css">')
     page('submission.html','我要投稿',submission.submission(),'submission',
          description='为公众号多模态信息融合排版与投递稿件，支持 Markdown、公众号 HTML、图片、公式及完整投稿包。',

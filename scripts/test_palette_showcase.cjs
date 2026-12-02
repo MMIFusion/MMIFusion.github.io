@@ -2,39 +2,50 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
-// The showcase must be the section immediately above the reading room.
 const showcase = '#palette-showcase';
 const trackSelector = showcase + ' .palette-gallery-track';
-const cardSelector = 'a.palette-gallery-card';
+const cardSelector = '.palette-gallery-card';
 
-async function checkStructure(page) {
+async function checkStructure(page, library) {
   const section = page.locator(showcase);
   await section.scrollIntoViewIfNeeded();
-  assert.match(await section.innerText(), /配色模板/);
-  assert.equal(await section.evaluate(el => el.nextElementSibling?.id), 'reading');
+  const following = library ? '.palette-library-intro' : '#reading';
+  assert(await section.evaluate((el, selector) => el.nextElementSibling?.matches(selector), following),
+    'Gallery should directly precede ' + following);
+  if (library) {
+    assert.equal(await section.locator('a').count(), 0, 'The library gallery should not link back to itself');
+  }
   const art = [];
-  for (const link of await section.locator(cardSelector).all()) {
-    await link.scrollIntoViewIfNeeded();
-    art.push(await link.evaluate(async link => {
-      const image = link.querySelector('img');
+  for (const card of await section.locator(cardSelector).all()) {
+    await card.scrollIntoViewIfNeeded();
+    art.push(await card.evaluate(async card => {
+      const image = card.querySelector('img');
       await image.decode();
       return {
         title: image.alt.trim(),
         src: image.currentSrc,
         width: image.naturalWidth,
         height: image.naturalHeight,
-        href: new URL(link.href).pathname
+        tag: card.tagName,
+        href: card.href && new URL(card.href).pathname,
+        hex: Array.from(card.querySelectorAll('figcaption code'), code => code.textContent.trim())
       };
     }));
   }
   await page.locator(trackSelector).evaluate(track => track.scrollTo({left:0,behavior:'instant'}));
-  assert(art.length >= 4, 'Four distinct cards must fit in the desktop gallery');
+  assert.equal(art.length, 11, 'The gallery should include every published poster');
   assert.equal(new Set(art.map(cover => cover.src)).size, art.length, 'Each card needs its own image');
   for (const cover of art) {
     assert(cover.title && cover.width > 0 && cover.height > 0, 'Cover must load and have a description');
-    assert.equal(cover.href, '/palettes.html');
+    if (library) {
+      assert.equal(cover.tag, 'FIGURE');
+      assert.equal(cover.hex.length, 3, 'Each library example should expose its three colors');
+      cover.hex.forEach(code => assert.match(code, /^#[0-9a-f]{6}$/i));
+    } else {
+      assert.equal(cover.href, '/palettes.html');
+    }
   }
-  return section;
+  return {section, sources: art.map(cover => cover.src)};
 }
 
 async function checkViewport(page) {
@@ -55,7 +66,7 @@ const waitToMove = (page, original) => page.waitForFunction(([selector, previous
 async function checkCardsInView(page, expected, peek) {
   const ratios = await page.locator(trackSelector).evaluate(track => {
     const bounds = track.getBoundingClientRect();
-    return Array.from(track.querySelectorAll('a.palette-gallery-card'), card => {
+    return Array.from(track.children, card => {
       const rect = card.getBoundingClientRect();
       return Math.max(0, Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left)) / rect.width;
     });
@@ -70,7 +81,21 @@ async function hoverFirst(page) {
   await card.hover();
 }
 
-async function verifyPointer(page) {
+async function activateCard(page, library, action) {
+  const address = page.url();
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  await action();
+  if (library) {
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(page.url(), address, 'A library card should keep the current address, including its anchor');
+    assert.equal(await page.evaluate(() => performance.timeOrigin), origin, 'A library card should not reload');
+    assert.equal(page.context().pages().length, 1, 'A library card should not open another tab');
+  } else {
+    await page.waitForURL(/\/palettes\.html(?:#.*)?$/);
+  }
+}
+
+async function verifyPointer(page, section, library) {
   await checkCardsInView(page, 4);
   const start = await offset(page);
   const scrollY = await page.evaluate(() => window.scrollY);
@@ -86,16 +111,15 @@ async function verifyPointer(page) {
   await waitToMove(page, stopped);
   const point = await page.locator(trackSelector).evaluate(track => {
     const box = track.getBoundingClientRect();
-    const cards = Array.from(track.querySelectorAll('a.palette-gallery-card'), card => card.getBoundingClientRect());
+    const cards = Array.from(track.children, card => card.getBoundingClientRect());
     const card = cards.find(rect => rect.left >= box.left && rect.right <= box.right);
     return {x:card.x + card.width / 2, y:card.y + card.height / 2};
   });
   await page.mouse.move(point.x, point.y);
   await waitToMove(page, await offset(page));
-  assert(await page.evaluate(({x,y}) => !!document.elementFromPoint(x,y)?.closest('a.palette-gallery-card'), point),
+  assert(await page.evaluate(({x,y}) => !!document.elementFromPoint(x,y)?.closest('.palette-gallery-card'), point),
     'A rotating card must remain the pointer target');
-  await page.mouse.click(point.x, point.y);
-  await page.waitForURL(/\/palettes\.html(?:#.*)?$/);
+  await activateCard(page, library, () => page.mouse.click(point.x, point.y));
 }
 
 async function verifyDisabledMotion(page, section) {
@@ -136,15 +160,15 @@ async function swipe(page) {
   }
 }
 
-async function verifyTouch(page) {
+async function verifyTouch(page, section, library) {
   await checkCardsInView(page, 1, true);
   const start = await offset(page);
+  const initialURL = page.url();
   await swipe(page);
   await waitToMove(page, start);
-  assert(!page.url().includes('palettes.html'), 'Swiping must not open a card');
+  assert.equal(page.url(), initialURL, 'Swiping must not open a card');
   await checkViewport(page);
-  await page.locator(trackSelector).locator(cardSelector).nth(2).tap();
-  await page.waitForURL(/\/palettes\.html(?:#.*)?$/);
+  await activateCard(page, library, () => section.locator(cardSelector).nth(2).tap());
 }
 
 async function checkPage(browser, base, options, verify) {
@@ -156,10 +180,12 @@ async function checkPage(browser, base, options, verify) {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base);
     await page.evaluate(() => document.fonts.ready);
-    const section = await checkStructure(page);
+    const library = new URL(base).pathname === '/palettes.html';
+    const {section, sources} = await checkStructure(page, library);
     await checkViewport(page);
-    await verify(page, section);
+    await verify(page, section, library);
     assert.deepEqual(errors, [], 'The showcase should not trigger browser errors');
+    return sources;
   } finally {
     await context.close();
   }
@@ -171,7 +197,10 @@ async function checkPage(browser, base, options, verify) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const desktop = {viewport:{width:1440,height:900}};
-    await checkPage(browser, local.url, desktop, verifyPointer);
+    const homePosters = await checkPage(browser, local.url, desktop, verifyPointer);
+    const library = new URL('palettes.html#palette-showcase', local.url).href;
+    assert.deepEqual(await checkPage(browser, library, desktop, verifyPointer), homePosters,
+      'The palette page should show the same posters in the same order as the homepage');
     await checkPage(browser, local.url, {...desktop,reducedMotion:'reduce'}, verifyDisabledMotion);
     await checkPage(browser, local.url, desktop, async (page, section) => {
       await page.locator('.motion-toggle').click();
@@ -179,9 +208,11 @@ async function checkPage(browser, base, options, verify) {
       await verifyDisabledMotion(page, section);
     });
     for (const width of [320,390]) {
-      await checkPage(browser, local.url, {viewport:{width,height:844},isMobile:true,hasTouch:true}, verifyTouch);
+      const phone = {viewport:{width,height:844},isMobile:true,hasTouch:true};
+      await checkPage(browser, local.url, phone, verifyTouch);
+      await checkPage(browser, library, phone, verifyTouch);
     }
-    console.log('PASS: gallery placement, artwork, four-card desktop layout, hover pause, palette links, reduced motion, keyboard and phone swipes.');
+    console.log('PASS: both gallery placements, matching posters, library color codes and non-navigating cards, homepage links, hover pause, keyboard and phone swipes.');
   } finally {
     await browser?.close();
     await new Promise(resolve => local.server.close(resolve));
