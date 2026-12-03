@@ -412,6 +412,24 @@
     if (markdown) return markdown;
     if (!window.markdownit) throw Error('Markdown 排版组件未加载，请刷新后重试。');
     const md=new window.markdownit({html:true,linkify:true,breaks:true,typographer:false});
+    // A literal newline after <br> can become a leading space on rich paste.
+    // Let the break itself carry the line boundary in both clipboard formats.
+    md.renderer.rules.softbreak=md.renderer.rules.hardbreak=()=>'<br>';
+    // CommonMark treats the colon in **作者：**汐萌 as a reason to open
+    // emphasis instead of closing it. Allow either direction when a double
+    // star touches text on both sides. Keep the parser's normal pairing,
+    // escaping, code, math and single-star rules.
+    md.inline.State=class extends md.inline.State {
+      scanDelims(start,canSplitWord) {
+        const run=super.scanDelims(start,canSplitWord);
+        if(run.length===2 && this.src[start]==='*' && start>0 && start+2<this.posMax &&
+            !/\s/.test(this.src[start-1]) && !/\s/.test(this.src[start+2])){
+          run.can_open=true;
+          run.can_close=true;
+        }
+        return run;
+      }
+    };
     // References to a locally imported image may be associated by the caller.
     const originalLink=md.validateLink.bind(md);
     md.validateLink=s=>/^(?:asset|attachment):\/\//i.test(s) || originalLink(s);
@@ -1279,7 +1297,12 @@
       const range=sourceRanges.get(child);
       let safe=copy(child,0,mode==='html'||Boolean(range?.html));if(!safe)continue;
       if(mode==='markdown' && !range?.html && safe.nodeName==='P'){
-        if(t.paragraphIndent && safe.textContent.trim())safe.style.textIndent=t.paragraphIndent;
+        const label=safe.firstChild;
+        const field=label?.matches?.('strong,b') &&
+          (/[:：]$/.test(label.textContent.trim()) || /^\s*[:：]/.test(label.nextSibling?.textContent||''));
+        // Override inherited editor indentation for labels, including the first row.
+        if(field)safe.style.textIndent='0';
+        else if(t.paragraphIndent && safe.textContent.trim())safe.style.textIndent=t.paragraphIndent;
         if(t.frameImageParagraphs && !safe.textContent.trim() && safe.querySelector('img')){
           decorate(safe,'figure',t);
         }
@@ -1290,6 +1313,16 @@
         safe.dataset.sourceStart=String(range.start);safe.dataset.sourceEnd=String(range.end);
       }
       body.append(safe);
+    }
+    // Older HTML drafts can already contain pretty-print whitespace after a
+    // break. Preserve intentional spacing in code and preformatted passages.
+    for(const br of body.querySelectorAll('br')){
+      const next=br.nextSibling;
+      if(next?.nodeType!==3 || !/^[ \t]*\n/.test(next.data) || br.closest('pre,code,kbd'))continue;
+      const space=br.closest('[style*="white-space"]')?.style.whiteSpace;
+      if(space && space!=='normal')continue;
+      next.data=next.data.replace(/^[ \t\r\n]+/,'');
+      if(!next.data)next.remove();
     }
     // A standalone export stores its title outside the editable body.
     const priorTitle=mode==='html'?standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1'):null;

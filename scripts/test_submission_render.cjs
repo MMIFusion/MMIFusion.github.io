@@ -3,6 +3,52 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {chromium} = require('playwright');
 
+async function checkManuscriptLines(page) {
+  const result=await page.evaluate(async()=>{
+    const source=['**标题**：示例  ','**作者：**汐萌','**单位：**多模态信息融合',
+      '这是**“关键结论”**所在。**提高了 5%。**实验可复现。',
+      '[**论文：**原文](https://example.org/) 和 **加粗**后面的文字。',
+      '`**代码**` 和 \\*\\*字面量\\*\\*','', '    **代码块**'].join('\n');
+    const {element}=await SubmissionRender.render({mode:'markdown',source});
+    await SubmissionExport.run('copy',{mode:'markdown',source,element});
+    const [item]=await navigator.clipboard.read();
+    const html=await (await item.getType('text/html')).text();
+    const plain=await (await item.getType('text/plain')).text();
+    const copied=new DOMParser().parseFromString(html,'text/html');
+    const inspect=root=>{
+      const paragraph=root.querySelector('p');
+      return {
+        bold:[...paragraph.querySelectorAll('strong')].map(n=>n.textContent),
+        starts:[...paragraph.querySelectorAll('br')].map(br=>br.nextSibling?.textContent[0]),
+        literal:paragraph.textContent.endsWith('**代码** 和 **字面量**'),
+        code:root.querySelector('pre').textContent.trim()
+      };
+    };
+    const holder=document.createElement('div');
+    holder.style.cssText='width:360px;white-space:pre-wrap;text-indent:2em';
+    holder.append(document.importNode(copied.querySelector('p'),true));
+    document.body.append(holder);
+    const left=[...holder.querySelectorAll('strong')].slice(0,3).map(n=>n.getBoundingClientRect().left);
+    holder.remove();
+    const letter=await SubmissionRender.render({mode:'markdown',theme:'letter',source:source+'\n\n正文段落。'});
+    const imported=await SubmissionRender.render({mode:'html',source:
+      '<p>标题<br>\n  <strong>作者</strong><br>\n&nbsp;单位</p><p style="white-space:pre-wrap">代码<br>\n  缩进</p>'});
+    return {preview:inspect(element),copied:inspect(copied),plain,left,
+      indents:[...letter.element.querySelectorAll('p')].map(n=>n.style.textIndent),
+      imported:[...imported.element.querySelectorAll('br')].map(br=>br.nextSibling.textContent)};
+  });
+  assert.equal(new Set(result.left).size,1,'copied title, author and affiliation should share a left edge');
+  assert.deepEqual(result.indents,['0px','2em']);
+  assert.deepEqual(result.imported,['作者','\u00a0单位','\n  缩进']);
+  for(const view of [result.preview,result.copied]){
+    assert.deepEqual(view.bold,['标题','作者：','单位：','“关键结论”','提高了 5%。','论文：','加粗']);
+    assert.deepEqual(view.starts,['作','单','这','论','*']);
+    assert.equal(view.literal,true);
+    assert.equal(view.code,'**代码块**');
+  }
+  assert.match(result.plain,/标题：示例\n作者：汐萌\n单位：多模态信息融合\n这是“关键结论”所在。提高了 5%。实验可复现。/);
+}
+
 async function checkImportedLayout(page) {
   const result=await page.evaluate(async()=>{
     const url='https://mmbiz.qpic.cn/qa/layout-fixture.png';
@@ -242,6 +288,7 @@ async function test() {
     assert.equal(visible,3,'the same three formulas can be rendered after the network returns');
     assert.deepEqual(warnings,[]);
 
+    await checkManuscriptLines(page);
     await checkImportedLayout(page);
     await checkFormatRoundTrip(page);
     await checkRichTextFidelity(page);
