@@ -5,48 +5,78 @@ const {chromium} = require('playwright');
 
 async function checkManuscriptLines(page) {
   const result=await page.evaluate(async()=>{
-    const source=['**标题**：示例  ','**作者：**汐萌','**单位：**多模态信息融合',
+    async function copy(mode,source,theme){
+      const {element}=await SubmissionRender.render({mode,source,theme});
+      await SubmissionExport.run('copy',{mode,source,element});
+      const [item]=await navigator.clipboard.read();
+      const html=await (await item.getType('text/html')).text();
+      const plain=await (await item.getType('text/plain')).text();
+      const copied=new DOMParser().parseFromString(html,'text/html');
+      return {element,copied,plain};
+    }
+    const source=['**标题**：示例  ','**发表**：TIP 2026','**作者：**汐萌','**单位：**多模态信息融合',
       '这是**“关键结论”**所在。**提高了 5%。**实验可复现。',
-      '[**论文：**原文](https://example.org/) 和 **加粗**后面的文字。',
+      '请读[**站点：**原文](https://example.org/) 和 **加粗**后面的文字。',
       '`**代码**` 和 \\*\\*字面量\\*\\*','', '    **代码块**'].join('\n');
-    const {element}=await SubmissionRender.render({mode:'markdown',source});
-    await SubmissionExport.run('copy',{mode:'markdown',source,element});
-    const [item]=await navigator.clipboard.read();
-    const html=await (await item.getType('text/html')).text();
-    const plain=await (await item.getType('text/plain')).text();
-    const copied=new DOMParser().parseFromString(html,'text/html');
-    const inspect=root=>{
-      const paragraph=root.querySelector('p');
-      return {
-        bold:[...paragraph.querySelectorAll('strong')].map(n=>n.textContent),
-        starts:[...paragraph.querySelectorAll('br')].map(br=>br.nextSibling?.textContent[0]),
-        literal:paragraph.textContent.endsWith('**代码** 和 **字面量**'),
-        code:root.querySelector('pre').textContent.trim()
-      };
-    };
+    const {element,copied,plain}=await copy('markdown',source,'milestones');
+    const labels=['标题：示例','发表：TIP 2026','作者：汐萌','单位：多模态信息融合'];
+    // Test the text rather than the <strong> box: this theme pads its highlights.
     const holder=document.createElement('div');
     holder.style.cssText='width:360px;white-space:pre-wrap;text-indent:2em';
-    holder.append(document.importNode(copied.querySelector('p'),true));
+    holder.append(...Array.from(copied.body.childNodes,n=>document.importNode(n,true)));
     document.body.append(holder);
-    const left=[...holder.querySelectorAll('strong')].slice(0,3).map(n=>n.getBoundingClientRect().left);
+    const edge=paragraph=>{
+      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode()) && !node.data.length){}
+      if(!node)return null;
+      const range=document.createRange();range.setStart(node,0);range.setEnd(node,1);
+      return range.getBoundingClientRect().left-paragraph.getBoundingClientRect().left;
+    };
+    const paragraphs=Array.from(holder.querySelectorAll('p'));
+    const fields=paragraphs.filter(p=>labels.includes(p.textContent));
+    const prose=paragraphs.find(p=>p.textContent.startsWith('这是'));
+    const views={
+      previewBreaks:element.querySelector('p').querySelectorAll('br').length,
+      previewBold:[...element.querySelectorAll('strong')].map(n=>n.textContent),
+      copiedBold:[...holder.querySelectorAll('strong')].map(n=>n.textContent),
+      fields:fields.map(p=>p.textContent),fieldOffsets:fields.map(edge),
+      fieldAlign:fields.map(p=>getComputedStyle(p).textAlign),
+      proseBreaks:prose?.querySelectorAll('br').length,
+      literal:prose?.textContent.endsWith('**代码** 和 **字面量**'),
+      href:prose?.querySelector('a')?.getAttribute('href'),
+      code:holder.querySelector('pre')?.textContent.trim(),
+      plain
+    };
     holder.remove();
     const letter=await SubmissionRender.render({mode:'markdown',theme:'letter',source:source+'\n\n正文段落。'});
-    const imported=await SubmissionRender.render({mode:'html',source:
-      '<p>标题<br>\n  <strong>作者</strong><br>\n&nbsp;单位</p><p style="white-space:pre-wrap">代码<br>\n  缩进</p>'});
-    return {preview:inspect(element),copied:inspect(copied),plain,left,
-      indents:[...letter.element.querySelectorAll('p')].map(n=>n.style.textIndent),
-      imported:[...imported.element.querySelectorAll('br')].map(br=>br.nextSibling.textContent)};
+    const html='<p><span>&nbsp;　&#8203;<strong>题目：</strong><br>　DenseFuse Model</span><br>'+
+      '<span>　</span><strong>&nbsp;发表：</strong><span> TIP 2019</span><br>'+
+      '<span>&nbsp;&#8203;</span><b>作者：</b><span>Hui Li、Xiao-Jun Wu</span><br>'+
+      '<span>　</span><strong>单位：</strong><a href="https://example.org/lab">江南大学</a></p>'+
+      '<p style="white-space:pre-wrap">代码<br>\n  缩进</p>';
+    const imported=await copy('html',html,'iris');
+    const importedParagraphs=Array.from(imported.copied.querySelectorAll('p'));
+    return {...views,indents:[...letter.element.querySelectorAll('p')].map(n=>n.style.textIndent),
+      imported:importedParagraphs.map(p=>p.textContent),importedLink:imported.copied.querySelector('a')?.getAttribute('href'),
+      codeSpacing:importedParagraphs.at(-1).lastChild.textContent};
   });
-  assert.equal(new Set(result.left).size,1,'copied title, author and affiliation should share a left edge');
+  const bold=['标题','发表','作者：','单位：','“关键结论”','提高了 5%。','站点：','加粗'];
+  assert.equal(result.previewBreaks,6,'the preview keeps its original paragraph and manual breaks');
+  assert.deepEqual(result.previewBold,bold);
+  assert.deepEqual(result.fields,['标题：示例','发表：TIP 2026','作者：汐萌','单位：多模态信息融合']);
+  assert.deepEqual(result.copiedBold,bold);
+  assert.ok(result.fieldOffsets.every(v=>v!==null&&Math.abs(v)<0.5),'field text must start at the paragraph edge, even with a padded theme');
+  assert.deepEqual(result.fieldAlign,['left','left','left','left']);
+  assert.equal(result.proseBreaks,2);
+  assert.equal(result.literal,true);
+  assert.equal(result.href,'https://example.org/');
+  assert.equal(result.code,'**代码块**');
   assert.deepEqual(result.indents,['0px','2em']);
-  assert.deepEqual(result.imported,['作者','\u00a0单位','\n  缩进']);
-  for(const view of [result.preview,result.copied]){
-    assert.deepEqual(view.bold,['标题','作者：','单位：','“关键结论”','提高了 5%。','论文：','加粗']);
-    assert.deepEqual(view.starts,['作','单','这','论','*']);
-    assert.equal(view.literal,true);
-    assert.equal(view.code,'**代码块**');
-  }
-  assert.match(result.plain,/标题：示例\n作者：汐萌\n单位：多模态信息融合\n这是“关键结论”所在。提高了 5%。实验可复现。/);
+  assert.match(result.plain,/标题：示例\n发表：TIP 2026\n作者：汐萌\n单位：多模态信息融合\n这是“关键结论”所在。提高了 5%。实验可复现。/);
+  assert.deepEqual(result.imported,['题目：DenseFuse Model','发表： TIP 2019','作者：Hui Li、Xiao-Jun Wu','单位：江南大学','代码\n  缩进']);
+  assert.equal(result.importedLink,'https://example.org/lab');
+  assert.equal(result.codeSpacing,'\n  缩进');
 }
 
 async function checkImportedLayout(page) {

@@ -182,10 +182,81 @@
       theme:draft.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(draft.headingStyles),mode:draft.mode,source:draft.mode==='html'?'source-html.txt':'source.md',
       meta:draft.meta||{},imageUrls:{},assets:[],illustrations:[],missing:[]};
   }
+  // WeChat drafts use an editable paragraph per bibliographic field. A single
+  // justified paragraph with soft breaks leaves the receiving editor to split
+  // it, including any spaces or indentation carried by its inline children.
+  const fieldLabel=/(?:(?:论文|中文|英文)?(?:题目|标题)|发表(?:时间|年份|会议|期刊|信息)?|(?:论文|通讯)?作者|(?:作者|第一作者|所属)?单位|研究团队|会议或期刊|年份|(?:论文|代码|项目|下载)(?:地址|链接)|DOI)[\s\u200b\u2060\ufeff]*[:：]/iu;
+  const fieldPrefix=new RegExp('^[\\s\\u200b\\u2060\\ufeff]*'+fieldLabel.source,'iu');
+  function trimFieldStart(row) {
+    const walker=row.ownerDocument.createTreeWalker(row,NodeFilter.SHOW_TEXT);
+    for(let text=walker.nextNode();text;text=walker.nextNode()){
+      const first=text.data.search(/[^\s\u200b\u2060\ufeff]/u);
+      if(first<0)continue;
+      const prefix=row.ownerDocument.createRange();
+      prefix.setStart(row,0);prefix.setEnd(text,first);
+      if(!prefix.cloneContents().querySelector('img,svg,br'))prefix.deleteContents();
+      return text;
+    }
+  }
+  function alignFieldStart(row) {
+    const first=trimFieldStart(row);
+    for(let label=first?.parentElement;label && label!==row;label=label.parentElement){
+      label.style.marginLeft='0';label.style.paddingLeft='0';label.style.textIndent='0';
+      if(label.style.display==='block')label.style.display='inline';
+    }
+    row.style.display='block';row.style.textAlign='left';row.style.textIndent='0';
+    row.style.marginLeft='0';row.style.paddingLeft='0';
+  }
+  function wechatFieldParagraphs(article) {
+    const body=article.querySelector('[data-submission-body]');
+    if(!body)return;
+    const doc=article.ownerDocument;
+    for(const block of body.querySelectorAll('p,section,div')){
+      if(block.closest('pre,code,table,figure,ul,ol,blockquote') ||
+        block.querySelector('p,section,div,article,blockquote,h1,h2,h3,h4,pre,ul,ol,table,figure') ||
+        !fieldLabel.test(block.textContent))continue;
+      // Keep markup in values (links, colors, equations, etc.), even when a
+      // styled span encloses several lines. Range clones reopen that span.
+      const remaining=block.cloneNode(true),range=doc.createRange(),lines=[];
+      for(const br of remaining.querySelectorAll('br')){
+        range.setStart(remaining,0);range.setEndBefore(br);
+        lines.push(range.extractContents());br.remove();
+      }
+      range.selectNodeContents(remaining);lines.push(range.extractContents());
+      const labels=lines.map(line=>line.textContent.match(fieldPrefix)?.[0]);
+      if(!labels.some(Boolean))continue;
+      const output=doc.createDocumentFragment();
+      let prose;
+      for(let i=0;i<lines.length;i++){
+        const line=lines[i], label=labels[i];
+        if(!label && prose){prose.append(doc.createElement('br'),line);continue;}
+        const row=doc.createElement('p');
+        row.style.cssText=block.style.cssText;
+        if(block.hasAttribute('data-submission-font'))row.dataset.submissionFont='';
+        output.append(row);
+        if(label){
+          prose=null;
+          // A soft break between a bare label and its value is also common
+          // in imported drafts. Keep the value with its own label.
+          if(!line.textContent.slice(label.length).trim() && !line.querySelector('img,svg') &&
+            lines[i+1]?.textContent.trim() && !labels[i+1]){
+            const value=lines[++i];trimFieldStart(value);line.append(value);
+          }
+          row.append(line);alignFieldStart(row);
+        }else{row.append(line);prose=row;}
+      }
+      for(const row of output.children){
+        if(row!==output.firstElementChild)row.style.marginTop='0';
+        if(row!==output.lastElementChild)row.style.marginBottom='0';
+      }
+      block.replaceWith(output);
+    }
+  }
   async function prepare(draft,kind) {
     const inert=document.implementation.createHTMLDocument(''), article=inert.importNode(draft.element,true);
     const manifest=newManifest(draft), files=new Map(),lookup=new Map(),derived=new Map(),warnings=[];
     const copying=kind==='copy', printing=kind==='pdf',archive=!copying&&!printing;
+    if(copying)wechatFieldParagraphs(article);
     const picked=draft.assets||[],mapped=draft.imageUrls||{};
     // PDF uses the preview's vector equations directly. Clipboard and
     // archives have different requirements for mapped or offline images.
