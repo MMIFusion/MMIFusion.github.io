@@ -79,6 +79,57 @@ async function checkManuscriptLines(page) {
   assert.equal(result.codeSpacing,'\n  缩进');
 }
 
+// Measure rendered glyphs as well as the real clipboard. A DOM newline alone may
+// collapse to an ordinary space or inherit the receiver's paragraph indentation.
+async function checkManuscriptLinkRows(page) {
+  const modes=await page.evaluate(async()=>{
+    const code='https://example.org/code',pdf='https://example.org/paper.pdf';
+    const md=['**题目**：示例','**代码链接**：['+code+']('+code+'?v=2)',
+      '**下载链接**：','`'+pdf+'`','**单位**：江南大学','','正文中的代码链接：保留原样'].join('\n');
+    const html='<p style="text-align:center;padding-left:12px"><b>题目：</b>示例<br><strong>代码链接：</strong>&#8203;<br>'+
+      '<span style="padding:0 8px">&nbsp;　&#8203;</span><a href="'+code+'?v=2">'+code+'</a><br>'+
+      '<strong>下载链接：</strong><span>&nbsp;</span><a href="'+pdf+'">'+pdf+'</a><br>'+
+      '<b>单位：</b>江南大学</p><p>正文中的代码链接：保留原样</p>';
+    function measure(host) {
+      const lines=host.innerText.split(/\n+/).filter(Boolean),values=[code,pdf];
+      const offsets=values.map(value=>{
+        const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);
+        let node;while((node=walker.nextNode())&&!node.data.includes(value)){}
+        if(!node)return null;
+        const start=node.data.indexOf(value),range=document.createRange();
+        range.setStart(node,start);range.setEnd(node,start+1);
+        const row=node.parentElement.closest('p')||node.parentElement.closest('section');
+        return range.getBoundingClientRect().left-row.getBoundingClientRect().left;
+      });
+      return {lines,offsets,links:[...host.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))};
+    }
+    const readings=[];
+    for(const [mode,source] of [['markdown',md],['html',html]]){
+      const {element}=await SubmissionRender.render({mode,source,theme:'letter'});
+      const host=document.createElement('div');host.style.cssText='width:520px;text-indent:2em';
+      host.append(element);document.body.append(host);
+      const preview=measure(host);
+      await SubmissionExport.run('copy',{mode,source,element});
+      const [item]=await navigator.clipboard.read();
+      const plain=await (await item.getType('text/plain')).text();
+      host.innerHTML=await (await item.getType('text/html')).text();
+      const copied=measure(host);
+      readings.push({mode,preview,copied,plain});host.remove();
+    }
+    return readings;
+  });
+  const lines=['题目：示例','代码链接：','https://example.org/code','下载链接：',
+    'https://example.org/paper.pdf','单位：江南大学','正文中的代码链接：保留原样'];
+  for(const {mode,preview,copied,plain} of modes){
+    for(const [surface,result] of Object.entries({preview,copied})){
+      assert.deepEqual(result.lines,lines,mode+' '+surface+' must keep each address on its own line');
+      assert.ok(result.offsets.every(x=>x!==null&&Math.abs(x)<.5),mode+' '+surface+' address indents: '+result.offsets);
+      assert.deepEqual(result.links,mode==='html'?['https://example.org/code?v=2','https://example.org/paper.pdf']:['https://example.org/code?v=2']);
+    }
+    assert.deepEqual(plain.trimEnd().split(/\n+/),lines,mode+' clipboard text must match the visible lines');
+  }
+}
+
 async function checkImportedLayout(page) {
   const result=await page.evaluate(async()=>{
     const url='https://mmbiz.qpic.cn/qa/layout-fixture.png';
@@ -319,6 +370,7 @@ async function test() {
     assert.deepEqual(warnings,[]);
 
     await checkManuscriptLines(page);
+    await checkManuscriptLinkRows(page);
     await checkImportedLayout(page);
     await checkFormatRoundTrip(page);
     await checkRichTextFidelity(page);

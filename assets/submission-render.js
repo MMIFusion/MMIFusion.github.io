@@ -964,6 +964,93 @@
     }catch{return null;}
   }
 
+  const resourceLabel=/^[\s\u200b\u2060\ufeff]*(?:代码链接|下载链接)[\s\u200b\u2060\ufeff]*[:：]/u;
+  const fieldSpace=/^[\s\u200b\u2060\ufeff]+/u;
+  function formatResourceLinks(body) {
+    // Normalize only the two resource fields. Keep the original inline nodes
+    // (including anchors and code), source-line mapping and other manual breaks.
+    const leaf=block=>block && block.matches('p,section,div') &&
+      !block.closest('pre,table,ul,ol,blockquote,figure') &&
+      !block.querySelector('p,div,section,article,pre,table,ul,ol,blockquote,figure,h1,h2,h3,h4');
+    function align(nodes,block,firstLine) {
+      for(const node of nodes){
+        const clean=node.data.replace(fieldSpace,'');
+        if(clean!==node.data)node.data=clean;
+        if(!clean){
+          let el=node.parentElement;
+          while(el && el!==block && el.matches('span,strong,b,i,em,code,mark') &&
+              !el.textContent && !el.querySelector('img,svg,br')){
+            const up=el.parentElement;el.remove();el=up;
+          }
+          continue;
+        }
+        for(let el=node.parentElement;el && el!==block;el=el.parentElement){
+          el.style.paddingLeft='0';el.style.marginLeft='0';el.style.textIndent='0';
+          el.style.borderLeftWidth='0';
+        }
+        if(firstLine){
+          block.style.textIndent='0';block.style.textAlign='left';
+          block.style.marginLeft='0';block.style.paddingLeft='0';
+        }
+        break;
+      }
+    }
+    function textLines(block){
+      const walker=block.ownerDocument.createTreeWalker(block,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+      const lines=[[]];
+      for(let n=walker.nextNode();n;n=walker.nextNode()){
+        if(n.nodeName==='BR')lines.push([]);
+        else if(n.nodeType===3)lines[lines.length-1].push(n);
+      }
+      return lines;
+    }
+    const joined=nodes=>nodes.map(n=>n.data).join('');
+    const urlLine=nodes=>/^(?:https?:\/\/|www\.)/i.test(joined(nodes).replace(fieldSpace,'')) ||
+      nodes.find(n=>n.data.replace(fieldSpace,''))?.parentElement.closest('a[href]');
+    for(const block of body.querySelectorAll('p,section,div')){
+      if(!leaf(block) || !/(?:代码链接|下载链接)/u.test(block.textContent))continue;
+      const lines=textLines(block);
+      const infoBlock=/^(?:(?:论文|中文|英文)?(?:标题|题目)|发表|作者|单位)[\s\u200b\u2060\ufeff]*[:：]/u.test(joined(lines[0]).replace(fieldSpace,''));
+      lines.forEach((nodes,i)=>{
+        const text=joined(nodes),label=text.match(resourceLabel)?.[0];
+        if(!label || nodes.find(n=>n.data.replace(fieldSpace,''))?.parentElement.closest('code,pre,kbd,a'))return;
+        const tail=text.slice(label.length);
+        if(tail.replace(fieldSpace,'')){
+          // Find the colon even when the label and its punctuation have
+          // different styles. Insert the break outside the label when possible.
+          let end=label.length,ix=0;
+          while(end>nodes[ix].length)end-=nodes[ix++].length;
+          const last=nodes[ix],value=nodes.slice(ix+1);
+          if(end<last.length)value.unshift(last.splitText(end));
+          let after=last;
+          while(!after.nextSibling && after.parentNode!==block)after=after.parentNode;
+          after.after(block.ownerDocument.createElement('br'));
+          align(value,block,false);
+        }else {
+          // Remove invisible leftovers *after* a bare colon as well. They
+          // otherwise masquerade as a value when the clipboard groups rows.
+          let remaining=tail.length;
+          for(let j=nodes.length-1;remaining>0 && j>=0;j--){
+            const n=nodes[j],count=Math.min(remaining,n.length);
+            n.deleteData(n.length-count,count);remaining-=count;
+          }
+          if(i+1<lines.length){
+            if(urlLine(lines[i+1]))align(lines[i+1],block,false);
+          }else{
+            const next=block.nextElementSibling;
+            if(leaf(next)){
+              const [value]=textLines(next);
+              if(urlLine(value)){
+                align(value,next,true);block.style.marginBottom='0';next.style.marginTop='0';
+              }
+            }
+          }
+        }
+        align(nodes,block,i===0 || infoBlock);
+      });
+    }
+  }
+
   async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title=''}={}) {
     const t=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme],settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
@@ -1324,6 +1411,7 @@
       next.data=next.data.replace(/^[ \t\r\n]+/,'');
       if(!next.data)next.remove();
     }
+    formatResourceLinks(body);
     // A standalone export stores its title outside the editable body.
     const priorTitle=mode==='html'?standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1'):null;
     if(title && priorTitle && priorTitle.textContent.trim()===title.trim()){
@@ -1547,5 +1635,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={defaultTheme,render,canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={defaultTheme,render,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

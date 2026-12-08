@@ -236,11 +236,15 @@
         output.append(row);
         if(label){
           prose=null;
-          // A soft break between a bare label and its value is also common
-          // in imported drafts. Keep the value with its own label.
+          // Most bibliographic values belong beside their labels. Code and
+          // download addresses have their own flush-left line in the preview.
           if(!line.textContent.slice(label.length).trim() && !line.querySelector('img,svg') &&
             lines[i+1]?.textContent.trim() && !labels[i+1]){
-            const value=lines[++i];trimFieldStart(value);line.append(value);
+            const value=lines[++i];
+            if(window.SubmissionRender.isResourceLinkLabel(label)){
+              const address=row.cloneNode(false);output.append(address);
+              address.append(value);alignFieldStart(address);
+            }else{trimFieldStart(value);line.append(value);}
           }
           row.append(line);alignFieldStart(row);
         }else{row.append(line);prose=row;}

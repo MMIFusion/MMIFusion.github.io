@@ -127,14 +127,20 @@ async function check(base) {
       assert.equal(await preview.getByRole('heading',{name:part,exact:true}).count(),1);
     }
     const info=preview.locator('p').filter({hasText:'标题：MMIFusion Research Resource Guide'});
-    assert.deepEqual((await info.innerText()).split('\n').map(line=>line.split('：')[0]),['标题','发表','作者','单位','代码链接','下载链接']);
+    const information=await preview.getByRole('heading',{name:'文章信息',exact:true}).evaluate(heading=>{
+      const lines=[];
+      for(let row=heading.nextElementSibling;row && !/^H[1-6]$/.test(row.tagName);row=row.nextElementSibling)
+        lines.push(...row.innerText.split(/\n+/).filter(Boolean));
+      return lines;
+    });
+    assert.deepEqual(information.slice(0,4).map(line=>line.split('：')[0]),['标题','发表','作者','单位']);
     assert.equal(await info.locator('strong').first().innerText(),'标题');
-    assert.ok((await info.innerText()).split('\n').includes('作者：汐萌、囗〇、Warren@伟*（通讯作者）'));
+    assert.ok(information.includes('作者：汐萌、囗〇、Warren@伟*（通讯作者）'));
     const innovations=preview.getByRole('heading',{name:'核心创新',exact:true}).locator('xpath=following-sibling::*[1]/li');
     assert.equal(await innovations.count(),3);
     for(const [i,text] of (await innovations.allTextContents()).entries())assert.ok(text.startsWith('创新'+(i+1)+'：'));
     assert.equal(await preview.getByRole('heading',{name:/^创新[123]/}).count(),0);
-    assert.deepEqual((await info.innerText()).split('\n').slice(-2),['代码链接：https://github.com/MMIFusion','下载链接：https://mmifusion.github.io']);
+    assert.deepEqual(information.slice(4),['代码链接：','https://github.com/MMIFusion','下载链接：','https://mmifusion.github.io']);
     assert.equal(await preview.locator('a[href]').count(),0,'the sample must display its URLs as text');
     const sampleText=await preview.innerText();
     for(const name of ['论文阅读','数据资源','评估指标','配色模板','融合团队','导师招生','期刊推荐','会议日历','广告合作','我要投稿']){
