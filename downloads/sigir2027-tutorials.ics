@@ -5,12 +5,15 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:sigir2027-tutorials@mmifusion.github.io
-DTSTAMP:20261128T000000Z
-SUMMARY:SIGIR 2027 · 教程举办
+DTSTAMP:20261209T000000Z
+SEQUENCE:1
+STATUS:CANCELLED
+TRANSP:TRANSPARENT
+SUMMARY:原 SIGIR 2027 教程日期已撤回（实际日期待定）
 DTSTART;VALUE=DATE:20270719
 DTEND;VALUE=DATE:20270720
-DESCRIPTION:2027-07-19 · 官方日期，具体时刻未列明\n官方来
- 源：https://sigir2027.org/\n核对日期：2026-11-28
-URL:https://sigir2027.org/
+DESCRIPTION:此文件撤回旧版日历中的 7 月 19 日教程安排。
+ 教程活动本身仍在筹备，请等待组委会公布举办日。
+URL:https://sigir2027.org/pages/submit-tutorials.html
 END:VEVENT
 END:VCALENDAR

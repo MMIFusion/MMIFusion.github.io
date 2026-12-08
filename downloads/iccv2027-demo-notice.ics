@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:iccv2027-demo-notice@mmifusion.github.io
+DTSTAMP:20261209T000000Z
+SUMMARY:ICCV 2027 · 演示录取通知
+DTSTART;VALUE=DATE:20270815
+DTEND;VALUE=DATE:20270816
+DESCRIPTION:2027-08-15 · 官方日期，具体时刻未列明\n官方来
+ 源：https://iccv.thecvf.com/Conferences/2027/CallForDemos\n核对日期
+ ：2026-12-09
+URL:https://iccv.thecvf.com/Conferences/2027/CallForDemos
+END:VEVENT
+END:VCALENDAR

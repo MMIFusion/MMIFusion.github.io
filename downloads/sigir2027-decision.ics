@@ -5,13 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:sigir2027-decision@mmifusion.github.io
-DTSTAMP:20261128T000000Z
+DTSTAMP:20261209T000000Z
 SUMMARY:SIGIR 2027 · 长文录用通知
 DTSTART;VALUE=DATE:20270405
 DTEND;VALUE=DATE:20270406
 DESCRIPTION:2027-04-05 · 官方日期，具体时刻未列明\n官方来
  源：https://sigir2027.org/pages/submit-tracks.html\n核对日期：2026-
- 11-28
+ 12-09
 URL:https://sigir2027.org/pages/submit-tracks.html
 END:VEVENT
 END:VCALENDAR

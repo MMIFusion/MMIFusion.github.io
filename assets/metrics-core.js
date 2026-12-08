@@ -224,20 +224,26 @@
 
   function distribution(x, f, n) {
     let overlap=0, hellSq=0, js=0, w1=0, cdfDiff=0, relativeEntropy=0;
-    let vifbCE=0;
+    let sharedKL=0, sharedDelta=0;
     for (let j=0; j<256; j++) {
-      const p=x[j]/n, q=f[j]/n, m=(p+q)/2;
-      overlap+=Math.min(p,q);
-      hellSq+=(Math.sqrt(p)-Math.sqrt(q))**2;
-      if (p) js+=p*Math.log2(p/m)/2;
-      // VIFB accumulates only shared nonzero bins, including negative contributions.
-      if (p && q) vifbCE+=p*Math.log2(p/q);
-      relativeEntropy+=x[j] && !f[j] ? Infinity : klMass(x[j],f[j]);
-      if (q) js+=q*Math.log2(q/m)/2;
-      cdfDiff+=x[j]-f[j];
-      w1+=Math.abs(cdfDiff)/n;
+      const u=x[j], v=f[j], d=u-v;
+      overlap+=Math.min(u,v);
+      if (d) {
+        // Rationalize sqrt(u)-sqrt(v) and evaluate both KL terms in count
+        // space. For almost identical histograms their leading orders cancel.
+        const m=(u+v)/2;
+        hellSq+=(d/(Math.sqrt(u)+Math.sqrt(v)))**2;
+        js+=klMass(u,m)+klMass(v,m);
+        const term=klMass(u,v);
+        relativeEntropy+=u && !v ? Infinity : term;
+        if (u && v) {sharedKL+=term;sharedDelta+=d;}
+      }
+      cdfDiff+=d; w1+=Math.abs(cdfDiff);
     }
-    return {'hist-i':overlap, hell:Math.sqrt(hellSq/2), 'js-d':Math.sqrt(Math.max(0,js)), w1, ce:vifbCE, oce:relativeEntropy/(n*Math.LN2)};
+    const scale=n*Math.LN2;
+    // VIFB drops nonshared bins: retain the signed linear contribution there.
+    return {'hist-i':overlap/n, hell:Math.sqrt(hellSq/(2*n)), 'js-d':Math.min(1,Math.sqrt(js/(2*scale))),
+      w1:w1/n, ce:(sharedKL+sharedDelta)/scale, oce:relativeEntropy/scale};
   }
 
   // One term of generalized KL. The masses have a common scale and can be

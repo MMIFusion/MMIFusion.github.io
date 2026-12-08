@@ -11,6 +11,7 @@
   const tabs = [...panel.querySelectorAll('.agenda-filters button')];
   const download = panel.querySelector('#agenda-export');
   const downloadNote = panel.querySelector('#agenda-export-note');
+  const ranges = new Map([['upcoming','近期与进行中'],['week','未来 7 天（含今天）'],['next30','未来 30 天（含今天）']]);
   let matchingIds = [], downloading = false, calendarSource;
   const records = [...directory.querySelectorAll('[data-calendar-event]')].map(row => {
     const event = JSON.parse(row.dataset.calendarEvent);
@@ -56,9 +57,9 @@
     }
     records.sort(window.MMIFusionCalendar.compareStarts);
     const selected = month.value;
-    month.replaceChildren(new Option('近期与进行中','upcoming'), ...[...months].sort().map(key =>
+    month.replaceChildren(...[...ranges].map(([value,label])=>new Option(label,value)), ...[...months].sort().map(key =>
       new Option(key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月',key)));
-    month.value = months.has(selected) ? selected : 'upcoming';
+    month.value = ranges.has(selected) || months.has(selected) ? selected : 'upcoming';
   }
 
   function rowLink(item, today) {
@@ -95,6 +96,8 @@
   function render() {
     const now = new Date();
     const today = format(now).date;
+    const days = month.value === 'week' ? 7 : month.value === 'next30' ? 30 : 0;
+    const lastDay = days && window.MMIFusionCalendar.lastRangeDay(today,days);
     const nearest = new Map();
     const visible = records.filter(item => {
       // Floating dates belong to the selected calendar day. Only a published
@@ -102,6 +105,7 @@
       const upcoming = window.MMIFusionCalendar.isUpcoming(item.event,now,today);
       if (upcoming && !nearest.has(item.card)) nearest.set(item.card,item);
       if (item.card.hidden || item.row.hidden || (type !== 'all' && item.type !== type)) return false;
+      if (days) return upcoming && item.start <= lastDay;
       if (month.value === 'upcoming') return upcoming;
       return item.start.slice(0,7) <= month.value && item.end.slice(0,7) >= month.value;
     });
@@ -135,7 +139,7 @@
   async function downloadMatches() {
     const ids = matchingIds.slice();
     if (!ids.length || downloading) return;
-    const range = month.value === 'upcoming' ? '近期' : month.value;
+    const range = {upcoming:'近期',week:'未来7天',next30:'未来30天'}[month.value] || month.value;
     downloading = download.disabled = true;
     try {
       if (!calendarSource) {

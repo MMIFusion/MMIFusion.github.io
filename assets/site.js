@@ -434,7 +434,14 @@
   function isUpcoming(event,now,today) {
     return event.kind === 'date' ? today < event.endExclusive : +now < Date.parse(event.at);
   }
-  const api = {status,deadlineFormatter,timelineStart,compareStarts,isUpcoming};
+  // Use calendar days in the selected display zone. UTC arithmetic on date labels
+  // avoids DST shortening or extending the window and also handles leap days.
+  function lastRangeDay(today, days) {
+    const date = new Date(today+'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate()+days-1);
+    return date.toISOString().slice(0,10);
+  }
+  const api = {status,deadlineFormatter,timelineStart,compareStarts,isUpcoming,lastRangeDay};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MMIFusionCalendar = api;
 })(typeof window === 'undefined' ? globalThis : window);

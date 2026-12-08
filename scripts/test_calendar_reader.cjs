@@ -178,6 +178,32 @@ async function exercise(browser, base, width) {
     await page.goto(base+'calendar.html?q=UIST#agenda');
     assert.match(await expanded.first().innerText(), /主会举办 · 进行中/);
     assert.equal(await nextNode.locator('dt').textContent(),'进行中');
+    // Relative ranges include ongoing events, end at local midnight and survive timezone changes and reload.
+    await page.clock.setFixedTime(new Date('2027-03-30T08:00:00Z'));
+    await page.goto(base+'calendar.html?q=KDD&month=week#agenda');
+    assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),['#kdd2027-cycle2-rebuttal']);
+    assert.match(await expanded.first().innerText(),/进行中/);
+    assert.deepEqual(await savedCalendar(),[master.get('kdd2027-cycle2-rebuttal')]);
+    await zone.selectOption('UTC');
+    assert.equal(await month.inputValue(),'week');
+    await month.selectOption('next30');await page.reload();
+    assert.equal(await month.inputValue(),'next30');
+    assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),['#kdd2027-cycle2-rebuttal']);
+    await page.clock.setFixedTime(new Date('2027-01-19T11:59:59Z'));
+    await page.goto(base+'calendar.html?q=KDD&month=week#agenda');
+    assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),['#kdd2027-cycle2-abstract']); // Jan 26 in Beijing is outside Jan 19–25.
+    await page.clock.setFixedTime(new Date('2027-01-19T12:00:00Z'));await page.reload();
+    assert.equal(await expanded.count(),0);assert.ok(await download.isDisabled());
+    await month.selectOption('next30');
+    assert.deepEqual(await savedCalendar(),[master.get('kdd2027-cycle2-paper')]);
+    await page.goto(base+'calendar.html#sigir2027-tutorials'); // Previously published tutorial day now explicitly pending.
+    await page.waitForFunction(()=>document.activeElement.id==='sigir2027-tutorials');
+    assert.match(await page.locator('#sigir2027-tutorials').innerText(),/待定/);
+    assert.ok(!master.has('sigir2027-tutorials'));
+    // Prior downloads keep their UID and explicitly withdraw the old slot. The new date remains unknown.
+    const withdrawal = await page.request.get(base+'downloads/sigir2027-tutorials.ics');
+    assert.ok(withdrawal.ok());
+    assert.match(await withdrawal.text(),/UID:sigir2027-tutorials@mmifusion\.github\.io\r?\nDTSTAMP:[^\n]+\nSEQUENCE:1\r?\nSTATUS:CANCELLED/);
     assert.deepEqual(errors,[]);
     const lowest = badges.reduce((low,badge)=>badge.contrast < low.contrast ? badge : low);
     console.log('PASS '+width+'px conference badge contrast (minimum '+lowest.contrast.toFixed(2)+':1, '+lowest.id+'), filtered schedules, calendar dates and ICS.');

@@ -79,7 +79,8 @@ def calendar():
         reference=c.get('referenceOnly',False)
         status=['届次说明'] if reference else (['已公布日程'] if c['events'] else [])+(['待补充日程'] if c.get('pending') else [])
         attrs=filterattrs(c,' '.join([c['name'],c['field'],c['description'],c['location'],'CCF:'+c['ccf'],*c.get('aliases',[])]),field=[c['field']],status=status)
-        pending=f'<div class="conference-pending"><strong>待官方更新</strong><p>{E(c["pending"])}</p></div>' if c.get('pending') else ''
+        pending_id = f' id="{E(c["pendingAnchor"])}"' if c.get('pendingAnchor') else ''
+        pending=f'<div class="conference-pending"{pending_id}><strong>待官方更新</strong><p>{E(c["pending"])}</p></div>' if c.get('pending') else ''
         notice=f'<div class="conference-pending conference-reference"><strong>届次与分类</strong><p>{E(c["notice"])}</p></div>' if reference else ''
         location_source=f'<div class="conference-location-source">{link(c["locationSource"],"举办地来源")}</div>' if c.get('locationSource') else ''
         title = E(c['name'])
@@ -125,7 +126,7 @@ def calendar():
 <div class="schedule-directory-title" id="conference-directory"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
 <div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未归档节点</label><p id="calendar-event-summary" role="status"></p><span>仅公布日期的节点在 UTC−12 的当日结束后归档，能否提交请以会议官网为准。</span></div>
 <div class="conference-grid">{''.join(cards)}</div>{empty()}
-<p class="small-note">有明确截止时刻的节点随显示时区换算。仅公布日期的节点沿用官方日期，时间线和卡片按所选时区的今天推荐近期节点。AoE 为 UTC−12。ICS 保留核对时的官方日程，后续变更以会议官网为准。</p></section>'''
+<p class="small-note">有明确截止时刻的节点随显示时区换算。仅公布日期的节点沿用官方日期，时间线和卡片按所选时区的今天推荐近期节点。「未来 7 天」和「未来 30 天」从今天算起，也包含进行中的活动。AoE 为 UTC−12。ICS 保留核对时的官方日程，后续变更以会议官网为准。</p></section>'''
 
 
 def teams(articles):
@@ -306,6 +307,7 @@ def metrics():
       <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>农场与行人的两路输入均来自 Alexander Toet / TNO（Soesterberg, The Netherlands）。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}。行人对应 Kaptein_1123 场景，融合原图由本站提供，三张图均为 620 × 450 像素。</p><p>融合对照中，均值取两路同位置灰度的算术平均并四舍五入，最大值逐像素保留较亮的灰度。行人默认展示本站提供的融合图。渐变的红外输入沿水平方向变化，可见光输入沿垂直方向变化。棋盘的两路方格边长分别为 16 和 32 像素。黑白使用一张纯黑图与一张纯白图。单图统计直接读取对应示例；上传时按所选原图计算。</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。单图指标描述评估图的灰度、纹理或清晰度。融合对照指标把 IR 和 VIS 当作源输入。接近某一路输入的程度，应结合任务及另一模态的信息保留情况解读。</p><p>2026 年 11 月 28 日更新了 AG、PIQE、SSIM、GMSD、QY 的计算约定和转灰度时的舍入。同日校正了 LABF 和 NABF 的梯度尺度与边界处理，提高了近常量图像的标准差和相关系数精度，以及互信息对微弱关联的分辨能力。比较旧实验时，请用同一版本重算各组图像。</p></details>
       <nav class="measure-quick" aria-labelledby="metric-quick-title"><h3 id="metric-quick-title">图像融合常用 32 项</h3><p>选择指标跳到本次结果。EN、SD、SF、AG 直接取自当前融合图。</p><div class="measure-quick-legend" aria-label="指标方向"><span class="direction-higher">↑ 越大越好</span><span class="direction-lower">↓ 越小越好</span><span class="direction-proxy">↗ 通常看高值，也受噪声或反差影响</span></div><div class="measure-quick-grid">{''.join(common_links)}</div></nav>
       <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
+      <details class="measure-protocol"><summary>怎样读 CSV 里的特殊值？</summary><p>CSV 保留数值的原始精度。NA 表示该图像或窗口下指标无定义，size-limit 表示超过该算法的计算尺寸上限，model-unavailable 表示所需模型未加载。Infinity 或 -Infinity 是公式在该输入下得到的正、负无穷。比较多张图时请单独处理这些情况，避免把缺失值当成 0。</p></details>
       <div class="measure-result-tools" hidden><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
       <section class="measure-fused-stats"><h4>当前融合图的单图统计</h4><div class="measure-values">{''.join(fused_cards)}</div></section>
       {"".join(result_sections)}</div>
@@ -380,7 +382,7 @@ def build_downloads(palettes, basic_palettes=()):
     def calendar_text(events):
         lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MMIFusion//Research Calendar//ZH','CALSCALE:GREGORIAN','METHOD:PUBLISH']
         for c,e in events:
-            verified=P.get('calendarVerifiedAt',P['verifiedAt'])
+            verified=c.get('verifiedAt') or P.get('calendarVerifiedAt',P['verifiedAt'])
             lines+=['BEGIN:VEVENT','UID:'+e['id']+'@mmifusion.github.io','DTSTAMP:'+date.fromisoformat(verified).strftime('%Y%m%d')+'T000000Z','SUMMARY:'+escape(c['name']+' · '+e['label'])]
             if e['kind']=='deadline':
                 dt=datetime.fromisoformat(e['at']).astimezone(timezone.utc)

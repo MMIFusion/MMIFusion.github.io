@@ -22,7 +22,17 @@
     const combine=fusionOperator(method);
     return (x,y)=>combine(sample.ir(x,y),sample.vis(x,y));
   }
-  if(typeof module==='object' && module.exports) module.exports={realSamples,syntheticSamples,analyticPixel,fusionOperator};
+  // Use the same state for the value card, the result count and the CSV.
+  function resultValue(value,limited=false) {
+    if(limited) return {text:'尺寸超限',csv:'size-limit',numeric:false};
+    if(value==='model-unavailable') return {text:'模型未加载',csv:value,numeric:false};
+    if(value===null) return {text:'无定义',csv:'NA',numeric:false};
+    if(typeof value!=='number' || Number.isNaN(value)) throw Error('指标结果无效');
+    const text=!Number.isFinite(value) ? (value>0?'+∞':'−∞') :
+      value!==0 && (Math.abs(value)<0.0001 || Math.abs(value)>=1e7) ? value.toExponential(3) : value.toFixed(4);
+    return {text,csv:String(value),numeric:true};
+  }
+  if(typeof module==='object' && module.exports) module.exports={realSamples,syntheticSamples,analyticPixel,fusionOperator,resultValue};
   if(typeof document==='undefined') return;
   const lab=document.querySelector('#metric-lab');
   if(!lab) return;
@@ -359,7 +369,10 @@
         if(signal.aborted) return;
         message.textContent='正在计算…';
         if(mode==='fusion'){
-          if(!window.MMIFusionPerceptual.supportsFullTransform(w,h)) for(const id of ['fmi-dct','fmi-wavelet','qcb','qcv'])skipped.add(id);
+          if(!window.MMIFusionPerceptual.supportsFullTransform(w,h)){
+            for(const id of ['qcb','qcv']) skipped.add(id);
+            if(Math.min(w,h)>=3) for(const id of ['fmi-dct','fmi-wavelet']) skipped.add(id);
+          }
           if(!window.MMIFusionVisual.supportsTransform(w,h)) skipped.add('fsim');
           if(Math.min(w,h)>=2 && !window.MMIFusionFusionAudit.supportsPhase(w,h)) skipped.add('qp');
         }
@@ -370,11 +383,7 @@
           const value=values[key];
           if(value===undefined && partial) continue;
           if(value===undefined || Number.isNaN(value)) throw Error('未能计算 '+key+'，请重试。');
-          if(skipped.has(key)) node.textContent='尺寸超限';
-          else if(value==='model-unavailable') node.textContent='模型未加载';
-          else if(value===null) node.textContent='无定义';
-          else if(!Number.isFinite(value)) node.textContent=value>0?'+∞':'−∞';
-          else node.textContent=value!==0 && (Math.abs(value)<0.0001 || Math.abs(value)>=1e7) ? value.toExponential(3) : value.toFixed(4);
+          node.textContent=resultValue(value,skipped.has(key)).text;
           node.style.setProperty('--value-chars',String(node.textContent.length));
           if(Number.isFinite(value)) node.title=String(value);
         }
@@ -392,10 +401,11 @@
       const modelUnavailable=values.brisque==='model-unavailable';
       if(cacheKey && !cached && !modelUnavailable) builtInResults.set(cacheKey,{values,skipped});
       $('#metric-retry').hidden=!modelUnavailable;
-      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values};
+      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,skipped};
       exporter.disabled=false;
       const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
-      message.textContent='已完成 '+(fields.length-skipped.size-Number(modelUnavailable))+' 项计算。'+
+      const obtained=fields.filter(([,k])=>resultValue(values[k],skipped.has(k)).numeric).length;
+      message.textContent='共 '+fields.length+' 项，'+obtained+' 项有数值。'+
         (modelUnavailable?'BRISQUE 模型未加载，可重试；其他结果可导出。':'')+
         (missing?missing+' 项因图像内容或窗口尺寸无定义。':'')+
         (skipped.size?skipped.size+' 项超过全图变换的尺寸上限，可在对应指标的计算说明中查看支持范围。':'');
@@ -570,12 +580,12 @@
   });
   exporter.addEventListener('click',()=>{
     if(!latest) return;
-    const {values,width,height,inputs,mode,example,method}=latest;
+    const {values,skipped,width,height,inputs,mode,example,method}=latest;
     const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
     const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
     const ids=resultCards(mode).sort((a,b)=>a.dataset.exportIndex-b.dataset.exportIndex).map(el=>el.dataset.metricId);
     const cols=['mode','IR','VIS','F','width','height',...ids];
-    const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>values[id.toLowerCase()]===null?'NA':String(values[id.toLowerCase()]))];
+    const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>resultValue(values[id.toLowerCase()],skipped.has(id.toLowerCase())).csv)];
     const blob=new Blob(['\uFEFF'+[cols,row].map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;
     link.download=['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-')+'.csv';

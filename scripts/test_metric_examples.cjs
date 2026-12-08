@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const {realSamples, syntheticSamples, analyticPixel, fusionOperator} = require('../assets/metric-lab.js');
+const {realSamples, syntheticSamples, analyticPixel, fusionOperator, resultValue} = require('../assets/metric-lab.js');
 assert.deepEqual(Object.values(realSamples).map(x=>x.name), ['TNO · 农场','TNO · 行人']);
 assert.deepEqual(Object.values(syntheticSamples).map(x=>x.name), ['渐变','棋盘','纯黑','纯白','纯灰','黑白']);
 
@@ -36,3 +36,10 @@ assert.equal(analyticPixel(syntheticSamples.checker,'ir')(16,0),255);
 assert.equal(analyticPixel(syntheticSamples.checker,'vis')(16,0),0);
 assert.throws(()=>fusionOperator('supplied'));
 console.log('PASS entrance originals and sizes, all six synthetic pairs, per-pixel mean/max and single-image ramps.');
+
+for(const [value,limited,text,csv,numeric] of [
+  [null,false,'无定义','NA',false],[null,true,'尺寸超限','size-limit',false],
+  ['model-unavailable',false,'模型未加载','model-unavailable',false],
+  [Infinity,false,'+∞','Infinity',true],[-Infinity,false,'−∞','-Infinity',true],
+  [0,false,'0.0000','0',true],[1/3,false,'0.3333',String(1/3),true]
+]) assert.deepEqual(resultValue(value,limited),{text,csv,numeric});

@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:iclr2027-workshop-contributions@mmifusion.github.io
+DTSTAMP:20261209T000000Z
+SUMMARY:ICLR 2027 · 研讨会论文建议提交日（各场自行确定）
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DESCRIPTION:2027-02-01 · 组委会建议日期，各研讨会另行公布
+ 自己的截稿时间。\n官方来源：https://iclr.cc/Conferences/2027/
+ CallForWorkshops\n核对日期：2026-12-09
+URL:https://iclr.cc/Conferences/2027/CallForWorkshops
+END:VEVENT
+END:VCALENDAR

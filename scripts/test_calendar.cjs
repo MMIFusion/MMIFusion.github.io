@@ -15,3 +15,7 @@ assert.equal(status(multiDay,new Date('2027-08-05T12:00:00Z')).ended,true);
 const leapDate = {kind:'date',start:'2028-02-29',endExclusive:'2028-03-01'};
 assert.equal(status(leapDate,new Date('2028-03-01T11:59:00Z')).ended,false);
 console.log('PASS: exact AoE cutoff, 72-hour reminder boundary, conservative floating-date archive, multi-day and leap-day events.');
+const {lastRangeDay} = require('../assets/calendar-core.js');
+assert.equal(lastRangeDay('2026-12-30',7),'2027-01-05');
+assert.equal(lastRangeDay('2028-02-29',30),'2028-03-29');
+assert.equal(lastRangeDay('2027-03-12',7),'2027-03-18'); // US daylight saving starts March 14.

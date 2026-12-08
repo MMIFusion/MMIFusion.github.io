@@ -73,3 +73,15 @@ near(measure(quarters,half,half,2,2).oce,(.75*Math.log2(1.5)+.25*Math.log2(.5))/
   for(const k of ['cc','scd','ccc']) assert.equal(flat[k],null,k);
 }
 console.log('PASS extra fusion measures, analytical references, symmetry, constants and sparse high-luminance correlations.');
+
+// Only one pixel changes bin. Values below were independently evaluated from
+// the two-bin definitions using decimal logarithms at 65 digits of precision.
+{
+  const n=250001, a=new Uint8Array(n).fill(230); a.fill(15,0,107500);
+  const f=a.slice(); f[107500]=15;
+  const v=measure(a,a,f,n,1), rel=(x,y)=>assert.ok(Math.abs(x-y)<=Math.abs(y)*2e-13,`${x} != ${y}`);
+  rel(v['js-d'],3.431064163597567771376767574319e-6);
+  rel(v.ce,4.70887872479049856483823800093e-11);
+  rel(v.oce,v.ce); rel(v['hist-i'],(n-1)/n); rel(v.w1,215/n);
+}
+console.log('PASS: one-pixel histogram changes retain the 65-digit reference to double precision.');

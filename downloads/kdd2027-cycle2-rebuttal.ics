@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:kdd2027-cycle2-rebuttal@mmifusion.github.io
+DTSTAMP:20261209T000000Z
+SUMMARY:KDD 2027 · 研究赛道第二轮作者回复
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270405
+DESCRIPTION:2027-03-22 至 2027-04-04 · 官方日期，具体时刻未列
+ 明\n官方来源：https://kdd2027.kdd.org/research-track-call-for-papers
+ /#january_cycle\n核对日期：2026-12-09
+URL:https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycle
+END:VEVENT
+END:VCALENDAR

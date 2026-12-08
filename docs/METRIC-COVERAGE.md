@@ -1,6 +1,6 @@
 # 图像与融合指标的收录范围
 
-本次核对日期为 2026-12-02。网页接受一张图，或已配准的红外、可见光和融合图。所有输入按相同规则转换为 8 位灰度。下列对照按指标定义和输入条件整理；复现实验时还需核对窗口、边界、融合图与两路源图的聚合方式以及退化情形。
+本次核对日期为 2026-12-09。网页接受一张图，或已配准的红外、可见光和融合图。所有输入按相同规则转换为 8 位灰度。下列对照按指标定义和输入条件整理；复现实验时还需核对窗口、边界、融合图与两路源图的聚合方式以及退化情形。
 
 | 核对范围 | 网页对应内容与计算约定 |
 | --- | --- |
@@ -27,6 +27,12 @@ NIQE 自然图像模型随计算模块提供，原作者声明见[模型文件�
 | FMI-EDGE 外部对照 | 按公开验证程序选取 7 个 64×64 图块，以三路原输入重算 Sobel 边缘。21 张二值边缘图全部逐像素一致，7 个融合分数与公开的 Octave 参考值最大绝对差为 1.5×10⁻¹⁵ 以内（包括饱和、低对比和二值输入）。[对照程序及输入图块位置](https://github.com/VuVietAnh2309/fusion-metrics/blob/83c70ddeafe5dac2a3d9066aa253bb8c9f2f0ccc/verify/selftest.py) · [公开参考值](https://github.com/VuVietAnh2309/fusion-metrics/blob/83c70ddeafe5dac2a3d9066aa253bb8c9f2f0ccc/verify/reference_values.json) |
 | IBSI 纹理特征 | 分别核对矩阵定义与特征公式；GLSZM、GLDZM、NGLDM、NGTDM 中的 47 项还对照了 IBSI 官方公开体模的二维分层参考值。全幅灰度图的分级、方向合并方式与体模的 ROI 输入可在条目中核对。[IBSI 体模](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) · [数值测试](../scripts/test_metrics_matrix.cjs) |
 | 自然图像模型与感知质量 | BRISQUE 对照 OpenCV 4.11 的三个实测参考结果，NIQE 检查公开模型、裁剪尺寸和常量区域。MEF-SSIM、FSIM、FMI 等使用对应的数值样例、恒等或边界测试。不同算法的模型、窗口和聚合方式分别注明。[BRISQUE](../scripts/test_metrics_brisque.cjs) · [NIQE](../scripts/test_metrics_natural.cjs) · [MEF-SSIM](../scripts/test_metrics_exposure.cjs) · [FSIM](../scripts/test_metrics_visual.cjs) · [FMI](../scripts/test_metrics_perceptual.cjs) |
+
+另外使用 [scikit-image 官方指标库](https://scikit-image.org/docs/stable/api/skimage.metrics.html) 和 NumPy 重新计算了 5 组输入的 EN、SD、SF、SSIM、MI、MSE、RMSE、MAE 与 PSNR，共 45 次比较。SSIM 使用原始分辨率、11 × 11 高斯窗、总体协方差及 255 的动态范围。两源分别计算 SSIM 后取均值；MI 按 bit 相加；PSNR 使用两源的合并均方误差。[独立比对脚本](../scripts/test_metric_library_reference.py)
+
+2026 年 12 月 9 日重核了常用融合指标的参考图顺序、窗口和求和或求均值的约定。当两张大图的直方图只差一个像素时，JS-D 与 VIFB 口径交叉熵 CE 改用计数直接计算，减少很小的差值在浮点相减时丢失。指标的定义、单位以及 CE 对非共有灰度的处理保持原样。[高精度回归算例](../scripts/test_metrics_fusion_extra.cjs)
+
+CSV 中 `NA` 表示在当前图像或窗口下没有定义，`size-limit` 表示超过该算法的计算尺寸上限，`model-unavailable` 表示模型未加载。无穷大保留为 `Infinity` 或 `-Infinity`，其余数值保留原始精度。
 
 独立实现的对照用于检出数值回归。与作者发布结果直接比对的项目另列证据。已有定义的双源平均、窗口边界、灰度量化和小图处理，均按条目给出的口径解释。
 

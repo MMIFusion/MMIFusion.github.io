@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:cvpr2027-tutorial-proposal@mmifusion.github.io
+DTSTAMP:20261209T000000Z
+SUMMARY:CVPR 2027 · 教程提案提交截止
+DTSTART:20270112T075900Z
+DTEND:20270112T080000Z
+DESCRIPTION:2027-01-11 23:59 PST（UTC−8）\n官方来源：https://cvpr.
+ thecvf.com/Conferences/2027/CallForTutorials\n核对日期：2026-12-09
+URL:https://cvpr.thecvf.com/Conferences/2027/CallForTutorials
+END:VEVENT
+END:VCALENDAR

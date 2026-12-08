@@ -5,12 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:kdd2027-cycle1-paper@mmifusion.github.io
-DTSTAMP:20261128T000000Z
+DTSTAMP:20261209T000000Z
 SUMMARY:KDD 2027 · 研究赛道第一轮论文截止
-DTSTART:20260727T115900Z
-DTEND:20260727T120000Z
-DESCRIPTION:2026-07-26 23:59 AoE (UTC−12)\n官方来源：https://kdd2027
- .kdd.org/research-track-call-for-papers/\n核对日期：2026-11-28
-URL:https://kdd2027.kdd.org/research-track-call-for-papers/
+DTSTART:20260727T120000Z
+DTEND:20260727T120100Z
+DESCRIPTION:2026-07-26 AoE（UTC−12）当日结束，日历以次日 00:0
+ 0 为结束边界。\n官方来源：https://kdd2027.kdd.org/research-trac
+ k-call-for-papers/#july_cycle\n核对日期：2026-12-09
+URL:https://kdd2027.kdd.org/research-track-call-for-papers/#july_cycle
 END:VEVENT
 END:VCALENDAR

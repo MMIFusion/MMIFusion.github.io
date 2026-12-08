@@ -147,3 +147,18 @@ console.log('PASS: exact independence and analytically resolved weak dependence.
   image[0]=image[1]=image[2]=254;
   assert.ok(Math.abs(evaluate(image,n,1).sd-Math.sqrt(n-1)/n)<1e-15);
 }
+
+// Each 3×3 ramp has a single valid Sobel window. Magnitude weights are 1:2,
+// with perfectly aligned edges in A and perpendicular edges in B.
+{
+  const a=Uint8Array.from({length:9},(_,i)=>30+20*(i%3));
+  const b=Uint8Array.from({length:9},(_,i)=>40+40*Math.floor(i/3));
+  const q=(strength,angle)=>.9994/(1+Math.exp(-15*(strength-.5)))*.9879/(1+Math.exp(-22*(angle-.8)));
+  const check=(a,b,f)=>measureBase([a,b,f],3,3).qabf;
+  near(check(a,a,a),.9747936249694976);
+  near(check(a,b,a),(q(1,1)+2*q(.5,0))/3);
+  near(check(b,a,a),check(a,b,a));
+  near(check(a,a,Uint8Array.from(a,v=>255-v)),q(1,1));  // Unoriented edges.
+  const flat=new Uint8Array(9).fill(130);assert.equal(check(flat,flat,a),null);
+}
+console.log('PASS: Qabf identity bound, Sobel magnitudes, orientation and zero edge weight.');

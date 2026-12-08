@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:kdd2027-cycle2-camera@mmifusion.github.io
+DTSTAMP:20261209T000000Z
+SUMMARY:KDD 2027 · 研究赛道第二轮终稿截止
+DTSTART:20270518T120000Z
+DTEND:20270518T120100Z
+DESCRIPTION:2027-05-17 AoE（UTC−12）当日结束，日历以次日 00:0
+ 0 为结束边界。\n官方来源：https://kdd2027.kdd.org/research-trac
+ k-call-for-papers/#january_cycle\n核对日期：2026-12-09
+URL:https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycle
+END:VEVENT
+END:VCALENDAR

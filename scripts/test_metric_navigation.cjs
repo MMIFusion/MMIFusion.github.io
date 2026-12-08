@@ -289,6 +289,27 @@ async function checkWeakNetwork(browser,base){
     await page.reload();
     await page.waitForFunction(()=>document.querySelector('#metric-message').textContent.includes('请选择一张图'));
     assert.ok(await p('#metric-export').isDisabled());
+    // A wide, two-row frame has too few rows for a 3×3 FMI window but
+    // also exceeds several transform limits. Keep the two reasons distinct.
+    await p('[data-metric-mode="fusion"]').click();
+    const strip=await page.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=8193;c.height=2;
+      const ctx=c.getContext('2d');ctx.fillStyle='#bbb';ctx.fillRect(0,0,c.width,c.height);
+      return c.toDataURL().split(',')[1];
+    });
+    for(const key of ['ir','vis','fused']) await p('[data-metric-file="'+key+'"]').setInputFiles({
+      name:key+'-strip.png',mimeType:'image/png',buffer:Buffer.from(strip,'base64')
+    });
+    await ready();
+    assert.equal(await p('#metric-fmi-dct').innerText(),'无定义');
+    assert.equal(await p('#metric-qp').innerText(),'尺寸超限');
+    const stripped=page.waitForEvent('download');await p('#metric-export').click();
+    const lines=(await fs.readFile(await (await stripped).path(),'utf8')).trim().split(/\r?\n/).map(line=>line.replace(/^\uFEFF/,'').slice(1,-1).split('","'));
+    assert.equal(lines[1][lines[0].indexOf('FMI-DCT')],'NA');
+    assert.equal(lines[1][lines[0].indexOf('QP')],'size-limit');
+    assert.equal(lines[1][lines[0].indexOf('PSNR')],'Infinity');
+    const vals=lines[1].slice(6), numeric=vals.filter(v=>!Number.isNaN(Number(v))).length;
+    assert.ok((await p('#metric-message').innerText()).includes('共 '+vals.length+' 项，'+numeric+' 项有数值'));
     assert.deepEqual(errors,[]);
     console.log('PASS 32 shortcuts, 8×4 desktop / 3-column mobile, all sources/directions, filters, history, CSV, uploads and main-thread fallback.');
   } finally {
