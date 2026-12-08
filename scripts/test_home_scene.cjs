@@ -1,0 +1,150 @@
+// Exercise the theme controls and the actual drawings shown on both input cards.
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const serve = require('./browser_test_server.cjs');
+
+const inputs = {
+  vision: ['红外', '可见光', '互补信息，融合表达'],
+  perception: ['图像', '三维', '跨越模态，理解场景'],
+  research: ['论文', '实验', '连接知识，探索新可能']
+};
+
+async function checkMode(page, mode) {
+  const scene = page.locator('.fusion-scene');
+  assert.equal(await scene.getAttribute('data-mode'), mode);
+  assert.deepEqual(await scene.locator('[data-signal-mode][aria-pressed="true"]').evaluateAll(
+    buttons => buttons.map(button => button.dataset.signalMode)), [mode]);
+  const labels = await Promise.all(['left','right','result'].map(key => scene.locator('[data-scene-'+key+']').innerText()));
+  assert.deepEqual(labels, inputs[mode]);
+  const drawings = await scene.locator('.modality-node').evaluateAll(cards => cards.map(card => {
+    const visible = [...card.querySelectorAll('svg[data-signal-art]')].filter(svg =>
+      svg.checkVisibility({opacityProperty:true,visibilityProperty:true}) && svg.getBoundingClientRect().width > 0);
+    return visible.map(svg => {
+      // Compare figure geometry independently of the theme's colors, IDs and text.
+      const attributes = ['d','points','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','width','height','transform','href'];
+      const shapes = [...svg.querySelectorAll('path,polygon,polyline,circle,rect,line,ellipse,use')]
+        .filter(shape => !shape.closest('defs,clipPath,mask'))
+        .map(shape => [shape.localName, ...attributes.map(name => shape.getAttribute(name))]);
+      return {mode:svg.dataset.signalArt, shapes};
+    });
+  }));
+  assert.deepEqual(drawings.map(card => card.map(art => art.mode)), [[mode],[mode]]);
+  assert.ok(drawings.every(([art]) => art.shapes.length > 0));
+  return drawings.map(([art]) => JSON.stringify(art.shapes));
+}
+
+async function checkControls(browser, base, width) {
+  const mobile = width < 500;
+  const page = await browser.newPage({viewport:{width,height:820},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
+  try {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(new URL('index.html',base).href);
+    await page.evaluate(() => document.fonts.ready);
+    const scene = page.locator('.fusion-scene');
+    await scene.scrollIntoViewIfNeeded();
+    const theme = name => scene.locator('[data-signal-mode="'+name+'"]');
+    const drawings = [new Set(),new Set()];
+    const originalHeight = await scene.evaluate(el => el.offsetHeight);
+    for (const mode of Object.keys(inputs)) {
+      if (mobile) await theme(mode).tap(); else await theme(mode).click();
+      (await checkMode(page,mode)).forEach((art, i) => drawings[i].add(art));
+      assert.equal(await scene.evaluate(el => el.offsetHeight),originalHeight,'Switching themes should preserve the space reserved for the scene');
+      assert.ok(await scene.evaluate(el => {
+        const cards = [...el.querySelectorAll('.modality-node')].map(n => n.getBoundingClientRect());
+        return cards[0].left >= 0 && cards[0].right < cards[1].left && cards[1].right <= document.documentElement.clientWidth &&
+          document.documentElement.scrollWidth <= document.documentElement.clientWidth+1;
+      }), 'Both input cards should fit at '+width+'px');
+    }
+    assert.deepEqual(drawings.map(set => set.size),[3,3],'Both cards need a different drawing for each theme');
+    await theme('research').focus();
+    for (const [key,mode] of [['ArrowRight','vision'],['ArrowLeft','research'],['Home','vision'],['End','research']]) {
+      await page.keyboard.press(key);
+      assert.equal(await theme(mode).evaluate(button => button === document.activeElement),true);
+      await checkMode(page,mode);
+    }
+    for (const [key,mode] of [['Enter','perception'],['Space','vision']]) {
+      await theme(mode).focus();
+      await page.keyboard.press(key);
+      await checkMode(page,mode);
+    }
+    assert.deepEqual(errors,[]);
+  } finally {await page.close();}
+}
+
+async function checkPlayback(browser, base) {
+  const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+  try {
+    await page.goto(new URL('index.html',base).href);
+    const scene = page.locator('.fusion-scene');
+    await scene.scrollIntoViewIfNeeded();
+    const playback = active => page.waitForFunction(on => {
+      const scene=document.querySelector('.fusion-scene');
+      const drawings=[...scene.querySelectorAll('[data-signal-art="'+scene.dataset.mode+'"]')];
+      return drawings.length===2 && drawings.every(art => art.getAnimations({subtree:true})
+        .some(a => a.effect.getTiming().iterations === Infinity && a.playState === 'running') === on);
+    },active,{timeout:5000});
+    const keyframes=[new Set(),new Set()];
+    for(const mode of Object.keys(inputs)){
+      await scene.locator('[data-signal-mode="'+mode+'"]').click();
+      await playback(true);
+      const byCard=await scene.locator('.modality-node').evaluateAll((cards,selected)=>cards.map(card=>{
+        const drawings=[...card.querySelectorAll('[data-signal-art]')];
+        const loops=art=>art.getAnimations({subtree:true}).filter(a=>a.playState==='running' && a.effect.getTiming().iterations===Infinity);
+        const visible=drawings.find(art=>art.dataset.signalArt===selected);
+        return {
+          frames:loops(visible).map(a=>a.effect.getKeyframes()),
+          inactive:drawings.filter(art=>art!==visible).flatMap(loops).length
+        };
+      }),mode);
+      byCard.forEach((card,i)=>{
+        assert.equal(card.inactive,0,'Hidden drawings should have no background loop');
+        keyframes[i].add(JSON.stringify(card.frames));
+      });
+    }
+    assert.deepEqual(keyframes.map(set=>set.size),[3,3],'Each drawing should have its own motion');
+    await scene.locator('[data-signal-mode]').evaluateAll(buttons => {
+      for (const i of [1,2,0,2,1]) buttons[i].click();
+    });
+    // Wait for the real theme transition; no fixed timeout or assumed fade duration.
+    await scene.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true})
+      .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished)));
+    await checkMode(page,'perception');
+    await playback(true);
+    await page.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    await playback(false);
+    await scene.scrollIntoViewIfNeeded();
+    await playback(true);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await playback(false);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await playback(true);
+    await page.locator('.motion-toggle').click();
+    await scene.scrollIntoViewIfNeeded();
+    await playback(false);
+    await scene.locator('[data-signal-mode="research"]').click();
+    await checkMode(page,'research');
+    await playback(false);
+  } finally {await page.close();}
+}
+
+(async()=>{
+  const local = process.env.BASE_URL ? null : await serve();
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+    const base = process.env.BASE_URL || local.url;
+    for (const width of [320,390,1440]) await checkControls(browser,base,width);
+    await checkPlayback(browser,base);
+    const fallback=await browser.newPage({javaScriptEnabled:false});
+    try {
+      await fallback.goto(new URL('index.html',base).href);
+      await checkMode(fallback,'vision');
+      assert.ok(await fallback.locator('.signal-modes').isHidden(),'No-JavaScript readers should see the default diagram without inactive buttons');
+    } finally {await fallback.close();}
+    console.log('PASS: six distinct input drawings, keyboard and touch themes, rapid switching, stable layout, offscreen and reduced-motion playback.');
+  } finally {
+    await browser?.close();
+    if (local) await new Promise(resolve => local.server.close(resolve));
+  }
+})().catch(error => {console.error(error);process.exitCode=1;});

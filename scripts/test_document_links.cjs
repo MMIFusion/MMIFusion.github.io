@@ -62,6 +62,35 @@ async function checkDirectory(browser, base) {
   } finally {await page.close();}
 }
 
+async function checkResponsiveNavigation(browser, base) {
+  const page = await browser.newPage({viewport:{width:1440,height:900}, reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('advertising.html',base).href);
+    await page.evaluate(()=>document.fonts.ready);
+    const rail=page.locator('.resource-nav');
+    const settled=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const visible=selector=>rail.evaluate((nav,selector)=>{
+      const item=nav.querySelector(selector).getBoundingClientRect(),bounds=nav.getBoundingClientRect();
+      return item.left >= bounds.left-1 && item.right <= bounds.right+1;
+    },selector);
+    await page.setViewportSize({width:390,height:844});await settled();
+    assert.ok(await visible('[aria-current]'),'current column remains visible after narrowing the viewport');
+
+    // Swiping away from the current column should not snap the user back on resize.
+    await rail.evaluate(nav=>nav.scrollLeft=0);await settled();
+    assert.equal(await visible('[aria-current]'),false);
+    await page.setViewportSize({width:350,height:844});await settled();
+    assert.equal(await rail.evaluate(nav=>nav.scrollLeft),0);
+
+    await page.setViewportSize({width:1440,height:900});await settled();
+    const focus='a[href="venues.html"]';
+    await rail.locator(focus).focus();await settled();
+    await page.setViewportSize({width:320,height:700});await settled();
+    assert.ok(await visible(focus),'the keyboard-focused column takes priority');
+    assert.equal(await rail.locator(':focus').getAttribute('href'),'venues.html');
+  } finally {await page.close();}
+}
+
 async function checkMissingPage(browser, base, javaScriptEnabled) {
   const page = await browser.newPage({javaScriptEnabled, viewport:{width:390,height:844}});
   try {
@@ -92,6 +121,7 @@ async function checkMissingPage(browser, base, javaScriptEnabled) {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkAnchors(browser,local.url);
     await checkDirectory(browser,local.url);
+    await checkResponsiveNavigation(browser,local.url);
     await checkMissingPage(browser,local.url,true);
     await checkMissingPage(browser,local.url,false);
     console.log('PASS: short-screen anchors, directory searches and history, keyboard gallery and nested 404 navigation.');

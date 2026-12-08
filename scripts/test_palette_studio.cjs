@@ -101,6 +101,7 @@ async function checkLibraryHistory(browser, base, width) {
       assert.equal(new URL(target.url()).searchParams.get('ref'),'reading');
     }
     await page.locator('[data-studio-hex]').fill('#123');
+    await page.waitForURL(url=>url.searchParams.get('color')==='112233' && url.hash==='#palette-studio');
     const studioLink = page.url();
     await page.locator('[data-studio-match]').click();
     assert.equal(new URL(page.url()).hash,'#basic-palettes');

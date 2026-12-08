@@ -18,7 +18,7 @@
     if ($('[data-motion-label]')) $('[data-motion-label]').textContent = motion ? '动效开启' : '动效暂停';
     if (!motion) {
       running.forEach(animation => animation.finish()); running.clear();
-      $('.fusion-scene')?.style.removeProperty('--scene-x'); $('.fusion-scene')?.style.removeProperty('--scene-y');
+      $('.fusion-core')?.style.removeProperty('--scene-x'); $('.fusion-core')?.style.removeProperty('--scene-y');
     }
   };
   syncMotion();
@@ -36,33 +36,59 @@
   });
 
   const scenes = {
-    vision:['红外','热辐射 · 目标线索','可见光','纹理 · 颜色信息','互补信息，融合表达'],
-    perception:['图像','场景 · 语义信息','三维','几何 · 空间结构','跨越模态，理解场景'],
-    research:['论文','方法 · 研究问题','实验','数据 · 评估证据','连接知识，探索新可能']
+    vision:['红外',['热辐射','目标线索'],'可见光',['纹理','颜色信息'],'互补信息，融合表达'],
+    perception:['图像',['场景','语义信息'],'三维',['几何','空间结构'],'跨越模态，理解场景'],
+    research:['论文',['方法','研究问题'],'实验',['数据','评估证据'],'连接知识，探索新可能']
   };
   const scene = $('.fusion-scene');
-  $$('[data-signal-mode]').forEach(button => button.addEventListener('click', () => {
-    if (!scene) return;
-    const name = button.dataset.signalMode;
-    scene.dataset.mode = name;
-    ['left','left-note','right','right-note','result'].forEach((key,index) => $('[data-scene-'+key+']').textContent = scenes[name][index]);
-    $$('[data-signal-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  }));
-  if (scene && 'IntersectionObserver' in window) {
-    const visibility = new IntersectionObserver(([entry]) => scene.classList.toggle('scene-paused', !entry.isIntersecting));
-    visibility.observe(scene);
+  if (scene) {
+    const buttons = [...scene.querySelectorAll('[data-signal-mode]')];
+    const fields = ['left','left-note','right','right-note','result'].map(key => scene.querySelector('[data-scene-'+key+']'));
+    function select(button) {
+      const name = button.dataset.signalMode;
+      if (name === scene.dataset.mode) return;
+      scene.dataset.mode = name;
+      scenes[name].forEach((value,index) => {
+        const field=fields[index];
+        if (Array.isArray(value) && field.children.length===2) {
+          value.forEach((term,i) => {field.children[i].textContent=term;});
+        } else field.textContent=Array.isArray(value) ? value.join(' · ') : value;
+      });
+      buttons.forEach(item => item.setAttribute('aria-pressed',String(item === button)));
+    }
+    buttons.forEach((button,index) => {
+      button.addEventListener('click', () => select(button));
+      button.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const target = {ArrowLeft:(index+buttons.length-1)%buttons.length,ArrowRight:(index+1)%buttons.length,
+          Home:0,End:buttons.length-1}[event.key];
+        if (!Number.isInteger(target)) return;
+        event.preventDefault();buttons[target].focus({preventScroll:true});select(buttons[target]);
+      });
+    });
+    let visible = true;
+    const syncVisibility = () => scene.classList.toggle('scene-paused', !visible || document.hidden);
+    document.addEventListener('visibilitychange',syncVisibility);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {visible = entry.isIntersecting;syncVisibility();}).observe(scene);
+    }
+    syncVisibility();
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      const stage = scene.querySelector('.fusion-stage'), core = scene.querySelector('.fusion-core');
       let frame;
-      scene.addEventListener('pointermove', event => {
-        if (!motion) return;
+      stage.addEventListener('pointermove', event => {
+        if (!motion || event.pointerType !== 'mouse') return;
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
-          const rect = scene.getBoundingClientRect();
-          scene.style.setProperty('--scene-y', ((event.clientX - rect.left) / rect.width - .5) * 5 + 'deg');
-          scene.style.setProperty('--scene-x', ((event.clientY - rect.top) / rect.height - .5) * -4 + 'deg');
+          if (!motion || !visible || document.hidden) return;
+          const rect = stage.getBoundingClientRect();
+          core.style.setProperty('--scene-y', ((event.clientX - rect.left) / rect.width - .5) * 10 + 'deg');
+          core.style.setProperty('--scene-x', ((event.clientY - rect.top) / rect.height - .5) * -8 + 'deg');
         });
       });
-      scene.addEventListener('pointerleave', () => { cancelAnimationFrame(frame); scene.style.setProperty('--scene-x','0deg'); scene.style.setProperty('--scene-y','0deg'); });
+      stage.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(frame);core.style.removeProperty('--scene-x');core.style.removeProperty('--scene-y');
+      });
     }
   }
 

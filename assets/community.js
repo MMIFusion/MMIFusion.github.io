@@ -21,6 +21,19 @@
     const links = [...nav.querySelectorAll('.resource-item')];
     const active = links.find(a => a.hasAttribute('aria-current')) || null;
     let displayed = active;
+    const selected = () => nav.querySelector('.resource-item:focus') || active;
+    const center = link => {
+      if (link && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = link.offsetLeft - (nav.clientWidth-link.offsetWidth)/2;
+    };
+    let lastWidth = nav.clientWidth, followSelection = true;
+    const rememberPosition = () => {
+      const link = selected();
+      if (link && nav.clientWidth === lastWidth) {
+        followSelection = link.offsetLeft + link.offsetWidth > nav.scrollLeft + 1 &&
+          link.offsetLeft < nav.scrollLeft + nav.clientWidth - 1;
+      }
+    };
+    nav.addEventListener('scroll', rememberPosition, {passive:true});
     const move = target => {
       displayed = target;
       links.forEach(a => a.classList.toggle('indicator-selected',a === target));
@@ -33,14 +46,22 @@
     requestAnimationFrame(() => nav.classList.add('indicator-ready'));
     links.forEach(link => {
       link.addEventListener('pointerenter', () => move(link));
-      link.addEventListener('focus', () => move(link));
+      link.addEventListener('focus', () => {followSelection = true;move(link);});
     });
-    nav.addEventListener('pointerleave', () => move(active));
-    nav.addEventListener('focusout', event => {if (!nav.contains(event.relatedTarget)) move(active);});
-    if ('ResizeObserver' in window) new ResizeObserver(() => move(displayed)).observe(nav);
+    nav.addEventListener('pointerleave', () => move(selected()));
+    nav.addEventListener('focusout', event => {if (!nav.contains(event.relatedTarget)) {move(active);rememberPosition();}});
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (nav.clientWidth !== lastWidth) {
+        lastWidth = nav.clientWidth;
+        const link = selected();
+        if (followSelection && link && (link.offsetLeft < nav.scrollLeft - 1 ||
+          link.offsetLeft + link.offsetWidth > nav.scrollLeft + lastWidth + 1)) center(link);
+      }
+      move(displayed);
+    }).observe(nav);
     document.fonts.ready.then(() => {
-      move(active);
-      if (active && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0,active.offsetLeft - (nav.clientWidth-active.offsetWidth)/2);
+      move(displayed);
+      if (followSelection) center(selected());
     });
   }
 

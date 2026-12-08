@@ -1,0 +1,114 @@
+/* The two inputs share a viewport so the controls and labels stay in place. */
+.fusion-scene {
+  --left-ink:#a7f1df; --left-panel:#19393e; --left-edge:#447d79;
+  --right-ink:#ffd0ad; --right-panel:#403047; --right-edge:#88656f;
+  --scene-accent:#c6b3ff; --scene-deep:#8c78c7;
+}
+.fusion-scene[data-mode="perception"] {
+  --left-ink:#bed1ff; --left-panel:#26334c; --left-edge:#657dab;
+  --right-ink:#b6f5d9; --right-panel:#1d383a; --right-edge:#4f8c7e;
+  --scene-accent:#a0e5dc; --scene-deep:#6eabbd;
+}
+.fusion-scene[data-mode="research"] {
+  --left-ink:#ffd6af; --left-panel:#3f333f; --left-edge:#9c7364;
+  --right-ink:#e0caff; --right-panel:#322f49; --right-edge:#7d6e9b;
+  --scene-accent:#e5c0ed; --scene-deep:#af8bb6;
+}
+.modality-node {
+  --node-ink:var(--left-ink); --node-edge:var(--left-edge); --node-panel:var(--left-panel);
+  top:50%; width:clamp(88px,27%,168px); min-height:0; padding:clamp(10px,2.4%,16px);
+  translate:0 -50%; color:var(--node-ink); border-color:var(--node-edge);
+  background:linear-gradient(155deg,var(--node-panel),#192238 95%);
+  box-shadow:inset 0 1px 0 #ffffff12,0 12px 28px #080b1e47;
+  transition:color .32s,border-color .32s,border-radius .32s,transform .45s cubic-bezier(.2,.75,.2,1);
+}
+.node-left {left:2%;transform:rotate(-3deg)}
+.node-right {
+  --node-ink:var(--right-ink); --node-edge:var(--right-edge); --node-panel:var(--right-panel);
+  right:2%;transform:rotate(2deg);
+}
+.fusion-scene[data-mode="perception"] .modality-node {border-radius:7px;transform:none}
+.fusion-scene[data-mode="research"] .node-left {transform:rotate(-2deg);border-radius:5px 14px 7px 7px}
+.fusion-scene[data-mode="research"] .node-right {transform:none;border-radius:12px 5px 7px 7px}
+.modality-node .node-code {
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:clamp(9px,.78vw,11px);line-height:1.2;letter-spacing:.1em;
+}
+.node-code::after {
+  content:"";width:14px;height:4px;opacity:.7;
+  background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px);
+}
+.modality-node strong {line-height:1.25;margin-top:10px}
+.modality-node small {line-height:1.45;opacity:.88}
+.modality-node small span {white-space:nowrap;display:inline-block}
+.signal-window {
+  position:relative; isolation:isolate; overflow:hidden; width:100%; aspect-ratio:144/80; margin-top:11px;
+  border-radius:6px; background:#1b2b3c; box-shadow:0 0 0 1px #c9d5eb30;
+}
+.signal-window svg {
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  opacity:0;visibility:hidden;transition:opacity .28s ease,transform .45s ease,visibility 0s .28s;
+}
+.fusion-scene[data-mode="vision"] [data-signal-art="vision"],
+.fusion-scene[data-mode="perception"] [data-signal-art="perception"],
+.fusion-scene[data-mode="research"] [data-signal-art="research"] {opacity:1;visibility:visible;transition-delay:0s}
+.signal-window::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 1px 3px #fff1;
+}
+.fusion-scene[data-mode="vision"] .thermal-field {transform-origin:64% 57%;animation:thermal-focus 4.6s ease-in-out infinite}
+.fusion-scene[data-mode="vision"] .visible-contour {stroke-dasharray:28 112;animation:contour-pass 5.2s ease-in-out infinite}
+.fusion-scene[data-mode="perception"] .detection-box {transform-origin:56% 59%;animation:frame-lock 4s ease-in-out infinite}
+.fusion-scene[data-mode="perception"] .lidar-sweep {animation:scan-level 3.8s ease-in-out infinite}
+.fusion-scene[data-mode="research"] .paper-underline {transform-origin:55px 26px;animation:trace-line 4.2s ease-in-out infinite}
+.fusion-scene[data-mode="research"] .plot-ring {transform-origin:122px 16px;animation:plot-sample 3s ease-out infinite}
+@keyframes thermal-focus {0%,100%{transform:scale(.93);opacity:.85}50%{transform:scale(1.07);opacity:1}}
+@keyframes contour-pass {0%{stroke-dashoffset:28;opacity:.15}30%,65%{opacity:.94}100%{stroke-dashoffset:-106;opacity:.15}}
+@keyframes frame-lock {0%,100%{transform:scale(1.08)}35%,70%{transform:scale(.87)}}
+@keyframes scan-level {0%{transform:translateY(3px);opacity:.16}30%,65%{opacity:.9}100%{transform:translateY(-29px);opacity:.05}}
+@keyframes trace-line {0%,100%{transform:scaleX(.14);opacity:.45}42%,72%{transform:scaleX(1);opacity:1}}
+@keyframes plot-sample {0%{transform:scale(.58);opacity:.95}80%,100%{transform:scale(1.65);opacity:0}}
+.signal-origin {stop-color:var(--left-ink)}
+.signal-end {stop-color:var(--right-ink)}
+.signal-halo {opacity:.25;filter:blur(2px)}
+[data-signal-trace] {display:none}
+.fusion-scene[data-mode="vision"] [data-signal-trace="vision"],
+.fusion-scene[data-mode="perception"] [data-signal-trace="perception"],
+.fusion-scene[data-mode="research"] [data-signal-trace="research"] {display:inline}
+.core-face {background:linear-gradient(135deg,#eee6ff,var(--scene-accent) 52%,var(--scene-deep))}
+.scene-result .result-dot {background:var(--scene-accent)}
+.signal-modes {
+  --pill-gap:3px; display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--pill-gap);
+  position:relative;isolation:isolate;
+}
+.signal-modes::before {
+  content:"";grid-row:1;grid-column:1;align-self:stretch;border-radius:22px;background:var(--scene-accent);
+  box-shadow:inset 0 1px 0 #ffffff68,0 2px 9px #070d1c33;
+  transition:transform .34s cubic-bezier(.22,.8,.26,1),background-color .3s;
+}
+.fusion-scene[data-mode="perception"] .signal-modes::before {transform:translateX(calc(100% + var(--pill-gap)))}
+.fusion-scene[data-mode="research"] .signal-modes::before {transform:translateX(calc(200% + var(--pill-gap) + var(--pill-gap)))}
+.signal-modes button {grid-row:1;position:relative;min-width:0;min-height:40px}
+.signal-modes button:nth-of-type(1){grid-column:1}
+.signal-modes button:nth-of-type(2){grid-column:2}
+.signal-modes button:nth-of-type(3){grid-column:3}
+.signal-modes button[aria-pressed=true]{background:transparent;color:#211c34}
+.signal-modes button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover) and (pointer:fine) {
+  html[data-motion="on"] .modality-node:hover .signal-window svg {transform:scale(1.045)}
+  .modality-node:hover {border-color:var(--node-ink)}
+}
+@media (max-width:640px) {
+  .node-left {left:0}.node-right {right:0}
+  .modality-node {width:clamp(88px,29%,148px)}
+  .signal-window {margin-top:8px;border-radius:4px}
+  .node-code::after {width:10px;height:3px}
+  .signal-modes button {min-height:44px}
+}
+@media (max-width:410px) {
+  .modality-node small {min-height:2.9em}
+  .modality-node {transform:none}
+}
+@media (max-width:360px) {
+  .fusion-core {width:72px;height:83px}
+}

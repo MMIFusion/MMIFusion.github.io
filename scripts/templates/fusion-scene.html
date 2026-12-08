@@ -1,0 +1,109 @@
+<div class="fusion-scene" data-mode="vision" role="group" aria-label="多模态融合概念示意">
+  <div class="scene-topline"><span>THE FUSION FIELD</span><span class="scene-live"><i></i> 多源信息 · 共同感知</span></div>
+  <div class="fusion-stage" id="fusion-stage">
+    <div class="scene-grid" aria-hidden="true"></div>
+    <svg class="signal-svg" viewBox="0 0 620 400" fill="none" aria-hidden="true">
+      <defs><linearGradient id="signal-gradient"><stop class="signal-origin" stop-color="#58e5dd"/><stop offset=".52" stop-color="#b2a2ff"/><stop class="signal-end" offset="1" stop-color="#ff9c82"/></linearGradient></defs>
+      <g stroke="url(#signal-gradient)" data-signal-trace="vision">
+        <path class="signal-halo" d="M70 205C180 25 230 380 310 205S455 25 550 205M70 205C180 385 230 30 310 205S455 385 550 205" stroke-width="3"/>
+        <path class="signal-line" d="M70 205C180 25 230 380 310 205S455 25 550 205" stroke-width="1.6"/>
+        <path class="signal-line line-two" d="M70 205C180 385 230 30 310 205S455 385 550 205" stroke-width="1.6"/>
+      </g>
+      <g stroke="url(#signal-gradient)" data-signal-trace="perception">
+        <path d="m72 195 114-67 124 77 116-81 122 71M72 217l114 66 124-78 116 77 122-65" stroke-opacity=".34"/>
+        <path class="signal-line" d="m72 205 114-39 124 39 116-42 122 42" stroke-width="1.6"/>
+        <path d="m72 205 114 37 124-37 116 39 122-39" stroke-opacity=".55"/>
+        <path d="m186 128 0 155m240-159v158" stroke-dasharray="2 8" stroke-opacity=".48"/>
+      </g>
+      <g stroke="url(#signal-gradient)" data-signal-trace="research">
+        <path d="M72 205h91q9 0 17-8l31-31q8-8 17-8h52l30 47m0 0h63l32-38h66l77 38M72 205h95l44 43h71l28-43h72l40 46h76l50-46" stroke-opacity=".45"/>
+        <path class="signal-line" d="M72 205h100l46-21h65l27 21h75l34 20h70l59-20" stroke-width="1.6"/>
+        <g fill="#29243b" stroke="#c7afd1"><circle cx="211" cy="248" r="3"/><circle cx="228" cy="158" r="3"/><circle cx="405" cy="167" r="3"/><circle cx="422" cy="251" r="3"/></g>
+      </g>
+      <g stroke="url(#signal-gradient)">
+        <ellipse class="signal-orbit" cx="310" cy="205" rx="216" ry="89" transform="rotate(-22 310 205)" stroke-opacity=".25"/>
+        <ellipse class="signal-orbit orbit-two" cx="310" cy="205" rx="200" ry="119" transform="rotate(22 310 205)" stroke-opacity=".2"/>
+      </g>
+      <g fill="#b9e8e7"><circle cx="102" cy="81" r="3"/><circle cx="530" cy="90" r="2"/><circle cx="110" cy="322" r="2"/><circle cx="532" cy="324" r="3"/></g>
+    </svg>
+    <div class="modality-node node-left">
+      <span class="node-code">01 / INPUT</span>
+      <div class="signal-window" aria-hidden="true">
+        <svg viewBox="0 0 144 80" data-signal-art="vision" fill="none">
+          <defs>
+            <linearGradient id="thermal-sky" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#17233e"/><stop offset="1" stop-color="#12484f"/></linearGradient>
+            <radialGradient id="thermal-band"><stop stop-color="#fff2a5"/><stop offset=".22" stop-color="#ffb581"/><stop offset=".45" stop-color="#e888a2"/><stop offset=".65" stop-color="#917fa5"/><stop offset="1" stop-color="#416e81"/></radialGradient>
+          </defs>
+          <path fill="url(#thermal-sky)" d="M0 0h144v80H0z"/>
+          <g stroke="#72d7cf" opacity=".35" stroke-width=".8"><path d="M-8 49Q14 33 24 37T46 35Q54 33 62 23T83 17Q95 16 108 6T150 3M-6 56Q20 37 28 42T51 38Q58 35 65 26T86 21Q101 20 111 11T150 8M-4 64Q18 45 34 46T56 40Q72 21 88 26T116 16Q128 9 148 13M-3 72Q21 50 37 52T59 45Q77 28 93 32T118 22Q133 15 151 21"/></g>
+          <g class="thermal-field">
+            <path d="M40 52C45 41 58 45 69 38S79 24 94 25 106 37 122 38 139 48 129 56 103 55 90 65 77 71 64 64 35 64 40 52Z" fill="url(#thermal-band)"/>
+            <g stroke="#dce6d7" stroke-width=".8" opacity=".6"><path d="M34 52c7-13 20-11 31-17s18-18 32-15 17 12 29 14 21 13 12 22-28 6-42 14-22 9-35 0-34-3-27-18Z"/><path d="M48 53c4-7 15-7 26-14s14-11 22-9 13 12 23 13 13 6 6 10-25 1-36 8-14 8-23 2-23-3-18-10Z"/></g>
+            <path d="M77 48c3-5 9-8 14-9s9 2 9 5-5 4-10 7-10 5-13 2Z" fill="#fff5aa"/>
+          </g>
+          <path d="M73 38v-5h6m20 0h6v5m0 14v6h-6m-20 0h-6v-6" stroke="#effff3" stroke-width="1.2"/>
+        </svg>
+        <svg viewBox="0 0 144 80" data-signal-art="perception" fill="none">
+          <rect width="144" height="80" fill="#1b2646"/>
+          <g fill="#384963" stroke="#9baaca" stroke-width=".7"><path d="M0 49V20l16-4v32M14 48V10l22 4v34M31 47V25l19-3v25M52 46V16l17 4v28M99 48V18l22-6v36M118 48V24l28-5v30"/></g>
+          <path d="M0 53l68-9 76 4v32H0Z" fill="#263556"/><path d="M0 74l61-28m-18 34 30-34m28 34L78 46m66 20L86 46M0 61l144-5" stroke="#91a5da" stroke-width=".65"/>
+          <g fill="#a8e8e9"><circle cx="80" cy="35" r="3.4"/><path d="M77 40l5-1 4 11-3 1-2-6-1 8 4 11-3 1-4-10-3 9-3-1 4-13Z"/></g>
+          <g class="detection-box" stroke="#76e5e1" stroke-width="1.7"><path d="M67 36v-7h8m12 0h8v7m0 25v7h-8m-12 0h-8v-7"/><path d="M65 29h-8" opacity=".5"/></g>
+        </svg>
+        <svg viewBox="0 0 144 80" data-signal-art="research" fill="none">
+          <rect width="144" height="80" fill="#302b43"/>
+          <g transform="rotate(-9 63 40)"><rect x="38" y="12" width="53" height="58" rx="2" fill="#6c5966" stroke="#ad8c8b"/></g>
+          <path d="M48 9h45l9 9v50H48Z" fill="#dec8b3"/><path d="M93 9v10h9" fill="#bba49f"/>
+          <path d="M55 19h29m-29 5h19" stroke="#5f485d" stroke-width="2.6"/>
+          <g stroke="#987e80" stroke-width="1.3"><path d="M56 32h16m-16 5h15m-15 5h16m-16 5h13m-13 9h38m-38 5h26"/></g>
+          <path d="M78 47V30m0 17h17" stroke="#8a6a7d"/><path d="m80 43 4-6 4 2 5-7" stroke="#76537d" stroke-width="1.7"/>
+          <path class="paper-underline" d="M55 26h31" stroke="#be784b" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <strong data-scene-left>红外</strong><small data-scene-left-note><span>热辐射</span> · <span>目标线索</span></small>
+    </div>
+    <div class="fusion-core" aria-hidden="true"><div class="core-layer layer-back"></div><div class="core-layer layer-mid"></div><div class="core-face"><span>MMI</span><small>FUSION</small></div><div class="core-glow"></div></div>
+    <div class="modality-node node-right">
+      <span class="node-code">02 / INPUT</span>
+      <div class="signal-window" aria-hidden="true">
+        <svg viewBox="0 0 144 80" data-signal-art="vision" fill="none">
+          <defs><linearGradient id="visible-sky" x2="0" y2="1"><stop stop-color="#646189"/><stop offset=".68" stop-color="#efae9b"/><stop offset="1" stop-color="#ffdaa3"/></linearGradient></defs>
+          <path fill="url(#visible-sky)" d="M0 0h144v80H0z"/><circle cx="104" cy="22" r="8" fill="#ffe0ac"/>
+          <path d="m-4 49 22-16 12 5 19-17 21 18 13-8 12 8 20-17 32 24v14H-4Z" fill="#958094"/>
+          <path d="m-5 49 21-9 15 4 20-11 21 15 12-7 13 5 26-12 24 8v21H-5Z" fill="#726b85"/>
+          <path d="m0 56 24-11 20 4 17-3 20 7 34-9 29 8v6l-56 4-38-3-50 5Z" fill="#465771"/>
+          <path d="M0 60q32-6 65-2t79-1v23H0Z" fill="#95828c"/>
+          <path d="M72 61h42M17 65h32m14 3h36m-6 6h46M4 73h28" stroke="#f3c19e" stroke-width="1.4" opacity=".8"/>
+          <path d="m0 66 8-6 2-11 2 6 1-16 6 14-2 1 5 6 15 3 16 4-53 6Z" fill="#35495c"/>
+          <g class="visible-contour" stroke="#fff0cc" stroke-width="1.2"><path d="m25 43 6 1 20-11 21 15 12-7 13 5 26-12"/></g>
+        </svg>
+        <svg viewBox="0 0 144 80" data-signal-art="perception" fill="none">
+          <rect width="144" height="80" fill="#123638"/>
+          <g stroke="#64b1a4" stroke-width=".7" opacity=".65"><path d="m5 57 68-32 67 25-63 28Z"/><path d="m21 64 67-33m-51 39 68-33m-50 38 67-33M22 49l72 20m-52-30 70 23M57 32l69 24"/></g>
+          <g stroke="#94ead1" stroke-width="2.5" stroke-linecap="round" stroke-dasharray=".15 4.5">
+            <path d="m20 54 1-24 17-8 12 4v23L33 58Zm1-24 12 4 17-8m-17 8v24M24 33v18m4-19v19m9-18v17m5-19v18"/>
+            <path d="M91 54V26l17-9 13 4v26l-17 10Zm0-28 13 4 17-9m-17 9v26m-9-26v20m5-21v21m9-21v18m5-22v20"/>
+          </g>
+          <g class="lidar-target" stroke="#d8ffad" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 2.8"><path d="m70 39 3-4 3 3-2 3-4-2m1 4-2 9m4-10 4 8m-4-7-1 9-4 9m5-9 4 10"/></g>
+          <path class="lidar-sweep" d="m14 58 62-29 57 20-64 28Z" fill="#a2ffe1" fill-opacity=".08" stroke="#adffe4" stroke-width=".8"/>
+        </svg>
+        <svg viewBox="0 0 144 80" data-signal-art="research" fill="none">
+          <rect width="144" height="80" fill="#252642"/>
+          <g stroke="#5a587b" stroke-width=".7"><path d="M21 14v47h105M21 48h105M21 34h105M21 20h105" stroke-dasharray="2 3"/></g>
+          <path d="M21 13v48h106" stroke="#9a94b9" stroke-width=".8"/>
+          <path d="M24 55 41 45 57 47 74 33 90 35 106 26 122 28" stroke="#ba9dad" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M24 50 41 42 57 43 74 29 90 30 106 19 122 16v45H24Z" fill="#8a89dc" opacity=".23"/>
+          <path d="m24 50 17-8 16 1 17-14 16 1 16-11 16-3" stroke="#c3b5ff" stroke-width="2.3" stroke-linejoin="round"/>
+          <g fill="#eee1ff"><circle cx="41" cy="42" r="1.7"/><circle cx="74" cy="29" r="1.7"/><circle cx="106" cy="19" r="1.7"/><circle cx="122" cy="16" r="2.6"/></g>
+          <circle class="plot-ring" cx="122" cy="16" r="5.6" stroke="#d7c5ff"/>
+        </svg>
+      </div>
+      <strong data-scene-right>可见光</strong><small data-scene-right-note><span>纹理</span> · <span>颜色信息</span></small>
+    </div>
+    <div class="scene-result"><span class="result-dot"></span><strong data-scene-result aria-live="polite">互补信息，融合表达</strong><span aria-hidden="true">↗</span></div>
+  </div>
+  <div class="scene-bottom">
+    <div class="signal-modes" role="group" aria-label="切换融合主题"><button type="button" data-signal-mode="vision" aria-controls="fusion-stage" aria-pressed="true">图像融合</button><button type="button" data-signal-mode="perception" aria-controls="fusion-stage" aria-pressed="false">多模态感知</button><button type="button" data-signal-mode="research" aria-controls="fusion-stage" aria-pressed="false">研究连接</button></div>
+    <p>融合概念示意<span class="scene-hint"> · 点击切换主题</span></p>
+  </div>
+</div>
