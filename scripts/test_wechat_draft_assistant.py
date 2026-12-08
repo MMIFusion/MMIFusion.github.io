@@ -9,10 +9,11 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 SPEC = importlib.util.spec_from_file_location('wechat_helper', Path(__file__).resolve().parents[1]/'downloads/wechat-draft-assistant.py')
 helper = importlib.util.module_from_spec(SPEC)
@@ -48,9 +49,12 @@ class FakeAPI:
         self.images=[]
         self.fail=None
 
-    def image(self,url):
+    def image(self,url,limit=helper.MAX_FILE):
         self.images.append(url)
-        return pixel('red')
+        data = pixel('red')
+        if len(data)>limit:
+            raise helper.Problem('图片超过本次可用容量')
+        return data
 
     def request(self,endpoint,**kwargs):
         self.requests.append((endpoint,kwargs))
@@ -84,6 +88,19 @@ class AssistantTests(unittest.TestCase):
     def sync(self,**changes):
         return helper.sync_draft(**dict(self.defaults,**changes))
 
+    def test_decoder_version_and_supported_formats(self):
+        for version in ('11.3.0','13.0.0rc1','13.1.0.dev1'):
+            with self.subTest(version=version),patch('PIL.__version__',version),patch.object(Image,'open') as opener:
+                with self.assertRaisesRegex(helper.Problem,'Pillow 13.0.0'):
+                    helper.prepare_image(b'', '示例图', 1_000_000)
+                opener.assert_not_called()
+        with self.assertRaisesRegex(helper.Problem,'无法解码图片'):
+            helper.prepare_image(pixel('green','TIFF'),'普通 TIFF 图',1_000_000)
+        gif=io.BytesIO()
+        Image.new('RGB',(4,4),'red').save(gif,'GIF',save_all=True,append_images=[Image.new('RGB',(4,4),'blue')])
+        with self.assertRaisesRegex(helper.Problem,'为动画'):
+            helper.prepare_image(gif.getvalue(),'动画',1_000_000)
+
     def test_upload_draft_and_duplicate_receipt(self):
         self.assertEqual(self.sync(),('draft-in-wechat',False))
         self.assertEqual([e for e,_ in self.api.requests],[helper.TOKEN,helper.UPLOAD,helper.UPLOAD,helper.MATERIAL,helper.DRAFT])
@@ -106,6 +123,49 @@ class AssistantTests(unittest.TestCase):
         self.sync(raw=self.raw,cover=b'',cover_id='existing_cover')
         self.assertEqual(self.api.requests[-1][1]['document']['articles'][0]['thumb_media_id'],'existing_cover')
         self.assertEqual(sum(e==helper.UPLOAD for e,_ in self.api.requests),3)
+
+    def test_remote_images_share_package_budget_before_upload(self):
+        remote = '<img src="https://mmbiz.qpic.cn/test/first"><img src="https://mmbiz.qpic.cn/test/second">'
+        raw = package(remote)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            archive_bytes = sum(item.file_size for item in z.infolist())
+        # Give the fake server two small, entirely ordinary image files. Use
+        # a test-specific budget, without allocating production-sized data.
+        image = Image.effect_noise((96,96),65).convert('RGB')
+        stream=io.BytesIO();image.save(stream,'PNG');data=stream.getvalue()
+        budget=len(pixel('green')) + len(pixel('white')) + len(data) + 2
+        self.assertLess(archive_bytes,budget)
+        requests=[]
+        def read(url,limit):
+            requests.append(limit)
+            if len(data)>limit:
+                raise helper.Problem('图片超过本次可用容量')
+            return data
+        with patch.object(helper,'MAX_MEDIA_TOTAL',budget), patch.object(self.api,'image',side_effect=read):
+            with self.assertRaisesRegex(helper.Problem,'容量'):
+                self.sync(raw=raw)
+        self.assertEqual(requests,[len(data)+2,2])
+        self.assertEqual([e for e,_ in self.api.requests],[helper.TOKEN])
+
+    def test_uploaded_png_has_no_text_note_and_preserves_pixels(self):
+        info=PngImagePlugin.PngInfo();info.add_text('Description','internal draft note')
+        image=Image.new('RGBA',(25,10),(21,91,170,128))
+        source=io.BytesIO();image.save(source,'PNG',pnginfo=info)
+        result,kind=helper.prepare_image(source.getvalue(),'图.png',1_000_000)
+        self.assertEqual(kind,'png')
+        with Image.open(io.BytesIO(result)) as clean:
+            self.assertEqual(clean.tobytes(),image.tobytes());self.assertEqual(clean.text,{})
+
+    def test_clean_jpeg_keeps_encoding_and_exif_orientation_survives_cleaning(self):
+        ordinary=pixel('green','JPEG')
+        self.assertEqual(helper.prepare_image(ordinary,'照片.jpg',1_000_000),(ordinary,'jpeg'))
+        image=Image.new('RGB',(32,16),'green');meta=image.getexif()
+        meta[274]=6;meta[270]='internal draft note'
+        source=io.BytesIO();image.save(source,'JPEG',exif=meta)
+        media,kind=helper.prepare_image(source.getvalue(),'带方向信息.jpg',1_000_000)
+        self.assertEqual(kind,'jpeg')
+        with Image.open(io.BytesIO(media)) as actual:
+            self.assertEqual(actual.size,(16,32));self.assertFalse(actual.getexif())
 
     def test_uncertain_draft_never_replayed_silently(self):
         self.api.fail=helper.Uncertain('连接中断。')

@@ -342,12 +342,34 @@ def contribute():
 <div class="card-actions" id="submission-actions" hidden><button id="submission-copy" class="button secondary">复制内容</button><a id="submission-github" class="button primary" target="_blank" rel="noopener noreferrer">前往 GitHub 提交 ↗</a></div>
 <div class="note-box"><strong>推荐内容需要什么？</strong><p>真实名称、原始来源和简要说明。团队及论文信息请保留完整作者与机构；失效链接、过期日期也欢迎反馈。</p></div></aside></section><script defer src="assets/contribution.js"></script>'''
 
+def download_records(conferences, palettes, basic_palettes):
+    """Validate catalogue-derived filenames and SVG/ICS fields before writing anything."""
+    import re
+    from site_links import checked_url
+
+    events=[(c,e) for c in conferences for e in c['events']]
+    entries=[(f'palette-{i+1}',p) for i,p in enumerate(palettes)]+[('palette-basic-'+p['id'],p) for p in basic_palettes]
+    names={'mmifusion-calendar'}
+    for name in [e['id'] for _,e in events]+[stem for stem,_ in entries]:
+        if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', name) or name.casefold() in names:
+            raise ValueError(f'Invalid or duplicate download identifier: {name!r}')
+        names.add(name.casefold())
+    for c,e in events:
+        if not checked_url(e.get('source',c['source'])).netloc:
+            raise ValueError('A calendar source must be an absolute web URL')
+    for _,p in entries:
+        if not all(re.fullmatch(r'#[a-fA-F0-9]{6}', color) for color in p['colors']):
+            raise ValueError('A downloadable palette has an invalid hex color')
+    return events, entries
+
+
 def build_downloads(palettes, basic_palettes=()):
     from palette_library import color_detail, write_archives
-    from datetime import datetime, timedelta, timezone
+    from datetime import date, datetime, timedelta, timezone
+    events,entries=download_records(P['conferences'],palettes,basic_palettes)
     target=ROOT/'downloads'
     target.mkdir(exist_ok=True)
-    def escape(s): return str(s).replace('\\','\\\\').replace('\n','\\n').replace(';','\\;').replace(',','\\,')
+    def escape(s): return str(s).replace('\r\n','\n').replace('\r','\n').replace('\\','\\\\').replace('\n','\\n').replace(';','\\;').replace(',','\\,')
     def fold(line):
         parts=[]; current=''
         for char in line:
@@ -359,19 +381,17 @@ def build_downloads(palettes, basic_palettes=()):
         lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MMIFusion//Research Calendar//ZH','CALSCALE:GREGORIAN','METHOD:PUBLISH']
         for c,e in events:
             verified=P.get('calendarVerifiedAt',P['verifiedAt'])
-            lines+=['BEGIN:VEVENT','UID:'+e['id']+'@mmifusion.github.io','DTSTAMP:'+verified.replace('-','')+'T000000Z','SUMMARY:'+escape(c['name']+' · '+e['label'])]
+            lines+=['BEGIN:VEVENT','UID:'+e['id']+'@mmifusion.github.io','DTSTAMP:'+date.fromisoformat(verified).strftime('%Y%m%d')+'T000000Z','SUMMARY:'+escape(c['name']+' · '+e['label'])]
             if e['kind']=='deadline':
                 dt=datetime.fromisoformat(e['at']).astimezone(timezone.utc)
                 lines+=['DTSTART:'+dt.strftime('%Y%m%dT%H%M%SZ'),'DTEND:'+(dt+timedelta(minutes=1)).strftime('%Y%m%dT%H%M%SZ')]
             else:
-                lines+=['DTSTART;VALUE=DATE:'+e['start'].replace('-',''),'DTEND;VALUE=DATE:'+e['endExclusive'].replace('-','')]
+                lines+=['DTSTART;VALUE=DATE:'+date.fromisoformat(e['start']).strftime('%Y%m%d'),'DTEND;VALUE=DATE:'+date.fromisoformat(e['endExclusive']).strftime('%Y%m%d')]
             event_source=e.get('source',c['source'])
             lines+=['DESCRIPTION:'+escape(e['original']+'\n官方来源：'+event_source+'\n核对日期：'+verified),'URL:'+event_source,'END:VEVENT']
         return '\r\n'.join(fold(l) for l in lines+['END:VCALENDAR'])+'\r\n'
-    events=[(c,e) for c in P['conferences'] for e in c['events']]
     for c,e in events: (target/(e['id']+'.ics')).write_bytes(calendar_text([(c,e)]).encode())
     (target/'mmifusion-calendar.ics').write_bytes(calendar_text(events).encode())
-    entries=[(f'palette-{i+1}',p) for i,p in enumerate(palettes)]+[('palette-basic-'+p['id'],p) for p in basic_palettes]
     for stem,p in entries:
         swatches=''.join(f'<rect x="{20+j*120}" y="65" width="120" height="110" fill="{color}"/><text x="{80+j*120}" y="205" text-anchor="middle" font-size="15" fill="#333">{color}</text>' for j,color in enumerate(p['colors']))
         svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="250" viewBox="0 0 640 250"><rect width="640" height="250" fill="white"/><g font-family="Arial,Microsoft YaHei,sans-serif"><text x="20" y="38" font-size="21" fill="#242b30">{E(p["name"])} · MMIFusion</text>{swatches}<text x="20" y="236" font-size="11" fill="#777">Original palette · CC BY 4.0 · 多模态信息融合</text></g></svg>'

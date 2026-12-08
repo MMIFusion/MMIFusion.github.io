@@ -2,7 +2,7 @@
 
 # On a failed script request keep native images and scrolling, even when the
 # preload scanner reports the error before the gallery markup has been parsed.
-ASSETS = '''<link rel="stylesheet" href="assets/palette-gallery.css"><script defer src="assets/palette-gallery.js" onerror="const show=()=>document.querySelectorAll('.palette-gallery-stage template').forEach(t=>t.replaceWith(t.content));if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show()"></script>'''
+ASSETS = '''<link rel="stylesheet" href="assets/palette-gallery.css"><script defer src="assets/palette-gallery.js" data-fallback="gallery"></script>'''
 
 # Order the opening quartet by visual contrast. Dimensions preserve the complete posters.
 POSTERS = [

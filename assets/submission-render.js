@@ -359,6 +359,15 @@
     try { const url=new URL(value); return url.protocol==='https:'&&!url.username&&!url.password ? url.href : ''; }
     catch { return ''; }
   };
+  function articleLink(raw) {
+    if(!raw || /[\u0000-\u001f\u007f]/.test(raw))return '';
+    try{
+      const u=new URL(raw);
+      if(u.protocol==='mailto:')return u.href;
+      if(/^https?:$/.test(u.protocol) && !u.username && !u.password)return u.href;
+    }catch{}
+    return '';
+  }
   function wechatImageUrl(raw) {
     if(typeof raw!=='string'||!/^(?:https?:)?\/\//i.test(raw))return '';
     try{
@@ -378,7 +387,7 @@
     if(trustedLocal && !value.startsWith('#')) {
       try {
         const parsed=new URL(value,document.baseURI);
-        if(/^https?:$/.test(parsed.protocol) && parsed.origin===location.origin) return parsed.href;
+        if(/^https?:$/.test(parsed.protocol) && parsed.origin===location.origin && !parsed.username && !parsed.password) return parsed.href;
       } catch {}
     }
     return '';
@@ -591,7 +600,13 @@
   const SVGNS='http://www.w3.org/2000/svg';
   const primitives=new Set('svg g path defs use rect circle ellipse line polyline polygon text tspan title desc clippath lineargradient radialgradient stop mask'.split(' '));
   const svgAttrs=new Set('viewBox preserveAspectRatio d transform x y x1 y1 x2 y2 cx cy r rx ry width height points fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray fill-rule clip-path clip-rule opacity fill-opacity stroke-opacity id href offset stop-color stop-opacity font-size font-family font-style font-weight text-anchor dominant-baseline gradientUnits gradientTransform mask'.split(' '));
-  function safeSvg(node) {
+  const localPaint=/^url\(#[\w:.-]+\)$/;
+  const literalPaint=/^(?:#[a-f\d]{3,8}|[a-z][a-z-]*|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([\d.,% +/\-a-z]+\))$/i;
+  function countGraphicNode(depth,budget){
+    if(depth>120 || ++budget.nodes>90000)throw Error('图形或公式结构过大，请简化后再导入。');
+  }
+  function safeSvg(node,depth=0,budget={nodes:0}) {
+    countGraphicNode(depth,budget);
     const name=node.localName.toLowerCase();
     if(!primitives.has(name))return null;
     const dest=document.createElementNS(SVGNS,node.localName);
@@ -599,18 +614,21 @@
       const key=attr.localName,val=attr.value.trim();
       if(!svgAttrs.has(key)) continue;
       if(key==='href' && !/^#[\w:.-]+$/.test(val))continue;
-      if(/url\s*\(/i.test(val) && !/^url\(#[\w:.-]+\)$/.test(val))continue;
+      if(/^(?:fill|stroke|stop-color)$/.test(key) && !literalPaint.test(val) && !localPaint.test(val))continue;
+      if(/^(?:clip-path|mask)$/.test(key) && val!=='none' && !localPaint.test(val))continue;
+      if(/url\s*\(/i.test(val) && !localPaint.test(val))continue;
       if(/(?:[a-z]+:|[\u0000-\u001f<>])/i.test(val) && key!=='id')continue;
       dest.setAttribute(key,val);
     }
     for(const c of node.childNodes){
       if(c.nodeType===3 && ['text','tspan','title','desc'].includes(name))dest.append(c.cloneNode());
-      else if(c.nodeType===1){const child=safeSvg(c);if(child)dest.append(child);}
+      else if(c.nodeType===1){const child=safeSvg(c,depth+1,budget);if(child)dest.append(child);}
     }
     return dest;
   }
   const mathmlTags=new Set('math mrow mi mn mo mtext mspace ms mfrac msqrt mroot mstyle merror mpadded mphantom mfenced menclose msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mlabeledtr mtd maligngroup malignmark semantics'.split(' '));
-  function safeMathml(src) {
+  function safeMathml(src,depth=0,budget={nodes:0}) {
+    countGraphicNode(depth,budget);
     if(!mathmlTags.has(src.localName))return '';
     const dst=document.createElementNS('http://www.w3.org/1998/Math/MathML',src.localName);
     for(const a of src.attributes){
@@ -619,7 +637,7 @@
     }
     for(const c of src.childNodes){
       if(c.nodeType===3)dst.append(c.cloneNode());
-      else if(c.nodeType===1){const child=safeMathml(c);if(child)dst.append(child);}
+      else if(c.nodeType===1){const child=safeMathml(c,depth+1,budget);if(child)dst.append(child);}
     }
     return dst;
   }
@@ -644,7 +662,14 @@
     copy.setAttribute('width',String(width));copy.setAttribute('height',String(height));
     copy.setAttribute('color','#1e2634');copy.removeAttribute('style');
     const scale=Math.min(3,6144/width,6144/height,Math.sqrt(8e6/(width*height)));
-    const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(width*scale));c.height=Math.max(1,Math.ceil(height*scale));
+    const c=document.createElement('canvas');c.width=Math.min(6144,Math.max(1,Math.ceil(width*scale)));
+    c.height=Math.min(6144,Math.floor(8e6/c.width),Math.max(1,Math.ceil(height*scale)));
+    // Cap the source viewport before decode, too. Keep vector coordinates
+    // intact when an imported drawing did not declare a viewBox of its own.
+    if(scale<1){
+      if(!copy.hasAttribute('viewBox'))copy.setAttribute('viewBox','0 0 '+width+' '+height);
+      copy.setAttribute('width',String(c.width));copy.setAttribute('height',String(c.height));
+    }
     const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
     try{
       const image=new Image();image.src=url;await image.decode();
@@ -1146,8 +1171,8 @@
       }));
       return holder;
     }
-    function rasterVector(node) {
-      const cleaned=safeSvg(node);
+    async function rasterVector(node) {
+      const budget={nodes:0},cleaned=safeSvg(node,0,budget);
       // Some MathJax copies refer to font outlines stored in a sibling SVG.
       // Copy only referenced local shapes into this standalone rendering.
       const defs=document.createElementNS(SVGNS,'defs');
@@ -1158,7 +1183,7 @@
         if(!/^#[\w:.-]+$/.test(ref) || available.has(ref.slice(1)))continue;
         const original=input.querySelector('#'+CSS.escape(ref.slice(1)));
         if(!original || original.namespaceURI!==SVGNS)continue;
-        const shape=safeSvg(original);if(!shape)continue;
+        const shape=safeSvg(original,0,budget);if(!shape)continue;
         available.add(ref.slice(1));defs.append(shape);pending.push(...shape.querySelectorAll('use'));
       }
       if(defs.childNodes.length)cleaned.prepend(defs);
@@ -1362,7 +1387,7 @@
           }
         }
         if(tag==='a'){
-          const h=from.getAttribute('href')||'',url=https(h)||(/^(?:http:\/\/|mailto:)/i.test(h)&&!/[\u0000-\u001f]/.test(h)?h:'');
+          const url=articleLink(from.getAttribute('href'));
           if(url){n.href=url;n.rel='noopener noreferrer';}else n.style.textDecoration='none';
           if(from.title)n.title=from.title;
         }

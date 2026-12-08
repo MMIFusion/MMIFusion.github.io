@@ -9,10 +9,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
       - name: Build static pages
@@ -26,7 +27,9 @@ jobs:
           fi
           python scripts/check_updates.py --base "$UPDATE_BASE"
       - name: Check content and links
-        run: python scripts/check.py
+        run: |
+          python scripts/check.py
+          python scripts/test_public_destinations.py
       - name: Check optimized assets and complete search metadata
         run: python scripts/check_performance.py
       - name: Check image statistics against analytical fixtures
@@ -49,7 +52,7 @@ jobs:
           node scripts/test_metric_examples.cjs
       - name: Compare browser metrics with verified reference values
         run: |
-          python -m pip install numpy pillow
+          python -m pip install numpy 'Pillow>=13.0.0'
           python scripts/test_metric_parity.py
       - name: Check manuscript packages and the WeChat draft assistant
         run: |
@@ -60,6 +63,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/submission-browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/submission-browser/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/test_site_policy.cjs
           node scripts/test_navigation_frames.cjs
           node scripts/test_home_scene.cjs
           node scripts/test_palette_showcase.cjs

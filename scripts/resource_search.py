@@ -2,12 +2,14 @@
 import json
 
 from metric_reading import BENCHMARK_NAMES
+from site_links import check_search_destination
 
 
 def write_index(path, articles, datasets, portal, community):
     rows = []
 
     def add(category, title, link, *keywords):
+        check_search_destination(category, link)
         rows.append([category, title, link, ' '.join(str(k) for k in keywords if k)])
 
     for entry in articles:

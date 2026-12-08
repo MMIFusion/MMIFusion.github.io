@@ -170,3 +170,9 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 `python3 scripts/optimize_images.py`（需要 Pillow）生成轻量 WebP 预览及 `data/image-previews.json`，仅用于列表图、首页示例和头像。预览名包含输出内容哈希；所有数据原图、详情原图、二维码图和原图下载路径保持原样。新增图片后运行一次该脚本并检查预览；常规构建和 CI 不安装 Pillow、不重写原图。二维码使用浏览器原生延迟加载，页面末尾接近视口或扫码窗口打开后才请求。
 
 `scripts/performance.py` 按原顺序把公共 CSS / JS 合为 `assets/site.css` / `assets/site.js`，由常规构建自动生成并附内容版本；请编辑各独立源文件，不直接修改合并产物。页面专用资源仍独立加载。所有 CSS 相对路径基于 assets 目录，合并不改变资源解析位置。
+
+## 页面安全与投稿边界
+
+所有发布页在首个脚本之前设置内容安全策略。允许执行的内联脚本来自仓库中的固定源码，构建时计算 SHA-256。页面不使用内联事件处理器。投稿台允许读取作者选择的 HTTPS 外链图片，普通页面仅允许本站网络请求和访问量接口。GitHub Pages 主站使用 HTML 元标签实施此策略，它不能代替托管方的 HTTP 响应头。导出的独立 HTML 文稿另行禁止脚本、表单提交和嵌入页面。
+
+变更这些边界时可运行 `python3 -B scripts/test_public_destinations.py` 和 `node scripts/test_site_policy.cjs`。后者需要 Playwright 和 Chromium，除了校验生成的策略，也会打开全部页面、加载公式并测试脚本下载失败时的备用显示。投稿包与本机助手的文件额度、微信图片来源和数据处理见 [投稿台说明](SUBMISSIONS.md)。

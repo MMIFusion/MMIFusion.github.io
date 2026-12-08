@@ -41,6 +41,7 @@ async function sample(overrides={}) {
   const missing=await importZip(await sample({headingStyles:42}));assert.deepEqual(asJSON(missing.headingStyles),defaults);
   assert.equal(draft.source,'## 实验\n![图](media/a.png)\n$x^2$');
   assert.deepEqual(asJSON(draft.sources),{markdown:draft.source},'v1 archives can still contain a single original');
+  await assert.rejects(importZip(await sample({mode:'html',source:'source.md'})),/版本或内容/);
   await assert.rejects(importZip(await sample({alternateSource:'article.html'})),/原稿目录/);
   await assert.rejects(importZip(await sample({alternateSource:'source-html.txt'})),/缺少或无法读取/);
   assert.equal(draft.assets[0].path,'media/a.png');assert.equal(draft.assets[0].name,'实验原图.png');
@@ -71,6 +72,19 @@ async function sample(overrides={}) {
   context.window.SubmissionRender.toMarkdown=()=>draft.source;
   const htmlSource='<p style="margin: 7px 0">便携稿件</p>';
   const portable={...draft,author:'林雨',affiliation:'材料学院',headingStyles,source:'便携稿件',sources:{html:htmlSource},element,assets:[{id:'照片',name:'场景原始照片.png',path:'media/行人.png',blob:new Blob([png],{type:'image/png'})}]};
+  // Normal repeated figures, with a small test-only limit instead of a large
+  // real payload. Raw bytes fit this limit but two base64 copies do not.
+  const copyWindow={...context.window};
+  const budgetContext={...context,window:copyWindow,navigator:{},FileReader:class{
+    readAsDataURL(){this.result='data:image/png;base64,'+png.toString('base64');this.onload();}
+  }};
+  const exporter=fs.readFileSync(path.join(root,'assets/submission-export.js'),'utf8');
+  const smallExporter=exporter.replace('expanded: 128*MiB','expanded: '+(2*png.length));
+  assert.notEqual(smallExporter,exporter);
+  vm.runInNewContext(smallExporter,budgetContext);
+  const figure=()=>({dataset:{assetId:'照片'},alt:'小图',getAttribute:()=>'',setAttribute(){}});
+  const bodyWithFigures={...element,querySelectorAll:s=>s==='img'?[figure(),figure()]:[]};
+  await assert.rejects(copyWindow.SubmissionExport.run('copy',{...portable,element:bodyWithFigures}),/内嵌图片超过/);
   for(const kind of ['markdown','html','zip','bridge']){
     const result=await run(kind,portable),bundle=await JSZip.loadAsync(await result.blob.arrayBuffer());
     const names=Object.keys(bundle.files),manifest=JSON.parse(await bundle.file('manifest.json').async('string'));

@@ -6,6 +6,7 @@ import csv
 import re
 import zipfile
 from metric_catalog import EXTENSIONS, load_portal
+from site_links import checked_url, check_search_destination
 from cover_art import featured_covers
 from collections import Counter
 from pathlib import Path
@@ -54,7 +55,7 @@ for file in OUT.glob('*.html'):
     if len(page.ids)!=len(set(page.ids)): errors.append(f'{file.name}: duplicate DOM ids')
 for name,page in pages.items():
     for link in page.links:
-        parsed=urlsplit(link)
+        parsed=checked_url(link)
         if parsed.scheme or parsed.netloc: continue
         target=unquote(parsed.path).lstrip('/') or (name if parsed.fragment else 'index.html')
         if not (OUT/target).exists(): errors.append(f'{name}: missing {target}')
@@ -298,7 +299,7 @@ library = json.loads((OUT/'data/resource-index.json').read_text())
 assert len({row[2] for row in library}) == len(library), 'Duplicate search destination'
 for category, title, href, keywords in library:
     assert category and title
-    url = urlsplit(href)
+    url = check_search_destination(category, href)
     if category == '论文阅读':
         assert url.scheme == 'https' and url.hostname == 'mp.weixin.qq.com'
     else:

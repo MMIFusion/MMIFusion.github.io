@@ -8,8 +8,22 @@
   const more = panel.querySelector('[data-more]');
   const retry = panel.querySelector('[data-retry]');
   const norm = s => s.normalize('NFKC').toLowerCase().trim();
+  const kinds = new Set([...select.options].map(option=>option.value).filter(Boolean));
   let pending, index, limit = 12;
   let returnLink = '';
+
+  function readRecord(row) {
+    if (!Array.isArray(row) || row.length!==4 || !row.every(v=>typeof v==='string')) return null;
+    const [kind,title,url,keywords]=row;
+    if (!kinds.has(kind) || !title.trim() || !url || /[\s\\\u0000-\u001f\u007f]/u.test(url)) return null;
+    if (kind==='论文阅读') {
+      let dest;
+      try {dest=new URL(url);} catch {return null;}
+      if (!/^https:\/\//i.test(url) || dest.origin!=='https://mp.weixin.qq.com' ||
+          dest.username || dest.password || !(dest.pathname==='/s' || dest.pathname.startsWith('/s/'))) return null;
+    } else if (!/^[a-z][a-z0-9-]*\.html(?:[?#]|$)/.test(url)) return null;
+    return {kind,title,url,label:norm(title),text:norm([kind,title,keywords].join(' '))};
+  }
 
   function render() {
     const query = norm(input.value);
@@ -28,7 +42,10 @@
           if (!response.ok) throw Error();
           return response.json();
         }).then(rows => {
-          index = rows.map(([kind,title,url,keywords])=>({kind,title,url,label:norm(title),text:norm([kind,title,keywords].join(' '))}));
+          if (!Array.isArray(rows)) throw Error();
+          const records=rows.map(readRecord).filter(Boolean);
+          if (!records.length) throw Error();
+          index = records;
           render();
         }).catch(()=>{
           if (norm(input.value) || select.value) {

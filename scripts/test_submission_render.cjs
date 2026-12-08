@@ -139,6 +139,40 @@ async function checkManuscriptLinkRows(page) {
   }
 }
 
+async function checkImportedLinksAndVectors(page) {
+  const result=await page.evaluate(async()=>{
+    const publicLinks=['https://example.org/paper','http://example.org/archive','mailto:editor@example.org'];
+    const addressBook=[...publicLinks,'https://editor@example.org/private','http://editor@example.org/private'];
+    const links=addressBook.map((value,i)=>'<a href="'+value+'">条目 '+i+'</a>').join(' ');
+    // A wide but uncomplicated publication banner exercises the raster limits
+    // without needing a large bitmap or external resource.
+    const art='<svg width="8000" height="80"><defs><linearGradient id="blue"><stop offset="0" stop-color="#0568ac"/>'+
+      '<stop offset="1" stop-color="#0568ac"/></linearGradient></defs><rect width="8000" height="80" fill="url(#blue)"/></svg>';
+    const observe=[],create=URL.createObjectURL;
+    URL.createObjectURL=function(blob){
+      if(blob.type.startsWith('image/svg+xml'))observe.push(blob.text());
+      return create.call(this,blob);
+    };
+    try{
+      const {element}=await SubmissionRender.render({mode:'html',source:'<p>'+links+'</p>'+art});
+      const [serialized]=await Promise.all(observe);
+      const svg=new DOMParser().parseFromString(serialized,'image/svg+xml').documentElement;
+      const img=element.querySelector('img');await img.decode();
+      const canvas=document.createElement('canvas');canvas.width=2;canvas.height=1;
+      const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,2,1);
+      return {urls:[...element.querySelectorAll('a')].map(a=>a.getAttribute('href')),
+        labels:[...element.querySelectorAll('a')].map(a=>a.textContent),
+        frame:[Number(svg.getAttribute('width')),Number(svg.getAttribute('height'))],view:svg.getAttribute('viewBox'),
+        gradient:svg.querySelector('rect').getAttribute('fill'),pixel:[...ctx.getImageData(0,0,2,1).data]};
+    }finally{URL.createObjectURL=create;}
+  });
+  assert.deepEqual(result.urls,['https://example.org/paper','http://example.org/archive','mailto:editor@example.org',null,null]);
+  assert.deepEqual(result.labels,['条目 0','条目 1','条目 2','条目 3','条目 4']);
+  assert.equal(result.view,'0 0 8000 80');assert.equal(result.gradient,'url(#blue)');
+  assert.ok(result.frame.every(s=>s>0 && s<=6144) && result.frame[0]*result.frame[1]<=8e6);
+  for (let i=0;i<8;i+=4) assert.ok(result.pixel[i+2]>result.pixel[i] && result.pixel[i+3]>200);
+}
+
 async function checkImportedLayout(page) {
   const result=await page.evaluate(async()=>{
     const url='https://mmbiz.qpic.cn/qa/layout-fixture.png';
@@ -380,6 +414,7 @@ async function test() {
 
     await checkManuscriptLines(page);
     await checkManuscriptLinkRows(page);
+    await checkImportedLinksAndVectors(page);
     await checkImportedLayout(page);
     await checkFormatRoundTrip(page);
     await checkRichTextFidelity(page);

@@ -140,33 +140,26 @@ const serve = require('./browser_test_server.cjs');
 
     // Two same-origin documents click in one turn, before either receives a
     // storage event. Both article IDs and both sets of stars must survive.
-    await page.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
+    await page.context().addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
     await goto('papers.html');
-    await page.evaluate(()=>{
-      const other = document.createElement('iframe');
-      other.id = 'other-papers';
-      other.src = 'papers.html';
-      other.hidden = true;
-      document.body.append(other);
-    });
-    const other = page.frameLocator('#other-papers');
+    const opened=page.waitForEvent('popup');
+    const otherWindow=await page.evaluateHandle(()=>window.open('papers.html','_blank'));
+    const other=await opened;
     await other.locator('#page-info').filter({hasText:'1 /'}).waitFor({state:'attached'});
-    const ids = await page.evaluate(()=>{
+    const ids = await page.evaluate(win=>{
       const first = document.querySelector('[data-bookmark]');
-      const second = document.querySelector('#other-papers').contentDocument.querySelectorAll('[data-bookmark]')[1];
+      const second = win.document.querySelectorAll('[data-bookmark]')[1];
       first.click();second.click();
       return [first.dataset.bookmark,second.dataset.bookmark];
-    });
-    await page.waitForFunction(ids=>{
-      const documents = [document,document.querySelector('#other-papers').contentDocument];
-      return ids.every(id=>documents.every(doc=>
-        doc.querySelector('[data-bookmark="'+id+'"]').getAttribute('aria-pressed')==='true'));
-    },ids);
+    },otherWindow);
+    for(const tab of [page,other])
+      await tab.waitForFunction(ids=>ids.every(id=>document.querySelector('[data-bookmark="'+id+'"]').getAttribute('aria-pressed')==='true'),ids);
     await page.locator('#saved-only').check();
     assert.equal(await page.locator('#article-list > article').count(),2);
     await other.locator('[data-bookmark="'+ids[0]+'"]').evaluate(button=>button.click());
     await page.waitForFunction(()=>document.querySelectorAll('#article-list > article').length===1);
     assert.equal(await page.locator('#article-list [data-bookmark]').getAttribute('data-bookmark'),ids[1]);
+    await otherWindow.dispose();await other.close();
 
     await page.reload();
     assert.equal(await page.locator('#article-list [data-bookmark]').getAttribute('data-bookmark'),ids[1]);
@@ -260,6 +253,30 @@ const serve = require('./browser_test_server.cjs');
     await retry.click();
     await page.locator('#resource-search a[href="metrics.html#definition-VIF"]').waitFor();
     assert.ok(await retry.isHidden());
+
+    // A faulty import should not turn an external web address into a local
+    // directory result or make unrelated, well-formed records disappear.
+    const exampleIndex=[
+      null,
+      ['站内服务','目录样例 外部主页','https://example.org/',''],
+      ['论文阅读','目录样例 草稿首页','https://mp.weixin.qq.com/',''],
+      ['站内服务','目录样例 损坏关键词','about.html',{}],
+      ['站内服务','目录样例 内部入口','about.html#updates',''],
+      ['论文阅读','目录样例 文章入口','https://mp.weixin.qq.com/s/example','']
+    ];
+    await page.route('**/data/resource-index.json*',route=>route.fulfill({json:exampleIndex}),{times:1});
+    await goto('resources.html?q='+encodeURIComponent('目录样例'));
+    const directoryLinks=page.locator('#resource-search li a');
+    await directoryLinks.first().waitFor();
+    assert.deepEqual(await directoryLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+      ['about.html#updates','https://mp.weixin.qq.com/s/example']);
+    assert.ok(await retry.isHidden());
+    // If no usable data arrived, offer the same retry as a network failure.
+    await page.route('**/data/resource-index.json*',route=>route.fulfill({json:[null]}),{times:1});
+    await goto('resources.html?q=VIF');
+    await retry.waitFor();
+    await retry.click();
+    await page.locator('#resource-search a[href="metrics.html#definition-VIF"]').waitFor();
     assert.deepEqual(errors,[]);
     console.log('PASS: team/admission anchors and browser history, calendar month filters, resource search history and retry, concurrent saves and removals.');
   } finally {

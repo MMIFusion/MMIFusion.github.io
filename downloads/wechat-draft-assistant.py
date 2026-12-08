@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MMIFusion editor's local WeChat draft importer. Python 3.9+ and Pillow.
+"""MMIFusion editor's local WeChat draft importer. Python 3.11+ and stable Pillow >=13.0.0.
 Start with: python3 wechat-draft-assistant.py
 Optional process environment: WECHAT_APP_ID and WECHAT_APP_SECRET.
 Only 127.0.0.1 is bound. Credentials only go to api.weixin.qq.com. Existing
@@ -34,6 +34,11 @@ MIB = 1024 * 1024
 PORT = 8765
 MAX_ZIP = 64 * MIB
 MAX_FILE = 16 * MIB
+MAX_MEDIA_TOTAL = 128 * MIB
+MAX_ENTRIES = 512
+IMAGE_FORMATS = ('PNG','JPEG','GIF','WEBP','AVIF','BMP')
+PILLOW_HINT = ('本机助手需要 Python 3.11 或更高版本，以及 Pillow 13.0.0 或更高正式版。'
+               '请在助手的虚拟环境运行 python -m pip install --upgrade "Pillow>=13.0.0"，再重新启动。')
 MAX_BODY = MAX_ZIP + MAX_FILE + MIB
 WX = 'api.weixin.qq.com'
 DRAFT = '/cgi-bin/draft/add'
@@ -187,12 +192,12 @@ def read_package(raw):
     if end < 0 or len(raw)-end < 22:
         raise Problem('请选择完整的投稿 ZIP。')
     disk, directory_disk, disk_count, count, cd_size, _, comment = struct.unpack_from('<4H2IH',raw,end+4)
-    if disk or directory_disk or disk_count!=count or count>512 or cd_size>MIB or end+22+comment!=len(raw):
+    if disk or directory_disk or disk_count!=count or count>MAX_ENTRIES or cd_size>MIB or end+22+comment!=len(raw):
         raise Problem('投稿包目录过大或格式不受支持，请重新导出。')
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             entries = z.infolist()
-            if len(entries) > 512 or sum(e.file_size for e in entries) > 128 * MIB:
+            if len(entries) > MAX_ENTRIES or sum(e.file_size for e in entries) > MAX_MEDIA_TOTAL:
                 raise Problem('投稿包展开后容量或文件数超限。')
             seen = set()
             for e in entries:
@@ -214,7 +219,10 @@ def read_package(raw):
                 raise Problem('请先在投稿台补齐图片并重新导出：'+'、'.join(incomplete[:5]))
             article = Article(z.read('article.html').decode('utf-8'))
             local_images = {}
-            for src in dict.fromkeys(article.images):
+            images = dict.fromkeys(article.images)
+            if len(images)>MAX_ENTRIES:
+                raise Problem('正文的不同图片超过 512 张，请分稿后再处理。')
+            for src in images:
                 if not wx_url(src):
                     if src not in seen:
                         raise Problem('投稿包缺少正文图片 '+src+'。请重新导出。')
@@ -224,23 +232,43 @@ def read_package(raw):
         raise Problem('无法读取投稿 ZIP 或清单，请重新从投稿台导出。') from e
 
 
-def prepare_image(data, label, limit):
+def require_pillow():
+    if sys.version_info < (3,11):
+        raise Problem(PILLOW_HINT)
     try:
-        from PIL import Image, ImageOps
+        import PIL
     except ImportError as e:
-        raise Problem('请先在运行助手的 Python 环境安装 Pillow：python3 -m pip install Pillow') from e
+        raise Problem(PILLOW_HINT) from e
+    release = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)(?:\.post\d+)?',PIL.__version__)
+    if not release or tuple(map(int,release.groups())) < (13,0,0):
+        raise Problem(PILLOW_HINT)
+
+
+def prepare_image(data, label, limit):
+    require_pillow()
+    from PIL import Image, ImageOps
     try:
         with warnings.catch_warnings():
             warnings.simplefilter('error', Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(data)) as src:
+            with Image.open(io.BytesIO(data),formats=IMAGE_FORMATS) as src:
                 if src.width * src.height > 28_000_000:
                     raise Problem('图片「'+label+'」超过 2800 万像素，请先缩小。')
                 if getattr(src, 'is_animated', False):
                     raise Problem('图片「'+label+'」为动画。正文图片接口接收 JPG/PNG，请导出需要的静态帧。')
                 is_photo = src.format == 'JPEG'
                 picture = ImageOps.exif_transpose(src).convert('RGBA' if 'A' in src.getbands() or 'transparency' in src.info else 'RGB')
-                if src.format in ('JPEG','PNG') and not src.getexif() and len(data) < limit:
+                # PNG text, JPEG comments, EXIF thumbnails and XMP may carry
+                # private information absent from the visible image. Preserve
+                # the original encoding of ordinary clean figures and photos.
+                plain_jpeg = is_photo and all(
+                    marker=='APP0' and part.startswith(b'JFIF\0') and len(part)==14 and part[-2:]==b'\0\0'
+                    for marker,part in src.applist)
+                plain_png = src.format=='PNG' and not getattr(src,'private_chunks',()) and not src.text and (
+                    set(src.info) <= {'dpi','transparency','srgb','gamma','chromaticity','aspect'}
+                    and data.endswith(b'\0\0\0\0IEND\xaeB`\x82'))
+                if len(data)<limit and (plain_png or plain_jpeg and not src.getexif() and data.endswith(b'\xff\xd9')):
                     return data, 'jpeg' if is_photo else 'png'
+                picture.info.clear()
         # Keep formulas and line drawings lossless; simplify photographic images if needed.
         while True:
             buf = io.BytesIO()
@@ -259,11 +287,11 @@ def prepare_image(data, label, limit):
     except Problem:
         raise
     except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning) as e:
-        raise Problem('无法解码图片「'+label+'」，请使用 PNG、JPG 或静态 WebP。') from e
+        raise Problem('无法解码图片「'+label+'」，请使用 PNG、JPEG、GIF、WebP、AVIF 或 BMP 静态图。') from e
 
 
 class WeChat:
-    def image(self, address):
+    def image(self, address, limit=MAX_FILE):
         # Only fixed WeChat CDN host patterns are reachable. No redirects, cookies or credentials.
         url = wx_url(address)
         if not url:
@@ -276,9 +304,9 @@ class WeChat:
             response = conn.getresponse()
             if response.status != 200:
                 raise Problem('微信原图无法读取（HTTP '+str(response.status)+'），请在投稿包中附上原图。')
-            data = response.read(MAX_FILE+1)
-            if not data or len(data)>MAX_FILE:
-                raise Problem('微信原图超过 16 MiB 或为空，请在投稿台缩小并添加原图。')
+            data = response.read(limit+1)
+            if not data or len(data)>limit:
+                raise Problem('微信原图为空或超过单图、整稿容量上限，请在投稿台缩小并添加原图。')
             return data
         except (OSError,http.client.HTTPException) as e:
             raise Problem('无法读取原微信图片，请检查网络，或在投稿包中附上原图。') from e
@@ -347,7 +375,17 @@ def sync_draft(raw, appid, secret, cover, cover_id, title_override, author_overr
     author = str(author_override or manifest.get('author','')).strip()
     if not copy_only and (not 1 <= len(title) <= 32 or len(author)>16):
         raise Problem('微信要求标题为 1–32 个字、署名最多 16 个字，请在本页填写替代标题或署名。')
-    local = {src:prepare_image(data,src,1_000_000) for src,data in originals.items()}
+    local = {}
+    prepared_size = 0
+    def keep_image(src, data, label):
+        nonlocal prepared_size
+        media = prepare_image(data,label,1_000_000)
+        prepared_size += len(media[0])
+        if prepared_size>MAX_MEDIA_TOTAL:
+            raise Problem('转换后的正文图片超过 128 MiB，请缩小图片或分稿后再提交。')
+        local[src] = media
+    for src,data in originals.items():
+        keep_image(src,data,src)
     reference = {src:wx_url(src) or 'file:'+digest(originals[src]) for src in article.images}
     key = digest(json.dumps([appid,title,author,cover_id or digest(cover or b''),article.render(reference)], ensure_ascii=False).encode())
     previous = db.execute('SELECT state,media_id,updated FROM receipts WHERE article=?',(key,)).fetchone()
@@ -379,12 +417,24 @@ def sync_draft(raw, appid, secret, cover, cover_id, title_override, author_overr
             db.execute('INSERT OR REPLACE INTO materials VALUES (?,?)',(cache,val))
         return val
 
+    image_sources = list(dict.fromkeys(article.images))
+    remaining = MAX_MEDIA_TOTAL - sum(map(len, originals.values()))
+    for pos,src in enumerate(image_sources,start=1):
+        if src in local:
+            continue
+        if remaining<=0:
+            raise Problem('正文内嵌及远程图片合计超过 128 MiB，请缩小图片或分稿后再提交。')
+        limit = min(MAX_FILE, remaining)
+        data = api.image(src,limit=limit)
+        if not data or len(data)>limit:
+            raise Problem('正文内嵌及远程图片超出容量上限，请缩小图片或分稿后再提交。')
+        remaining -= len(data)
+        keep_image(src,data,'微信正文图片 '+str(pos))
+    # Validate the whole set before adding any media to the editor's account.
     urls = {}
-    for pos,src in enumerate(dict.fromkeys(article.images),start=1):
+    for pos,src in enumerate(image_sources,start=1):
         label = str(pos)+'（'+(src if src in originals else '微信原图')+'）'
         try:
-            if src not in local:
-                local[src] = prepare_image(api.image(src),'微信正文图片 '+str(pos),1_000_000)
             urls[src] = upload(local[src])
         except Problem as e:
             raise Problem('处理正文图片 '+label+' 时失败。'+str(e)) from e
@@ -625,9 +675,9 @@ def main():
     parser.add_argument('--port',type=int,default=PORT,help='本机监听端口（默认 8765）')
     args=parser.parse_args()
     try:
-        import PIL  # verify before starting a session
-    except ImportError:
-        sys.exit('请先运行 python3 -m pip install Pillow，再启动助手。')
+        require_pillow()  # check before opening a local listener or reading manuscripts
+    except Problem as e:
+        sys.exit(str(e))
     os.umask(0o077)
     state=Path.home()/'.mmifusion'
     state.mkdir(mode=0o700,exist_ok=True)

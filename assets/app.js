@@ -22,14 +22,10 @@
   if (header && window.HTMLScriptElement?.supports?.('speculationrules') && !navigator.connection?.saveData) {
     const rules = document.createElement('script');
     rules.type = 'speculationrules';
-    rules.textContent = JSON.stringify({prefetch: [{
-      where: {and: [
-        {href_matches: '/*.html'},
-        {selector_matches: '.site-navigation nav a:not([aria-current]):not([target])'}
-      ]},
-      eagerness: matchMedia('(hover: hover) and (pointer: fine)').matches ? 'moderate' : 'conservative'
-    }]});
-    document.head.append(rules);
+    const config=document.querySelector('script[data-nav-prefetch]')?.dataset.navPrefetch;
+    if(config)rules.textContent=matchMedia('(hover: hover) and (pointer: fine)').matches
+      ? config : config.replace('"moderate"','"conservative"');
+    if(config)document.head.append(rules);
   }
   const setMenuOpen = open => {
     menu.setAttribute('aria-expanded', String(open));

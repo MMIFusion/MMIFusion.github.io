@@ -3215,7 +3215,7 @@
     "links": [
       {
         "label": "论文",
-        "url": "http://park.itc.u-tokyo.ac.jp/sal/hyperdata/TechRepSAL20160527.pdf"
+        "url": "https://www.sal.t.u-tokyo.ac.jp/hyperdata/TechRepSAL20160527.pdf"
       },
       {
         "label": "数据 / 项目",
@@ -3223,7 +3223,7 @@
       }
     ],
     "linkNotes": {
-      "论文链接": "http://park.itc.u-tokyo.ac.jp/sal/hyperdata/TechRepSAL20160527.pdf",
+      "论文链接": "https://www.sal.t.u-tokyo.ac.jp/hyperdata/TechRepSAL20160527.pdf",
       "下载链接": "https://naotoyokoya.com/Download.html"
     },
     "images": [

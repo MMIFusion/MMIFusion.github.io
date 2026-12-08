@@ -9,6 +9,14 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Verified replacement for the original lab's plain-HTTP technical report.
+# Apply only to a known record and URL, never guess HTTPS support for a host.
+VERIFIED_LINKS = {
+    'chikusei': {
+        'http://park.itc.u-tokyo.ac.jp/sal/hyperdata/TechRepSAL20160527.pdf':
+        'https://www.sal.t.u-tokyo.ac.jp/hyperdata/TechRepSAL20160527.pdf'
+    }
+}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -22,6 +30,11 @@ def main():
     assert len(ids) == len(set(ids)) and all(re.fullmatch(r'[a-z0-9-]+', i) for i in ids)
     copies = {}
     for item in items:
+        upgrades = VERIFIED_LINKS.get(item['id'], {})
+        if upgrades:
+            for link in item['links']:
+                link['url'] = upgrades.get(link['url'], link['url'])
+            item['linkNotes'] = {label:upgrades.get(value,value) for label,value in item['linkNotes'].items()}
         for image in item['images']:
             original = (source/image['src']).resolve()
             assert original.is_file() and original.is_relative_to(source/'assets/images')

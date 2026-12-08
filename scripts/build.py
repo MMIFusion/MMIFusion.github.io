@@ -8,8 +8,10 @@ import design
 import palette_showcase
 import community
 import performance
+import site_policy
 import submission
 import resource_search
+from site_links import validate_page_links
 import metric_catalog
 import datasets as dataset_catalog
 import json
@@ -95,7 +97,7 @@ def page(filename, title, body, active='resources', description=None, extras='')
         intro = re.search(r'<p class="page-description">([^<]+)</p>', body)
         description = html.unescape(intro.group(1)) if intro else SITE['description']
     canonical=SITE['url']+'/' + ('' if filename=='index.html' else filename)
-    doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>document.documentElement.classList.replace("no-js","js");try{{var motionPreference=localStorage.getItem("mmifusion-motion");document.documentElement.dataset.motion=motionPreference==="on"?"on":(motionPreference==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches)?"off":"on"}}catch(e){{document.documentElement.dataset.motion=matchMedia("(prefers-reduced-motion: reduce)").matches?"off":"on"}}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="preload" href="assets/fonts/mmifusion-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer onerror="document.documentElement.classList.replace('js','no-js')"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer(filename, title)}{qr_dialog()}{design.motion_controls()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
+    doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8">{site_policy.meta(filename)}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>{site_policy.BOOTSTRAP}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="preload" href="assets/fonts/mmifusion-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer data-fallback="site" data-nav-prefetch="{E(site_policy.PREFETCH)}"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer(filename, title)}{qr_dialog()}{design.motion_controls()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
     doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview{display:none}.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
     doc=doc.replace('</head>', extras+'</head>')
     doc=performance.images(doc)
@@ -108,6 +110,7 @@ def page(filename, title, body, active='resources', description=None, extras='')
         # requested page and resolve site assets and navigation from the site root.
         doc=re.sub(r'(\s(?:href|src|data-original-src)=")(?!#)([^"]+)(")',
                    lambda m: m[1]+urljoin('/',m[2])+m[3], doc)
+    validate_page_links(doc, filename)
     (OUT/filename).write_text(doc)
 
 def modules():
@@ -206,25 +209,8 @@ def palette_cards(records, basic=False):
     return ''.join(blocks)
 
 def palette_assets():
-    # A failed deferred script leaves scripting enabled, so the browser will not
-    # expand noscript automatically. Restore the same static archive in that case.
-    fallback = """const restore = () => {
-      for (const section of document.querySelectorAll('[data-palette-library]')) {
-        section.querySelector('[data-palette-controls]').hidden = true;
-        for (const archive of section.querySelectorAll('noscript')) {
-          const content = document.createElement('template');
-          content.innerHTML = archive.textContent;
-          archive.replaceWith(content.content);
-        }
-      }
-      let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
-      const target = document.getElementById(id);
-      if (target?.matches('[data-palette-card]') && !window.scrollY) target.scrollIntoView({behavior:'instant'});
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore, {once:true});
-    else restore();"""
     return ('<link rel="stylesheet" href="assets/palettes.css">'
-            f'<script src="assets/palettes.js" defer onerror="{E(fallback)}"></script>' + palette_showcase.ASSETS)
+            '<script src="assets/palettes.js" defer data-fallback="palettes"></script>' + palette_showcase.ASSETS)
 
 def palette_studio():
     return '''<section class="wrap palette-studio" id="palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>

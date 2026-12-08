@@ -147,7 +147,7 @@
     // every printed sheet, including margins outside the manuscript column.
     const paperCSS='html{background-color:'+paint.backgroundColor+';background-image:'+paint.backgroundImage+
       ';background-size:'+paint.backgroundSize+';-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:transparent}main>article{background:transparent!important}';
-    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+paperCSS+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
+    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'; frame-src \'none\'"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+paperCSS+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
   }
   function clean(element,keepSections=false) {
     const metadata=new Set(['data-submission-layout','data-submission-body','data-submission-meta','data-tex','data-display','data-mathml',
@@ -289,7 +289,15 @@
       const image=inert.createElement('img');image.setAttribute('src',src);image.alt='排版背景';
       images.push(image);backgrounds.set(image,node);
     }
-    const inline=blob=>{if (!dataCache.has(blob)) dataCache.set(blob,dataUrl(blob));return dataCache.get(blob);};
+    let inlineSize=0;
+    const inline=blob=>{
+      // The final HTML repeats a data URL for every occurrence, even when its
+      // binary and encoding are cached. Bound that actual output before encoding.
+      inlineSize+=('data:'+blob.type+';base64,').length+4*Math.ceil(blob.size/3);
+      if(inlineSize>limits.expanded)throw Error('图文内嵌图片超过 128 MiB，请缩小图片、减少重复插图或下载投稿包。');
+      if (!dataCache.has(blob)) dataCache.set(blob,dataUrl(blob));
+      return dataCache.get(blob);
+    };
     async function resolve(img) {
       const src=img.getAttribute('src')||'', key=img.dataset.assetId||'', tex=img.dataset.tex;
       const asset=lookup.get(key)||lookup.get(src)||lookup.get(img.dataset.source||'');
@@ -340,8 +348,11 @@
       img.setAttribute('src',path);
     }
     // Bound simultaneous external downloads while deduplicating repeated references.
-    let next=0;
-    const worker=async()=>{while(next<images.length) await resolve(images[next++]);};
+    let next=0,stopped=false;
+    const worker=async()=>{
+      try{while(!stopped && next<images.length)await resolve(images[next++]);}
+      catch(error){stopped=true;throw error;}
+    };
     await Promise.all(Array.from({length:Math.min(4,images.length)},worker));
     for(const [image,node] of backgrounds){
       const src=image.getAttribute('src');
@@ -430,9 +441,9 @@
         try {await write;return {warnings:(await prepared).warnings};}
         catch { /* Older clipboard implementations can reject rich MIME writes. */ }
       }
-      const result=await prepared;
-      if (legacyCopy(result.article,await plain)) return {warnings:result.warnings};
-      manualCopy(result.article);
+      const [result,text]=await Promise.all([prepared,plain]);
+      if (legacyCopy(result.article,text)) return {warnings:result.warnings};
+      manualCopy(result.article,text);
       return {manual:true,warnings:['请在弹窗里选中正文并手动复制。',...result.warnings]};
     })();
   }
@@ -684,7 +695,7 @@
     }
     if (end<0 || d.getUint32(end,true)!==0x06054b50 || d.getUint32(end+4,true)!==0) throw Error('请选择本站导出的单文件 ZIP 投稿包。');
     const count=d.getUint16(end+10,true),start=d.getUint32(end+16,true),span=d.getUint32(end+12,true);
-    if (count>limits.count || start+span!==end || count!==d.getUint16(end+8,true)) throw Error('投稿包目录无效或条目过多。');
+    if (count>limits.count || span>MiB || start+span!==end || count!==d.getUint16(end+8,true)) throw Error('投稿包目录无效或条目过多。');
     const entries=new Map();let offset=start,total=0;
     for(let i=0;i<count;i++) {
       if(offset+46>end || d.getUint32(offset,true)!==0x02014b50) throw Error('无法读取投稿包目录。');
@@ -693,6 +704,11 @@
       const len=d.getUint16(offset+28,true),next=offset+46+len+d.getUint16(offset+30,true)+d.getUint16(offset+32,true);
       const loc=d.getUint32(offset+42,true);
       if (next>end || loc+30>start || d.getUint32(loc,true)!==0x04034b50 || loc+30+d.getUint16(loc+26,true)+d.getUint16(loc+28,true)+compressed>start) throw Error('投稿包数据不完整。');
+      // Verify the same name, compression method and flags that the ZIP reader
+      // will use. Data descriptors may legitimately defer the local CRC and sizes.
+      if (len!==d.getUint16(loc+26,true) || method!==d.getUint16(loc+8,true) || flags!==d.getUint16(loc+6,true) ||
+          !bytes.subarray(offset+46,offset+46+len).every((byte,j)=>byte===bytes[loc+30+j]))
+        throw Error('投稿包目录与实际文件不一致，请重新导出。');
       const name=utf8.decode(bytes.subarray(offset+46,offset+46+len));
       total+=size;
       if (!safePath(name) || entries.has(name) || flags&1 || ![0,8].includes(method) || total>limits.expanded || size>limits.file) throw Error('投稿包包含不受支持的文件，或大小超出上限。');
@@ -740,7 +756,7 @@
     try {manifest=JSON.parse(await (await readEntry(zip,index,'manifest.json',MiB)).text());}
     catch {throw Error('投稿包清单无效或文件已损坏。');}
     if (!manifest || manifest.format!=='mmifusion-submission' || manifest.version!==1 || !['html','markdown'].includes(manifest.mode) ||
-      !['source-html.txt','source.md'].includes(manifest.source) || !Array.isArray(manifest.assets) || manifest.assets.length>limits.count ||
+      manifest.source!==(manifest.mode==='html'?'source-html.txt':'source.md') || !Array.isArray(manifest.assets) || manifest.assets.length>limits.count ||
       typeof manifest.title!=='string') throw Error('本站无法识别此投稿包的版本或内容。');
     const source=await (await readEntry(zip,index,manifest.source,limits.source)).text(), assets=[],ids=new Set(),paths=new Set();
     const sources={[manifest.mode]:source};
