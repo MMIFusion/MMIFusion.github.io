@@ -2,6 +2,7 @@
 import html
 import json
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlencode
@@ -15,7 +16,34 @@ E = lambda value: html.escape(str(value), quote=True)
 def external(url, label, css='text-link'):
     return f'<a class="{css}" href="{E(url)}" target="_blank" rel="noopener noreferrer">{E(label)} ↗</a>'
 
-def profile(item):
+# Use topics that the paper archive actually indexes. Some tasks are more
+# specific than their broad dataset category (for example, registration).
+TASK_TOPICS = {'退化恢复、增强与融合':'图像恢复','视频融合与视频资源':'视频融合',
+    '配准、匹配与拼接':'图像配准','语言引导、质量评价与融合基准':'数据集与基准'}
+CATEGORY_TOPICS = {'红外与可见光及相关多模态':'红外与可见光','多聚焦图像融合':'多曝光与多聚焦',
+    '多曝光图像融合':'多曝光与多聚焦','遥感与光谱图像':'遥感与多光谱','医学与显微图像':'医学影像'}
+
+def reading_links(articles):
+    def normalize(value):
+        return ' '.join(unicodedata.normalize('NFKC', value).lower().split())
+    titles = [normalize(a['title']) for a in articles]
+    topics = {topic for a in articles for topic in a['topics']}
+    links = {}
+    for item in ITEMS:
+        name = item['name']
+        # A short name such as INO inside DINO is not a dataset mention.
+        needle = re.compile(r'(?<![a-z0-9])'+re.escape(normalize(name))+r'(?![a-z0-9])')
+        if any(needle.search(title) for title in titles):
+            params, label = {'q':name}, f'检索含 {name} 的文章'
+        else:
+            topic = next((t for t in (TASK_TOPICS.get(item['task']), CATEGORY_TOPICS.get(item['category']),
+                                      '数据集与基准') if t in topics), None)
+            params, label = ({'topic':topic}, f'浏览「{topic}」方向文章') if topic else ({}, '浏览全部文章')
+        url = 'papers.html' + ('?'+urlencode(params) if params else '') + '#article-results'
+        links[item['id']] = (url, label) if titles else ('resources.html#resource-search', '浏览学术资源')
+    return links
+
+def profile(item, reading):
     fields = [('研究方向',item['category']),('适用任务',item['tagsOriginal'] or item['task']),
         ('论文题目',item['paper']),('团队与作者',item['team']),('发表信息',item['publication'])]
     if item['status'] != '见原文说明': fields.append(('开放状态',item['status']+'（按原文标注）'))
@@ -25,9 +53,9 @@ def profile(item):
     figures = ''.join(f'<figure><a href="{E(image["src"])}" target="_blank" rel="noopener noreferrer" aria-label="打开 {E(item["name"])} 第 {i+1} 张原图"><img src="{E(image["src"])}" alt="{E(item["name"])} 数据集示例图 {i+1}" loading="lazy" decoding="async"></a><figcaption>示例图 {i+1} · 点击查看原图{(" · "+external(image["source"],"图片来源")) if image.get("source") else ""}</figcaption></figure>' for i,image in enumerate(item['images']))
     feedback = 'contribute.html?'+urlencode({'type':'内容勘误','title':item['name']+' 数据资源勘误',
         'source':item['links'][0]['url'] if item['links'] else 'https://mmifusion.github.io/datasets.html#dataset='+item['id']})
-    return f'''<div class="dataset-profile"><div class="dataset-profile-links">{links}</div><dl class="dataset-fields">{attributes}</dl><h3>完整介绍</h3><p class="dataset-description">{E(item['description'])}</p>{('<details class="dataset-link-notes"><summary>链接与下载补充说明</summary><dl class="dataset-fields">'+notes+'</dl></details>') if notes else ''}<div class="dataset-figures">{figures}</div><p class="dataset-source-note">规模、划分、发表信息、开放状态与使用许可，请以原论文和官方说明为准。本站提供资源索引；原图与数据版权归各自作者所有。</p><div class="dataset-profile-footer"><a href="papers.html?{E(urlencode({'q':item['name']}))}" class="text-link">搜索相关解读 →</a><a href="{E(feedback)}" class="text-link">反馈条目信息 →</a></div></div>'''
+    return f'''<div class="dataset-profile"><div class="dataset-profile-links">{links}</div><dl class="dataset-fields">{attributes}</dl><h3>完整介绍</h3><p class="dataset-description">{E(item['description'])}</p>{('<details class="dataset-link-notes"><summary>链接与下载补充说明</summary><dl class="dataset-fields">'+notes+'</dl></details>') if notes else ''}<div class="dataset-figures">{figures}</div><p class="dataset-source-note">规模、划分、发表信息、开放状态与使用许可，请以原论文和官方说明为准。本站提供资源索引；原图与数据版权归各自作者所有。</p><div class="dataset-profile-footer"><a href="{E(reading[0])}" class="text-link">{E(reading[1])} →</a><a href="{E(feedback)}" class="text-link">反馈条目信息 →</a></div></div>'''
 
-def card(item, index):
+def card(item, index, reading):
     identity = E(item['id'])
     searchable = ' '.join(str(item.get(k,'')) for k in ['name','title','category','task','tagsOriginal','paper','team','description','publication'])
     match = re.search(r'(?:19|20)\d{2}',item['publication'])
@@ -36,13 +64,14 @@ def card(item, index):
     picture = (f'<img src="{E(item["images"][0]["src"])}" alt="{E(item["name"])} 数据资源示例图" loading="lazy" decoding="async">' if item['images'] else f'<span class="dataset-no-image"><span>DATASET / {index+1:03}</span><strong>{E(item["name"])}</strong><small>完整说明见资源档案</small></span>')
     links = ''.join(external(link['url'],link['label']) for link in item['links'])
     status = f'<span class="dataset-status">{E(item["status"])}</span>' if item['status']!='见原文说明' else ''
-    return f'''<article class="catalog-card" id="dataset-card-{identity}" data-dataset-id="{identity}" data-name="{E(item['name'])}" data-title="{E(item['title'])}" data-order="{index}" data-year="{year}" data-category="{item['categoryIndex']}" data-task="{E(item['task'])}" data-search="{E(searchable)}"><div class="catalog-card-main"><div class="catalog-card-meta"><span>{E(item['task'])}</span><span>{E(item['publication'])}</span>{status}</div><h3><a href="#dataset={identity}" data-dataset-open="{identity}">{E(item['name'])}<span aria-hidden="true">↗</span></a></h3><p class="catalog-card-paper">{E(item['paper'])}</p><p class="catalog-card-description">{E(excerpt)}</p><div class="catalog-card-links">{links}<a class="text-link" href="#dataset={identity}" data-dataset-open="{identity}">完整介绍 →</a></div></div><a class="catalog-card-image" href="#dataset={identity}" data-dataset-open="{identity}" aria-label="查看 {E(item['name'])} 完整介绍">{picture}</a><details class="catalog-inline-detail" id="dataset={identity}"><summary>展开完整档案 · {E(item['name'])}</summary>{profile(item)}</details></article>'''
+    return f'''<article class="catalog-card" id="dataset-card-{identity}" data-dataset-id="{identity}" data-name="{E(item['name'])}" data-title="{E(item['title'])}" data-order="{index}" data-year="{year}" data-category="{item['categoryIndex']}" data-task="{E(item['task'])}" data-search="{E(searchable)}"><div class="catalog-card-main"><div class="catalog-card-meta"><span>{E(item['task'])}</span><span>{E(item['publication'])}</span>{status}</div><h3><a href="#dataset={identity}" data-dataset-open="{identity}">{E(item['name'])}<span aria-hidden="true">↗</span></a></h3><p class="catalog-card-paper">{E(item['paper'])}</p><p class="catalog-card-description">{E(excerpt)}</p><div class="catalog-card-links">{links}<a class="text-link" href="#dataset={identity}" data-dataset-open="{identity}">完整介绍 →</a></div></div><a class="catalog-card-image" href="#dataset={identity}" data-dataset-open="{identity}" aria-label="查看 {E(item['name'])} 完整介绍">{picture}</a><details class="catalog-inline-detail" id="dataset={identity}"><summary>展开完整档案 · {E(item['name'])}</summary>{profile(item,reading)}</details></article>'''
 
-def page():
+def page(articles):
     counts = Counter(d['categoryIndex'] for d in ITEMS)
     category_buttons = f'<button type="button" data-dataset-category="" aria-pressed="true"><span>全部资源</span><b>{len(ITEMS)}</b></button>'
     category_buttons += ''.join(f'<button type="button" data-dataset-category="{i}" aria-pressed="false" title="{E(category)}"><span>{SHORT_CATEGORIES[i]}</span><b>{counts[i]}</b></button>' for i,category in enumerate(CATEGORIES))
-    cards = ''.join(card(d,i) for i,d in enumerate(ITEMS))
+    reading = reading_links(articles)
+    cards = ''.join(card(d,i,reading[d['id']]) for i,d in enumerate(ITEMS))
     return f'''<div class="wrap dataset-library" data-dataset-catalog>
 <section class="dataset-overview" aria-label="资源概览"><div><span class="eyebrow">MANY MODALITIES · ONE LIBRARY</span><h2>从数据出发，让研究走得更远。</h2><p>整理：汐萌、囗〇 · 公众号「多模态信息融合」</p><div class="dataset-overview-links"><a href="#catalog">浏览完整目录 ↓</a><a href="contribute.html?type=数据集">推荐数据资源 ＋</a></div></div><div class="dataset-totals"><div><strong>{len(ITEMS)}</strong><span>项资源</span></div><div><strong>{len(CATEGORIES):02}</strong><span>研究方向</span></div><div><strong>{len(set(d['task'] for d in ITEMS)):02}</strong><span>任务分组</span></div></div></section>
 <div class="dataset-library-note"><span>收录包括原创数据、衍生版本、评测基准与资源集合；按主要用途归类，展示顺序不作排名。</span><a href="#dataset-about">收录说明 ↓</a></div>

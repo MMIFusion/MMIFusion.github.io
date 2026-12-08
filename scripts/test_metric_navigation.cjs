@@ -39,20 +39,40 @@ async function checkWeakNetwork(browser,base){
     assert.deepEqual([engineRequests,samples.length],[0,0],'formula readers do not load example images or the engine');
 
     await page.clock.install();
-    const pending=page.waitForRequest('**/assets/metrics-core.js*');
     await page.locator('#metric-example').scrollIntoViewIfNeeded();
+    const ready=()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled);
+    await ready();
+    assert.equal(engineRequests,0,'the verified farm preview and scores do not need the calculation engine');
+    assert.equal(await page.locator('#metric-vif').innerText(),'0.4400');
+    assert.equal(await page.locator('#metric-fmi-edge').innerText(),'0.8889');
+    const farmImages=samples.filter(url=>url.includes('/tno-'));
+    assert.equal(farmImages.length,2,'derive the farm preview from the two source PNGs without a third download');
+    const identical=await page.evaluate(async source=>{
+      const mean=document.querySelector('[data-source="fused"] canvas'), image=new Image();
+      image.src=source.replace(/tno-(?:ir|vis)\.png/,'tno-fused.png');await image.decode();
+      if(mean.width!==image.naturalWidth || mean.height!==image.naturalHeight)return false;
+      const reference=document.createElement('canvas');reference.width=mean.width;reference.height=mean.height;
+      const ctx=reference.getContext('2d');ctx.drawImage(image,0,0);
+      const original=ctx.getImageData(0,0,mean.width,mean.height).data;
+      return mean.getContext('2d').getImageData(0,0,mean.width,mean.height).data.every((v,i)=>v===original[i]);
+    },farmImages[0]);
+    assert.ok(identical,'each displayed farm pixel matches the verified full-resolution mean');
+    await page.locator('[data-metric-mode="single"]').click();
+    await ready();assert.equal(engineRequests,0);
+    await page.locator('[data-metric-mode="fusion"]').click();await ready();
+
+    const pending=page.waitForRequest('**/assets/metrics-core.js*');
+    await page.locator('#metric-example').selectOption('black');
     await pending;
     await page.clock.fastForward(21000);
     await page.locator('#metric-retry').waitFor();
     assert.match(await page.locator('#metric-message').innerText(),/指标计算组件加载失败/);
     assert.ok(await page.locator('#metric-export').isDisabled());
     await page.locator('#metric-retry').click();
-    const ready=()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled);
     await ready();
-    assert.equal(engineRequests,2);
+    assert.ok(engineRequests>=2,'a fresh calculation retries after the timeout');
     await stalledEngine.abort().catch(()=>{});
-    assert.equal(await page.locator('#metric-vif').innerText(),'0.4400');
-    assert.equal(await page.locator('#metric-fmi-edge').innerText(),'0.8889');
+    assert.equal(await page.locator('#metric-fused-en').innerText(),'0.0000');
 
     let stalledImage;
     const pattern='**/metric-samples/entrance-ir.png*';

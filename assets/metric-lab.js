@@ -171,9 +171,12 @@
     if(!single || !fusion) continue;
     const asScores=values=>Object.fromEntries(Object.entries(values).map(([id,v])=>[id,
       v==='Infinity' ? Infinity : v==='-Infinity' ? -Infinity : v]));
-    builtInResults.set('single/'+exampleName+'/',asScores(single));
+    builtInResults.set('single/'+exampleName+'/',{values:asScores(single)});
     const method=exampleName==='farm'?'mean':'supplied';
-    builtInResults.set('fusion/'+exampleName+'/'+method,asScores({...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag}));
+    // A numeric transform score proves the verified fixture fit that transform.
+    // Otherwise let the engine distinguish an unsupported size from an undefined value.
+    if(['fmi-dct','fmi-wavelet','qcb','qcv','fsim','qp'].every(key=>Number.isFinite(fusion[key])))
+      builtInResults.set('fusion/'+exampleName+'/'+method,{values:asScores({...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag})});
   }
   function clearResults() {
     latest=null;exporter.disabled=true;info.textContent='';
@@ -263,13 +266,21 @@
     if(key!=='fused' || mode==='single' || method==='supplied') return sceneImage(prefix,key);
     const sources=await Promise.all(['ir','vis'].map(role=>sceneImage(prefix,role)));
     if(signal.aborted) return null;
-    const engine=await loadEngine();
-    if(signal.aborted) return null;
     const {naturalWidth:w,naturalHeight:h}=sources[0];
-    const planes=sources.map(image=>{
+    const planes=await Promise.all(sources.map(async image=>{
       const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-      return engine.readGray(canvas,image);
-    });
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
+      const rgba=ctx.getImageData(0,0,w,h).data, gray=new Uint8Array(w*h);
+      for(let i=0,j=0;i<gray.length;i++,j+=4){
+        // The TNO inputs are opaque grayscale. A future color sample still
+        // uses exactly the same luminance and alpha calculation as an upload.
+        if(rgba[j+3]!==255 || rgba[j]!==rgba[j+1] || rgba[j]!==rgba[j+2])
+          return (await loadEngine()).grayscale(rgba,w,h);
+        gray[i]=rgba[j];
+      }
+      return gray;
+    }));
+    if(signal.aborted) return null;
     const combine=fusionOperator(method);
     return grayFrame(w,h,(_x,_y,i)=>combine(planes[0][i],planes[1][i]));
   }
@@ -341,13 +352,19 @@
       const limit=mode==='single'?16000000:4000000;
       if(w*h>limit) throw Error('当前模式每张最多 '+(limit/10000)+' 万像素，请裁剪后重新选择。');
       info.textContent=(example==='custom' ? slots.map(k=>files[k].name).join(' / ') : inputName(example,'fused'))+' · '+w+' × '+h+' px';
-      await loadEngine();
-      if(signal.aborted) return;
-      message.textContent='正在计算…';
+      const cacheKey=example==='custom' ? null : [mode,example,methodField.hidden?'':methodSelect.value].join('/');
+      const cached=builtInResults.get(cacheKey),skipped=new Set(cached?.skipped);
+      if(!cached){
+        await loadEngine();
+        if(signal.aborted) return;
+        message.textContent='正在计算…';
+        if(mode==='fusion'){
+          if(!window.MMIFusionPerceptual.supportsFullTransform(w,h)) for(const id of ['fmi-dct','fmi-wavelet','qcb','qcv'])skipped.add(id);
+          if(!window.MMIFusionVisual.supportsTransform(w,h)) skipped.add('fsim');
+          if(Math.min(w,h)>=2 && !window.MMIFusionFusionAudit.supportsPhase(w,h)) skipped.add('qp');
+        }
+      }
       const fields=resultCards(mode).map(card=>[card.querySelector('strong'),card.dataset.metricId.toLowerCase()]);
-      const skipped=new Set(mode==='fusion' && !window.MMIFusionPerceptual.supportsFullTransform(w,h) ? ['fmi-dct','fmi-wavelet','qcb','qcv'] : []);
-      if(mode==='fusion' && !window.MMIFusionVisual.supportsTransform(w,h)) skipped.add('fsim');
-      if(mode==='fusion' && Math.min(w,h)>=2 && !window.MMIFusionFusionAudit.supportsPhase(w,h)) skipped.add('qp');
       const renderValues=(values,partial=false)=>{
         for(const [node,key] of fields){
           const value=values[key];
@@ -363,8 +380,7 @@
         }
       };
       // Built-in pixels are deterministic. Revisiting a baseline can reuse its scores.
-      const cacheKey=example==='custom' ? null : [mode,example,methodField.hidden?'':methodSelect.value].join('/');
-      const values=builtInResults.get(cacheKey) ?? await calculate(inputs,w,h,signal,partial=>{
+      const values=cached?.values ?? await calculate(inputs,w,h,signal,partial=>{
         if(signal.aborted) return;
         renderValues(partial,true);
         const count=Object.keys(partial).length;
@@ -374,7 +390,7 @@
       if(signal.aborted) return;
       renderValues(values);
       const modelUnavailable=values.brisque==='model-unavailable';
-      if(cacheKey && !modelUnavailable) builtInResults.set(cacheKey,values);
+      if(cacheKey && !cached && !modelUnavailable) builtInResults.set(cacheKey,{values,skipped});
       $('#metric-retry').hidden=!modelUnavailable;
       latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values};
       exporter.disabled=false;

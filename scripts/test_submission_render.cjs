@@ -90,6 +90,9 @@ async function checkManuscriptLinkRows(page) {
       '<span style="padding:0 8px">&nbsp;　&#8203;</span><a href="'+code+'?v=2">'+code+'</a><br>'+
       '<strong>下载链接：</strong><span>&nbsp;</span><a href="'+pdf+'">'+pdf+'</a><br>'+
       '<b>单位：</b>江南大学</p><p>正文中的代码链接：保留原样</p>';
+    // A partial selection from an editor often omits the enclosing paragraph.
+    const htmlFragment=html.replace(/^<p[^>]*>/,'').replace('江南大学</p>','江南大学');
+    const nestedFragment='<section><section>'+htmlFragment+'</section></section>';
     function measure(host) {
       const lines=host.innerText.split(/\n+/).filter(Boolean),values=[code,pdf];
       const offsets=values.map(value=>{
@@ -104,7 +107,7 @@ async function checkManuscriptLinkRows(page) {
       return {lines,offsets,links:[...host.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))};
     }
     const readings=[];
-    for(const [mode,source] of [['markdown',md],['html',html]]){
+    for(const [mode,source] of [['markdown',md],['html',html],['html',htmlFragment],['html',nestedFragment]]){
       const {element}=await SubmissionRender.render({mode,source,theme:'letter'});
       const host=document.createElement('div');host.style.cssText='width:520px;text-indent:2em';
       host.append(element);document.body.append(host);
@@ -116,11 +119,17 @@ async function checkManuscriptLinkRows(page) {
       const copied=measure(host);
       readings.push({mode,preview,copied,plain});host.remove();
     }
-    return readings;
+    const untouched=await SubmissionRender.render({mode:'html',source:
+      '<h2>说明</h2>正文中的代码链接：保持原文<p>代码示例</p><code>下载链接：https://example.org/</code>'+
+      '<section style="display:flex"><b>作者：</b><span>甲</span></section>'});
+    const body=untouched.element.querySelector('[data-submission-body]');
+    return {readings,tags:[...body.children].map(n=>n.tagName),flexTags:[...body.lastElementChild.children].map(n=>n.tagName)};
   });
+  assert.deepEqual(modes.tags,['H2','P','CODE','SECTION'],'unrelated prose and standalone code keep their original markup');
+  assert.deepEqual(modes.flexTags,['B','SPAN'],'do not wrap a graphic layout in a paragraph');
   const lines=['题目：示例','代码链接：','https://example.org/code','下载链接：',
     'https://example.org/paper.pdf','单位：江南大学','正文中的代码链接：保留原样'];
-  for(const {mode,preview,copied,plain} of modes){
+  for(const {mode,preview,copied,plain} of modes.readings){
     for(const [surface,result] of Object.entries({preview,copied})){
       assert.deepEqual(result.lines,lines,mode+' '+surface+' must keep each address on its own line');
       assert.ok(result.offsets.every(x=>x!==null&&Math.abs(x)<.5),mode+' '+surface+' address indents: '+result.offsets);

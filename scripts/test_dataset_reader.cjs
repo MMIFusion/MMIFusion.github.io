@@ -5,6 +5,32 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkReadingDestinations(browser,base) {
+  // With scripts disabled all 111 profiles are present and their links must
+  // already point to a usable destination in the actual paper archive.
+  const page=await browser.newPage({javaScriptEnabled:false});
+  try {
+    await page.goto(new URL('datasets.html',base).href);
+    const entries=await page.locator('[data-dataset-id]').evaluateAll(cards=>cards.map(card=>{
+      const a=card.querySelector('.dataset-profile-footer a');
+      return {name:card.dataset.name,url:a.href,label:a.textContent};
+    }));
+    const {articles}=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/articles.json'),'utf8'));
+    const norm=value=>value.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
+    for(const {name,url,label} of entries){
+      const target=new URL(url),q=target.searchParams.get('q'),topic=target.searchParams.get('topic');
+      assert.equal(target.pathname,'/papers.html');assert.equal(target.hash,'#article-results');
+      if(q){
+        assert.equal(q,name);assert.ok(label.includes(name));
+        assert.ok(articles.some(a=>norm(a.title).includes(norm(name))),name+' should match a real article');
+      }else if(topic){
+        assert.ok(label.includes(topic) && label.includes('方向'));
+        assert.ok(articles.some(a=>a.topics.includes(topic)),name+' should lead to a nonempty topic');
+      }else assert.ok(articles.length && label.includes('全部'));
+    }
+  } finally {await page.close();}
+}
+
 async function check(browser, base, mobile) {
   const context = await browser.newContext({
     viewport:mobile ? {width:390,height:844} : {width:1280,height:850},
@@ -120,6 +146,23 @@ async function check(browser, base, mobile) {
     assert.ok(loaded.some(url=>url.searchParams.get('retry')==='2'));
     assert.equal(fullSize,0);
 
+    // Follow actual profile links in both directions: a topic fallback and
+    // an indexed name. History should reopen the profile, even on a phone.
+    for(const id of ['tno','expomotion']){
+      await visit('#dataset='+id);await dialog.waitFor();
+      const related=dialog.locator('.dataset-profile-footer a').first();
+      const destination=await related.getAttribute('href');
+      await related.click();
+      await page.waitForURL(new URL(destination,base).href);
+      await page.locator('.archive-ready').waitFor();
+      assert.ok(await page.locator('#article-list article').count()>0);
+      await page.waitForFunction(()=>{
+        const rect=document.querySelector('#article-results').getBoundingClientRect();
+        return rect.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1 && rect.bottom<=innerHeight;
+      });
+      await page.goBack();await dialog.waitFor();
+      assert.equal(new URL(page.url()).hash,'#dataset='+id);
+    }
     await visit('#dataset=missing-reader-test');await focusOn('#dataset-message');
     assert.ok(await page.locator('#dataset-message').evaluate(el=>{
       const r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight;
@@ -133,6 +176,7 @@ async function check(browser, base, mobile) {
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkReadingDestinations(browser,local.url);
     for(const mobile of [true,false]) await check(browser,local.url,mobile);
   } finally {
     await browser?.close();

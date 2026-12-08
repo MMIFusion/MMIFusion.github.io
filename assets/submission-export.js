@@ -185,8 +185,7 @@
   // WeChat drafts use an editable paragraph per bibliographic field. A single
   // justified paragraph with soft breaks leaves the receiving editor to split
   // it, including any spaces or indentation carried by its inline children.
-  const fieldLabel=/(?:(?:论文|中文|英文)?(?:题目|标题)|发表(?:时间|年份|会议|期刊|信息)?|(?:论文|通讯)?作者|(?:作者|第一作者|所属)?单位|研究团队|会议或期刊|年份|(?:论文|代码|项目|下载)(?:地址|链接)|DOI)[\s\u200b\u2060\ufeff]*[:：]/iu;
-  const fieldPrefix=new RegExp('^[\\s\\u200b\\u2060\\ufeff]*'+fieldLabel.source,'iu');
+  const {fieldLabel,fieldPrefix}=window.SubmissionRender;
   function trimFieldStart(row) {
     const walker=row.ownerDocument.createTreeWalker(row,NodeFilter.SHOW_TEXT);
     for(let text=walker.nextNode();text;text=walker.nextNode()){

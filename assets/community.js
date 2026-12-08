@@ -196,7 +196,7 @@
 
   const luck = $('#luck-dialog');
   if (luck && typeof luck.showModal === 'function') {
-    let opener, busy = false;
+    let opener, previousFocus, busy = false;
     const dayState = () => {
       const day = Core.dateKey(), saved = store.read('mmifusion-luck-v1',{});
       return {date:day,count:saved && saved.date === day && Number.isSafeInteger(saved.count) ? Math.max(0,saved.count) : 0};
@@ -207,10 +207,14 @@
       $('[data-luck-message]').textContent = state.count ? Core.messages[(Core.hash(state.date)+state.count-1)%Core.messages.length] : '点一下，把今天的好运收下。';
     };
     $$('[data-luck-open]').forEach(button => button.addEventListener('click', () => {
-      opener = button;syncLuck();luck.showModal();root.classList.add('luck-modal-open');
+      opener = button;previousFocus = document.activeElement;syncLuck();luck.showModal();root.classList.add('luck-modal-open');
     }));
     $('[data-luck-close]').addEventListener('click', () => luck.close());
-    luck.addEventListener('close', () => {root.classList.remove('luck-modal-open');opener?.focus({preventScroll:true});});
+    luck.addEventListener('close', () => {
+      if (luck.open) return;
+      root.classList.remove('luck-modal-open');
+      window.MMIFusionUI.restoreDialogFocus(luck,opener,previousFocus);
+    });
     luck.addEventListener('click', event => {
       if (event.target !== luck) return;
       const r = luck.getBoundingClientRect();

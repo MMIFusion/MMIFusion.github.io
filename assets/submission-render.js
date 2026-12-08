@@ -965,7 +965,46 @@
   }
 
   const resourceLabel=/^[\s\u200b\u2060\ufeff]*(?:代码链接|下载链接)[\s\u200b\u2060\ufeff]*[:：]/u;
+  const fieldLabel=/(?:(?:论文|中文|英文)?(?:题目|标题)|发表(?:时间|年份|会议|期刊|信息)?|(?:论文|通讯)?作者|(?:作者|第一作者|所属)?单位|研究团队|会议或期刊|年份|(?:论文|代码|项目|下载)(?:地址|链接)|DOI)[\s\u200b\u2060\ufeff]*[:：]/iu;
+  const fieldPrefix=new RegExp('^[\\s\\u200b\\u2060\\ufeff]*'+fieldLabel.source,'iu');
   const fieldSpace=/^[\s\u200b\u2060\ufeff]+/u;
+  function textLines(nodes){
+    const lines=[[]];
+    function visit(n){
+      if(n.nodeType===3)lines[lines.length-1].push(n);
+      else if(n.nodeName==='BR')lines.push([]);
+      else for(const child of n.childNodes)visit(child);
+    }
+    for(const node of nodes)visit(node);
+    return lines;
+  }
+  const joined=nodes=>nodes.map(n=>n.data).join('');
+  function groupLooseHtmlFields(body){
+    // Partial rich-text selections need not include their paragraph tag. Give
+    // only unwrapped metadata a paragraph, keeping sibling headings and prose
+    // and any real author-supplied paragraph or layout container intact.
+    if(!fieldLabel.test(body.textContent))return;
+    const blockSelector=[...blockTags].join(',');
+    const isBlock=n=>n.nodeType===1 && (blockTags.has(n.localName) || n.querySelector(blockSelector));
+    for(const parent of [body,...body.querySelectorAll('section,div,article')]){
+      if(parent.closest('blockquote,table,figure,pre,li') || /flex|grid/.test(parent.style.display))continue;
+      const children=[...parent.childNodes];
+      if(parent!==body && parent.localName!=='article' && !children.some(isBlock))continue;
+      let run=[];
+      function finish(){
+        if(run.length && fieldLabel.test(run.map(n=>n.textContent).join('')) &&
+            textLines(run).some(line=>fieldPrefix.test(joined(line)) &&
+              !line.find(n=>n.data.replace(fieldSpace,''))?.parentElement.closest('code,pre,kbd,a'))){
+          const p=body.ownerDocument.createElement('p');p.style.margin='0';
+          run[0].before(p);
+          for(const node of run)p.append(node);
+        }
+        run=[];
+      }
+      for(const n of children){if(isBlock(n))finish();else run.push(n);}
+      finish();
+    }
+  }
   function formatResourceLinks(body) {
     // Normalize only the two resource fields. Keep the original inline nodes
     // (including anchors and code), source-line mapping and other manual breaks.
@@ -995,21 +1034,11 @@
         break;
       }
     }
-    function textLines(block){
-      const walker=block.ownerDocument.createTreeWalker(block,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
-      const lines=[[]];
-      for(let n=walker.nextNode();n;n=walker.nextNode()){
-        if(n.nodeName==='BR')lines.push([]);
-        else if(n.nodeType===3)lines[lines.length-1].push(n);
-      }
-      return lines;
-    }
-    const joined=nodes=>nodes.map(n=>n.data).join('');
     const urlLine=nodes=>/^(?:https?:\/\/|www\.)/i.test(joined(nodes).replace(fieldSpace,'')) ||
       nodes.find(n=>n.data.replace(fieldSpace,''))?.parentElement.closest('a[href]');
     for(const block of body.querySelectorAll('p,section,div')){
       if(!leaf(block) || !/(?:代码链接|下载链接)/u.test(block.textContent))continue;
-      const lines=textLines(block);
+      const lines=textLines(block.childNodes);
       const infoBlock=/^(?:(?:论文|中文|英文)?(?:标题|题目)|发表|作者|单位)[\s\u200b\u2060\ufeff]*[:：]/u.test(joined(lines[0]).replace(fieldSpace,''));
       lines.forEach((nodes,i)=>{
         const text=joined(nodes),label=text.match(resourceLabel)?.[0];
@@ -1039,7 +1068,7 @@
           }else{
             const next=block.nextElementSibling;
             if(leaf(next)){
-              const [value]=textLines(next);
+              const [value]=textLines(next.childNodes);
               if(urlLine(value)){
                 align(value,next,true);block.style.marginBottom='0';next.style.marginTop='0';
               }
@@ -1411,6 +1440,7 @@
       next.data=next.data.replace(/^[ \t\r\n]+/,'');
       if(!next.data)next.remove();
     }
+    if(mode==='html')groupLooseHtmlFields(body);
     formatResourceLinks(body);
     // A standalone export stores its title outside the editable body.
     const priorTitle=mode==='html'?standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1'):null;
@@ -1635,5 +1665,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={defaultTheme,render,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={defaultTheme,render,fieldLabel,fieldPrefix,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();

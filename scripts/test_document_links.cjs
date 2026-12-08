@@ -54,6 +54,9 @@ async function checkDirectory(browser, base) {
     await page.waitForFunction(()=>document.querySelector('#palette-gallery-track').scrollLeft > 0);
     assert.equal(await page.evaluate(()=>window.scrollY),top);
     await page.goto(new URL('about.html#updates',base).href);
+    // On a cold navigation the native anchor scroll can precede the animation
+    // frame that reveals the control. Keyboard users can reach it once visible.
+    await page.locator('.back-to-top').waitFor({state:'visible'});
     await page.locator('.back-to-top').focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>scrollY === 0 && document.activeElement.matches('.site-header .brand'));
@@ -114,6 +117,54 @@ async function checkMissingPage(browser, base, javaScriptEnabled) {
   } finally {await page.close();}
 }
 
+async function checkHeaderFocus(browser, base) {
+  const page=await browser.newPage({viewport:{width:1440,height:850},reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('resources.html',base).href);
+    const current='#primary-nav [aria-current]';
+    const focused=selector=>page.waitForFunction(s=>document.activeElement.matches(s),selector,{timeout:4000});
+    const size=width=>page.setViewportSize({width,height:850});
+    await page.locator(current).focus();
+    await size(390);await focused('.menu-toggle');
+    await page.keyboard.press('Enter');await page.keyboard.press('Tab');
+    await focused('#primary-nav a:first-child');
+    await page.keyboard.press('Escape');await focused('.menu-toggle');
+    await size(1440);await focused(current);
+
+    const qr=page.locator('.site-header [data-qr-open]');
+    await qr.focus();await size(1050);await focused(current);
+    await size(1440);await qr.click();await focused('#wechat-dialog [data-qr-close]');
+    await size(1050);await page.keyboard.press('Escape');await focused(current);
+    const footerLink=page.locator('footer [data-qr-open]');
+    await size(390);await footerLink.click();await focused('#wechat-dialog [data-qr-close]');
+    await page.keyboard.press('Escape');await focused('footer [data-qr-open]');
+    // Resizing should never steal focus when the reader is working in another control.
+    await page.locator('#resource-query').focus();
+    await size(1440);await focused('#resource-query');
+    await size(390);await focused('#resource-query');
+    for(const [trigger,modal,close,lock] of [
+      ['footer [data-qr-open]','#wechat-dialog','[data-qr-close]','qr-modal-open'],
+      ['[data-luck-open]','#luck-dialog','[data-luck-close]','luck-modal-open'],
+    ]){
+      // A delayed close must not take focus from the reader's next input, or
+      // unlock the document underneath a dialog that has already reopened.
+      for(const reopen of [false,true]){
+        await page.locator(trigger).first().click();
+        const state=await page.evaluate(async({trigger,modal,close,lock,reopen})=>{
+          const dlg=document.querySelector(modal),input=document.querySelector('#resource-query');
+          const closed=new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));
+          dlg.querySelector(close).click();
+          if(reopen)document.querySelector(trigger).click();else input.focus();
+          await closed;
+          return {open:dlg.open,locked:document.documentElement.classList.contains(lock),focus:input===document.activeElement};
+        },{trigger,modal,close,lock,reopen});
+        assert.deepEqual(state,{open:reopen,locked:reopen,focus:!reopen});
+      }
+      await page.keyboard.press('Escape');await page.waitForFunction(c=>!document.documentElement.classList.contains(c),lock);
+    }
+  } finally {await page.close();}
+}
+
 (async()=>{
   const local=await serve();
   let browser;
@@ -122,9 +173,10 @@ async function checkMissingPage(browser, base, javaScriptEnabled) {
     await checkAnchors(browser,local.url);
     await checkDirectory(browser,local.url);
     await checkResponsiveNavigation(browser,local.url);
+    await checkHeaderFocus(browser,local.url);
     await checkMissingPage(browser,local.url,true);
     await checkMissingPage(browser,local.url,false);
-    console.log('PASS: short-screen anchors, directory searches and history, keyboard gallery and nested 404 navigation.');
+    console.log('PASS: short-screen anchors, directory searches and history, keyboard gallery, responsive header/dialog focus and nested 404 navigation.');
   } finally {
     await browser?.close();
     await new Promise(resolve=>local.server.close(resolve));

@@ -14,6 +14,11 @@
   }
   const menu = $('.menu-toggle');
   const header = $('.site-header');
+  const primaryNav = $('#primary-nav'), headerQR = header?.querySelector('[data-qr-open]');
+  const visible = el => Boolean(el?.getClientRects().length);
+  const headerLayout = () => visible(menu) ? 'compact' : visible(headerQR) ? 'full' : 'medium';
+  const focusHeader = () => [menu,primaryNav?.querySelector('[aria-current]'),primaryNav?.querySelector('a'),header?.querySelector('.brand')]
+    .find(visible)?.focus({preventScroll:true});
   // Warm only the HTML of a likely navigation. Normal links still own navigation,
   // history and focus, and a preview does not execute the destination's visit counter.
   if (header && window.HTMLScriptElement?.supports?.('speculationrules') && !navigator.connection?.saveData) {
@@ -31,12 +36,22 @@
   const setMenuOpen = open => {
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
-    $('#primary-nav').classList.toggle('open', open);
+    primaryNav.classList.toggle('open', open);
   };
   const menuIsOpen = () => menu?.getAttribute('aria-expanded') === 'true';
   menu?.addEventListener('click', () => setMenuOpen(!menuIsOpen()));
+  let focusedLayout;
+  header?.addEventListener('focusin', () => {focusedLayout=headerLayout();});
   header?.addEventListener('focusout', event => {
     if (menuIsOpen() && event.relatedTarget && !header.contains(event.relatedTarget)) setMenuOpen(false);
+    // CSS can hide a focused desktop link, the menu button or the QR opener
+    // when the window is resized or zoomed. Browsers then leave focus on body.
+    if (!event.relatedTarget && !visible(event.target) && focusedLayout !== headerLayout()) {
+      requestAnimationFrame(() => {
+        if (document.hasFocus() && document.activeElement === document.body &&
+            !visible(event.target) && !document.querySelector('dialog[open]')) focusHeader();
+      });
+    }
   });
   matchMedia('(max-width: 980px)').addEventListener('change', event => {
     if (!event.matches && menuIsOpen()) setMenuOpen(false);
@@ -58,10 +73,19 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 2800);
   };
+  // The native close event is queued after the dialog has been dismissed.
+  // Keep the browser's return focus and any newer choice made in the meantime.
+  function restoreDialogFocus(dialog,opener,previous,fallback) {
+    const current=document.activeElement;
+    if (dialog.open || current===opener || (current && current!==document.body &&
+        current!==previous && !dialog.contains(current))) return;
+    if (visible(opener)) opener.focus({preventScroll:true});
+    else fallback?.();
+  }
   // One live region and timer across features, including modal dialogs.
-  window.MMIFusionUI = {notify: toast};
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
-    if (dialog.contains($('#toast'))) {
+    if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
       $('#toast').classList.remove('visible');
       document.body.append($('#toast'));
@@ -82,7 +106,7 @@
 
   const qrDialog = $('#wechat-dialog');
   if (qrDialog && typeof qrDialog.showModal === 'function') {
-    let qrOpener;
+    let qrOpener, previousFocus;
     const closeQR = () => qrDialog.close();
     document.querySelectorAll('[data-qr-open]').forEach(link => {
       link.setAttribute('aria-haspopup', 'dialog');
@@ -92,6 +116,7 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         qrOpener = link;
+        previousFocus = document.activeElement;
         if (menuIsOpen()) setMenuOpen(false);
         qrDialog.showModal();
         document.documentElement.classList.add('qr-modal-open');
@@ -99,9 +124,9 @@
     });
     qrDialog.querySelector('[data-qr-close]').addEventListener('click', closeQR);
     qrDialog.addEventListener('close', () => {
+      if (qrDialog.open) return;
       document.documentElement.classList.remove('qr-modal-open');
-      if (qrOpener?.getClientRects().length) qrOpener.focus({preventScroll:true});
-      else menu?.focus({preventScroll:true});
+      restoreDialogFocus(qrDialog,qrOpener,previousFocus,focusHeader);
     });
     qrDialog.addEventListener('click', event => {
       if (event.target !== qrDialog) return;
@@ -1265,7 +1290,7 @@
 
   const luck = $('#luck-dialog');
   if (luck && typeof luck.showModal === 'function') {
-    let opener, busy = false;
+    let opener, previousFocus, busy = false;
     const dayState = () => {
       const day = Core.dateKey(), saved = store.read('mmifusion-luck-v1',{});
       return {date:day,count:saved && saved.date === day && Number.isSafeInteger(saved.count) ? Math.max(0,saved.count) : 0};
@@ -1276,10 +1301,14 @@
       $('[data-luck-message]').textContent = state.count ? Core.messages[(Core.hash(state.date)+state.count-1)%Core.messages.length] : '点一下，把今天的好运收下。';
     };
     $$('[data-luck-open]').forEach(button => button.addEventListener('click', () => {
-      opener = button;syncLuck();luck.showModal();root.classList.add('luck-modal-open');
+      opener = button;previousFocus = document.activeElement;syncLuck();luck.showModal();root.classList.add('luck-modal-open');
     }));
     $('[data-luck-close]').addEventListener('click', () => luck.close());
-    luck.addEventListener('close', () => {root.classList.remove('luck-modal-open');opener?.focus({preventScroll:true});});
+    luck.addEventListener('close', () => {
+      if (luck.open) return;
+      root.classList.remove('luck-modal-open');
+      window.MMIFusionUI.restoreDialogFocus(luck,opener,previousFocus);
+    });
     luck.addEventListener('click', event => {
       if (event.target !== luck) return;
       const r = luck.getBoundingClientRect();
