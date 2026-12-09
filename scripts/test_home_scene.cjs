@@ -61,6 +61,47 @@ async function checkVisionPair(page) {
     'The subject should line up when comparing infrared and visible light');
 }
 
+// Seek the shared pose in SVG coordinates so viewport size and card tilt do
+// not affect the checks. A stretch should articulate the cat within its frame.
+async function checkCatStretch(page) {
+  const metrics = await page.locator('[data-signal-art="vision"]').evaluateAll(views => views.map(svg => {
+    const cat = svg.querySelector('.signal-cat-outline');
+    const parts = ['body','head','forepaw'].map(name => cat.querySelector('.cat-'+name));
+    const outlines = parts.map(group => group.querySelector('path'));
+    const loops = parts.map(group => group.getAnimations()[0]);
+    const frame = svg.closest('.signal-window').getBoundingClientRect();
+    function pose(t) {
+      loops.forEach(a => { a.currentTime=a.effect.getTiming().duration*t; });
+      const matrices = outlines.map(path => svg.getScreenCTM().inverse().multiply(path.getScreenCTM()));
+      const landmarks = [[84,28],[37,28],[48,62]].map(([x,y],i) => {
+        const point=new DOMPoint(x,y).matrixTransform(matrices[i]); return [point.x,point.y];
+      });
+      const inverses=matrices.map(m=>m.inverse());
+      let neckJoined=false, pawJoined=false;
+      for(let y=46;y<64;y+=1.5) for(let x=36;x<75;x+=1.5) {
+        const point=new DOMPoint(x,y);
+        const [body,head,paw]=outlines.map((p,i)=>p.isPointInFill(point.matrixTransform(inverses[i])));
+        neckJoined ||= body && head;
+        pawJoined ||= paw && (head || body);
+      }
+      return {landmarks,joined:neckJoined && pawJoined};
+    }
+    const poses=[0,.2,.38,.53,.8].map(pose);
+    loops.forEach(a => { a.currentTime=0; });
+    const after=svg.closest('.signal-window').getBoundingClientRect();
+    return {poses,frameStable:Math.abs(frame.width-after.width)<.01 && Math.abs(frame.height-after.height)<.01};
+  }));
+  for(const {poses,frameStable} of metrics) {
+    assert.ok(frameStable && poses.every(p => p.joined),'The cat stays connected within its frame throughout the stretch');
+    const [body,head,paw]=poses[2].landmarks, rest=poses[0].landmarks;
+    assert.ok(rest[0][1]-body[1]>2 && head[1]-rest[1][1]>1 && rest[2][0]-paw[0]>6,
+      'The back arches, the head lowers and the forepaw extends');
+    for(const [i,point] of poses[4].landmarks.entries()) assert.ok(point.every((v,j)=>Math.abs(v-rest[i][j])<.01),'Each cycle returns to rest');
+  }
+  metrics[0].poses.forEach((p,t)=>p.landmarks.forEach((point,i)=>
+    point.forEach((v,j)=>assert.ok(Math.abs(v-metrics[1].poses[t].landmarks[i][j])<.01,'The two views stay registered'))));
+}
+
 async function checkControls(browser, base, width) {
   const mobile = width < 500;
   const page = await browser.newPage({viewport:{width,height:820},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
@@ -75,6 +116,8 @@ async function checkControls(browser, base, width) {
     const drawings = [new Set(),new Set()];
     const originalHeight = await scene.evaluate(el => el.offsetHeight);
     await checkVisionPair(page);
+    assert.ok(await scene.locator('.signal-cat-outline').evaluateAll(subjects => subjects.every(s =>
+      s.getAnimations({subtree:true}).length === 0)), 'Reduced motion keeps the cats still');
     for (const mode of Object.keys(inputs)) {
       if (mobile) await theme(mode).tap(); else await theme(mode).click();
       (await checkMode(page,mode)).forEach((art, i) => drawings[i].add(art));
@@ -139,7 +182,9 @@ async function checkPlayback(browser, base) {
     await scene.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true})
       .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished)));
     await checkMode(page,'perception');
+    await scene.locator('[data-signal-mode="vision"]').click();
     await playback(true);
+    await checkCatStretch(page);
     await page.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
     await playback(false);
     await scene.scrollIntoViewIfNeeded();

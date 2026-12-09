@@ -110,7 +110,7 @@ async function checkMissingPage(browser, base, javaScriptEnabled) {
     const directory=page.getByRole('link',{name:'搜索学术资源'});
     assert.equal(await directory.evaluate(link=>link.href),new URL('resources.html#resource-search',base).href);
     if (javaScriptEnabled) {
-      await page.getByRole('link',{name:'反馈问题'}).click();
+      await page.locator('main').getByRole('link',{name:'反馈问题'}).click();
       await page.waitForURL(url=>url.pathname==='/contribute.html');
       await page.waitForFunction(()=>document.querySelector('input[name="source"]')?.value==='https://mmifusion.github.io/archive/old-resource');
     }

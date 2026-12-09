@@ -5,6 +5,23 @@ const path=require('node:path');
 const {chromium}=require('playwright');
 const serve=require('./browser_test_server.cjs');
 
+const indexLinks=[
+  ['文章目录','papers.html'],['学术资源','resources.html'],['我要投稿','submission.html'],
+  ['更新日志','about.html#updates'],['关于我们','about.html']
+];
+async function checkIndex(footer,base){
+  const actual=await footer.locator('.footer-index a[href]').evaluateAll(links=>links.map(a=>[a.innerText.trim(),a.href]));
+  assert.deepEqual(actual,indexLinks.map(([name,url])=>[name,new URL(url,base).href]),
+    'site index order and resolved URLs');
+}
+function luminance(color) {
+  const rgb=color.match(/[\d.]+/g)?.map(Number);
+  assert.ok(rgb && rgb.length>=3 && (rgb.length===3 || rgb[3]===1),'opaque computed CSS color: '+color);
+  return rgb.slice(0,3).reduce((l,v,i)=>{
+    const s=v/255;return l+[.2126,.7152,.0722][i]*(s<=.04045?s/12.92:((s+.055)/1.055)**2.4);
+  },0);
+}
+
 async function run(){
   const local=await serve(),root=path.resolve(__dirname,'..');
   let browser;
@@ -15,10 +32,7 @@ async function run(){
     await page.goto(local.url+'index.html');
     const footer=page.locator('footer.site-footer');
     await page.evaluate(()=>document.fonts.ready);
-    const targets=await footer.locator('a').evaluateAll(links=>links.map(a=>({text:a.innerText.trim(),href:a.href})));
-    assert.ok(targets.some(a=>a.href.endsWith('about.html#updates')),'update log remains accessible');
-    assert.ok(targets.some(a=>a.href.endsWith('papers.html')),'paper index remains accessible');
-    assert.ok(targets.some(a=>a.href.endsWith('resources.html')),'resource index remains accessible');
+    await checkIndex(footer,local.url);
     const socials=footer.locator('.footer-social');
     for(const label of ['知乎','抖音','小红书']){
       const link=socials.getByRole('link',{name:new RegExp(label)});
@@ -36,6 +50,7 @@ async function run(){
         const box=sel=>rect(el.querySelector(sel));
         const brand=el.querySelector('.footer-brand'),watermark=el.querySelector('.footer-copyright');
         return {nav:box('.footer-navigation'),identity:box('.footer-identity'),brand:rect(brand),copyright:rect(watermark),copyrightClear:hit(watermark),
+          background:getComputedStyle(el).backgroundColor,foreground:[...controls,watermark].map(n=>getComputedStyle(n).color),
           avatar:box('.footer-brand img'),text:brand.textContent,rights:watermark.textContent,viewport:document.documentElement.clientWidth,
           links:controls.map(e=>{
             const r=rect(e); const top=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
@@ -45,6 +60,12 @@ async function run(){
           groups:['.footer-index','.footer-social'].map(s=>[...el.querySelectorAll(s+' a[href]')].map(rect))};
       });
       assert.match(layout.text,/多模态信息融合/);assert.match(layout.rights,/©/);assert.match(layout.rights,/\b20\d{2}\b/);
+      const back=luminance(layout.background);
+      assert.ok(back<.12,'footer has a dark background at '+width);
+      for(const color of new Set(layout.foreground)){
+        const front=luminance(color);
+        assert.ok((front+.05)/(back+.05)>=4.5,'readable footer link/copyright contrast at '+width+'px: '+color);
+      }
       assert.ok(layout.nav.bottom<=layout.identity.top+1,'navigation precedes the identity row at '+width);
       assert.ok(layout.avatar.width>0 && layout.avatar.height>0);
       for(const box of [layout.nav,layout.identity,...layout.links,layout.copyright])
@@ -64,6 +85,8 @@ async function run(){
           'each mobile navigation group fits on one line at '+width+'px');
       }
       if(width>=1280){
+        // Previous compact desktop bands measured 64 + 72 CSS pixels.
+        assert.ok(layout.nav.height+layout.identity.height>136,'desktop footer gains vertical space at '+width);
         assert.ok(layout.linkRows.length>=5 && Math.max(...layout.linkRows.map(r=>r.top))<Math.min(...layout.linkRows.map(r=>r.bottom)),
           'site index and social links occupy one row at '+width);
       }
@@ -76,6 +99,7 @@ async function run(){
     const missing=new URL('missing/deep/footer-check',local.url).href;
     await page.route(missing,r=>r.fulfill({status:404,contentType:'text/html; charset=utf-8',path:path.join(root,'404.html')}));
     assert.equal((await page.goto(missing)).status(),404);
+    await checkIndex(footer,local.url);
     const nested=await footer.locator('a').evaluateAll(links=>links.map(a=>a.href));
     assert.ok(nested.includes(new URL('index.html',local.url).href));
     assert.ok(nested.includes(new URL('about.html#updates',local.url).href));
@@ -87,7 +111,7 @@ async function run(){
       for(const name of ['footer-navigation','footer-index','footer-social','footer-identity','footer-brand','footer-copyright'])
         assert.ok(raw.match(new RegExp('class="[^"]*\\b'+name+'\\b')),file+' missing '+name);
     }
-    console.log('PASS: shared two-row footer, desktop/mobile layout, platform links, QR keyboard focus, and nested 404.');
+    console.log('PASS: dark footer, readable contrast, five ordered index links, desktop/mobile layout, QR focus and nested 404.');
   }finally{await browser?.close();await new Promise(resolve=>local.server.close(resolve));}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

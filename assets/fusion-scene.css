@@ -1,6 +1,6 @@
 /* The two inputs share a viewport so the controls and labels stay in place. */
 .fusion-scene {
-  --left-ink:#a7f1df; --left-panel:#19393e; --left-edge:#447d79;
+  --left-ink:#e0d4ff; --left-panel:#3b3455; --left-edge:#86769e;
   --right-ink:#ffd0ad; --right-panel:#403047; --right-edge:#88656f;
   --scene-accent:#c6b3ff; --scene-deep:#8c78c7;
 }
@@ -55,6 +55,26 @@
 .signal-window::after {
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   box-shadow:inset 0 1px 3px #fff1;
+}
+/* Both sensors see the same cat: its haunch stays planted as its paw reaches forward. */
+.fusion-scene[data-mode="vision"] .signal-cat-outline > g {
+  transform-box:view-box;animation-duration:8.5s;animation-iteration-count:infinite;
+  animation-timing-function:cubic-bezier(.45,0,.27,1);
+}
+.fusion-scene[data-mode="vision"] .cat-body {transform-origin:98px 63px;animation-name:cat-arch}
+.fusion-scene[data-mode="vision"] .cat-head {transform-origin:65px 56px;animation-name:cat-nuzzle}
+.fusion-scene[data-mode="vision"] .cat-forepaw {transform-origin:65px 60px;animation-name:cat-reach}
+@keyframes cat-arch {
+  0%,12%,62%,100% {transform:none}
+  34%,40% {transform:scale(1.035,1.09) rotate(-.65deg)}
+}
+@keyframes cat-nuzzle {
+  0%,15%,60%,100% {transform:none}
+  36%,42% {transform:translate(-2px,1.5px) rotate(-2deg)}
+}
+@keyframes cat-reach {
+  0%,12%,61%,100% {transform:none}
+  32%,40% {transform:translate(-1.6px,1px) rotate(-3deg) scaleX(1.36)}
 }
 .fusion-scene[data-mode="vision"] .thermal-field {transform-origin:51% 59%;animation:thermal-focus 4.8s ease-in-out infinite}
 .fusion-scene[data-mode="vision"] .visible-glints {animation:glints-drift 5.2s ease-in-out infinite}
