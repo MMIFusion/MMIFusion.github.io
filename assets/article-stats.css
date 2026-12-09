@@ -37,3 +37,14 @@
 .js .collection[data-page-size="12"]:not(.archive-ready) #article-list > .article-row:nth-child(n+13) {
   display: none;
 }
+
+/* Keep the archive timestamp beside the count, outside its live pagination status. */
+.archive-summary-meta {display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;min-width:0}
+.archive-sync {display:inline-flex;align-items:center;gap:5px;margin:0;color:#555375;font-size:14px;line-height:1.6}
+.archive-sync svg {width:15px;height:15px;flex:none;color:#73639d}
+.archive-sync time {font-variant-numeric:tabular-nums;white-space:nowrap}
+.archive-sync small {font-size:inherit;margin-inline-start:-5px}
+@media(max-width:640px) {
+  .archive-summary-meta {gap:3px 14px}
+  .archive-sync {font-size:13px}
+}

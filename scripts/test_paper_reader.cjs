@@ -1,6 +1,64 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
+const {syncedAt} = require('../data/articles.json');
+
+// The archive sync time belongs to the dataset. Changing the visible articles
+// or the reader's time zone must leave this Beijing time unchanged.
+async function checkSyncTime(summary, expected) {
+  const time=summary.locator('time[data-article-sync]');
+  assert.equal(await time.count(),1);
+  assert.ok(await time.isVisible(),'The results summary displays the sync time');
+  const iso=await time.getAttribute('datetime'), text=await time.innerText();
+  assert.match(iso,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?\+08:00$/);
+  assert.ok(Number.isFinite(Date.parse(iso)));
+  assert.equal(Date.parse(iso),Date.parse(syncedAt),'The displayed time comes from the published archive');
+  assert.match(await summary.innerText(),/北京时间/);
+  assert.ok(await time.evaluate(t=>!t.closest('[aria-live], [role="status"]')),
+    'Pagination should only announce the changed count, not repeat the sync time');
+  const [date,clock]=iso.split('T'), [y,m,d]=date.split('-');
+  assert.match(text,new RegExp(y+'(?:年|[./-])\\s*0?'+Number(m)+'(?:月|[./-])\\s*0?'+Number(d)+'(?:日)?\\s+'+clock.slice(0,5)),
+    'The date and minute shown agree with the +08:00 time');
+  const stamp={iso,text};
+  if (expected) assert.deepEqual(stamp,expected);
+  return stamp;
+}
+
+// Use real text rectangles so an element that merely wraps an overflowing
+// line or overlaps the pager does not pass just because its outer box fits.
+async function checkSummaryLayout(summary) {
+  const layout=await summary.evaluate(el=>{
+    const lines=[], walker=document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()) {
+      if(!walker.currentNode.textContent.trim()) continue;
+      const range=document.createRange(); range.selectNodeContents(walker.currentNode);
+      for(const r of range.getClientRects()) {
+        if(r.width && r.height) lines.push([r.left,r.top,r.right,r.bottom]);
+      }
+    }
+    const row=el.getBoundingClientRect();
+    return {lines, left:Math.max(0,row.left),right:Math.min(innerWidth,row.right)};
+  });
+  for(const [i,[l,t,r,b]] of layout.lines.entries()) {
+    assert.ok(l>=layout.left-1 && r<=layout.right+1,'Summary text fits within the result row');
+    for(const [ll,tt,rr,bb] of layout.lines.slice(i+1))
+      assert.ok(Math.min(r,rr)-Math.max(l,ll)<1 || Math.min(b,bb)-Math.max(t,tt)<1,'Summary text does not overlap');
+  }
+}
+
+async function checkStaticSummary(browser,base) {
+  const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:740},timezoneId:'America/Los_Angeles'});
+  try {
+    await page.goto(new URL('papers.html',base).href);
+    const summary=page.locator('#article-results');
+    const stamp=await checkSyncTime(summary);
+    for(const width of [320,768,1024,1440]) {
+      await page.setViewportSize({width,height:740});
+      await checkSyncTime(summary,stamp);
+      await checkSummaryLayout(summary);
+    }
+  } finally {await page.close();}
+}
 
 async function readArchive(browser, base, mobile) {
   const page = await browser.newPage({
@@ -14,6 +72,8 @@ async function readArchive(browser, base, mobile) {
     await page.goto(new URL('resources.html',base).href);
     await page.goto(new URL('papers.html',base).href);
     await page.locator('.archive-ready').waitFor();
+    const stamp=await checkSyncTime(summary);
+    await checkSummaryLayout(summary);
     const first = await firstId();
     await list.locator('[data-bookmark]').first().click();
     const next = page.locator('#next-page');
@@ -21,6 +81,7 @@ async function readArchive(browser, base, mobile) {
     else {await next.focus();await page.keyboard.press('Enter');}
     await page.waitForURL(url=>url.searchParams.get('page')==='2' && url.hash==='#article-results');
     const second = await firstId();
+    await checkSyncTime(summary,stamp);
     assert.notEqual(second,first);
     assert.match(await summary.innerText(),/第 2 \/ \d+ 页/);
     assert.equal(await page.evaluate(()=>document.activeElement.id),'article-results');
@@ -31,6 +92,7 @@ async function readArchive(browser, base, mobile) {
     await page.goBack();
     assert.equal(new URL(page.url()).pathname,'/papers.html');
     assert.equal(await firstId(),first);
+    await checkSyncTime(summary,stamp);
     await page.goForward();
     assert.match(await page.locator('#page-info').innerText(),/^2 \/ \d+$/);
     assert.equal(await firstId(),second);
@@ -45,6 +107,7 @@ async function readArchive(browser, base, mobile) {
 
     await page.locator('#saved-only').check();
     await page.locator('#article-search').fill('a-no-match-keyword');
+    await checkSyncTime(summary,stamp);
     await page.getByRole('button',{name:'查看本栏收藏'}).click();
     assert.equal(await page.locator('#saved-only').isChecked(),true);
     assert.equal(await page.locator('#article-search').inputValue(),'');
@@ -56,6 +119,7 @@ async function readArchive(browser, base, mobile) {
     assert.equal(await list.locator('article').count(),12);
     await page.locator('#saved-only').check();
     await page.locator('#reset-filters').click();
+    await checkSyncTime(summary,stamp);
     assert.equal(await page.locator('#saved-only').isChecked(),false);
   } finally {await page.close();}
 }
@@ -109,11 +173,12 @@ async function checkHomeReading(browser, base, mobile) {
   let browser;
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkStaticSummary(browser,local.url);
     for (const mobile of [false,true]) {
       await readArchive(browser,local.url,mobile);
       await checkHomeReading(browser,local.url,mobile);
     }
-    console.log('PASS: keyboard and touch pagination, back/forward, shared result position and bookmark recovery.');
+    console.log('PASS: keyboard and touch pagination, back/forward, shared result position and bookmark recovery; stable sync timestamp with/without JavaScript and narrow-screen layout.');
   } finally {
     await browser?.close();
     await new Promise(resolve=>local.server.close(resolve));

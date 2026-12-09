@@ -18,6 +18,7 @@ import json
 import shutil
 from pathlib import Path
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +41,7 @@ ICONS = {
  'palette':'<path d="M13 3a10 10 0 1 0 0 20c5 0-1-6 3-6h3c7 0 4-14-6-14Z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="17" cy="9" r="1"/>',
  'megaphone':'<path d="m4 10 17-6v17L4 16zM7 17l2 6h4l-2-5M4 10H2v6h2"/>',
  'arrow':'<path d="M5 13h16m-6-6 6 6-6 6"/>',
+ 'clock':'<circle cx="13" cy="13" r="9"/><path d="M13 7v6l4 2"/>',
  'search':'<circle cx="11" cy="11" r="7"/><path d="m16 16 7 7"/>'
 }
 def icon(name):
@@ -111,7 +113,7 @@ def footer():
 def page(filename, title, body, active='resources', description=None, extras=''):
     if filename=='calendar.html':
         extras += '<link rel="stylesheet" href="assets/calendar-nav.css"><script src="assets/calendar-agenda.js" defer></script>'
-    if 'class="article-stat-wrap"' in body:
+    if filename == 'papers.html' or 'class="article-stat-wrap"' in body:
         extras += '<link rel="stylesheet" href="assets/article-stats.css">'
     if description is None:
         intro = re.search(r'<p class="page-description">([^<]+)</p>', body)
@@ -167,7 +169,17 @@ def collection(items, scope='all', filterable=True):
         tabs=''.join(f'<button type="button" data-section="{E(s)}" aria-pressed="false">{E(s)} <span>{n}</span></button>' for s,n in sections.items())
         controls=f'''<div class="collection-controls"><div class="search-and-sort"><label class="search-input">{icon('search')}<input type="search" id="article-search" placeholder="搜索论文、方法、学校或关键词…" autocomplete="off" aria-label="搜索文章"><kbd>/</kbd></label><label class="select-label">排序<select id="sort-order"><option value="newest">最新发布</option><option value="oldest">最早发布</option></select></label></div><div class="filter-line"><label>研究方向<select id="topic-filter"><option value="">全部方向</option>{options(sorted(topic_counts))}</select></label><label>会议 / 期刊<select id="venue-filter"><option value="">全部会议期刊</option>{venue_options}</select></label><label class="saved-filter"><input type="checkbox" id="saved-only">只看收藏</label><button class="reset-button" type="button" id="reset-filters">重置筛选 ↺</button></div><div class="section-tabs" aria-label="文章类型"><button type="button" data-section="" class="active" aria-pressed="true">全部 <span>{len(items)}</span></button>{tabs}</div></div>'''
     heading = '<h2 class="sr-only">文章列表</h2>' if scope == 'all' else ''
-    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{heading}{controls}<div class="result-summary" id="article-results" tabindex="-1"><p id="result-count" role="status" aria-live="polite">共 {len(items)} 篇文章</p><span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><span id="page-info"></span><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
+    summary = f'<p id="result-count" role="status" aria-live="polite">共 {len(items)} 篇文章</p>'
+    if scope == 'all':
+        synced = datetime.fromisoformat(DATA['syncedAt'])
+        if synced.utcoffset() is None:
+            raise ValueError('文章同步时间必须包含时区')
+        beijing = synced.astimezone(timezone(timedelta(hours=8)))
+        summary = (f'<div class="archive-summary-meta">{summary}'
+                   f'<p class="archive-sync">{icon("clock")}最近同步 '
+                   f'<time data-article-sync datetime="{beijing.isoformat()}">{beijing:%Y.%m.%d %H:%M}</time>'
+                   f'<small>（北京时间）</small></p></div>')
+    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{heading}{controls}<div class="result-summary" id="article-results" tabindex="-1">{summary}<span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><span id="page-info"></span><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
 
 def title_block(en, title, desc, current=None):
     current = current or title

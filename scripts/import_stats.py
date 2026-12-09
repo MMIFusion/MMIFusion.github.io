@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 from import_articles import read_rows
+from article_sync import save_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = {'reads': '阅读数', 'likes': '点赞数', 'watching': '在看数', 'shares': '转发数'}
@@ -44,7 +45,7 @@ def main():
               'favoritesAvailable': any(r['favorites'] is not None for r in records),
               'favoritesComplete': all(r['favorites'] is not None for r in records),
               'favoritesColumn': columns.get('收藏数'), 'records': records}
-    (ROOT / 'data/article-stats.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    save_archive(ROOT / 'data', stats=result)
     print(f'Imported {len(records)} records; missing favorite counts remain null.')
 
 if __name__ == '__main__':

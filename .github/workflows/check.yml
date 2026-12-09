@@ -30,6 +30,7 @@ jobs:
         run: |
           python scripts/check.py
           python scripts/test_public_destinations.py
+          python scripts/test_article_sync.py
       - name: Check optimized assets and complete search metadata
         run: python scripts/check_performance.py
       - name: Check image statistics against analytical fixtures

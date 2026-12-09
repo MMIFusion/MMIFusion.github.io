@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from import_articles import ROOT, NS, classify, topics
+from article_sync import save_archive
 
 REL = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id'
 METRICS = {'reads': '阅读次数', 'likes': '点赞数', 'watching': '在看数', 'shares': '分享次数'}
@@ -177,8 +178,7 @@ def main():
                favoritesComplete=all(r['favorites'] is not None for r in records),
                favoritesNote='有值时按原表展示，缺失项目略去；公众号收藏数与本站浏览器收藏独立。',records=records)
     stats['sources']=[dict(source,favoritesColumn='AA' if i else None) for i,source in enumerate(sources)]
-    for name,value in [('articles.json',payload),('article-stats.json',stats)]:
-        (ROOT/'data'/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
+    save_archive(ROOT / 'data', articles=payload, stats=stats)
     private=dict(merged=merged,sources=sources,original=old,priorExports=prior_exports,latest=new,matches=matches,excluded=excluded,
                  summary=dict(original=len(original_ids),newRows=len(new['rows'])-2,excluded=len(excluded),
                               overlap=len(matches),added=len(merged)-len(original_ids),total=len(merged)))

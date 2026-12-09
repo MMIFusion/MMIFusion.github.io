@@ -66,25 +66,29 @@ async function checkVisionPair(page) {
 async function checkCatStretch(page) {
   const metrics = await page.locator('[data-signal-art="vision"]').evaluateAll(views => views.map(svg => {
     const cat = svg.querySelector('.signal-cat-outline');
-    const parts = ['body','head','forepaw'].map(name => cat.querySelector('.cat-'+name));
+    const parts = ['body','head','foreleg','forepaw'].map(name => cat.querySelector('.cat-'+name));
     const outlines = parts.map(group => group.querySelector('path'));
-    const loops = parts.map(group => group.getAnimations()[0]);
+    const eyes=cat.querySelector('.cat-eyes'), lids=cat.querySelector('.cat-lids');
+    const loops = cat.getAnimations({subtree:true});
     const frame = svg.closest('.signal-window').getBoundingClientRect();
     function pose(t) {
       loops.forEach(a => { a.currentTime=a.effect.getTiming().duration*t; });
       const matrices = outlines.map(path => svg.getScreenCTM().inverse().multiply(path.getScreenCTM()));
-      const landmarks = [[84,28],[37,28],[48,62]].map(([x,y],i) => {
+      const landmarks = [[84,28],[37,28],[69,60],[47,63]].map(([x,y],i) => {
         const point=new DOMPoint(x,y).matrixTransform(matrices[i]); return [point.x,point.y];
       });
       const inverses=matrices.map(m=>m.inverse());
-      let neckJoined=false, pawJoined=false;
-      for(let y=46;y<64;y+=1.5) for(let x=36;x<75;x+=1.5) {
+      let neckJoined=false,legJoined=false,pawJoined=false;
+      for(let y=44;y<68;y+=1.4) for(let x=19;x<77;x+=1.4) {
         const point=new DOMPoint(x,y);
-        const [body,head,paw]=outlines.map((p,i)=>p.isPointInFill(point.matrixTransform(inverses[i])));
+        const [body,head,leg,paw]=outlines.map((p,i)=>p.isPointInFill(point.matrixTransform(inverses[i])));
         neckJoined ||= body && head;
-        pawJoined ||= paw && (head || body);
+        legJoined ||= leg && (head || body);
+        pawJoined ||= leg && paw;
       }
-      return {landmarks,joined:neckJoined && pawJoined};
+      const open=Number(getComputedStyle(eyes).opacity), shut=Number(getComputedStyle(lids).opacity);
+      const aperture=Math.abs(eyes.getScreenCTM().d / cat.querySelector('.cat-head').getScreenCTM().d);
+      return {landmarks,joined:neckJoined && legJoined && pawJoined,open,shut,aperture};
     }
     const poses=[0,.2,.38,.53,.8].map(pose);
     loops.forEach(a => { a.currentTime=0; });
@@ -93,9 +97,13 @@ async function checkCatStretch(page) {
   }));
   for(const {poses,frameStable} of metrics) {
     assert.ok(frameStable && poses.every(p => p.joined),'The cat stays connected within its frame throughout the stretch');
-    const [body,head,paw]=poses[2].landmarks, rest=poses[0].landmarks;
-    assert.ok(rest[0][1]-body[1]>2 && head[1]-rest[1][1]>1 && rest[2][0]-paw[0]>6,
-      'The back arches, the head lowers and the forepaw extends');
+    const [body,head,shoulder,paw]=poses[2].landmarks, rest=poses[0].landmarks;
+    assert.ok(rest[0][1]-body[1]>5 && head[1]-rest[1][1]>3 && rest[3][0]-paw[0]>21 && paw[0]<head[0]-5,
+      'The arched back and paw extending past the face visibly change the silhouette');
+    assert.ok(Math.abs(rest[2][0]-shoulder[0])<1,'The shoulder remains anchored');
+    assert.ok([poses[1],poses[2]].every(p=>p.open>.98 && p.shut<.02 && p.aperture>.96),
+      'The sleeping lids disappear and full-height eyes stay open through the stretch');
+    assert.ok([poses[0],poses[4]].every(p=>p.open<.02 && p.shut>.98),'Closed lids return at rest');
     for(const [i,point] of poses[4].landmarks.entries()) assert.ok(point.every((v,j)=>Math.abs(v-rest[i][j])<.01),'Each cycle returns to rest');
   }
   metrics[0].poses.forEach((p,t)=>p.landmarks.forEach((point,i)=>
@@ -117,7 +125,8 @@ async function checkControls(browser, base, width) {
     const originalHeight = await scene.evaluate(el => el.offsetHeight);
     await checkVisionPair(page);
     assert.ok(await scene.locator('.signal-cat-outline').evaluateAll(subjects => subjects.every(s =>
-      s.getAnimations({subtree:true}).length === 0)), 'Reduced motion keeps the cats still');
+      s.getAnimations({subtree:true}).length === 0 && +getComputedStyle(s.querySelector('.cat-eyes')).opacity === 0 &&
+      +getComputedStyle(s.querySelector('.cat-lids')).opacity === 1)), 'Reduced motion keeps the cats asleep');
     for (const mode of Object.keys(inputs)) {
       if (mobile) await theme(mode).tap(); else await theme(mode).click();
       (await checkMode(page,mode)).forEach((art, i) => drawings[i].add(art));
@@ -144,8 +153,8 @@ async function checkControls(browser, base, width) {
   } finally {await page.close();}
 }
 
-async function checkPlayback(browser, base) {
-  const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+async function checkPlayback(browser, base, width=1440) {
+  const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'no-preference'});
   try {
     await page.goto(new URL('index.html',base).href);
     const scene = page.locator('.fusion-scene');
@@ -209,7 +218,7 @@ async function checkPlayback(browser, base) {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const base = process.env.BASE_URL || local.url;
     for (const width of [320,390,1440]) await checkControls(browser,base,width);
-    await checkPlayback(browser,base);
+    for (const width of [320,1440]) await checkPlayback(browser,base,width);
     const fallback=await browser.newPage({javaScriptEnabled:false});
     try {
       await fallback.goto(new URL('index.html',base).href);

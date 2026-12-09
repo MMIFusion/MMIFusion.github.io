@@ -9,6 +9,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, urlencode
+from article_sync import save_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
@@ -81,7 +82,7 @@ def main():
     payload = dict(sourceFile=args.workbook.name, sourceSheet='微信文章导出',
                    snapshotDate=args.snapshot_date, latestArticleDate=max(a['date'] for a in articles),
                    articles=articles)
-    (ROOT / 'data/articles.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')
+    save_archive(ROOT / 'data', articles=payload)
     print(json.dumps(dict(articles=len(articles), sections=dict(collections.Counter(a['section'] for a in articles)),
                          topics=dict(collections.Counter(t for a in articles for t in a['topics']))), ensure_ascii=False))
 
