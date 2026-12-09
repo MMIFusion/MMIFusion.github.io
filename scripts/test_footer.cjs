@@ -37,13 +37,38 @@ async function linkView(link) {
   });
 }
 
+async function checkPrimaryNavigation(page,mobile){
+  const nav=page.locator('#primary-nav'), header=page.locator('.menu-toggle');
+  for(const name of ['我要投稿','学术资源','关于我们','首页']){
+    if(mobile) await header.tap();
+    const link=nav.getByRole('link',{name,exact:true}),href=await link.getAttribute('href');
+    if(!mobile){
+      await page.mouse.move(1,1);
+      const measure=()=>link.evaluate(a=>{
+        const range=document.createRange();range.selectNodeContents(a);
+        const {x,y,width,height}=range.getBoundingClientRect();
+        return [x,y,width,height,getComputedStyle(a).fontSize,getComputedStyle(a).transform];
+      });
+      await page.evaluate(()=>document.fonts.ready);
+      const rest=await measure();
+      await link.hover();assert.deepEqual(await measure(),rest,'Top navigation remains still on hover');
+      await page.mouse.down();assert.deepEqual(await measure(),rest,'Top navigation remains still on press');
+      await Promise.all([page.waitForURL(u=>u.pathname==='/'+href),page.mouse.up()]);
+    }else{
+      await Promise.all([page.waitForURL(u=>u.pathname==='/'+href),link.tap()]);
+    }
+    assert.equal(await nav.locator('[aria-current="page"]').textContent(),name);
+  }
+}
+
 async function checkPointerFeedback(browser,base) {
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
   try {
     await page.route('https://**/*',r=>r.abort());
     await page.goto(base+'index.html');
     await page.evaluate(()=>document.fonts.ready);
-    const all=page.locator('#primary-nav a,.footer-navigation a,.footer-brand');
+    await checkPrimaryNavigation(page,false);
+    const all=page.locator('.footer-navigation a,.footer-brand');
     assert.ok(await all.evaluateAll(links=>links.length>10 && links.every(a=>a.querySelector('.nav-label'))));
     // Set keyboard modality and tab from the first link to the second.
     const first=page.locator('#primary-nav a').first();
@@ -53,7 +78,7 @@ async function checkPointerFeedback(browser,base) {
       return a.matches(':focus-visible') && s.outlineStyle!=='none' && parseFloat(s.outlineWidth)>0;
     }), 'Keyboard navigation keeps a visible focus ring on the anchor');
     await page.evaluate(()=>document.activeElement.blur());
-    const targetGroups=['#primary-nav a[href="submission.html"]','.footer-index a[href="about.html"]','.footer-social [data-qr-open]','.footer-brand'];
+    const targetGroups=['.footer-index a[href="about.html"]','.footer-social [data-qr-open]','.footer-brand'];
     for (const selector of targetGroups) {
       const link=page.locator(selector);
       await link.scrollIntoViewIfNeeded();
@@ -72,7 +97,7 @@ async function checkPointerFeedback(browser,base) {
     }
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.waitForFunction(()=>document.documentElement.dataset.motion==='off');
-    for(const selector of targetGroups.slice(0,3)) {
+    for(const selector of targetGroups) {
       const link=page.locator(selector);await link.scrollIntoViewIfNeeded();
       await page.mouse.move(1,1);const rest=await linkView(link);
       await link.hover();const hover=await linkView(link);
@@ -87,6 +112,7 @@ async function checkTouchFeedback(browser,base) {
   try {
     await page.route('https://**/*',r=>r.abort());
     await page.goto(base+'index.html');await page.evaluate(()=>document.fonts.ready);
+    await checkPrimaryNavigation(page,true);
     const opener=page.locator('.footer-social [data-qr-open]');
     await opener.scrollIntoViewIfNeeded();const rest=await linkView(opener);
     await opener.tap();assert.ok(await page.locator('#wechat-dialog[open]').isVisible());
@@ -189,7 +215,7 @@ async function run(){
       for(const name of ['footer-navigation','footer-index','footer-social','footer-identity','footer-brand','footer-copyright'])
         assert.ok(raw.match(new RegExp('class="[^"]*\\b'+name+'\\b')),file+' missing '+name);
     }
-    console.log('PASS: stable navigation hover and press, reduced motion, touch, dark footer, readable contrast, five ordered index links, desktop/mobile layout, QR focus and nested 404.');
+    console.log('PASS: native top navigation, stable footer hover and press, reduced motion, touch, dark footer, readable contrast, five ordered index links, desktop/mobile layout, QR focus and nested 404.');
   }finally{await browser?.close();await new Promise(resolve=>local.server.close(resolve));}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

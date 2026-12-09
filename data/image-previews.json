@@ -676,5 +676,17 @@
     "width": 509,
     "height": 640,
     "sha256": "a941bb5c1f7f14f51bd412da140b42c4cb2384e3bdb819193a515e3d107e32e8"
+  },
+  "assets/qr/wechat-contact.png": {
+    "src": "assets/previews/0e5b7cb30f4b042a.webp",
+    "width": 820,
+    "height": 1219,
+    "sha256": "aabf4dcba3c0b11795c373638413c9ff5fb256ec9fc54f96ccd437446230cc40"
+  },
+  "assets/qr/wechat-official.png": {
+    "src": "assets/previews/4649fe42de32d36b.webp",
+    "width": 1816,
+    "height": 624,
+    "sha256": "90e64979ac5cd44b6acff42cd41af31c805acdcc0ce3468e4cdc1b8d196330f5"
   }
 }

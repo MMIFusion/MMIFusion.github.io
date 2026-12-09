@@ -6,6 +6,27 @@
   try {saved=localStorage.getItem('mmifusion-motion');} catch {}
   root.dataset.motion=saved==='on' || (saved!=='off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'on' : 'off';
 
+  // The header can already be painted while the shared bundle is in flight.
+  // The button's own state also works if its following nav is still being parsed.
+  const openMenu=()=>document.querySelector('.menu-toggle[aria-expanded="true"]');
+  function setMenu(button,open){
+    button.setAttribute('aria-expanded',String(open));
+    button.setAttribute('aria-label',open?'关闭导航':'打开导航');
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest?.('.menu-toggle');
+    if(button)setMenu(button,button.getAttribute('aria-expanded')!=='true');
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const button=openMenu();
+    if(button){setMenu(button,false);button.focus({preventScroll:true});}
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(event.target.closest?.('.site-header'))return;
+    const button=openMenu();if(button)setMenu(button,false);
+  });
+
   // Network errors can arrive before the gallery markup has been parsed.
   document.addEventListener('error', event => {
     const tag=event.target;

@@ -50,6 +50,6 @@ python3.11 -m venv .venv
 
 ## 维护与验证
 
-静态界面位于 scripts/submission.py。交互、草稿、渲染和导出各自在 assets/submission*.js 中。CodeMirror、Markdown 渲染器、MathJax 和 JSZip 随站提供，公式和 ZIP 的组件按需加载。构建使用 scripts/build.py。
+静态界面位于 scripts/submission.py。交互、草稿、渲染和导出各自在 assets/submission*.js 中。CodeMirror、Markdown 渲染器、MathJax 和 JSZip 随站提供，公式和 ZIP 的组件按需加载。构建使用 scripts/build.py。首次打开示例稿直接使用预先排好的四个矢量公式。更换示例公式或 MathJax 后，在装有 Playwright 的环境中依次运行 `python3 scripts/build.py`、`node scripts/build_submission_formulas.cjs`、`python3 scripts/build.py`。运行 `node scripts/build_submission_formulas.cjs --check` 可比较示例和当前引擎的输出。
 
 使用 scripts/test_submission_browser.cjs 在 Chrome 回归编辑、预览、粘贴和导出。scripts/test_submission_zip.cjs 验证投稿包结构与旧稿兼容。scripts/test_submission_pdf.cjs 使用 Chrome 和 Poppler，检查 A4 与 Letter 多页 PDF 的实际边距。

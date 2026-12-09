@@ -17,7 +17,8 @@ class Page(HTMLParser):
             article = articles[attrs['data-article-id']]
             assert json.loads(attrs['data-article-topics']) == article['topics']
             assert attrs['data-article-venue'] == article['venue']
-        if tag == 'img' and attrs.get('src','').lstrip('/').startswith('assets/qr/'):
+        if tag == 'img' and attrs.get('data-original-src',attrs.get('src','')).lstrip('/').startswith('assets/qr/'):
+            assert attrs['src'].endswith('.webp')
             assert attrs.get('loading') == 'lazy'
         if tag == 'img': assert attrs.get('src','').lstrip('/') != 'assets/avatar.png'
         assert 'data-visit-hint' not in attrs
@@ -31,7 +32,13 @@ for original,preview in json.loads((ROOT/'data/image-previews.json').read_text()
     data = (ROOT/preview['src']).read_bytes()
     assert data[:4] == b'RIFF' and data[8:12] == b'WEBP'
     assert hashlib.sha256(data).hexdigest().startswith(Path(preview['src']).stem)
-    assert 0 < preview['width'] <= 960 and 0 < preview['height'] <= 640
+    if original.startswith('assets/qr/'):
+        png=(ROOT/original).read_bytes()
+        assert data[12:16] == b'VP8L' and png[:8] == b'\x89PNG\r\n\x1a\n'
+        assert preview['width'] == int.from_bytes(png[16:20],'big')
+        assert preview['height'] == int.from_bytes(png[20:24],'big')
+    else:
+        assert 0 < preview['width'] <= 960 and 0 < preview['height'] <= 640
 
 # Only the base Chinese font and the display font are preloaded. Supplemental
 # faces must be disjoint so one character cannot trigger two chunk downloads.

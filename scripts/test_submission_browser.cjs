@@ -79,6 +79,7 @@ async function check(base) {
     const ready=()=>p.waitForFunction(()=>document.querySelector('[data-sub-action="copy"]')?.disabled===false);
     const source=sourceField(p),preview=loc('#sub-preview'),title=loc('#sub-title');
     const docTitle='投稿系统回归 · 融合图像';
+    const formulaEngineRequested=()=>loaded.some(u=>new URL(u).pathname.endsWith('/tex-svg-full.js'));
     const author=loc('#sub-author'),affiliation=loc('#sub-affiliation');
     const byline='汐萌',institution='视觉融合实验室';
     // In Beijing it is already June 2, while the reader's local date is June 1.
@@ -99,6 +100,8 @@ async function check(base) {
     assert.equal(await loc('.site-navigation:has(.resource-nav-shell) + .daily-bar + main#main').count(),1,'the shared time and visits bar belongs above the manuscript');
     assert.equal(await loc('.daily-bar').count(),1);
     assert.equal(await loc('[data-sub-action="bridge"], #sub-draft-sync').count(),0);
+    assert.equal(await preview.locator('[data-formula] svg path').count()>0,true);
+    assert.equal(formulaEngineRequested(),false,'opening the default example should not download the full typesetter');
     const topPackage=p.getByRole('button',{name:'下载完整投稿包 ZIP',exact:true});
     const sharePackage=p.getByRole('button',{name:'分享投稿包',exact:true});
     assert.equal(await topPackage.evaluate(button=>Boolean(button.compareDocumentPosition(document.querySelector('.sub-panes'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
@@ -188,8 +191,13 @@ async function check(base) {
     const qrDialog=loc('#wechat-dialog');
     for(const trigger of [loc('header [data-qr-open]').first(),loc('.sub-delivery-links [data-qr-open]'),loc('.sub-qr-box')]){
       await trigger.click();assert.ok(await qrDialog.isVisible());
-      assert.deepEqual(await qrDialog.locator('.qr-image > img').evaluateAll(images=>images.map(img=>img.getAttribute('src'))),
-        ['assets/qr/wechat-official.png','assets/qr/wechat-contact.png']);
+      const qrFiles=['assets/qr/wechat-official.png','assets/qr/wechat-contact.png'];
+      assert.deepEqual(await qrDialog.locator('.qr-image > img').evaluateAll(images=>images.map(img=>img.dataset.originalSrc)),qrFiles);
+      assert.deepEqual(await qrDialog.locator('a[download]').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),qrFiles);
+      assert.ok(await qrDialog.locator('.qr-image > img').evaluateAll(async images=>{
+        await Promise.all(images.map(img=>img.decode()));
+        return images.every(img=>img.naturalWidth>0 && img.currentSrc.endsWith('.webp'));
+      }));
       await p.keyboard.press('Escape');assert.ok(await trigger.evaluate(el=>document.activeElement===el));
     }
     assert.equal(await loc('[data-source-insert="h4"]').count(),0);
@@ -247,6 +255,7 @@ $$
     const formula=preview.locator('[data-formula][display="true"]');
     assert.ok(await formula.locator('path').count());
     assert.match(await formula.getAttribute('data-formula'),/\\begin\{aligned\}/);
+    assert.ok(formulaEngineRequested(),'custom equations still load the full typesetter');
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).textAlign),'justify');
     const old=await preview.locator('h2').evaluate(n=>getComputedStyle(n).color);
     const chosenTheme='berry';

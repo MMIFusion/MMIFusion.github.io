@@ -1,1 +1,1 @@
-{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"selector_matches":".site-navigation nav a:not([aria-current]):not([target])"}]},"eagerness":"moderate"}]}
+{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"selector_matches":".site-navigation nav a:not([aria-current]):not([target]), .footer-index a"}]},"eagerness":"moderate"}]}

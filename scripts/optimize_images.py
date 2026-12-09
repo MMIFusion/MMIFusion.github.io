@@ -2,7 +2,7 @@
 """Optional maintenance step: derive display assets without modifying originals.
 
 Requires Pillow. Normal builds and CI use the checked-in derivatives/manifest.
-Dataset detail images and QR codes always retain their original bytes.
+Original images remain available. QR previews preserve every pixel at native resolution.
 """
 import hashlib
 import io
@@ -12,6 +12,23 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT/'assets/previews'
+
+def add_qr_previews(manifest):
+    for original in sorted((ROOT/'assets/qr').glob('*.png')):
+        with Image.open(original) as source:
+            image = source.convert('RGBA')
+        data = io.BytesIO()
+        image.save(data, 'WEBP', lossless=True, method=6, exact=True)
+        payload = data.getvalue()
+        # In particular, keep every module and the quiet zone intact.
+        with Image.open(io.BytesIO(payload)) as decoded:
+            assert decoded.size == image.size and decoded.convert('RGBA').tobytes() == image.tobytes()
+        target = DEST/(hashlib.sha256(payload).hexdigest()[:16]+'.webp')
+        target.write_bytes(payload)
+        manifest[str(original.relative_to(ROOT))] = {
+            'src': str(target.relative_to(ROOT)), 'width': image.width, 'height': image.height,
+            'sha256': hashlib.sha256(original.read_bytes()).hexdigest()
+        }
 
 def main():
     DEST.mkdir(exist_ok=True)
@@ -35,6 +52,7 @@ def main():
             icon.save(ROOT/'assets/favicon.png',optimize=True)
             apple = image.copy();apple.thumbnail((180,180),Image.Resampling.LANCZOS)
             apple.save(ROOT/'assets/apple-touch-icon.png',optimize=True)
+    add_qr_previews(manifest)
     (ROOT/'data/image-previews.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     before = sum((ROOT/p).stat().st_size for p in manifest)
     after = sum((ROOT/p['src']).stat().st_size for p in manifest.values())

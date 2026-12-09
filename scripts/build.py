@@ -79,7 +79,7 @@ def nav_label(text):
 
 def header(active, filename):
     nav=[('home','index.html','首页'),('submission','submission.html','我要投稿'),('resources','resources.html','学术资源'),('about','about.html','关于我们')]
-    links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{nav_label(label)}</a>' for key,url,label in nav)
+    links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{label}</a>' for key,url,label in nav)
     selected = {'fortune.html':'calendar.html'}.get(filename, filename)
     resource_links = ''.join(f'<a class="resource-item" href="{E(m[4])}"' + (' aria-current="page"' if selected == m[4] else '') + (' target="_blank" rel="noopener noreferrer"' if m[4].startswith('https:') else '') + f'>{m[1]}</a>' for m in MODULES)
     return f'''<a class="skip-link" href="#main">跳转到主要内容</a>

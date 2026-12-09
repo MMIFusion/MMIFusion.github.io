@@ -65,6 +65,49 @@ async function checkDirectory(browser, base) {
   } finally {await page.close();}
 }
 
+// Exercise the painted, usable document before deferred scripts finish loading.
+// Request arrival, rather than response time, distinguishes a lost click from a slow host.
+async function checkEarlyNavigation(browser,base,mobile) {
+  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:850},
+    isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  try {
+    await page.route('https://**/*',r=>r.abort());
+    await page.route('**/assets/site.js*',async route=>{await gate;await route.continue().catch(()=>{});});
+    await page.goto(base+'index.html',{waitUntil:'commit'});
+    const menu=page.locator('.menu-toggle'),nav=page.locator('#primary-nav');
+    if(mobile) {
+      await menu.tap();
+      assert.ok(await nav.isVisible(),'The first tap opens the painted menu before the common script loads');
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'),'false');
+      await menu.tap();
+    }
+    const target=nav.locator('a[href="about.html"]');
+    const request=page.waitForRequest(r=>r.isNavigationRequest() && r.url()===base+'about.html');
+    const action=mobile?target.tap({noWaitAfter:true}):target.click({noWaitAfter:true});
+    await request;
+    release();
+    await action;
+    await page.waitForURL(base+'about.html');
+    // This footer link targets an anchor on the same page. It should not issue
+    // another document request or depend on a navigation menu click handler.
+    const updates=page.locator('footer a[href="about.html#updates"]');
+    if(mobile)await updates.tap();else await updates.click();
+    await page.waitForURL(base+'about.html#updates');
+    await page.waitForFunction(()=>{
+      const r=document.getElementById('updates').getBoundingClientRect();
+      return r.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1 && r.top<innerHeight;
+    });
+    // Taking over with the common script must not install a second toggler.
+    if(mobile){
+      await menu.tap();assert.equal(await menu.getAttribute('aria-expanded'),'true');
+      await menu.tap();assert.equal(await menu.getAttribute('aria-expanded'),'false');
+    }
+  } finally {release();await page.close();}
+}
+
 async function checkResponsiveNavigation(browser, base) {
   const page = await browser.newPage({viewport:{width:1440,height:900}, reducedMotion:'reduce'});
   try {
@@ -172,6 +215,7 @@ async function checkHeaderFocus(browser, base) {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkAnchors(browser,local.url);
     await checkDirectory(browser,local.url);
+    for(const mobile of [false,true])await checkEarlyNavigation(browser,local.url,mobile);
     await checkResponsiveNavigation(browser,local.url);
     await checkHeaderFocus(browser,local.url);
     await checkMissingPage(browser,local.url,true);

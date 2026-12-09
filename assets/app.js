@@ -27,17 +27,15 @@
       ? config : config.replace('"moderate"','"conservative"');
     if(config)document.head.append(rules);
   }
-  const setMenuOpen = open => {
-    menu.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
-    primaryNav.classList.toggle('open', open);
+  const closeMenu = () => {
+    menu.setAttribute('aria-expanded','false');
+    menu.setAttribute('aria-label','打开导航');
   };
   const menuIsOpen = () => menu?.getAttribute('aria-expanded') === 'true';
-  menu?.addEventListener('click', () => setMenuOpen(!menuIsOpen()));
   let focusedLayout;
   header?.addEventListener('focusin', () => {focusedLayout=headerLayout();});
   header?.addEventListener('focusout', event => {
-    if (menuIsOpen() && event.relatedTarget && !header.contains(event.relatedTarget)) setMenuOpen(false);
+    if (menuIsOpen() && event.relatedTarget && !header.contains(event.relatedTarget)) closeMenu();
     // CSS can hide a focused desktop link, the menu button or the QR opener
     // when the window is resized or zoomed. Browsers then leave focus on body.
     if (!event.relatedTarget && !visible(event.target) && focusedLayout !== headerLayout()) {
@@ -48,16 +46,7 @@
     }
   });
   matchMedia('(max-width: 980px)').addEventListener('change', event => {
-    if (!event.matches && menuIsOpen()) setMenuOpen(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menuIsOpen()) {
-      setMenuOpen(false);
-      menu.focus({preventScroll:true});
-    }
-  });
-  document.addEventListener('pointerdown', event => {
-    if (menuIsOpen() && !header.contains(event.target)) setMenuOpen(false);
+    if (!event.matches && menuIsOpen()) closeMenu();
   });
   let toastTimer;
   const toast = (message) => {
@@ -111,7 +100,7 @@
         event.preventDefault();
         qrOpener = link;
         previousFocus = document.activeElement;
-        if (menuIsOpen()) setMenuOpen(false);
+        if (menuIsOpen()) closeMenu();
         qrDialog.showModal();
         document.documentElement.classList.add('qr-modal-open');
       });
