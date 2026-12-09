@@ -26,6 +26,24 @@
     if(event.target.closest?.('.site-header'))return;
     const button=openMenu();if(button)setMenu(button,false);
   });
+  // The back/forward cache restores the same DOM, including an open menu.
+  // Close it before freezing so the returning page shows the reader's content.
+  let restoreMenuFocus=false;
+  addEventListener('pagehide',()=>{
+    const button=openMenu();
+    restoreMenuFocus=Boolean(button && (document.activeElement===document.body ||
+      document.getElementById('primary-nav')?.contains(document.activeElement)));
+    if(button)setMenu(button,false);
+  });
+  addEventListener('pageshow',event=>{
+    if(event.persisted && restoreMenuFocus)requestAnimationFrame(()=>{
+      const button=document.querySelector('.menu-toggle'),focus=document.activeElement;
+      if(button?.getClientRects().length && !openMenu() &&
+         (focus===document.body || document.getElementById('primary-nav')?.contains(focus)))
+        button.focus({preventScroll:true});
+    });
+    restoreMenuFocus=false;
+  });
 
   // Network errors can arrive before the gallery markup has been parsed.
   document.addEventListener('error', event => {

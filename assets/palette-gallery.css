@@ -27,8 +27,9 @@
   padding: 0; border: 1px solid #ffffff48; border-radius: 50%;
   background: #ffffff08; color: white; font: 23px/1 var(--display);
 }
-.palette-gallery-controls button:is(:hover,:focus-visible):enabled { color: #25223d; background: #e3dcff; }
-.palette-gallery-controls button:disabled { opacity: .4; cursor: default; }
+.palette-gallery-controls button:is(:hover,:focus-visible):not([aria-disabled="true"]) { color: #25223d; background: #e3dcff; }
+.palette-gallery-controls button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.palette-gallery-controls button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .palette-gallery-track {
   --gap: clamp(12px, 1.2vw, 18px);
   overflow-x: auto; overscroll-behavior-x: contain;

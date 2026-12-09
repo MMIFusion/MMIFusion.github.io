@@ -4,11 +4,8 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let motion = root.dataset.motion !== 'off';
-  let followsSystem = true;
-  try {
-    const saved = localStorage.getItem('mmifusion-motion');
-    followsSystem = saved !== 'on' && saved !== 'off';
-  } catch { /* Follow the system until a choice is made on this page. */ }
+  const motionKey = 'mmifusion-motion';
+  let followsSystem = true, localChoice = false;
   const running = new Set();
   const syncMotion = () => {
     root.dataset.motion = motion ? 'on' : 'off';
@@ -21,11 +18,25 @@
       $('.fusion-core')?.style.removeProperty('--scene-x'); $('.fusion-core')?.style.removeProperty('--scene-y');
     }
   };
-  syncMotion();
+  function restoreMotion() {
+    if (localChoice) return; // A storage write failed; keep this tab's choice.
+    try {
+      const value = localStorage.getItem(motionKey);
+      followsSystem = value !== 'on' && value !== 'off';
+      motion = followsSystem ? !reduced.matches : value === 'on';
+    } catch { if (followsSystem) motion = !reduced.matches; }
+    syncMotion();
+  }
+  restoreMotion();
+  addEventListener('storage', event => {
+    if (event.key === motionKey || event.key === null) restoreMotion();
+  });
+  addEventListener('pageshow', event => { if (event.persisted) restoreMotion(); });
   $('.motion-toggle')?.addEventListener('click', () => {
     followsSystem = false;
     motion = !motion;
-    try { localStorage.setItem('mmifusion-motion', motion ? 'on' : 'off'); } catch { /* Session preference still applies. */ }
+    try { localStorage.setItem(motionKey, motion ? 'on' : 'off'); localChoice = false; }
+    catch { localChoice = true; }
     syncMotion();
   });
   reduced.addEventListener('change', event => {

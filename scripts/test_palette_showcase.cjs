@@ -341,14 +341,45 @@ async function verifyDisabledMotion(page, section) {
   await next.focus();
   await page.keyboard.press('Enter');
   await waitToMove(page, start);
-  const prev = section.locator('[data-gallery-prev]:enabled');
+  const prev = section.locator('[data-gallery-prev]');
   await prev.focus();
   await page.keyboard.press('Space');
   await page.waitForFunction(([selector, initial]) => Math.abs(document.querySelector(selector).scrollLeft - initial) < 2,
     [trackSelector, start]);
+  await page.waitForFunction(()=>document.querySelector('[data-gallery-prev]').getAttribute('aria-disabled') === 'true');
+  assert.equal(await prev.evaluate(button=>button===document.activeElement),true,'The first stop keeps keyboard focus on its arrow');
+  await page.keyboard.press('Enter');
+  assert.equal(await offset(page),start);
+  await page.keyboard.press('Tab');
+  assert.equal(await next.evaluate(button=>button===document.activeElement),true,'Tab reaches the available arrow');
   await section.locator(cardSelector).first().focus();
   await page.keyboard.press('Enter');
   await page.waitForURL(/\/palettes\.html(?:#.*)?$/);
+}
+
+async function checkLibraryKeys(browser,base) {
+  const page = await browser.newPage({viewport:{width:1024,height:780},reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('palettes.html#palette-showcase',base).href);
+    const rail = page.locator(trackSelector);
+    await rail.scrollIntoViewIfNeeded();
+    await rail.focus();
+    const y = await page.evaluate(()=>scrollY);
+    const step = await rail.locator(cardSelector).nth(1).evaluate(card=>card.offsetLeft);
+    const limit = await rail.evaluate(el=>el.scrollWidth-el.clientWidth);
+    for (const [key,left] of [['ArrowRight',step],['End',limit],['Home',0],['ArrowRight',step],['ArrowLeft',0]]) {
+      await page.keyboard.press(key);
+      await page.waitForFunction(([s,x])=>Math.abs(document.querySelector(s).scrollLeft-x) <= 1,[trackSelector,left]);
+      assert.equal(await rail.evaluate(el=>el===document.activeElement),true);
+      assert.equal(await page.evaluate(()=>scrollY),y,'Gallery keys must not jump the document');
+    }
+    // Platforms bind modified navigation keys differently. Leave their default intact.
+    await page.keyboard.down('Control');
+    await page.evaluate(()=>window.addEventListener('keydown',e=>{window.galleryHandledModifiedKey=e.defaultPrevented;},{once:true}));
+    await page.keyboard.press('End');
+    await page.keyboard.up('Control');
+    assert.equal(await page.evaluate(()=>window.galleryHandledModifiedKey),false);
+  } finally {await page.close();}
 }
 
 async function swipe(page) {
@@ -441,6 +472,7 @@ async function checkPage(browser, base, options, verify) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const desktop = {viewport:{width:1440,height:900}};
+    await checkLibraryKeys(browser, local.url);
     await checkReadingPosition(browser, local.url);
     await checkDeferredPosters(browser, local.url);
     await checkPosterRetry(browser, local.url);

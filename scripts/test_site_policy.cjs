@@ -10,6 +10,9 @@ async function test(){
     const context=await browser.newContext({reducedMotion:'reduce'});
     await context.addInitScript(()=>{window.policyNotices=[];document.addEventListener('securitypolicyviolation',e=>window.policyNotices.push([e.effectiveDirective,e.blockedURI]));});
     const page=await context.newPage(),source=name=>fs.readFileSync(path.join(root,'assets',name),'utf8');
+    const loadErrors=[];
+    page.on('pageerror',err=>loadErrors.push(String(err)));
+    page.on('response',r=>{if(r.url().startsWith(local.url) && r.status()>=400)loadErrors.push(r.status()+' '+r.url());});
     const basics=['page-bootstrap.js','live-bar.js'].map(name=>hash(source(name)));
     const prefetch=source('navigation-prefetch.json').trim();
     const ruleHashes=[prefetch,prefetch.replace('"moderate"','"conservative"')].map(hash);
@@ -39,6 +42,14 @@ async function test(){
       for(const key of ['object-src','base-uri','script-src-attr'])assert.equal(d[key],"'none'",name);
       assert.equal(d['form-action'],"'self'",name);
       assert.equal(state.handlers,false,name);assert.deepEqual(state.notices,[],name);
+      // Do not count a horizontally scrollable tool as document overflow.
+      for(const width of [320,1280]){
+        await page.setViewportSize({width,height:820});
+        await page.evaluate(()=>document.fonts.ready);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),
+          name+' overflows the viewport at '+width+'px');
+      }
+      assert.deepEqual(loadErrors,[],name+' should load without script errors or missing local assets');
     }
     await page.route('**/assets/site.js*',r=>r.abort());
     await page.route('**/assets/palette-gallery.js*',r=>r.abort());

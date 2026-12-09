@@ -238,6 +238,8 @@ async function checkFormatRoundTrip(page){
     const source='| A | B | C |\n| :--- | :---: | ---: |\n| x | y | z |\n\n```python\nprint("$x$")\n```';
     const ordinary=await render('markdown',source),fromHtml=await render('html',S.toEditableBody(ordinary).innerHTML);
     const again=await render('markdown',S.toMarkdown(body(fromHtml)));
+    const richCode=await render('html','<pre><code class="language-python">if x:<br>  <span>print(x)</span><br><br>done()</code></pre>');
+    const codeRoundTrip=await render('markdown',S.toMarkdown(body(richCode)));
     const tallRow=await render('html','<table><tr><th>甲</th><th>乙</th><th>丙</th></tr>'+
       '<tr valign="bottom"><td valign="top" style="padding:2px">短项</td><td valign="top" style="vertical-align:middle">居中</td><td>第一行<br>第二行<br>第三行</td></tr></table>');
     const restoredTable=await render('markdown',S.toMarkdown(body(tallRow)));
@@ -254,6 +256,7 @@ async function checkFormatRoundTrip(page){
       align:[ordinary,fromHtml,again].map(n=>[...n.querySelectorAll('td')].map(c=>c.style.textAlign)),
       valign:[tallRow,restoredTable].map(cellAlignment),
       code:again.querySelector('code')?.dataset.codeLanguage,codeText:again.querySelector('code')?.textContent,
+      richCode:codeRoundTrip.querySelector('pre')?.textContent,
       titles:[S.manuscriptTitle('正文\n\n```md\n# 错误标题\n```','markdown'),S.manuscriptTitle('真实标题\n========','markdown'),
         S.manuscriptTitle('<h1>外围标题</h1><p id="activity-name">真实标题</p><section id="js_content"><h2>摘要</h2></section>','html')]};
   });
@@ -266,6 +269,7 @@ async function checkFormatRoundTrip(page){
   for(const align of results.align)assert.deepEqual(align,['left','center','right']);
   for(const align of results.valign)assert.deepEqual(align,['top','middle','bottom']);
   assert.equal(results.code,'python');assert.equal(results.codeText,'print("$x$")\n');
+  assert.equal(results.richCode,'if x:\n  print(x)\n\ndone()\n','explicit breaks and indentation in imported code must survive Markdown conversion');
 }
 
 async function checkRichTextFidelity(page){

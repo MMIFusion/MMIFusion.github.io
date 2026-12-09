@@ -3,6 +3,8 @@
   const section = document.querySelector('#palette-showcase');
   if (!section) return;
   const rail = section.querySelector('.palette-gallery-track');
+  const keyboardRail = rail.matches('[tabindex="0"][role="group"]');
+  if (keyboardRail) rail.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Home End');
   const strip = rail.querySelector('.palette-gallery-strip');
   const cards = Array.from(strip.children);
   const previous = section.querySelector('[data-gallery-prev]');
@@ -84,14 +86,22 @@
   function prepareBrowse(manual = false) {
     if (!lookingAhead || (manual === true && !gestureAhead)) observePosters(true,manual === true);
   }
+  function setBoundary(button, reached) {
+    if (button.getAttribute('aria-disabled') === String(reached)) return;
+    // Native disabled evicts keyboard focus as soon as a smooth step finishes.
+    // Keep that focus, but skip an unavailable arrow when entering by Tab.
+    button.setAttribute('aria-disabled',String(reached));
+    button.tabIndex = reached ? -1 : 0;
+  }
   function boundaries() {
     if (glide) return;
     const left = rail.scrollLeft;
     // A narrower layout may already have clamped the DOM offset before resize is delivered.
     if (rail.clientWidth === width) nativeLeft = left;
-    const atStart = left <= 1, atEnd = left >= limit-1;
-    if (previous.disabled !== atStart) previous.disabled = atStart;
-    if (next.disabled !== atEnd) next.disabled = atEnd;
+    const destination = arrowTarget ?? left;
+    const atStart = destination <= 1, atEnd = destination >= limit-1;
+    setBoundary(previous,atStart);
+    setBoundary(next,atEnd);
   }
   function stop() {
     if (!glide) return;
@@ -122,7 +132,8 @@
     glide = animate(strip,positions,x => 'translate3d('+(origin-x)+'px,0,0)');
     glide.currentTime = direction > 0 ? timeAt(left) : 2*duration-timeAt(left);
     cards.forEach(turnPoster);
-    previous.disabled = next.disabled = false;
+    setBoundary(previous,false);
+    setBoundary(next,false);
   }
   function measure() {
     const newWidth = rail.clientWidth;
@@ -150,11 +161,12 @@
     positions = [0,ramp,limit-ramp,limit];
     boundaries(); syncPlayback();
   }
-  function move(sign) {
+  function move(sign, edge = false) {
     activate(); stop();
     const left = arrowTarget ?? rail.scrollLeft;
-    const target = sign > 0 ? stops.find(x => x > left+2) : stops.slice().reverse().find(x => x < left-2);
-    if (target === undefined) return;
+    const target = edge ? (sign > 0 ? limit : 0)
+      : sign > 0 ? stops.find(x => x > left+2) : stops.slice().reverse().find(x => x < left-2);
+    if (target === undefined || target === left) return;
     wheeling = false;
     arrowTarget = target;
     direction = sign;
@@ -163,6 +175,8 @@
       if (card.offsetLeft < target+width && card.offsetLeft+card.offsetWidth > target) mount(card);
     }
     rail.scrollTo({left:target,behavior:motionAllowed() ? 'smooth' : 'instant'});
+    // A second key can arrive before the first native scroll event.
+    boundaries();
     waitForNativeScroll();
   }
   function activate() {
@@ -176,7 +190,7 @@
     clearTimeout(scrollIdle);
     wheeling = false;
     if (arrowTarget !== null) rail.scrollTo({left:rail.scrollLeft,behavior:'instant'});
-    inside = false; arrowTarget = null; stop();
+    inside = false; arrowTarget = null; stop(); boundaries();
   }
   function finishNativeScroll() {
     clearTimeout(scrollIdle);
@@ -215,7 +229,17 @@
   rail.addEventListener('focusin', event => {
     if (event.target.matches(':focus-visible')) yieldToReader();
   });
-  rail.addEventListener('keydown', yieldToReader);
+  rail.addEventListener('keydown', event => {
+    // Only the library's focusable strip owns these keys. Keep normal document
+    // shortcuts and the homepage poster links' activation and Tab behavior.
+    if (keyboardRail && event.target === rail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+        ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      inside = false;
+      move(event.key === 'ArrowRight' || event.key === 'End' ? 1 : -1,
+        event.key === 'Home' || event.key === 'End');
+    } else yieldToReader();
+  });
   rail.addEventListener('wheel', event => {
     const horizontal = event.deltaX || (event.shiftKey ? event.deltaY : 0);
     if (!horizontal || event.ctrlKey) return;
@@ -231,8 +255,8 @@
   rail.addEventListener('scrollend', () => {
     if (arrowTarget !== null && Math.abs(rail.scrollLeft-arrowTarget) <= 1) finishNativeScroll();
   });
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
+  previous.addEventListener('click', () => { if (previous.getAttribute('aria-disabled') !== 'true') move(-1); });
+  next.addEventListener('click', () => { if (next.getAttribute('aria-disabled') !== 'true') move(1); });
   const controls = section.querySelector('.palette-gallery-controls');
   controls.addEventListener('pointerenter', prepareBrowse);
   controls.addEventListener('focusin', prepareBrowse);

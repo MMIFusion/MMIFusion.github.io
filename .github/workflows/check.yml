@@ -71,6 +71,7 @@ jobs:
           node scripts/test_footer.cjs
           node scripts/test_palette_showcase.cjs
           node scripts/test_document_links.cjs
+          node scripts/test_reader_state.cjs
           node scripts/test_venue_comparison.cjs
           node scripts/test_paper_reader.cjs
           node scripts/test_dataset_reader.cjs

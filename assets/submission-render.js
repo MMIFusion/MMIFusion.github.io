@@ -355,6 +355,9 @@
   }
   const omit = new Set('applet audio base button canvas embed fieldset form frame frameset head iframe input link meta noscript object option picture-script script select source style template textarea title track video'.split(' '));
   const rasterPrefix = /^data:image\/(?:png|jpeg|jpg|gif|webp|avif|bmp);base64,[A-Za-z0-9+/=\s]+$/i;
+  // Preserve local references for the editor only. The visible warning and
+  // clipboard contain neither a live image request nor the author's file path.
+  const pendingLocalImages=new WeakMap();
   const https = (value) => {
     try { const url=new URL(value); return url.protocol==='https:'&&!url.username&&!url.password ? url.href : ''; }
     catch { return ''; }
@@ -1293,7 +1296,10 @@
           return;
         }
         warnings.add('有图片缺少可读取的地址，请在素材区添加原图并替换引用。');
-        const missing=placeholder('图片待补充'+(alt?' · '+alt:''));missing.dataset.missingImage=alt||'未命名插图';replacePreservingRange(img,missing);
+        const missing=placeholder('图片待补充'+(alt?' · '+alt:''));missing.dataset.missingImage=alt||'未命名插图';
+        const local=sources.map(src=>src.trim()).find(src=>src && !/^(?:[a-z][a-z\d+.-]*:|[\\/#?])|[\u0000-\u001f\u007f]/i.test(src));
+        if(local)pendingLocalImages.set(missing,{img,src:local});
+        replacePreservingRange(img,missing);
       }));
       return img;
     }
@@ -1523,10 +1529,23 @@
       style.backgroundImage && style.backgroundImage!=='none');
   }
   function toEditableBody(article) {
-    const body=(article.querySelector('[data-submission-body]')||article).cloneNode(true);
+    // Create source markup in an inert document; relative paths must never be
+    // fetched from the site just because the author changed the source format.
+    const doc=document.createElement('template').content.ownerDocument;
+    function editableClone(source){
+      const clone=doc.importNode(source,true);
+      const placeholders=clone.querySelectorAll('[data-missing-image]');
+      source.querySelectorAll('[data-missing-image]').forEach((node,i)=>{
+        const ref=pendingLocalImages.get(node);if(!ref)return;
+        const image=doc.importNode(ref.img,false);image.setAttribute('src',ref.src);
+        placeholders[i].replaceWith(image);
+      });
+      return clone;
+    }
+    const body=editableClone(article.querySelector('[data-submission-body]')||article);
     if(body.hasAttribute('data-source-has-title')){
       const first=article.querySelector(':scope > [data-submission-meta] > h1');
-      if(first)body.prepend(first.cloneNode(true));
+      if(first)body.prepend(editableClone(first));
     }
     for(const number of body.querySelectorAll('[data-heading-number]'))number.remove();
     for(const node of [body,...body.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
@@ -1535,7 +1554,7 @@
     // The editor uses the returned body's innerHTML. Keep the imported
     // body's box inside that fragment when translating between formats.
     if(body.hasAttribute('data-submission-body') && hasBodyBox(body.style)){
-      const wrapper=document.createElement('section');wrapper.style.cssText=body.style.cssText;
+      const wrapper=doc.createElement('section');wrapper.style.cssText=body.style.cssText;
       while(body.firstChild)wrapper.append(body.firstChild);
       body.append(wrapper);body.removeAttribute('style');
     }
@@ -1625,7 +1644,18 @@
       if(/^h[1-6]$/.test(tag))return block('#'.repeat(+tag[1])+' '+children(n).trim());
       if(tag==='br')return '  \n';
       if(tag==='hr')return block('---');
-      if(tag==='pre'){const raw=text.replace(/\n$/,''),mark=fenced(raw);return block(mark+(n.querySelector('code')?.dataset.codeLanguage||'')+'\n'+raw+'\n'+mark);}
+      if(tag==='pre'){
+        // Rich-text editors often encode a code line break as <br>. The
+        // ordinary textContent of a pre silently joins those lines together.
+        let code=text;
+        if(n.querySelector('br')){
+          const copy=n.cloneNode(true);
+          for(const br of copy.querySelectorAll('br'))br.replaceWith('\n');
+          code=copy.textContent;
+        }
+        const raw=code.replace(/\n$/,''),mark=fenced(raw);
+        return block(mark+(n.querySelector('code')?.dataset.codeLanguage||'')+'\n'+raw+'\n'+mark);
+      }
       if(tag==='code'||tag==='kbd'){
         const mark='`'.repeat(Math.max(1,...[...text.matchAll(/`+/g)].map(m=>m[0].length+1)));
         const padded=/^`|`$|^ .* $/.test(text)?' '+text+' ':text;return mark+padded+mark;

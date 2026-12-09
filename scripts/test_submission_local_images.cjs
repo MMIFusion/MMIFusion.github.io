@@ -24,6 +24,30 @@ module.exports=async function testLocalImages(page){
     await open(name,source);await uploadImage();await pictures(1);
     assert.equal(await page.locator('#sub-source').inputValue(),source,'repair the original image in place');
   }
+  // Authors can switch source formats before they have picked the associated
+  // image files. Keep both references and repair only those positions.
+  const strayRequests=[];
+  const track=request=>{if(new URL(request.url()).pathname.startsWith('/images/'))strayRequests.push(request.url());};
+  page.on('request',track);
+  for(const [name,mode,markup] of [
+    ['late.html','markdown','<img src="images/实验 图.png" width="27" alt="定量结果" title="图注">'],
+    ['late.md','html','![定量结果](<images/实验 图.png> "图注")']
+  ]){
+    await open(name,['起始',markup,'中间',markup,'结束'].join(name.endsWith('.html')?'<br>':'\n\n'));
+    assert.equal(await preview.locator('[data-missing-image]').count(),2);
+    await page.locator('[data-source-mode="'+mode+'"]').click();
+    await page.waitForFunction(()=>document.querySelector('#sub-preview').getAttribute('aria-busy')==='false');
+    assert.equal(await preview.locator('[data-missing-image]').count(),2,'conversion keeps unresolved images as repairable references');
+    await uploadImage();await pictures(2);
+    assert.deepEqual(await preview.locator('img').evaluateAll(imgs=>imgs.map(i=>[i.alt,i.title])),Array(2).fill(['定量结果','图注']));
+    if(name.endsWith('.html'))assert.deepEqual(await preview.locator('img').evaluateAll(imgs=>imgs.map(i=>i.style.width)),['27px','27px']);
+    assert.equal(await preview.locator('[data-submission-body]').evaluate(el=>{
+      const copy=el.cloneNode(true);for(const i of copy.querySelectorAll('img'))i.replaceWith('[图]');
+      return copy.textContent.replace(/\s/g,'');
+    }),'起始[图]中间[图]结束');
+  }
+  page.off('request',track);
+  assert.deepEqual(strayRequests,[],'a local image reference must not request a file on the website');
   await open('code.md','命名示例：`"实验 图.png"`');await uploadImage();await pictures(1);
   assert.match(await page.locator('#sub-source').inputValue(),/!\[实验 图\.png\]\(media\//,'prose and code do not suppress inserting a new image');
 

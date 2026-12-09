@@ -8,6 +8,7 @@
   const more = panel.querySelector('[data-more]');
   const retry = panel.querySelector('[data-retry]');
   const norm = s => s.normalize('NFKC').toLowerCase().trim();
+  const nameKey = text => text.replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
   const kinds = new Set([...select.options].map(option=>option.value).filter(Boolean));
   let pending, index, limit = 12;
   let returnLink = '';
@@ -22,7 +23,8 @@
       if (!/^https:\/\//i.test(url) || dest.origin!=='https://mp.weixin.qq.com' ||
           dest.username || dest.password || !(dest.pathname==='/s' || dest.pathname.startsWith('/s/'))) return null;
     } else if (!/^[a-z][a-z0-9-]*\.html(?:[?#]|$)/.test(url)) return null;
-    return {kind,title,url,label:norm(title),text:norm([kind,title,keywords].join(' '))};
+    const label=norm(title);
+    return {kind,title,url,label,datasetName:kind==='数据资源'?nameKey(label):'',text:norm([kind,title,keywords].join(' '))};
   }
 
   function render() {
@@ -56,9 +58,12 @@
       }
       return;
     }
-    const hits = index.filter(r=>(!select.value || r.kind===select.value) && terms.every(t=>r.text.includes(t)));
+    const keys = terms.map(t=>[t,nameKey(t)]);
+    const hits = index.filter(r=>(!select.value || r.kind===select.value) &&
+      keys.every(([text,key])=>r.text.includes(text) || (key && r.datasetName.includes(key))));
     if (query) {
-      const score = r => r.label===query ? 4 : r.label.startsWith(query+' · ') ? 3 : r.label.startsWith(query) ? 2 : r.label.includes(query) ? 1 : 0;
+      const exactName=nameKey(query);
+      const score = r => r.label===query || (exactName && r.datasetName===exactName) ? 4 : r.label.startsWith(query+' · ') ? 3 : r.label.startsWith(query) ? 2 : r.label.includes(query) ? 1 : 0;
       hits.sort((a,b)=>score(b)-score(a));
     }
     list.replaceChildren(...hits.slice(0,limit).map(r=>{

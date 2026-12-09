@@ -9,10 +9,13 @@
   const search = $('#dataset-search'), task = $('#dataset-task'), sort = $('#dataset-sort');
   const categories = [...document.querySelectorAll('[data-dataset-category]')];
   const norm = text => String(text).normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
+  // Readers often type an identifier without the separators in its printed name.
+  // Keep this normalization limited to names so unrelated prose is not joined.
+  const nameKey = text => text.replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
   const records = [...document.querySelectorAll('[data-dataset-id]')].map(node => ({
     node, id:node.dataset.datasetId, name:node.dataset.name, title:node.dataset.title,
     category:node.dataset.category, task:node.dataset.task, year:Number(node.dataset.year),
-    order:Number(node.dataset.order), searchable:norm(node.dataset.search)
+    order:Number(node.dataset.order), nameKey:nameKey(norm(node.dataset.name)), searchable:norm(node.dataset.search)
   }));
   const byId = new Map(records.map(record => [record.id,record]));
   records.forEach(record => {
@@ -58,7 +61,8 @@
   };
   const render = (save = true, target = null) => {
     syncControls();
-    const terms = norm(state.q).split(' ').filter(Boolean);
+    const query = norm(state.q), exactName = nameKey(query);
+    const terms = query.split(' ').filter(Boolean).map(text=>[text,nameKey(text)]);
     let ordered = records;
     if (state.sort === 'name') {
       if (!nameOrder) {
@@ -67,8 +71,12 @@
       }
       ordered = nameOrder;
     }
-    const matches = ordered.filter(r => (!state.category || r.category === state.category) && (!state.task || r.task === state.task) && terms.every(term => r.searchable.includes(term)));
+    const matches = ordered.filter(r => (!state.category || r.category === state.category) && (!state.task || r.task === state.task) && terms.every(([text,key]) => r.searchable.includes(text) || (key && r.nameKey.includes(key))));
     if (state.sort === 'year') matches.sort((a,b)=>b.year-a.year || a.order-b.order);
+    else if (state.sort === 'source' && exactName) {
+      // An exact dataset should precede papers which merely mention it.
+      matches.sort((a,b)=>Number(b.nameKey===exactName)-Number(a.nameKey===exactName));
+    }
     const targetIndex = target ? matches.indexOf(target) : -1;
     if (targetIndex >= 0) state.page = Math.max(state.page,Math.floor(targetIndex/pageSize)+1);
     state.page = Math.min(state.page,Math.max(1,Math.ceil(matches.length/pageSize)));

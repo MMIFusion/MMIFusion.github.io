@@ -43,6 +43,29 @@ async function check(browser, base, mobile) {
   const focusOn = selector=>page.waitForFunction(s=>document.activeElement?.matches(s),selector);
   const title = id=>'[data-dataset-id="'+id+'"] h3 a';
   try {
+    // Names printed with hyphens should also work after typing them on a phone
+    // or pasting Unicode punctuation. The same queries work in the site index.
+    const aliases=[['DDL12','ddl-12'],['ＡＷＭＭ‑１００ｋ','awmm-100k'],['M4_SAR','m4-sar'],['MFNet','mfnet']];
+    await visit('#catalog');
+    const first=page.locator('#dataset-results article').first();
+    for(const [q,id] of aliases){
+      await page.locator('#dataset-search').fill(q);
+      assert.equal(await first.getAttribute('data-dataset-id'),id);
+    }
+    await page.locator('#dataset-sort').selectOption('name');
+    assert.equal(await first.getAttribute('data-name'),'EMS','an explicit A–Z sort overrides relevance');
+    await page.locator('#dataset-search').fill('awmm100k 佛山');
+    assert.equal(await first.getAttribute('data-dataset-id'),'awmm-100k');
+    // Clearing all search terms keeps the original source order.
+    await page.locator('[data-dataset-reset]').first().click();
+    assert.equal(await first.getAttribute('data-order'),'0');
+    await page.goto(new URL('resources.html#resource-search',base).href);
+    await page.locator('#resource-search select').selectOption('数据资源');
+    for(const [q,id] of aliases){
+      await page.locator('#resource-query').fill(q);
+      const href='datasets.html#dataset='+id;
+      await page.waitForFunction(target=>document.querySelector('#resource-search li a')?.getAttribute('href')===target,href);
+    }
     await visit('#dataset=mfnet');await dialog.waitFor();
     if (mobile) await close.tap(); else await page.keyboard.press('Escape');
     await focusOn(title('mfnet'));
