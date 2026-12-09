@@ -1,0 +1,40 @@
+/* Only the lettering moves. The anchor keeps its original hit area and the
+   current-page marker remains visible when the pointer leaves the header. */
+#primary-nav {--nav-highlight:var(--red)}
+.site-footer {--nav-highlight:#deceff}
+.nav-label {display:inline-block;position:relative;pointer-events:none}
+:is(#primary-nav,.footer-navigation) a,.footer-brand {transition:color .22s ease}
+#primary-nav a:is(:focus-visible,:active),
+.site-footer a:is(:focus-visible,:active) {color:var(--nav-highlight)}
+
+@media (min-width:981px) {
+  #primary-nav a:not([aria-current])::after {
+    content:"";position:absolute;left:0;bottom:16px;width:22px;height:2px;border-radius:2px;
+    background:currentColor;opacity:0;transform:scaleX(0);transform-origin:left;
+    transition:transform .26s ease,opacity .2s ease;pointer-events:none;
+  }
+  #primary-nav a:not([aria-current]):is(:focus-visible,:active)::after {opacity:1;transform:none}
+}
+.site-footer .nav-label::after {
+  content:"";position:absolute;inset:auto 0 -.07em;height:1px;background:currentColor;
+  opacity:0;transform:scaleX(0);transform-origin:left;transition:transform .26s ease,opacity .2s ease;
+}
+.site-footer a:is(:focus-visible,:active) .nav-label::after {opacity:1;transform:none}
+
+@media (hover:hover) and (pointer:fine) {
+  :is(#primary-nav,.site-footer) a:hover {color:var(--nav-highlight);--nav-gesture:translateY(-1px) scale(1.06)}
+  .site-footer a:hover svg {color:inherit}
+  #primary-nav a:not([aria-current]):hover::after,.site-footer a:hover .nav-label::after {opacity:1;transform:none}
+}
+@media (max-width:980px) and (hover:hover) and (pointer:fine) {
+  #primary-nav a:hover {background:#f1ecfc}
+}
+.site-footer a:is(:focus-visible,:active) svg {color:inherit}
+
+html[data-motion="on"] .nav-label {
+  transform:var(--nav-gesture,none);
+  transition:transform .28s cubic-bezier(.22,.68,.25,1);
+}
+/* Press feedback also works on touch without waiting to follow the link. */
+:is(#primary-nav,.site-footer) a:active {--nav-gesture:scale(.98)}
+html[data-motion="on"] a:active .nav-label {transition-duration:.08s}

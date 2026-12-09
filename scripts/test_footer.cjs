@@ -22,11 +22,89 @@ function luminance(color) {
   },0);
 }
 
+// Look at the drawn label separately from the anchor. Enlarging the anchor can
+// make a link lose hover at its edges or move adjacent click targets.
+async function linkView(link) {
+  return link.evaluate(async a=>{
+    const label=a.querySelector('.nav-label');
+    // Flush the new pointer state, then settle only this control's transitions.
+    label.getBoundingClientRect();
+    await Promise.allSettled(a.getAnimations({subtree:true})
+      .filter(x=>Number.isFinite(x.effect.getComputedTiming().endTime)).map(x=>x.finished));
+    const rect=e=>{const {x,y,width,height}=e.getBoundingClientRect();return [x,y,width,height]};
+    const painted=e=>{const s=getComputedStyle(e);return [s.color,s.textDecorationLine,s.outlineStyle]};
+    return {links:[...a.parentElement.querySelectorAll('a')].map(rect),label:rect(label),paint:[...painted(a),...painted(label)]};
+  });
+}
+
+async function checkPointerFeedback(browser,base) {
+  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+  try {
+    await page.route('https://**/*',r=>r.abort());
+    await page.goto(base+'index.html');
+    await page.evaluate(()=>document.fonts.ready);
+    const all=page.locator('#primary-nav a,.footer-navigation a,.footer-brand');
+    assert.ok(await all.evaluateAll(links=>links.length>10 && links.every(a=>a.querySelector('.nav-label'))));
+    // Set keyboard modality and tab from the first link to the second.
+    const first=page.locator('#primary-nav a').first();
+    await first.focus();await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#primary-nav a').nth(1).evaluate(a=>{
+      const s=getComputedStyle(a);
+      return a.matches(':focus-visible') && s.outlineStyle!=='none' && parseFloat(s.outlineWidth)>0;
+    }), 'Keyboard navigation keeps a visible focus ring on the anchor');
+    await page.evaluate(()=>document.activeElement.blur());
+    const targetGroups=['#primary-nav a[href="submission.html"]','.footer-index a[href="about.html"]','.footer-social [data-qr-open]','.footer-brand'];
+    for (const selector of targetGroups) {
+      const link=page.locator(selector);
+      await link.scrollIntoViewIfNeeded();
+      await page.mouse.move(1,1);
+      const rest=await linkView(link);
+      await link.hover();
+      const hover=await linkView(link);
+      assert.deepEqual(hover.links,rest.links,'Hover leaves the anchor and neighbouring links in place: '+selector);
+      assert.ok(hover.label[2]>rest.label[2] && hover.label[1]<rest.label[1], 'Hover enlarges and lifts the label: '+selector);
+      await page.mouse.down();const press=await linkView(link);
+      assert.deepEqual(press.links,rest.links,'Press leaves the hit area in place: '+selector);
+      assert.ok(press.label[2]<hover.label[2],'Press responds to the pointer: '+selector);
+      // Release away from the link; this check does not need to navigate.
+      await page.mouse.move(1,1);await page.mouse.up();
+      assert.deepEqual((await linkView(link)).label,rest.label,'Label returns to its resting position: '+selector);
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>document.documentElement.dataset.motion==='off');
+    for(const selector of targetGroups.slice(0,3)) {
+      const link=page.locator(selector);await link.scrollIntoViewIfNeeded();
+      await page.mouse.move(1,1);const rest=await linkView(link);
+      await link.hover();const hover=await linkView(link);
+      assert.deepEqual(hover.label,rest.label,'Reduced motion leaves the label still: '+selector);
+      assert.notDeepEqual(hover.paint,rest.paint,'Reduced motion retains a visible hover indication: '+selector);
+    }
+  } finally {await page.close();}
+}
+
+async function checkTouchFeedback(browser,base) {
+  const page=await browser.newPage({viewport:{width:320,height:740},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+  try {
+    await page.route('https://**/*',r=>r.abort());
+    await page.goto(base+'index.html');await page.evaluate(()=>document.fonts.ready);
+    const opener=page.locator('.footer-social [data-qr-open]');
+    await opener.scrollIntoViewIfNeeded();const rest=await linkView(opener);
+    await opener.tap();assert.ok(await page.locator('#wechat-dialog[open]').isVisible());
+    await page.locator('#wechat-dialog [data-qr-close]').tap();
+    // Chromium retains :active briefly after a tap. Wait for the natural
+    // release and its return transition rather than sampling the pressed frame.
+    await page.waitForFunction(width=>{
+      const a=document.querySelector('.footer-social [data-qr-open]');
+      return !a.matches(':active') && Math.abs(a.querySelector('.nav-label').getBoundingClientRect().width-width)<.01;
+    },rest.label[2],{timeout:4000});
+  } finally {await page.close();}
+}
 async function run(){
   const local=await serve(),root=path.resolve(__dirname,'..');
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkPointerFeedback(browser,local.url);await checkTouchFeedback(browser,local.url);
     const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     await page.route('https://**/*',r=>r.abort());
     await page.goto(local.url+'index.html');
@@ -111,7 +189,7 @@ async function run(){
       for(const name of ['footer-navigation','footer-index','footer-social','footer-identity','footer-brand','footer-copyright'])
         assert.ok(raw.match(new RegExp('class="[^"]*\\b'+name+'\\b')),file+' missing '+name);
     }
-    console.log('PASS: dark footer, readable contrast, five ordered index links, desktop/mobile layout, QR focus and nested 404.');
+    console.log('PASS: stable navigation hover and press, reduced motion, touch, dark footer, readable contrast, five ordered index links, desktop/mobile layout, QR focus and nested 404.');
   }finally{await browser?.close();await new Promise(resolve=>local.server.close(resolve));}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

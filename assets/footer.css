@@ -19,8 +19,6 @@
 }
 .footer-social a {gap:6px}
 .footer-social svg {color:#b8b5d6}
-.footer-navigation a:hover, .footer-brand:hover strong {color:#deceff; text-decoration:underline; text-underline-offset:4px}
-.footer-navigation a:hover svg {color:#deceff}
 .site-footer a:focus-visible {outline:2px solid #cab5ff; outline-offset:3px}
 .footer-identity {
   justify-content:center; gap:14px; border-top:1px solid #343a52;

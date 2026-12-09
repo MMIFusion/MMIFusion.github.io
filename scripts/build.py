@@ -74,9 +74,12 @@ def connect_section():
 def qr_dialog():
     return f'''<dialog class="qr-dialog" id="wechat-dialog" aria-labelledby="wechat-dialog-title" aria-describedby="wechat-dialog-help"><div class="qr-dialog-heading"><div><p class="eyebrow">MMIFUSION · STAY CONNECTED</p><h2 id="wechat-dialog-title">关注与交流</h2></div><button class="qr-dialog-close" type="button" data-qr-close aria-label="关闭扫码窗口" autofocus>×</button></div>{qr_cards()}<p class="qr-help" id="wechat-dialog-help">用微信扫一扫；手机端可点开原图，或保存后从微信相册识别。</p></dialog>'''
 
+def nav_label(text):
+    return f'<span class="nav-label">{E(text)}</span>'
+
 def header(active, filename):
     nav=[('home','index.html','首页'),('submission','submission.html','我要投稿'),('resources','resources.html','学术资源'),('about','about.html','关于我们')]
-    links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{label}</a>' for key,url,label in nav)
+    links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{nav_label(label)}</a>' for key,url,label in nav)
     selected = {'fortune.html':'calendar.html'}.get(filename, filename)
     resource_links = ''.join(f'<a class="resource-item" href="{E(m[4])}"' + (' aria-current="page"' if selected == m[4] else '') + (' target="_blank" rel="noopener noreferrer"' if m[4].startswith('https:') else '') + f'>{m[1]}</a>' for m in MODULES)
     return f'''<a class="skip-link" href="#main">跳转到主要内容</a>
@@ -100,14 +103,14 @@ def footer_glyph(key):
     return f'<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">{FOOTER_GLYPHS[key]}</svg>'
 
 def footer():
-    profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer">{footer_glyph(p["id"])}{E(p["name"])}</a>' for p in SITE['socialProfiles'])
+    profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer">{footer_glyph(p["id"])}{nav_label(p["name"])}</a>' for p in SITE['socialProfiles'])
     latest = E(DATA['latestArticleDate'].replace('-','.'))
     return f'''<footer class="site-footer" id="site-footer"><div class="wrap footer-inner">
 <div class="footer-navigation footer-nav">
-<nav class="footer-index" aria-label="页脚站内索引"><span class="footer-index-label">{footer_glyph("index")}站内索引</span><a href="papers.html" title="文章索引更新至 {latest}">文章目录</a><a href="resources.html">学术资源</a><a href="submission.html">我要投稿</a><a href="about.html#updates">更新日志</a><a href="about.html">关于我们</a></nav>
-<nav class="footer-social" aria-label="社交平台与社区">{profiles}<a href="about.html#connect" data-qr-open aria-label="公众号，扫码关注与交流">{footer_glyph("wechat")}公众号</a><a href="{E(SITE['github'])}" target="_blank" rel="noopener noreferrer">{footer_glyph("github")}GitHub</a></nav>
+<nav class="footer-index" aria-label="页脚站内索引"><span class="footer-index-label">{footer_glyph("index")}站内索引</span><a href="papers.html" title="文章索引更新至 {latest}">{nav_label("文章目录")}</a><a href="resources.html">{nav_label("学术资源")}</a><a href="submission.html">{nav_label("我要投稿")}</a><a href="about.html#updates">{nav_label("更新日志")}</a><a href="about.html">{nav_label("关于我们")}</a></nav>
+<nav class="footer-social" aria-label="社交平台与社区">{profiles}<a href="about.html#connect" data-qr-open aria-label="公众号，扫码关注与交流">{footer_glyph("wechat")}{nav_label("公众号")}</a><a href="{E(SITE['github'])}" target="_blank" rel="noopener noreferrer">{footer_glyph("github")}{nav_label("GitHub")}</a></nav>
 </div>
-<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong>{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small></div>
+<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong class="nav-label">{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small></div>
 </div></footer>'''
 
 def page(filename, title, body, active='resources', description=None, extras=''):
