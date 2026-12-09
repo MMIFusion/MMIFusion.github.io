@@ -682,17 +682,24 @@
   let memoSize=0,mathQueue=Promise.resolve();
   // The default example has a few fixed expressions. Their SVGs were produced
   // by this same renderer; handwritten TeX and MathML still go through MathJax.
-  const exampleFormulas=new Map();
-  const exampleData=document.querySelector('#submission-studio > script#sub-example-formulas[type="application/json"]');
-  if(exampleData){
-    try {
-      for(const [tex,display,svg] of JSON.parse(exampleData.textContent))
-        exampleFormulas.set('tex\0'+display+'\0'+tex,svg);
-    } catch { exampleFormulas.clear(); }
+  let exampleFormulas;
+  function exampleFormula(id) {
+    if (!exampleFormulas) {
+      exampleFormulas=new Map();
+      const data=document.querySelector?.('#submission-studio > script#sub-example-formulas[type="application/json"]');
+      if (data) {
+        try {
+          for (const [tex,display,svg] of JSON.parse(data.textContent))
+            exampleFormulas.set('tex\0'+display+'\0'+tex,svg);
+        } catch { exampleFormulas.clear(); }
+      }
+    }
+    return exampleFormulas.get(id);
   }
   function formula(key,display,kind,loadMath) {
     const id=kind+'\0'+display+'\0'+key;
-    if(exampleFormulas.has(id))return Promise.resolve(exampleFormulas.get(id));
+    const example=exampleFormula(id);
+    if(example)return Promise.resolve(example);
     if(memo.has(id))return memo.get(id);
     const job=mathQueue.then(async()=>{
       if(key.length>20000)throw Error('单个公式过长');
