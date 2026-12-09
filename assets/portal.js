@@ -232,10 +232,54 @@
     } else render(false);
     if (directory.dataset.directory === 'calendar') {
       const shortcuts = [...directory.querySelectorAll('[data-conference-jump]')];
-      const revealConference = (hash, scroll = true) => {
+      const manual = new WeakSet();
+      let preview = null;
+
+      function foldPreview(restoreFocus = true) {
+        if (!preview) return;
+        const {schedule} = preview;
+        preview = null;
+        const summary = schedule.querySelector('summary');
+        if (restoreFocus && schedule.contains(document.activeElement) && !summary.contains(document.activeElement))
+          summary.focus({preventScroll:true});
+        schedule.open = false;
+      }
+      // Observe the whole article. Moving between a date and its ICS link stays inside.
+      directory.addEventListener('pointerout', event => {
+        if (event.pointerType !== 'mouse' || !preview || !preview.card.contains(event.target) ||
+            preview.card.contains(event.relatedTarget)) return;
+        // Smooth scrolling can slide a card past the stationary navigation cursor.
+        const point = preview.jumpPoint;
+        if (point && event.clientX === point.x && event.clientY === point.y) return;
+        foldPreview();
+      });
+      directory.addEventListener('pointermove', event => {
+        if (preview?.jumpPoint && event.pointerType === 'mouse' && preview.card.contains(event.target) &&
+            (event.clientX !== preview.jumpPoint.x || event.clientY !== preview.jumpPoint.y))
+          preview.jumpPoint = null;
+      },{passive:true});
+      document.addEventListener('scrollend', () => { if (preview) preview.jumpPoint = null; });
+      document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') foldPreview(); });
+      // On touch, finish the tap before a collapse can move the next target.
+      document.addEventListener('click', event => {
+        if (preview && !preview.card.contains(event.target) && !event.target.closest('[data-conference-jump], .agenda-list a'))
+          foldPreview();
+      });
+      directory.addEventListener('focusout', event => {
+        if (preview?.card.contains(event.target) && event.relatedTarget && !preview.card.contains(event.relatedTarget))
+          foldPreview(false);
+      });
+      directory.addEventListener('calendar-filter-change', () => {
+        if (preview && (preview.card.hidden || location.hash !== preview.hash)) foldPreview();
+      });
+      addEventListener('pagehide', foldPreview);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) foldPreview(); });
+
+      const revealConference = (hash, event, returningFolded = false) => {
         let target;
-        try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return; }
+        try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { /* Ignore malformed fragments. */ }
         const card = target?.closest('.conference-card');
+        if (preview && preview.card !== card) foldPreview();
         if (!card || !directory.contains(card)) return;
         // Keep applicable filters, even when some other event in this card has ended.
         if (!termsFor(search.value).every(term => records.get(card).words.includes(term))) search.value = '';
@@ -254,21 +298,39 @@
         });
         cards.forEach(item => item.classList.toggle('conference-current',item === card));
         const schedule = card.querySelector('.conference-schedule');
-        if (schedule) schedule.open = true;
-        if (scroll) {
-          target.tabIndex = -1;
-          target.focus({preventScroll:true});
-          const reducedMotion = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-          target.scrollIntoView({block:'start',behavior:reducedMotion ? 'instant' : 'smooth'});
+        if (returningFolded) {
+          // The browser itself may have opened a <details> to find a nested fragment.
+          // Restore its selection above, but keep the reader's saved scroll position.
+          if (schedule) schedule.open = false;
+          return;
         }
+        const reducedMotion = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (schedule && !manual.has(schedule)) {
+          preview = {card,schedule,hash,jumpPoint:!reducedMotion && event?.detail ? {x:event.clientX,y:event.clientY} : null};
+          schedule.open = true;
+          // A full Back navigation can recreate this document on the old fragment.
+          // Mark this entry only; opening the same share URL afresh still reveals the event.
+          if (history.state?.calendarPreview !== hash)
+            history.replaceState({...history.state,calendarPreview:hash},'');
+        }
+        target.tabIndex = -1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'start',behavior:reducedMotion ? 'instant' : 'smooth'});
       };
       directory.addEventListener('click', event => {
+        const summary = event.target.closest('.conference-schedule > summary');
+        if (summary && !event.defaultPrevented) {
+          const schedule = summary.parentElement;
+          if (preview?.schedule === schedule) preview = null;
+          if (schedule.open) manual.delete(schedule); else manual.add(schedule);
+          return;
+        }
         const link = event.target.closest('[data-conference-jump], .agenda-list a, .conference-next a');
         if (!link) return;
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (location.hash !== link.hash) history.pushState(null,'',location.pathname + location.search + link.hash);
-        revealConference(link.hash);
+        revealConference(link.hash,event);
       });
       addEventListener('popstate', () => {
         const restored = new URLSearchParams(location.search);
@@ -283,7 +345,11 @@
         }
       });
       addEventListener('hashchange', () => revealConference(location.hash));
-      if (location.hash) requestAnimationFrame(() => revealConference(location.hash));
+      if (location.hash) {
+        const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' &&
+          history.state?.calendarPreview === location.hash;
+        requestAnimationFrame(() => revealConference(location.hash,null,returning));
+      }
     }
   });
 

@@ -210,11 +210,116 @@ async function exercise(browser, base, width) {
   } finally {await page.close();}
 }
 
+// A shortcut opens one temporary schedule. Normal <details> toggles belong to the reader.
+async function checkShortcutDismissal(browser,base) {
+  const page = await browser.newPage({viewport:{width:1280,height:844},reducedMotion:'reduce'});
+  const card = page.locator('#cvpr2027'), details = card.locator('details');
+  const shortcut = page.locator('#jump-cvpr2027');
+  const open = el => el.open;
+  try {
+    await page.goto(base+'calendar.html');
+    await shortcut.click();
+    assert.ok(await details.evaluate(open));
+    await card.locator('h2').hover();
+    await card.locator('summary').hover();
+    const file = card.locator('details .event-row a[download]').first();
+    await file.hover();
+    assert.ok(await details.evaluate(open),'Crossing schedule children stays inside the same conference');
+    const saved = page.waitForEvent('download');
+    await file.click(); await saved;
+    assert.ok(await details.evaluate(open),'Using a date download leaves the open card readable');
+    await page.mouse.move(2,420);
+    await page.waitForFunction(()=>!document.querySelector('#cvpr2027 details').open);
+
+    // Reusing the same hash opens the card again. Keyboard activation can switch
+    // to another conference without the pointer ever entering the previous card.
+    await shortcut.press('Enter');
+    assert.ok(await details.evaluate(open));
+    const iccv = page.locator('#iccv2027 details');
+    await page.locator('#jump-iccv2027').press('Enter');
+    assert.ok(await iccv.evaluate(open));
+    assert.equal(await details.evaluate(open),false,'Switching shortcuts dismisses the preceding temporary schedule');
+
+    // Close and reopen via the native disclosure to verify manually opened cards
+    // remain open when the reader subsequently moves to another card.
+    await iccv.locator('summary').click();
+    assert.equal(await iccv.evaluate(open),false);
+    await iccv.locator('summary').click();
+    await page.locator('#jump-iccv2027').press('Enter');
+    await page.locator('#iccv2027 h2').hover();
+    await page.mouse.move(2,420);
+    await shortcut.press('Enter');
+    assert.ok(await iccv.evaluate(open),'Revisiting an already manual schedule does not take over its lifetime');
+    assert.ok(await details.evaluate(open));
+
+    // Background tabs in headless Chromium may remain "visible". Exercise the
+    // Page Visibility notification explicitly in addition to the real navigation below.
+    await page.evaluate(()=>{
+      Object.defineProperties(document,{
+        hidden:{configurable:true,value:true},visibilityState:{configurable:true,value:'hidden'}
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;delete document.visibilityState;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert.equal(await details.evaluate(open),false,'Returning to the tab does not reopen the temporary schedule');
+    await shortcut.press('Enter');
+    assert.ok(await details.evaluate(open));
+
+    // Capture the state as the real document leaves (also runs for the history cache).
+    await page.evaluate(()=>addEventListener('pagehide',()=>{
+      sessionStorage.setItem('schedule-at-exit',JSON.stringify(document.querySelector('#cvpr2027 details').open));
+    },{once:true}));
+    await page.goto(base+'about.html');
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('schedule-at-exit')),'false');
+    // Chromium in this suite disables bfcache. A reconstructed document must also
+    // remember that its old hash no longer requests an expanded schedule.
+    await page.goBack();
+    await page.waitForFunction(()=>document.querySelector('#agenda')?.hidden===false);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await details.evaluate(open),false,'History return keeps the navigation-opened card closed');
+    await shortcut.press('Enter');
+    assert.ok(await details.evaluate(open));
+    await card.locator('a[href="#jump-cvpr2027"]').click();
+    assert.equal(new URL(page.url()).hash,'#jump-cvpr2027');
+    assert.equal(await details.evaluate(open),false,'Returning to the shortcuts dismisses the conference');
+
+    // A freshly opened event bookmark must still reveal its enclosing schedule.
+    const bookmark = await browser.newPage({reducedMotion:'reduce'});
+    try {
+      await bookmark.goto(base+'calendar.html#cvpr2027-paper');
+      await bookmark.waitForFunction(()=>document.activeElement?.id==='cvpr2027-paper');
+      assert.ok(await bookmark.locator('#cvpr2027 details').evaluate(open));
+      await bookmark.goto(base+'resources.html');
+      await bookmark.goBack({waitUntil:'commit'});
+      await bookmark.waitForFunction(()=>document.querySelector('#jump-cvpr2027')?.getAttribute('aria-current')==='location'
+        && !document.querySelector('#cvpr2027 details').open);
+    } finally {await bookmark.close();}
+  } finally {await page.close();}
+
+  const touch = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  try {
+    await touch.goto(base+'calendar.html');
+    await touch.locator('#jump-cvpr2027').tap();
+    const schedule = touch.locator('#cvpr2027 details');
+    await touch.locator('#cvpr2027 h2').tap();
+    assert.ok(await schedule.evaluate(open),'Touching a child does not dismiss the schedule on pointer release');
+    await schedule.locator('summary').tap();
+    assert.equal(await schedule.evaluate(open),false,'The native touch disclosure continues to work');
+    await touch.locator('#jump-cvpr2027').tap();
+    await touch.locator('#iccv2027 summary').tap();
+    assert.equal(await schedule.evaluate(open),false,'A touch outside dismisses the temporary card');
+    assert.ok(await touch.locator('#iccv2027 details').evaluate(open),'The touch also activates the intended next card');
+  } finally {await touch.close();}
+  console.log('PASS: conference shortcut dismissal on mouse leave, conference switch and page exit; manual and touch disclosures.');
+}
+
 (async()=>{
   const local=await serve();
   let browser;
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkShortcutDismissal(browser,local.url);
     for (const width of [390,1280]) await exercise(browser,local.url,width);
   } finally {
     await browser?.close();
