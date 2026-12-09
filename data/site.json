@@ -56,5 +56,22 @@
       "theme": "amber",
       "quote": "Day day up"
     }
+  ],
+  "socialProfiles": [
+    {
+      "id": "zhihu",
+      "name": "知乎",
+      "url": "https://www.zhihu.com/people/MMIFusion"
+    },
+    {
+      "id": "douyin",
+      "name": "抖音",
+      "url": "https://v.douyin.com/WguilqNP8RQ/"
+    },
+    {
+      "id": "rednote",
+      "name": "小红书",
+      "url": "https://xhslink.cn/o/6F64cKjEBxg"
+    }
   ]
 }

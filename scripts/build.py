@@ -84,9 +84,30 @@ def header(active, filename):
 <nav id="primary-nav" aria-label="主导航">{links}</nav>
 <a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div></div></div>'''
 
+# Small inline navigation glyphs stay legible even when external services are offline.
+FOOTER_GLYPHS = {
+    'index':'<rect x="2.5" y="3" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="3" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="10" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="10" width="4.5" height="4.5" rx="1"/>',
+    'zhihu':'<path d="M13.8 9.5c-.4 2-2.5 3.5-5.1 3.5h-2l-3.1 2 .5-3C2.8 11.1 2 9.7 2 8c0-3.2 2.7-5.4 6.2-5.4s6 2 6 5.1"/><path d="M6 6.3h4.2L7 9.7h3.5"/>',
+    'douyin':'<path d="M9.3 10.9V2.5h2c.3 2.3 1.6 3.6 3.7 4v1.9c-1.5-.2-2.8-.8-3.7-1.6v4.3A4 4 0 1 1 7 7.2v2.1a1.8 1.8 0 1 0 2.3 1.6Z"/>',
+    'rednote':'<path d="M8.4 4.5C6.3 3.3 4.1 3.3 2 3.7v9c2.2-.4 4.4-.4 6.4.9 2-1.3 4.2-1.3 6.1-.9v-9c-2.1-.4-4.1-.3-6.1.8Zm0 0v8.7"/>',
+    'wechat':'<path d="M8.3 11.5a6.6 6.6 0 0 1-2.9-.2L3 12l.6-1.9C2.4 9.2 2 8.4 2 7.1c0-2.7 2.4-4.8 5.4-4.8 2.2 0 4.2 1.1 5 3"/><path d="M15.4 10.7c0 1.1-.4 1.9-1.2 2.6l.4 1.6-2-.8c-2.5.5-4.9-.9-4.9-3.4 0-2 1.8-3.6 3.9-3.6s3.8 1.5 3.8 3.6Z"/>',
+    'github':'<circle cx="4.5" cy="3.8" r="1.8"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="12.5" cy="5.2" r="1.8"/><path d="M4.5 5.8v5.3m8-4.1c0 3.2-2.5 4-5.1 4.1"/>',
+}
+
+def footer_glyph(key):
+    return f'<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">{FOOTER_GLYPHS[key]}</svg>'
+
 def footer(filename, title):
     feedback_attribute = ' data-missing-page-feedback' if filename == '404.html' else ''
-    return f'''<footer class="site-footer"><div class="wrap footer-main"><div><a class="brand" href="index.html"><img src="assets/avatar.png" width="40" height="40" alt=""><span><strong>多模态信息融合</strong><small>CONNECTING MODALITIES. SHARING KNOWLEDGE.</small></span></a><p>一起读论文、找资源，探索多模态研究。</p></div><div class="footer-links"><a href="papers.html">文章目录</a><a href="resources.html">学术资源</a><a href="about.html#connect" data-qr-open>扫码关注与交流</a><a href="about.html">关于我们</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}"{feedback_attribute}>反馈问题</a>{ext(SITE['github'],'GitHub')}</div></div><div class="wrap footer-bottom"><span>© 2026 公众号「多模态信息融合」</span><span>文章索引更新至 {DATA['latestArticleDate'].replace('-','.')} · <a href="about.html#updates">内容更新日志</a></span></div></footer>'''
+    profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer">{footer_glyph(p["id"])}{E(p["name"])}</a>' for p in SITE['socialProfiles'])
+    latest = E(DATA['latestArticleDate'].replace('-','.'))
+    return f'''<footer class="site-footer" id="site-footer"><div class="wrap footer-inner">
+<div class="footer-navigation footer-nav">
+<nav class="footer-index" aria-label="页脚站内索引"><span class="footer-index-label">{footer_glyph("index")}站内索引</span><a href="papers.html" title="文章索引更新至 {latest}">文章目录</a><a href="resources.html">学术资源</a><a href="about.html">关于我们</a><a href="about.html#updates">更新日志</a><a href="{E(portal.feedback(SITE['url']+'/'+filename, title+'页面反馈'))}"{feedback_attribute}>反馈问题</a></nav>
+<nav class="footer-social" aria-label="社交平台与社区">{profiles}<a href="about.html#connect" data-qr-open aria-label="公众号，扫码关注与交流">{footer_glyph("wechat")}公众号</a><a href="{E(SITE['github'])}" target="_blank" rel="noopener noreferrer">{footer_glyph("github")}GitHub</a></nav>
+</div>
+<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong>{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small></div>
+</div></footer>'''
 
 def page(filename, title, body, active='resources', description=None, extras=''):
     if filename=='calendar.html':
