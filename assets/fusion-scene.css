@@ -56,14 +56,14 @@
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   box-shadow:inset 0 1px 3px #fff1;
 }
-.fusion-scene[data-mode="vision"] .thermal-field {transform-origin:64% 57%;animation:thermal-focus 4.6s ease-in-out infinite}
-.fusion-scene[data-mode="vision"] .visible-contour {stroke-dasharray:28 112;animation:contour-pass 5.2s ease-in-out infinite}
+.fusion-scene[data-mode="vision"] .thermal-field {transform-origin:51% 59%;animation:thermal-focus 4.8s ease-in-out infinite}
+.fusion-scene[data-mode="vision"] .visible-glints {animation:glints-drift 5.2s ease-in-out infinite}
 .fusion-scene[data-mode="perception"] .detection-box {transform-origin:56% 59%;animation:frame-lock 4s ease-in-out infinite}
 .fusion-scene[data-mode="perception"] .lidar-sweep {animation:scan-level 3.8s ease-in-out infinite}
 .fusion-scene[data-mode="research"] .paper-underline {transform-origin:55px 26px;animation:trace-line 4.2s ease-in-out infinite}
 .fusion-scene[data-mode="research"] .plot-ring {transform-origin:122px 16px;animation:plot-sample 3s ease-out infinite}
-@keyframes thermal-focus {0%,100%{transform:scale(.93);opacity:.85}50%{transform:scale(1.07);opacity:1}}
-@keyframes contour-pass {0%{stroke-dashoffset:28;opacity:.15}30%,65%{opacity:.94}100%{stroke-dashoffset:-106;opacity:.15}}
+@keyframes thermal-focus {0%,100%{transform:scale(.98);opacity:.38}50%{transform:scale(1.035);opacity:.83}}
+@keyframes glints-drift {0%,100%{transform:translateY(0);opacity:.45}55%{transform:translateY(-2px);opacity:1}}
 @keyframes frame-lock {0%,100%{transform:scale(1.08)}35%,70%{transform:scale(.87)}}
 @keyframes scan-level {0%{transform:translateY(3px);opacity:.16}30%,65%{opacity:.9}100%{transform:translateY(-29px);opacity:.05}}
 @keyframes trace-line {0%,100%{transform:scaleX(.14);opacity:.45}42%,72%{transform:scaleX(1);opacity:1}}

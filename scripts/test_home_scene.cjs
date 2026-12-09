@@ -33,6 +33,34 @@ async function checkMode(page, mode) {
   return drawings.map(([art]) => JSON.stringify(art.shapes));
 }
 
+// Both views depict the same subject in the same part of the image. The
+// ordinary static SVG must paint without script, external images or fonts.
+async function checkVisionPair(page) {
+  const subject = await page.locator('.signal-window svg[data-signal-art="vision"]').evaluateAll(views => views.map(svg => {
+    const targets = [...svg.querySelectorAll('.signal-cat-outline')].filter(el => !el.closest('defs'));
+    const view = svg.viewBox.baseVal;
+    const shapes = targets.map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+    const frame = svg.getBoundingClientRect();
+    const axes=[['left','right','width'],['top','bottom','height']];
+    const center=axes.map(([lo,hi,size])=>
+      ((Math.min(...shapes.map(r=>r[lo]))+Math.max(...shapes.map(r=>r[hi])))/2-frame[lo])/frame[size]);
+    const paintRefs = [...svg.querySelectorAll('*')].flatMap(el => [...el.attributes].flatMap(a =>
+      a.name === 'href' || a.name === 'xlink:href' ? [a.value] :
+      [...a.value.matchAll(/url\(\s*["']?([^)'"]+)["']?\s*\)/g)].map(match => match[1])));
+    return {view:[view.width,view.height], ink:shapes.length>0, center,
+      decoration:svg.closest('.signal-window').getAttribute('aria-hidden'),
+      external:svg.querySelectorAll('image,foreignObject,script').length,
+      invalidRefs:paintRefs.filter(ref=>!ref.startsWith('#') || !document.getElementById(ref.slice(1)))};
+  }));
+  assert.equal(subject.length,2);
+  for(const art of subject) {
+    assert.deepEqual(art.view,[144,80]);assert.equal(art.ink,true,'The paired subject is visible inside each SVG');
+    assert.equal(art.decoration,'true');assert.equal(art.external,0);assert.deepEqual(art.invalidRefs,[]);
+  }
+  for(let axis=0;axis<2;axis++) assert.ok(Math.abs(subject[0].center[axis]-subject[1].center[axis])<.13,
+    'The subject should line up when comparing infrared and visible light');
+}
+
 async function checkControls(browser, base, width) {
   const mobile = width < 500;
   const page = await browser.newPage({viewport:{width,height:820},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
@@ -46,6 +74,7 @@ async function checkControls(browser, base, width) {
     const theme = name => scene.locator('[data-signal-mode="'+name+'"]');
     const drawings = [new Set(),new Set()];
     const originalHeight = await scene.evaluate(el => el.offsetHeight);
+    await checkVisionPair(page);
     for (const mode of Object.keys(inputs)) {
       if (mobile) await theme(mode).tap(); else await theme(mode).click();
       (await checkMode(page,mode)).forEach((art, i) => drawings[i].add(art));
@@ -140,9 +169,10 @@ async function checkPlayback(browser, base) {
     try {
       await fallback.goto(new URL('index.html',base).href);
       await checkMode(fallback,'vision');
+      await checkVisionPair(fallback);
       assert.ok(await fallback.locator('.signal-modes').isHidden(),'No-JavaScript readers should see the default diagram without inactive buttons');
     } finally {await fallback.close();}
-    console.log('PASS: six distinct input drawings, keyboard and touch themes, rapid switching, stable layout, offscreen and reduced-motion playback.');
+    console.log('PASS: paired local SVG subjects, six distinct input drawings, keyboard and touch themes, rapid switching, stable layout, offscreen and reduced-motion playback.');
   } finally {
     await browser?.close();
     if (local) await new Promise(resolve => local.server.close(resolve));
