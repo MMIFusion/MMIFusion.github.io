@@ -210,7 +210,7 @@ async function exercise(browser, base, width) {
   } finally {await page.close();}
 }
 
-// A shortcut opens one temporary schedule. Normal <details> toggles belong to the reader.
+// Manual and shortcut disclosures both close when the reader leaves the card.
 async function checkShortcutDismissal(browser,base) {
   const page = await browser.newPage({viewport:{width:1280,height:844},reducedMotion:'reduce'});
   const card = page.locator('#cvpr2027'), details = card.locator('details');
@@ -240,16 +240,15 @@ async function checkShortcutDismissal(browser,base) {
     assert.ok(await iccv.evaluate(open));
     assert.equal(await details.evaluate(open),false,'Switching shortcuts dismisses the preceding temporary schedule');
 
-    // Close and reopen via the native disclosure to verify manually opened cards
-    // remain open when the reader subsequently moves to another card.
+    // A schedule opened manually follows the same leave rule, including with motion off.
     await iccv.locator('summary').click();
     assert.equal(await iccv.evaluate(open),false);
     await iccv.locator('summary').click();
-    await page.locator('#jump-iccv2027').press('Enter');
+    assert.ok(await iccv.evaluate(open));
     await page.locator('#iccv2027 h2').hover();
     await page.mouse.move(2,420);
+    assert.equal(await iccv.evaluate(open),false,'With reduced motion the manual schedule closes immediately on leave');
     await shortcut.press('Enter');
-    assert.ok(await iccv.evaluate(open),'Revisiting an already manual schedule does not take over its lifetime');
     assert.ok(await details.evaluate(open));
 
     // Background tabs in headless Chromium may remain "visible". Exercise the
@@ -311,7 +310,75 @@ async function checkShortcutDismissal(browser,base) {
     assert.equal(await schedule.evaluate(open),false,'A touch outside dismisses the temporary card');
     assert.ok(await touch.locator('#iccv2027 details').evaluate(open),'The touch also activates the intended next card');
   } finally {await touch.close();}
-  console.log('PASS: conference shortcut dismissal on mouse leave, conference switch and page exit; manual and touch disclosures.');
+  console.log('PASS: manual and shortcut dismissal, motion off, phone touch, calendar links and history.');
+}
+
+// Verify a visible height transition, independent of whether the implementation
+// uses CSS or Web Animations and of when the native open attribute is changed.
+async function checkAnimatedFold(browser,base) {
+  const page=await browser.newPage({viewport:{width:1280,height:844},reducedMotion:'no-preference'});
+  try {
+    await page.goto(base+'calendar.html');
+    await page.evaluate(()=>document.fonts.ready);
+    const details=page.locator('#cvpr2027 .conference-schedule'), summary=details.locator('summary');
+    await summary.scrollIntoViewIfNeeded();
+    const low=await details.evaluate(d=>d.getBoundingClientRect().height);
+    await summary.click();
+    // Read the settled full size, including when the opening itself is animated.
+    await page.waitForFunction(low=>{
+      const d=document.querySelector('#cvpr2027 details');
+      return d.open && d.getBoundingClientRect().height>low+20 &&
+        !d.getAnimations({subtree:true}).some(a=>Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState==='running');
+    },low);
+    const high=await details.evaluate(d=>d.getBoundingClientRect().height);
+    async function sample(reopen='') {
+      await details.evaluate((d,{low,high,reopen})=>{
+        window.conferenceFoldSample=new Promise((resolve,reject)=>{
+          const levels=[],start=performance.now();let interrupted=false;
+          const frame=t=>{
+            const height=d.getBoundingClientRect().height;
+            if(height<high-1 && height>low+1) {
+              levels.push([t,height]);
+              if(reopen && !interrupted){
+                interrupted=true;
+                if(reopen==='leave'){
+                  Object.defineProperty(document,'hidden',{configurable:true,value:true});
+                  document.dispatchEvent(new Event('visibilitychange'));
+                  const folded=!d.open && Math.abs(d.getBoundingClientRect().height-low)<1;
+                  delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
+                  return folded ? resolve(levels) : reject(Error('Leaving the page must finish an in-progress fold immediately'));
+                }
+                (reopen==='summary'?d.querySelector('summary'):document.querySelector('#jump-cvpr2027')).click();
+              }
+            }
+            if(reopen ? interrupted && Math.abs(height-high)<1 && d.open : Math.abs(height-low)<1 && !d.open)
+              return resolve(levels);
+            if(t-start>3500)return reject(Error('The conference did not reach the requested height'));
+            requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        });
+        // Let the caller choose the user gesture before awaiting the recorded samples.
+        window.conferenceFoldSample.catch(()=>{});
+      },{low,high,reopen});
+    }
+    async function readSamples(){return page.evaluate(()=>window.conferenceFoldSample);}
+    await summary.hover();await sample();await page.mouse.move(2,420);
+    const levels=await readSamples();
+    assert.ok(new Set(levels.map(([,h])=>Math.round(h))).size>=3,'The manual schedule visibly shrinks through multiple intermediate heights');
+    assert.ok(levels.at(-1)[0]-levels[0][0]>120,'The gradual collapse lasts long enough to perceive');
+    assert.ok(levels.every(([,h],i)=>!i || h<=levels[i-1][1]+1),'The fold moves in one direction');
+    for(const reopen of ['summary','shortcut']){
+      if(!await details.evaluate(d=>d.open))await summary.click();
+      await page.waitForFunction(high=>Math.abs(document.querySelector('#cvpr2027 details').getBoundingClientRect().height-high)<1,high);
+      await sample(reopen);await summary.click();await readSamples();
+      await page.waitForTimeout(650); // An obsolete closing callback must not fold it again.
+      assert.ok(await details.evaluate(d=>d.open && d.getBoundingClientRect().height>100),'A mid-fold '+reopen+' activation remains open');
+    }
+    // Background tabs may stop delivering animation frames.
+    await sample('leave');await summary.click();await readSamples();
+    console.log('PASS: visible gradual schedule collapse, manual and shortcut reversal, instant background cleanup.');
+  } finally {await page.close();}
 }
 
 (async()=>{
@@ -320,6 +387,7 @@ async function checkShortcutDismissal(browser,base) {
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkShortcutDismissal(browser,local.url);
+    await checkAnimatedFold(browser,local.url);
     for (const width of [390,1280]) await exercise(browser,local.url,width);
   } finally {
     await browser?.close();

@@ -232,17 +232,70 @@
     } else render(false);
     if (directory.dataset.directory === 'calendar') {
       const shortcuts = [...directory.querySelectorAll('[data-conference-jump]')];
-      const manual = new WeakSet();
+      const folds = new Map();
+      const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+      const reduceMotion = () => document.documentElement.dataset.motion === 'off' || motionPreference.matches;
       let preview = null;
 
-      function foldPreview(restoreFocus = true) {
+      // Keep <details> open while its date rows shrink. Its summary and footer
+      // stay usable, and the browser interpolates height without a script per frame.
+      function settle(schedule, open) {
+        const run = folds.get(schedule);
+        schedule.open = open;
+        if (!run) return;
+        folds.delete(schedule);
+        run.animation.onfinish = null;
+        run.animation.cancel();
+        run.body.inert = false;
+        run.body.removeAttribute('data-animating');
+        schedule.removeAttribute('data-collapsing');
+      }
+      function setOpen(schedule, open, instant = false) {
+        let run = folds.get(schedule);
+        if (!run && (open || !schedule.open)) { schedule.open = open; return; }
+        if (instant || document.hidden || reduceMotion() || !schedule.animate) {
+          settle(schedule,open);return;
+        }
+        if (run) {
+          if (run.open === open) return;
+          // Reopening before the first painted frame is already at full height.
+          if (open && !(run.animation.currentTime > 0)) { settle(schedule,true);return; }
+          run.open = open;
+          run.body.inert = !open;
+          schedule.toggleAttribute('data-collapsing',!open);
+          run.animation.playbackRate = open ? -1 : 1;
+          run.animation.play();
+          return;
+        }
+        const body = schedule.querySelector('.conference-nodes');
+        const height = body?.getBoundingClientRect().height;
+        if (!height) { settle(schedule,open);return; }
+        body.inert = true;
+        body.setAttribute('data-animating','');
+        schedule.setAttribute('data-collapsing','');
+        const animation = body.animate([{height:height+'px'},{height:'0px'}],
+          {duration:480,easing:'ease-in-out',fill:'both'});
+        run = {body,animation,open:false};
+        folds.set(schedule,run);
+        animation.onfinish = () => { if (folds.get(schedule) === run) settle(schedule,run.open); };
+      }
+      function foldPreview(restoreFocus = true, instant = false) {
         if (!preview) return;
         const {schedule} = preview;
         preview = null;
         const summary = schedule.querySelector('summary');
         if (restoreFocus && schedule.contains(document.activeElement) && !summary.contains(document.activeElement))
           summary.focus({preventScroll:true});
-        schedule.open = false;
+        setOpen(schedule,false,instant);
+      }
+      function openPreview(schedule,hash,jumpPoint,instant = false) {
+        if (preview && preview.schedule !== schedule) foldPreview();
+        preview = {card:schedule.closest('.conference-card'),schedule,hash,jumpPoint};
+        setOpen(schedule,true,instant);
+      }
+      function leavePage() {
+        foldPreview(false,true);
+        for (const schedule of folds.keys()) settle(schedule,false);
       }
       // Observe the whole article. Moving between a date and its ICS link stays inside.
       directory.addEventListener('pointerout', event => {
@@ -272,8 +325,14 @@
       directory.addEventListener('calendar-filter-change', () => {
         if (preview && (preview.card.hidden || location.hash !== preview.hash)) foldPreview();
       });
-      addEventListener('pagehide', foldPreview);
-      document.addEventListener('visibilitychange', () => { if (document.hidden) foldPreview(); });
+      addEventListener('pagehide', leavePage);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) leavePage(); });
+      const finishIfReduced = () => {
+        if (reduceMotion()) for (const [schedule,run] of folds) settle(schedule,run.open);
+      };
+      motionPreference.addEventListener('change',finishIfReduced);
+      new MutationObserver(finishIfReduced).observe(document.documentElement,
+        {attributes:true,attributeFilter:['data-motion']});
 
       const revealConference = (hash, event, returningFolded = false) => {
         let target;
@@ -304,10 +363,9 @@
           if (schedule) schedule.open = false;
           return;
         }
-        const reducedMotion = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (schedule && !manual.has(schedule)) {
-          preview = {card,schedule,hash,jumpPoint:!reducedMotion && event?.detail ? {x:event.clientX,y:event.clientY} : null};
-          schedule.open = true;
+        const reducedMotion = reduceMotion();
+        if (schedule) {
+          openPreview(schedule,hash,!reducedMotion && event?.detail ? {x:event.clientX,y:event.clientY} : null,true);
           // A full Back navigation can recreate this document on the old fragment.
           // Mark this entry only; opening the same share URL afresh still reveals the event.
           if (history.state?.calendarPreview !== hash)
@@ -320,9 +378,12 @@
       directory.addEventListener('click', event => {
         const summary = event.target.closest('.conference-schedule > summary');
         if (summary && !event.defaultPrevented) {
+          event.preventDefault();
           const schedule = summary.parentElement;
-          if (preview?.schedule === schedule) preview = null;
-          if (schedule.open) manual.delete(schedule); else manual.add(schedule);
+          if (!schedule.open || folds.get(schedule)?.open === false)
+            openPreview(schedule,location.hash,null);
+          else if (preview?.schedule === schedule) foldPreview();
+          else setOpen(schedule,false);
           return;
         }
         const link = event.target.closest('[data-conference-jump], .agenda-list a, .conference-next a');

@@ -113,6 +113,12 @@
 .conference-schedule summary::-webkit-details-marker{display:none}
 .conference-schedule summary::after{content:"";width:9px;height:9px;margin:0 5px 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
 .conference-schedule[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+.conference-nodes{display:flow-root}
+.conference-nodes[data-animating]{overflow:hidden;overflow:clip}
+.conference-schedule[data-collapsing]>summary::after{transform:rotate(45deg);margin-block:0 3px}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion="off"]) .conference-schedule>summary::after{transition:transform .32s ease-in-out}
+}
 .conference-schedule summary:focus-visible{outline:2px solid var(--meeting-ink);outline-offset:2px}
 .page-calendar .conference-pending{margin:13px 0 0;padding:10px 13px}
 .page-calendar .conference-pending p{line-height:1.6}

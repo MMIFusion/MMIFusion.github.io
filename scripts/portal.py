@@ -102,7 +102,7 @@ def calendar():
         details = ''
         if events:
             details = (f'<details class="conference-schedule"><summary><span>查看 {len(events)} 个日程节点</span></summary>'
-                       + ''.join(events) + pending + '</details>')
+                       + '<div class="conference-nodes">' + ''.join(events) + pending + '</div></details>')
         ink, _ = conference_design.identity(c)
         cards.append(f'''<article id="{c['id']}" class="conference-card" style="--meeting-ink:{ink}" tabindex="-1" aria-labelledby="{c['id']}-title" data-reference="{str(reference).lower()}" data-pending="{str(bool(c.get('pending'))).lower()}" {attrs}>
 <div class="conference-title"><div class="conference-field">{conference_design.mark(c)}{E(c['field'])}</div><span class="ccf-badge">CCF {E(c['ccf'])}</span><h2 id="{c['id']}-title">{title}</h2><span class="conference-status">{state}</span></div>
