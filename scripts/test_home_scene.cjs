@@ -153,6 +153,60 @@ async function checkControls(browser, base, width) {
   } finally {await page.close();}
 }
 
+async function checkWorkbench(browser,base,width) {
+  const touch=width<500;
+  const page=await browser.newPage({viewport:{width,height:820},hasTouch:touch,isMobile:touch,reducedMotion:'no-preference'});
+  try {
+    await page.goto(new URL('index.html',base).href);
+    await page.evaluate(()=>document.fonts.ready);
+    const card=page.locator('.workbench-metrics'),chart=card.locator('.chart-sticks');
+    assert.equal(await card.getAttribute('href'),'metrics.html#metric-lab');
+    if(width>760) {
+      const links=await page.locator('.workbench-copy .text-link').evaluateAll(els=>els.map(e=>e.offsetTop));
+      assert.equal(links[0],links[1],'workbench actions align at '+width);
+    }
+    const pulse=()=>page.waitForFunction(()=>{
+      const bars=[...document.querySelectorAll('.chart-sticks i')];
+      const animations=bars.map(bar=>bar.getAnimations());
+      if(bars.length!==9 || animations.some(a=>a.length!==1))return false;
+      animations.forEach(([a])=>a.pause());
+      return true;
+    },null,{timeout:5000});
+    const stopped=()=>page.waitForFunction(()=>!document.querySelector('.chart-sticks').getAnimations({subtree:true}).length,null,{timeout:3000});
+    const show=()=>card.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await show();await pulse();
+    const metrics=await chart.evaluate(el=>{
+      const art=el.parentElement, bars=[...el.children],motion=bars.map(b=>b.getAnimations()[0]);
+      const timings=motion.map(a=>a.effect.getTiming());
+      const frame=position=>{
+        motion.forEach((a,i)=>{a.currentTime=timings[i].delay+position*timings[i].duration;});
+        const floor=art.getBoundingClientRect().bottom;
+        return bars.map(b=>floor-b.getBoundingClientRect().top);
+      };
+      const height=art.parentElement.offsetHeight;
+      const start=frame(0),peak=frame(.42),end=frame(.999);
+      const labelBottom=Math.max(...[...art.querySelectorAll('span')].map(n=>n.getBoundingClientRect().bottom));
+      return {
+        staggered:timings.every((t,i)=>t.iterations===1 && t.delay+t.duration<=1000 && (!i||t.delay>timings[i-1].delay)),
+        bounce:start.every((h,i)=>h>6 && peak[i]>h+1 && Math.abs(end[i]-h)<.1),
+        clear:art.getBoundingClientRect().bottom-labelBottom>Math.max(...peak),
+        stable:height===art.parentElement.offsetHeight && document.documentElement.scrollWidth<=innerWidth+1
+      };
+    });
+    assert.deepEqual(metrics,{staggered:true,bounce:true,clear:true,stable:true},'chart at '+width);
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await stopped();
+    await show();await pulse();
+    if(!touch){
+      await chart.evaluate(el=>el.getAnimations({subtree:true}).forEach(a=>a.finish()));
+      await stopped();await card.hover();await pulse();
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});await stopped();
+    await page.locator('.workbench-colors').focus();await page.keyboard.press('Shift+Tab');
+    assert.ok(await card.evaluate(el=>el===document.activeElement),'keyboard access');
+    await stopped();
+  } finally {await page.close();}
+}
+
 async function checkPlayback(browser, base, width=1440) {
   const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'no-preference'});
   try {
@@ -219,6 +273,8 @@ async function checkPlayback(browser, base, width=1440) {
     const base = process.env.BASE_URL || local.url;
     for (const width of [320,390,1440]) await checkControls(browser,base,width);
     for (const width of [320,1440]) await checkPlayback(browser,base,width);
+    for (const width of [390,700,920,1440]) await checkWorkbench(browser,base,width);
+    console.log('PASS: all nine chart bars, aligned actions, re-entry, hover, keyboard and reduced motion.');
     const fallback=await browser.newPage({javaScriptEnabled:false});
     try {
       await fallback.goto(new URL('index.html',base).href);

@@ -1179,6 +1179,47 @@
   enableHomeTabs('reading','reading',280,10);
   enableHomeTabs('popular','rank',350,12);
 
+  // Replay only after the bars have left the viewport or a reader returns to the card.
+  const metricCard = $('.workbench-metrics');
+  const chart = metricCard?.querySelector('.chart-sticks');
+  if (chart?.animate) {
+    const bars = [...chart.children];
+    let inView = !('IntersectionObserver' in window);
+    const pulse = () => {
+      if (!motion || !inView || document.hidden || chart.getAnimations({subtree:true}).length) return;
+      bars.forEach((bar,index) => {
+        const animation = bar.animate([
+          {scale:'1 1', opacity:.78, easing:'ease-in-out'},
+          {scale:'1 .91', offset:.14, easing:'cubic-bezier(.18,.72,.32,1)'},
+          {scale:'1 1.22', opacity:1, offset:.42, easing:'ease-in-out'},
+          {scale:'1 .96', offset:.69, easing:'ease-out'},
+          {scale:'1 1.04', offset:.84, easing:'ease-in-out'},
+          {scale:'1 1', opacity:.78}
+        ], {duration:600,delay:index*40});
+        running.add(animation);
+        animation.onfinish = animation.oncancel = () => running.delete(animation);
+      });
+    };
+    if ('IntersectionObserver' in window) {
+      // Observe the drawing itself. The top of the card enters much earlier on phones.
+      new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            inView = false;
+            chart.getAnimations({subtree:true}).forEach(animation => animation.cancel());
+          } else if (!inView && entry.intersectionRatio >= .8) {
+            inView = true;
+            pulse();
+          }
+        }
+      }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'}).observe(chart);
+    }
+    metricCard.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') pulse();
+    });
+    metricCard.addEventListener('focus', () => { if (metricCard.matches(':focus-visible')) pulse(); });
+  }
+
   // Native content is never hidden waiting for an animation library or observer.
   if ('IntersectionObserver' in window) {
     const revealed = new WeakSet();
