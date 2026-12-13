@@ -5,11 +5,20 @@
       "id": "cvpr2027",
       "name": "CVPR 2027",
       "field": "计算机视觉",
-      "description": "面向视觉、底层成像与多模态感知。主会投稿节点来自征稿页，分段会期按 Dates 页展示。",
+      "description": "面向视觉、底层成像与多模态感知。研讨会收录论文的作者信息与终稿日期仅适用于研讨会，向具体研讨会投稿请查各自的征稿页。",
       "source": "https://cvpr.thecvf.com/Conferences/2027/CallForPapers",
       "location": "美国 · 西雅图",
       "ccf": "A",
       "events": [
+        {
+          "id": "cvpr2027-workshop-proposal",
+          "label": "研讨会提案提交截止",
+          "kind": "date",
+          "start": "2026-11-04",
+          "endExclusive": "2026-11-05",
+          "original": "2026-11-04 AoE（UTC−12）· 具体时刻未列明",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+        },
         {
           "id": "cvpr2027-register",
           "label": "论文注册截止",
@@ -30,6 +39,15 @@
           "kind": "deadline",
           "at": "2026-11-23T23:59:00-12:00",
           "original": "2026-11-23 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "cvpr2027-workshop-notice",
+          "label": "研讨会提案通知（西雅图日期）",
+          "kind": "date",
+          "start": "2026-12-22",
+          "endExclusive": "2026-12-23",
+          "original": "研讨会征集页列 2026-12-22。总日程为 12 月 23 日 02:00 UTC，即西雅图 12 月 22 日 18:00、北京 12 月 23 日 10:00。",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
         },
         {
           "id": "cvpr2027-tutorial-proposal",
@@ -73,6 +91,32 @@
           "original": "2027-02-25 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "cvpr2027-workshop-metadata",
+          "label": "研讨会收录论文作者信息提交截止",
+          "kind": "date",
+          "start": "2027-03-29",
+          "endExclusive": "2027-03-30",
+          "original": "2027-03-29 AoE（UTC−12）· 具体时刻未列明",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+        },
+        {
+          "id": "cvpr2027-workshop-camera",
+          "label": "研讨会收录论文终稿截止",
+          "kind": "date",
+          "start": "2027-04-23",
+          "endExclusive": "2027-04-24",
+          "original": "2027-04-23 AoE（UTC−12）· 具体时刻未列明",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+        },
+        {
+          "id": "cvpr2027-early-registration",
+          "label": "参会早鸟注册截止",
+          "kind": "deadline",
+          "at": "2027-05-08T06:59:00+00:00",
+          "original": "2027-05-08 06:59 UTC",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
+        },
+        {
           "id": "cvpr2027-workshops",
           "label": "研讨会与教程",
           "kind": "date",
@@ -92,7 +136,7 @@
         }
       ],
       "pending": null,
-      "verifiedAt": "2026-12-09"
+      "verifiedAt": "2026-12-13"
     },
     {
       "id": "iccv2027",
@@ -471,7 +515,7 @@
       "id": "acl2027",
       "name": "ACL 2027",
       "field": "语言与多模态",
-      "description": "适用于图文融合、视觉语言理解等语言导向研究。先提交 ARR 并取得评审，再向 ACL 提交 commitment，两者不是同一个截止节点。",
+      "description": "适合图文融合、视觉语言理解等以语言为核心的研究。先通过 ARR 取得评审，再于 3 月 15 日 AoE 截止前向 ACL 确认投稿（Commitment）。",
       "source": "https://2027.aclweb.org/calls/main/",
       "location": "日本 · 京都",
       "ccf": "A",
@@ -482,6 +526,58 @@
           "kind": "deadline",
           "at": "2027-01-04T23:59:00-12:00",
           "original": "2027-01-04 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "acl2027-reviewer-registration",
+          "label": "全体作者审稿人注册截止",
+          "kind": "deadline",
+          "at": "2027-01-06T23:59:00-12:00",
+          "original": "2027-01-06 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "acl2027-response",
+          "label": "作者回复阶段",
+          "kind": "date",
+          "start": "2027-02-14",
+          "endExclusive": "2027-02-19",
+          "original": "2027-02-14 至 2027-02-18 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "acl2027-reviews",
+          "label": "ARR 评审与元评审开放查看",
+          "kind": "date",
+          "start": "2027-03-09",
+          "endExclusive": "2027-03-10",
+          "original": "2027-03-09 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "acl2027-commitment",
+          "label": "向 ACL 确认投稿截止（Commitment）",
+          "kind": "deadline",
+          "at": "2027-03-15T23:59:00-12:00",
+          "original": "2027-03-15 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "acl2027-decision",
+          "label": "长文与短文录用通知",
+          "kind": "date",
+          "start": "2027-05-07",
+          "endExclusive": "2027-05-08",
+          "original": "2027-05-07 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "acl2027-withdrawal",
+          "label": "撤稿截止",
+          "kind": "deadline",
+          "at": "2027-05-21T23:59:00-12:00",
+          "original": "2027-05-21 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "acl2027-camera",
+          "label": "终稿提交截止",
+          "kind": "deadline",
+          "at": "2027-05-21T23:59:00-12:00",
+          "original": "2027-05-21 23:59 AoE (UTC−12)"
         },
         {
           "id": "acl2027-tutorials",
@@ -508,8 +604,9 @@
           "original": "2027-08-20 至 2027-08-22 · 官方日期，具体时刻未列明"
         }
       ],
-      "pending": "ACL commitment、录用通知与终稿日期待公布。",
-      "verifiedAt": "2026-11-28"
+      "pending": null,
+      "verifiedAt": "2026-12-13",
+      "locationSource": "https://2027.aclweb.org/"
     },
     {
       "id": "kdd2027",
@@ -621,7 +718,7 @@
       "id": "sigir2027",
       "name": "SIGIR 2027",
       "field": "检索与多模态学习",
-      "description": "多模态检索与跨模态表示可关注长文、短文和产业赛道。短文须先登记摘要。产业论文须登记摘要，演讲与圆桌提案可直接提交。",
+      "description": "适合多模态检索与跨模态表示。长文、短文和产业论文须先登记摘要。资源赛道与复现赛道的五个节点同日，合并展示。",
       "source": "https://sigir2027.org/pages/submit-tracks.html",
       "location": "美国 · 圣何塞",
       "locationSource": "https://sigir2027.org/",
@@ -678,6 +775,36 @@
           "source": "https://sigir2027.org/pages/submit-short.html"
         },
         {
+          "id": "sigir2027-resource-repro-abstract",
+          "label": "资源与复现赛道摘要提交截止",
+          "kind": "deadline",
+          "at": "2027-02-04T23:59:00-12:00",
+          "original": "2027-02-04 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "sigir2027-resource-repro-paper",
+          "label": "资源与复现赛道全文提交截止",
+          "kind": "deadline",
+          "at": "2027-02-11T23:59:00-12:00",
+          "original": "2027-02-11 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "sigir2027-dc-paper",
+          "label": "博士生论坛提交截止",
+          "kind": "deadline",
+          "at": "2027-02-25T23:59:00-12:00",
+          "original": "2027-02-25 23:59 AoE (UTC−12)",
+          "source": "https://sigir2027.org/pages/submit-dc.html"
+        },
+        {
+          "id": "sigir2027-tutorial-proposal",
+          "label": "教程提案提交截止",
+          "kind": "deadline",
+          "at": "2027-02-25T23:59:00-12:00",
+          "original": "2027-02-25 23:59 AoE (UTC−12)",
+          "source": "https://sigir2027.org/pages/submit-tutorials.html"
+        },
+        {
           "id": "sigir2027-decision",
           "label": "长文录用通知",
           "kind": "date",
@@ -693,6 +820,32 @@
           "endExclusive": "2027-04-06",
           "original": "2027-04-05 · 官方日期，具体时刻未列明",
           "source": "https://sigir2027.org/pages/submit-industry.html"
+        },
+        {
+          "id": "sigir2027-resource-repro-decision",
+          "label": "资源与复现赛道录用通知",
+          "kind": "date",
+          "start": "2027-04-05",
+          "endExclusive": "2027-04-06",
+          "original": "2027-04-05 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "sigir2027-dc-decision",
+          "label": "博士生论坛录用通知",
+          "kind": "date",
+          "start": "2027-04-05",
+          "endExclusive": "2027-04-06",
+          "original": "2027-04-05 · 官方日期，具体时刻未列明",
+          "source": "https://sigir2027.org/pages/submit-dc.html"
+        },
+        {
+          "id": "sigir2027-tutorial-decision",
+          "label": "教程提案录用通知",
+          "kind": "date",
+          "start": "2027-04-05",
+          "endExclusive": "2027-04-06",
+          "original": "2027-04-05 · 官方日期，具体时刻未列明",
+          "source": "https://sigir2027.org/pages/submit-tutorials.html"
         },
         {
           "id": "sigir2027-short-notice",
@@ -742,6 +895,52 @@
           "source": "https://sigir2027.org/pages/submit-industry.html"
         },
         {
+          "id": "sigir2027-resource-repro-camera",
+          "label": "资源与复现赛道终稿提交截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "sigir2027-resource-repro-register",
+          "label": "资源与复现赛道作者注册截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "sigir2027-dc-camera",
+          "label": "博士生论坛扩展摘要终稿截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE (UTC−12)",
+          "source": "https://sigir2027.org/pages/submit-dc.html"
+        },
+        {
+          "id": "sigir2027-dc-register",
+          "label": "博士生论坛作者注册截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE (UTC−12)",
+          "source": "https://sigir2027.org/pages/submit-dc.html"
+        },
+        {
+          "id": "sigir2027-tutorial-camera",
+          "label": "教程摘要终稿截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE (UTC−12)",
+          "source": "https://sigir2027.org/pages/submit-tutorials.html"
+        },
+        {
+          "id": "sigir2027-tutorial-register",
+          "label": "教程作者注册截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE (UTC−12)",
+          "source": "https://sigir2027.org/pages/submit-tutorials.html"
+        },
+        {
           "id": "sigir2027-short-camera",
           "label": "短文终稿提交截止",
           "kind": "deadline",
@@ -768,6 +967,15 @@
           "source": "https://sigir2027.org/"
         },
         {
+          "id": "sigir2027-dc-day",
+          "label": "博士生论坛举办",
+          "kind": "date",
+          "start": "2027-07-19",
+          "endExclusive": "2027-07-20",
+          "original": "2027-07-19 · 官方日期，具体时刻未列明",
+          "source": "https://sigir2027.org/pages/submit-dc.html"
+        },
+        {
           "id": "sigir2027-workshops",
           "label": "研讨会举办",
           "kind": "date",
@@ -780,14 +988,14 @@
       "pending": "教程征集页将举办日列为待定，详细主会分段日程也待正式发布。大会总会期已确认，为 7 月 19–24 日。",
       "ccfPage": 35,
       "ccfArea": "数据库/数据挖掘/内容检索",
-      "verifiedAt": "2026-12-09",
+      "verifiedAt": "2026-12-13",
       "pendingAnchor": "sigir2027-tutorials"
     },
     {
       "id": "www2027",
       "name": "WWW 2027",
       "field": "Web 与多模态智能",
-      "description": "The Web Conference，适合 Web 场景中的多模态检索、推荐、图学习与智能体研究。研究问题需明确与 Web 相关；长文与短文分开列出截止日期。",
+      "description": "适合 Web 场景中的多模态检索、推荐、图学习与智能体研究。除研究长文和短文外，单列资源赛道、教程提案和博士生论坛。",
       "source": "https://www2027.thewebconf.org/important-dates/",
       "location": "爱尔兰 · 都柏林",
       "locationSource": "https://www2027.thewebconf.org/",
@@ -843,6 +1051,14 @@
           "original": "2026-12-15 至 2026-12-20 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "www2027-resource-paper",
+          "label": "资源赛道论文提交截止",
+          "kind": "deadline",
+          "at": "2026-12-17T23:59:00-12:00",
+          "original": "2026-12-17 23:59 AoE (UTC−12)",
+          "source": "https://www2027.thewebconf.org/resource-submissions/"
+        },
+        {
           "id": "www2027-decision",
           "label": "研究长文 / 短文录用通知",
           "kind": "date",
@@ -851,11 +1067,78 @@
           "original": "2027-01-04 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "www2027-tutorial-proposal",
+          "label": "教程提案提交截止（延期后）",
+          "kind": "deadline",
+          "at": "2027-01-04T23:59:00-12:00",
+          "original": "2027-01-04 23:59 AoE (UTC−12)",
+          "source": "https://www2027.thewebconf.org/tutorials/"
+        },
+        {
+          "id": "www2027-phd-paper",
+          "label": "博士生论坛论文提交截止",
+          "kind": "deadline",
+          "at": "2027-01-06T23:59:00-12:00",
+          "original": "2027-01-06 23:59 AoE (UTC−12)",
+          "source": "https://www2027.thewebconf.org/phd-symposium/"
+        },
+        {
+          "id": "www2027-resource-decision",
+          "label": "资源赛道录用通知",
+          "kind": "date",
+          "start": "2027-01-20",
+          "endExclusive": "2027-01-21",
+          "original": "2027-01-20 · 官方日期，具体时刻未列明",
+          "source": "https://www2027.thewebconf.org/resource-submissions/"
+        },
+        {
+          "id": "www2027-tutorial-decision",
+          "label": "教程提案录用通知",
+          "kind": "date",
+          "start": "2027-01-25",
+          "endExclusive": "2027-01-26",
+          "original": "2027-01-25 · 官方日期，具体时刻未列明",
+          "source": "https://www2027.thewebconf.org/tutorials/"
+        },
+        {
           "id": "www2027-camera",
           "label": "研究长文 / 短文终稿截止",
           "kind": "deadline",
           "at": "2027-01-31T23:59:00-12:00",
           "original": "2027-01-31 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "www2027-phd-decision",
+          "label": "博士生论坛录用通知",
+          "kind": "date",
+          "start": "2027-02-01",
+          "endExclusive": "2027-02-02",
+          "original": "2027-02-01 · 官方日期，具体时刻未列明",
+          "source": "https://www2027.thewebconf.org/phd-symposium/"
+        },
+        {
+          "id": "www2027-phd-camera",
+          "label": "博士生论坛终稿提交截止",
+          "kind": "deadline",
+          "at": "2027-02-14T23:59:00-12:00",
+          "original": "2027-02-14 23:59 AoE (UTC−12)",
+          "source": "https://www2027.thewebconf.org/phd-symposium/"
+        },
+        {
+          "id": "www2027-tutorial-final",
+          "label": "教程材料定稿截止",
+          "kind": "deadline",
+          "at": "2027-02-16T23:59:00-12:00",
+          "original": "2027-02-16 23:59 AoE (UTC−12)",
+          "source": "https://www2027.thewebconf.org/tutorials/"
+        },
+        {
+          "id": "www2027-resource-camera",
+          "label": "资源赛道终稿提交截止（延期后）",
+          "kind": "deadline",
+          "at": "2027-02-17T23:59:00-12:00",
+          "original": "2027-02-17 23:59 AoE (UTC−12)",
+          "source": "https://www2027.thewebconf.org/resource-submissions/"
         },
         {
           "id": "www2027-workshops",
@@ -879,7 +1162,7 @@
       "pending": null,
       "ccfPage": 70,
       "ccfArea": "交叉/综合/新兴",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-13"
     },
     {
       "id": "siggraph2027",
@@ -1053,18 +1336,26 @@
       "ccfArea": "计算机图形学与多媒体",
       "ccfPage": 47,
       "location": "美国 · 芝加哥",
-      "source": "https://ieeevis.org/year/2026/program/session/conf-conference9/",
-      "description": "适合通过交互可视化研究多源数据、科学图像和模型行为。2027 届组委会已在上届大会召开启动会议。",
-      "events": [],
+      "source": "https://ieeevis.org/year/2027/welcome/",
+      "description": "适合通过交互可视化研究多源数据、科学图像和模型行为。会期采用 IEEE VIS 2027 当届官网公布的日期。",
+      "events": [
+        {
+          "id": "ieee-vis2027-main",
+          "label": "大会举办",
+          "kind": "date",
+          "start": "2027-11-07",
+          "endExclusive": "2027-11-13",
+          "original": "2027-11-07 至 2027-11-12 · 官方日期，具体时刻未列明"
+        }
+      ],
       "aliases": [
         "VIS",
         "科学可视化",
         "多源数据",
         "Visual Analytics"
       ],
-      "pending": "官方项目列表与大会主席公开页面列出的会期不一致；具体会期及主会论文截止待当届日程确认。",
-      "locationSource": "https://www.evl.uic.edu/news/2026/2026-11-06-3035/",
-      "verifiedAt": "2026-11-28"
+      "pending": "主会论文投稿和评审安排待当届征稿公布。",
+      "verifiedAt": "2026-12-13"
     },
     {
       "id": "chi2027",
@@ -1129,6 +1420,20 @@
           "original": "2027-02-18 23:59 AoE (UTC−12)"
         },
         {
+          "id": "chi2027-registration",
+          "label": "论文作者参会注册截止",
+          "kind": "deadline",
+          "at": "2027-03-04T23:59:00-12:00",
+          "original": "2027-03-04 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-video",
+          "label": "视频报告提交截止",
+          "kind": "deadline",
+          "at": "2027-03-04T23:59:00-12:00",
+          "original": "2027-03-04 23:59 AoE (UTC−12)"
+        },
+        {
           "id": "chi2027-main",
           "label": "大会举办",
           "kind": "date",
@@ -1146,7 +1451,7 @@
       ],
       "pending": null,
       "locationSource": "https://chi2027.acm.org/",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-13"
     },
     {
       "id": "uist2027",
@@ -2298,6 +2603,7 @@
   "opportunities": [
     {
       "id": "vlog-open",
+      "listing": "招募说明",
       "institution": "大连理工大学",
       "team": "VLOG · 刘日升团队",
       "city": "大连",
@@ -2323,6 +2629,7 @@
     },
     {
       "id": "mifp-admissions",
+      "listing": "招募说明",
       "institution": "合肥工业大学",
       "team": "刘羽 · 多模态信息融合感知团队",
       "city": "合肥",
@@ -2346,6 +2653,7 @@
     },
     {
       "id": "bing-cao-doctoral",
+      "listing": "招募说明",
       "institution": "天津大学",
       "team": "曹兵 · 多模态视觉感知课题组",
       "city": "天津",
@@ -2375,6 +2683,7 @@
     },
     {
       "id": "jinyuan-liu-admissions",
+      "listing": "招募说明",
       "institution": "大连理工大学",
       "team": "刘晋源 · 软件学院",
       "city": "大连",
@@ -2400,6 +2709,7 @@
     },
     {
       "id": "wenda-zhao-admissions",
+      "listing": "方向咨询",
       "institution": "大连理工大学",
       "team": "赵文达 · 大连理工大学",
       "city": "大连",
@@ -2424,6 +2734,7 @@
     },
     {
       "id": "junjun-jiang-admissions",
+      "listing": "招募说明",
       "institution": "哈尔滨工业大学",
       "team": "江俊君 · 哈尔滨工业大学",
       "city": "哈尔滨",
@@ -2456,6 +2767,7 @@
     },
     {
       "id": "mai-xu-admissions",
+      "listing": "招募说明",
       "institution": "北京航空航天大学",
       "team": "徐迈 · MC² 课题组",
       "city": "北京",
@@ -2480,6 +2792,7 @@
     },
     {
       "id": "visdrone-admissions",
+      "listing": "招募说明",
       "institution": "东南大学",
       "team": "朱鹏飞 · VisDrone 低空智能实验室",
       "city": "南京",
@@ -2504,6 +2817,7 @@
     },
     {
       "id": "xingchen-zhang-csc",
+      "listing": "已截止",
       "institution": "英国埃克塞特大学",
       "team": "张星辰 · Fusion Intelligence Laboratory",
       "city": "埃克塞特",
@@ -2533,6 +2847,7 @@
     },
     {
       "id": "liangjian-deng-admissions",
+      "listing": "方向咨询",
       "institution": "电子科技大学",
       "team": "邓良剑 · 数学科学学院",
       "city": "成都",
@@ -2558,6 +2873,7 @@
     },
     {
       "id": "yufeng-yue-admissions",
+      "listing": "方向咨询",
       "institution": "北京理工大学",
       "team": "岳裕丰 · 自动化学院",
       "city": "北京",
@@ -2583,6 +2899,7 @@
     },
     {
       "id": "zeyu-wang-undergraduate",
+      "listing": "招募说明",
       "institution": "大连民族大学",
       "team": "王泽宇 · 计算机科学与工程学院",
       "city": "大连",
@@ -2607,6 +2924,7 @@
     },
     {
       "id": "zhiying-jiang-admissions",
+      "listing": "方向咨询",
       "institution": "大连海事大学",
       "team": "姜智颖 · 信息科学技术学院",
       "city": "大连",
@@ -2632,6 +2950,7 @@
     },
     {
       "id": "qiang-zhang-admissions",
+      "listing": "招募说明",
       "institution": "西安电子科技大学",
       "team": "张强 · 智能创新技术团队",
       "city": "西安",
@@ -2660,6 +2979,7 @@
     },
     {
       "id": "feng-zhao-admissions",
+      "listing": "招募说明",
       "institution": "中国科学技术大学",
       "team": "赵峰 · 类脑视觉实验室",
       "city": "合肥",
@@ -2689,6 +3009,7 @@
     },
     {
       "id": "xiaojun-wu-programmes",
+      "listing": "方向咨询",
       "institution": "江南大学",
       "team": "吴小俊 · 模式识别与计算智能实验室",
       "city": "无锡",
@@ -2718,6 +3039,7 @@
     },
     {
       "id": "tianyang-xu-programmes",
+      "listing": "方向咨询",
       "institution": "江南大学",
       "team": "徐天阳 · 人工智能与计算机学院",
       "city": "无锡",
@@ -2747,6 +3069,7 @@
     },
     {
       "id": "han-xu-enquiry",
+      "listing": "方向咨询",
       "institution": "东南大学",
       "team": "徐涵 · 自动化学院",
       "city": "南京",
@@ -2770,6 +3093,7 @@
     },
     {
       "id": "huchuan-lu-enquiry",
+      "listing": "方向咨询",
       "institution": "大连理工大学",
       "team": "卢湖川 · 信息与通信工程",
       "city": "大连",
@@ -2792,6 +3116,7 @@
     },
     {
       "id": "qinghua-hu-enquiry",
+      "listing": "方向咨询",
       "institution": "天津大学",
       "team": "胡清华 · 人工智能学院",
       "city": "天津",
@@ -2820,6 +3145,7 @@
     },
     {
       "id": "shuang-xu-enquiry",
+      "listing": "方向咨询",
       "institution": "西北工业大学",
       "team": "徐爽 · 数学与统计学院",
       "city": "西安",
@@ -2848,6 +3174,7 @@
     },
     {
       "id": "xiaosong-li-enquiry",
+      "listing": "方向咨询",
       "institution": "佛山大学",
       "team": "李小松 · 光学与光电信息工程",
       "city": "佛山",
@@ -2876,6 +3203,7 @@
     },
     {
       "id": "huafeng-li-enquiry",
+      "listing": "方向咨询",
       "institution": "昆明理工大学",
       "team": "李华锋 · 信息工程与自动化学院",
       "city": "昆明",
@@ -2905,6 +3233,7 @@
     },
     {
       "id": "yafei-zhang-enquiry",
+      "listing": "方向咨询",
       "institution": "昆明理工大学",
       "team": "张亚飞 · 信息工程与自动化学院",
       "city": "昆明",
@@ -2933,6 +3262,7 @@
     },
     {
       "id": "zeyu-wang-masters",
+      "listing": "方向咨询",
       "institution": "大连民族大学",
       "team": "王泽宇 · 计算机科学与工程学院",
       "city": "大连",
@@ -2962,6 +3292,7 @@
     },
     {
       "id": "shutao-li-programmes",
+      "listing": "方向咨询",
       "institution": "长安大学",
       "team": "李树涛 · 卓越工程师学院博士导师名录",
       "city": "西安",
@@ -2991,6 +3322,7 @@
     },
     {
       "id": "jiayi-ma-enquiry",
+      "listing": "方向咨询",
       "institution": "武汉大学",
       "team": "马佳义 · 信息融合研究团队",
       "city": "武汉",
@@ -3021,6 +3353,7 @@
     },
     {
       "id": "hui-li-enquiry",
+      "listing": "方向咨询",
       "institution": "江南大学",
       "team": "李辉 · 人工智能与计算机学院",
       "city": "无锡",
@@ -3050,6 +3383,7 @@
     },
     {
       "id": "wenhua-qian-enquiry",
+      "listing": "方向咨询",
       "institution": "云南大学",
       "team": "钱文华 · 信息学院",
       "city": "昆明",
@@ -3079,6 +3413,7 @@
     },
     {
       "id": "yang-yang-enquiry",
+      "listing": "方向咨询",
       "institution": "云南师范大学",
       "team": "杨扬 · 信息学院",
       "city": "昆明",
@@ -3571,14 +3906,14 @@
       ],
       "scope": "科学可视化、信息可视化和视觉分析。",
       "fit": "适合多源信息融合的可视分析；需可视化方法或分析流程贡献。",
-      "source": "https://ieeevis.org/year/2026/welcome/",
+      "source": "https://ieeevis.org/year/2027/welcome/",
       "guide": null,
       "calendar": "ieee-vis2027",
       "articleVenue": null,
       "relatedQuery": "IEEE VIS",
-      "verifiedAt": "2026-11-12",
-      "guideNote": "范围参考 2026 届；后续届次征稿与截止时间以当届官网为准。",
-      "sourceLabel": "2026 官网",
+      "verifiedAt": "2026-12-13",
+      "guideNote": "已公布芝加哥会期，论文征稿与截止时间待当届官网更新。",
+      "sourceLabel": "2027 官网",
       "ccfListings": [
         {
           "area": "计算机图形学与多媒体",
@@ -26453,7 +26788,7 @@
     "updatedAt": "2026-11-11",
     "note": "一人一卡。前四位按主编指定顺序展示，后续综合图像融合代表方法、公开基准与持续研究贡献编排。新增个人卡片由主编逐一核对。"
   },
-  "calendarVerifiedAt": "2026-12-09",
+  "calendarVerifiedAt": "2026-12-13",
   "calendarNotes": [
     {
       "id": "eccv",

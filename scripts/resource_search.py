@@ -5,13 +5,16 @@ from metric_reading import BENCHMARK_NAMES
 from site_links import check_search_destination
 
 
-def write_index(path, articles, datasets, portal, community):
+def write_index(path, articles, datasets, portal, community, modules):
     rows = []
 
     def add(category, title, link, *keywords):
         check_search_destination(category, link)
         rows.append([category, title, link, ' '.join(str(k) for k in keywords if k)])
 
+    for _, title, _, description, url, _ in modules:
+        if url != 'advertising.html':
+            add('站内服务', title, url, description)
     for entry in articles:
         alias = 'Information Fusion INFFUS' if entry['venue'] in ('Information Fusion', 'INFFUS') else ''
         add('论文阅读', entry['title'], entry['url'], entry['section'], entry['venue'], alias, *entry['topics'])
@@ -27,15 +30,21 @@ def write_index(path, articles, datasets, portal, community):
     for entry in portal['conferences']+portal['calendarNotes']:
         add('会议日历', entry['name'], 'calendar.html#'+entry['id'],
             entry['location'], entry['field'], 'CCF:'+entry['ccf'], *entry.get('aliases',[]))
+        for event in entry['events']:
+            add('会议日历', entry['name']+' · '+event['label'], 'calendar.html#'+event['id'],
+                event['original'], *entry.get('aliases',[]))
     for entry in portal['venues']:
         areas = dict.fromkeys(row['area'] for row in entry.get('ccfListings', []))
         grades = dict.fromkeys(row['rank'] for row in entry.get('ccfListings', [])) or [entry['ccf']]
         add('期刊推荐', entry['name'], 'venues.html#venue-'+entry['id'], entry['fullName'],
             entry['type'], *('CCF:'+grade for grade in grades), *areas, entry.get('recommendation'),
             *entry['tags'], *entry.get('aliases',[]))
+    profiles = {team['id']:team['name'] for team in portal['teams']}
     for entry in portal['opportunities']:
-        add('导师招生', entry['title'], 'opportunities.html#'+entry['id'],
-            entry['institution'], entry['team'], *entry['tags'], *entry['types'])
+        name = profiles.get(entry.get('teamId'),entry['team'].split(' · ')[0])
+        title = ' · '.join((entry['institution'], name, entry['title']))
+        add('导师招生', title, 'opportunities.html#'+entry['id'],
+            entry['team'], entry['city'], entry['listing'], entry['status'], *entry['tags'], *entry['types'])
     for entry in community['basicPalettes']:
         add('配色模板', entry['name'], 'palettes.html#palette-basic-'+entry['id'],
             entry['family'], entry['style'], *entry['colors'], *entry['uses'])
@@ -45,12 +54,18 @@ def write_index(path, articles, datasets, portal, community):
     # Index reader tasks alongside individual records so a search can open the tool directly.
     for title, link, keywords in [
         ('我要投稿', 'submission.html', '投稿系统 公众号投稿 Markdown HTML 排版 编辑 预览'),
+        ('浏览投稿模板', 'submission.html#sub-open-gallery', '图文预览 排版样式 试排 选择模板 公众号模板 模板收藏'),
+        ('自定义排版样式', 'submission.html#sub-open-heading-styles', '我的样式 标题颜色 行距 段落 缩进 色号 字号 纸张 字体'),
+        ('手机预览与交稿检查', 'submission.html#sub-proof-open', '投稿校对 稿件检查 文章目录 正文 插图 预览'),
+        ('本机稿夹', 'submission.html#sub-vault-open', '投稿副本 保存副本 版本管理 草稿箱 本地草稿 带图恢复'),
+        ('数据集对比', 'datasets.html#catalog', '数据资源对比 比较数据集 只看差异 复制 Markdown 对比表'),
         ('投稿包与编辑联系方式', 'submission.html#sub-deliver', '交稿 ZIP 编辑微信 MMIFusion_'),
-        ('我的收藏', 'papers.html?saved=1', '收藏夹 保存的文章 已收藏论文'),
+        ('我的收藏', 'papers.html?saved=1', '收藏夹 保存的文章 已收藏论文 备份 迁移 导出清单'),
+        ('近期日程', 'calendar.html#agenda', '时间线 会议节点 提醒 ICS 下载'),
         ('公众号人气榜', 'index.html#popular', '排行榜 热门文章 阅读量 点赞 收藏 转发 前十'),
         ('关注公众号与加入交流群', 'about.html#connect', '微信交流群 二维码 添加好友 MMIFusion_'),
         ('团队成员', 'about.html#members', '关于我们 作者 编辑'),
-        ('内容更新日志', 'about.html#updates', '更新记录 网站更新 历史版本'),
+        ('内容更新日志', 'about.html#updates', '更新记录 网站更新 历史版本 查找更新 搜索更新 更新日期'),
         ('推荐资源与内容勘误', 'contribute.html', '反馈问题 错误链接 纠错 补充资源 联系编辑'),
         ('趣味投稿日历', 'fortune.html', '接好运 投稿吉日'),
     ]:
@@ -59,7 +74,7 @@ def write_index(path, articles, datasets, portal, community):
     add('配色模板', '自定义色盘', 'palettes.html#palette-studio', '取色器 色轮 生成色阶 HEX 对比色')
     add('配色模板', '基础色系', 'palettes.html#basic-palettes', '单色色阶 从浅到深')
     add('配色模板', '组会配色', 'palettes.html#combined-palettes', '组合配色 汇报 幻灯片 科研图表')
-    add('评估指标', '图像融合指标计算', 'metrics.html#metric-lab', '指标计算器 在线计算 单图统计 IR VIS 红外 可见光')
+    add('评估指标', '图像融合指标计算', 'metrics.html#metric-lab', '指标计算器 在线计算 单图统计 IR VIS 红外 可见光 指标对比 基准 对比表 CSV Excel Markdown')
     add('评估指标', '指标公式与计算说明', 'metrics.html#metric-guide', '指标定义 计算公式 参考来源')
     add('广告合作', '广告合作与联系方式', 'advertising.html', '公众号 合作 推广')
     path.write_text(json.dumps(rows, ensure_ascii=False, separators=(',',':'))+'\n')

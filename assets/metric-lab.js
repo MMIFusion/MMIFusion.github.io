@@ -39,19 +39,35 @@
   const $=s=>lab.querySelector(s), all=s=>[...lab.querySelectorAll(s)];
   const select=$('#metric-example'), message=$('#metric-message'), info=$('#metric-image-info'), exporter=$('#metric-export');
   const uploads={single:{},fusion:{}}, selected={}, renders={};
-  const category=$('#metric-category'), subcategory=$('#metric-subcategory');
+  const category=$('#metric-category'), subcategory=$('#metric-subcategory'), find=$('#metric-find');
+  const pin=$('#metric-pin'), comparison=$('.measure-comparison'), comparisonExport=$('#metric-compare-export');
+  const table=$('#metric-table'), openTable=$('#metric-table-open'), copyTable=$('#metric-copy-table');
+  const copyMarkdown=$('#metric-copy-markdown');
+  const baselines=new Map();
+  // Increment only when either source is replaced. Changing F alone is the
+  // intended custom-image comparison; matching file names do not prove identity.
+  let sourceVersion=0, visibleResults=[];
   const fusedStats=$('.measure-fused-stats');
   const resultCards=activeMode=>all('[data-result-group="'+activeMode+'"],[data-result-extra="'+activeMode+'"]');
   const catalog=all('.measure-result-section').map(node=>({
     node, mode:node.dataset.mode, name:node.dataset.category,
     topics:[...node.querySelectorAll('[data-subcategory]')].map(section=>({
-      node:section, name:section.dataset.subcategory, count:section.querySelectorAll('.measure-value').length
+      node:section, name:section.dataset.subcategory, count:section.querySelectorAll('.measure-value').length,
+      cards:[...section.querySelectorAll('.measure-value')]
     }))
   }));
+  const extraIds=new Set(all('[data-result-extra="fusion"]').map(card=>card.dataset.metricId));
+  // The fusion results also show four statistics of F. Limit the guide to
+  // exactly those extra definitions, even for partial or mixed search terms.
+  const combinedCatalog=catalog.map(group=>group.mode==='fusion' ? group : {
+    ...group, topics:group.topics.map(topic=>({...topic,
+      count:topic.cards.filter(card=>extraIds.has(card.dataset.metricId)).length
+    })).filter(topic=>topic.count)
+  }).filter(group=>group.topics.length);
 
   // Offer the same two levels in the calculated results and the formula directory.
   function updatePickers(selectedMode,major,minor,majorValue='',minorValue=''){
-    const sections=catalog.filter(group=>!selectedMode || group.mode===selectedMode);
+    const sections=selectedMode==='combined' ? combinedCatalog : catalog.filter(group=>!selectedMode || group.mode===selectedMode);
     major.replaceChildren(new Option('全部大类',''),...sections.map(group=>new Option(group.name,group.name)));
     if(sections.some(group=>group.name===majorValue)) major.value=majorValue;
     minor.replaceChildren(new Option('全部用途',''));
@@ -67,21 +83,42 @@
     if([...minor.options].some(option=>option.value===minorValue)) minor.value=minorValue;
   }
   function filterResults(){
-    fusedStats.hidden=mode!=='fusion' || Boolean(category.value || subcategory.value);
-    for(const group of catalog){
-      let visible=0;
-      for(const topic of group.topics){
-        topic.node.hidden=Boolean(subcategory.value && subcategory.value!==topic.name);
-        if(!topic.node.hidden) visible+=topic.count;
+    const match=metricMatcher(find.value,true);
+    const hasCategory=Boolean(category.value || subcategory.value);
+    visibleResults=[];
+    const filterCards=cards=>{
+      let count=0;
+      for(const card of cards){
+        const show=match(definitionIndex.get(card.dataset.metricId));
+        if(card.hidden===show) card.hidden=!show;
+        if(show){visibleResults.push(card);count++;}
       }
-      group.node.hidden=group.mode!==mode || Boolean(category.value && group.name!==category.value) || !visible;
-      group.node.querySelector('h4 small').textContent=visible+' 项';
+      return count;
+    };
+    fusedStats.hidden=mode!=='fusion' || hasCategory || !filterCards([...fusedStats.querySelectorAll('.measure-value')]);
+    for(const group of catalog){
+      const skip=group.mode!==mode || Boolean(category.value && group.name!==category.value);
+      let visible=0;
+      if(!skip) for(const topic of group.topics){
+        const count=subcategory.value && subcategory.value!==topic.name ? 0 : filterCards(topic.cards);
+        topic.node.hidden=!count;
+        if(count)topic.node.querySelector('h5 small').textContent=count+' 项';
+        visible+=count;
+      }
+      group.node.hidden=!visible;
+      if(visible)group.node.querySelector('h4 small').textContent=visible+' 项';
     }
-    updateGuideLink();
+    $('.measure-matches').hidden=!(hasCategory || find.value.trim());
+    $('#metric-found').textContent=visibleResults.length ? '显示 '+visibleResults.length+' 项' : '没有匹配的结果，请更换关键词或筛选条件。';
+    updateGuideLink();drawComparison();
   }
   $('.measure-result-tools').hidden=false;
   category.addEventListener('change',()=>{updatePickers(mode,category,subcategory,category.value);filterResults();writeExperiment(true);});
   subcategory.addEventListener('change',()=>{filterResults();writeExperiment(true);});
+  find.addEventListener('input',()=>{filterResults();writeExperiment(true);});
+  $('#metric-show-all').addEventListener('click',()=>{
+    find.value='';updatePickers(mode,category,subcategory);filterResults();writeExperiment(true);find.focus();
+  });
   for(const card of all('[data-source]')) renders[card.dataset.source]={card,canvas:card.querySelector('canvas'),name:card.querySelector('[data-image-name]')};
   const methodSelect=$('#metric-fusion-method'), methodField=methodSelect.closest('label');
   const savedMethods={}, realImageCache=new Map();
@@ -101,6 +138,7 @@
     setParam(url,'method',!methodField.hidden && methodSelect.value!==methodChoices(example)[0] ? methodSelect.value : '');
     setParam(url,'resultCategory',category.value);
     setParam(url,'resultTopic',subcategory.value);
+    setParam(url,'resultQuery',find.value.trim());
     const card=document.getElementById(url.hash.slice(1));
     if(atResults) url.hash=category.id;
     else if(guide.contains(card) || (card?.classList.contains('measure-value') && card.closest('[hidden]'))) url.hash='metric-lab';
@@ -125,7 +163,9 @@
   function readResultFilters(){
     const params=new URLSearchParams(location.search);
     const major=params.get('resultCategory') || '',minor=params.get('resultTopic') || '';
-    if(major===category.value && minor===subcategory.value) return;
+    const term=params.get('resultQuery')||'';
+    if(major===category.value && minor===subcategory.value && term===find.value) return;
+    find.value=term;
     updatePickers(mode,category,subcategory,major,minor);filterResults();
   }
   function sampleName(kind) {
@@ -182,14 +222,18 @@
     const asScores=values=>Object.fromEntries(Object.entries(values).map(([id,v])=>[id,
       v==='Infinity' ? Infinity : v==='-Infinity' ? -Infinity : v]));
     builtInResults.set('single/'+exampleName+'/',{values:asScores(single)});
-    const method=exampleName==='farm'?'mean':'supplied';
-    // A numeric transform score proves the verified fixture fit that transform.
-    // Otherwise let the engine distinguish an unsupported size from an undefined value.
-    if(['fmi-dct','fmi-wavelet','qcb','qcv','fsim','qp'].every(key=>Number.isFinite(fusion[key])))
-      builtInResults.set('fusion/'+exampleName+'/'+method,{values:asScores({...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag})});
+    for(const method of methodChoices(exampleName)){
+      const original=method===(exampleName==='farm'?'mean':'supplied');
+      const scores=original ? {...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag}
+        : sampleData.samples[prefix+'-'+method+'/fusion'];
+      // Only the original F can reuse single-image fixtures. A different
+      // method has its own four statistics, checked against its own pixels.
+      if(scores && ['fmi-dct','fmi-wavelet','qcb','qcv','fsim','qp','en','sd','sf','ag'].every(key=>Number.isFinite(scores[key])))
+        builtInResults.set('fusion/'+exampleName+'/'+method,{values:asScores(scores)});
+    }
   }
   function clearResults() {
-    latest=null;exporter.disabled=true;info.textContent='';
+    latest=null;exporter.disabled=true;info.textContent='';drawComparison();
     for(const el of all('.measure-value strong')){
       el.textContent='—';el.removeAttribute('title');el.style.removeProperty('--value-chars');
     }
@@ -401,8 +445,9 @@
       const modelUnavailable=values.brisque==='model-unavailable';
       if(cacheKey && !cached && !modelUnavailable) builtInResults.set(cacheKey,{values,skipped});
       $('#metric-retry').hidden=!modelUnavailable;
-      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,skipped};
+      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,skipped,sourceVersion};
       exporter.disabled=false;
+      drawComparison();
       const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
       const obtained=fields.filter(([,k])=>resultValue(values[k],skipped.has(k)).numeric).length;
       message.textContent='共 '+fields.length+' 项，'+obtained+' 项有数值。'+
@@ -420,6 +465,7 @@
     const single=mode==='single';
     $('.measure-quick').hidden=single;
     all('[data-metric-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metricMode===mode)));
+    find.value='';
     updatePickers(mode,category,subcategory);
     filterResults();
     for(const key of ['ir','vis']) renders[key].card.hidden=single;
@@ -448,6 +494,7 @@
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{
     if(!input.files.length) return;
     const key=input.dataset.metricFile;
+    if(mode==='fusion' && key!=='fused') sourceVersion++;
     uploads[mode][key]=input.files[0];input.value='';
     selected[mode]=example='custom';select.value='custom';syncMethod();writeExperiment();run();
   }));
@@ -465,13 +512,23 @@
     return {item,category,topic,mode:item.closest('.definition-mode').dataset.mode,
       text:normalize([item.querySelector('summary').textContent,item.querySelector('.measure-aliases')?.textContent,category,topic].join(' '))};
   });
+  const definitionIndex=new Map(definitions.map(entry=>[entry.item.id.slice('definition-'.length),entry]));
+  const exactTerms=new Map([...definitionIndex].map(([id,item])=>[normalize(id),item]));
+  function metricMatcher(text,exact=false) {
+    const terms=text.split(/[,，、;；]/).map(normalize).filter(Boolean);
+    return item=>!terms.length || terms.some(term=>
+      (exact || terms.length>1) && exactTerms.has(term) ? exactTerms.get(term)===item : item.text.includes(term));
+  }
   function filterDefinitions(){
-    const term=normalize(query.value);
+    const match=metricMatcher(query.value,Boolean(guideMode.value));
     let count=0;
     for(const entry of definitions){
-      entry.item.hidden=Boolean((guideMode.value && entry.mode!==guideMode.value)
+      const applicable=guideMode.value==='combined'
+        ? entry.mode==='fusion' || extraIds.has(entry.item.id.slice('definition-'.length))
+        : !guideMode.value || entry.mode===guideMode.value;
+      entry.item.hidden=Boolean(!applicable
         || (guideCategory.value && entry.category!==guideCategory.value)
-        || (guideTopic.value && entry.topic!==guideTopic.value) || (term && !entry.text.includes(term)));
+        || (guideTopic.value && entry.topic!==guideTopic.value) || !match(entry));
       if(!entry.item.hidden) count++;
     }
     guide.querySelectorAll('.definition-mode,.definition-category,.definition-subcategory').forEach(group=>{
@@ -488,7 +545,7 @@
   function readGuide(){
     const params=new URLSearchParams(location.search);
     const group=params.get('formulaMode');
-    setGuide(['single','fusion'].includes(group)?group:'',params.get('formulaCategory'),params.get('formulaTopic'),params.get('formula')||'');
+    setGuide(['single','fusion','combined'].includes(group)?group:'',params.get('formulaCategory'),params.get('formulaTopic'),params.get('formula')||'');
   }
   function guideURL(group=guideMode.value,major=guideCategory.value,minor=guideTopic.value,term=query.value){
     const url=new URL(location.href);
@@ -496,8 +553,11 @@
     return url;
   }
   function updateGuideLink(){
-    const url=guideURL(mode,category.value,subcategory.value,'');
+    const url=guideURL(guideResultMode(),category.value,subcategory.value,find.value);
     url.hash=guide.id;guideLink.href=url.href;
+  }
+  function guideResultMode(){
+    return mode==='fusion' && !category.value && !subcategory.value ? 'combined' : mode;
   }
   function rememberGuide(){
     const url=guideURL();url.hash='metric-guide';replaceLocation(url);
@@ -511,7 +571,7 @@
   guideLink.addEventListener('click',event=>{
     if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    setGuide(mode,category.value,subcategory.value);
+    setGuide(guideResultMode(),category.value,subcategory.value,find.value);
     if(guideLink.href!==location.href) history.pushState(null,'',guideLink.href);
     currentQuery=location.search;
     query.focus({preventScroll:true});guide.scrollIntoView({block:'start'});
@@ -557,6 +617,7 @@
       mode=targetMode;
       refreshMode();writeExperiment();
     }else{
+      find.value='';
       updatePickers(mode,category,subcategory);
       filterResults();writeExperiment();
     }
@@ -578,18 +639,170 @@
     readResultFilters();
     readGuide();openFragment();
   });
+  const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
+  function downloadCSV(rows,name) {
+    const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
+    const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;
+    link.download=name+'.csv';
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   exporter.addEventListener('click',()=>{
     if(!latest) return;
     const {values,skipped,width,height,inputs,mode,example,method}=latest;
-    const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
-    const safe=value=>/^[\s]*[=+@-]/.test(value)?"'"+value:value;
     const ids=resultCards(mode).sort((a,b)=>a.dataset.exportIndex-b.dataset.exportIndex).map(el=>el.dataset.metricId);
     const cols=['mode','IR','VIS','F','width','height',...ids];
     const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>resultValue(values[id.toLowerCase()],skipped.has(id.toLowerCase())).csv)];
-    const blob=new Blob(['\uFEFF'+[cols,row].map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;
-    link.download=['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-')+'.csv';
-    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    downloadCSV([cols,row],['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-'));
+  });
+
+  // A baseline keeps just the existing numbers and input identifiers for this
+  // page. It neither recalculates scores nor persists images or file names.
+  let drawnBaseline,drawnResult;
+  const comparisons=new Map();
+  function compareOne(a,b,key) {
+    const read=record=>resultValue(record.values[key],record.skipped.has(key));
+    const first=read(a),second=read(b);
+    const difference=b.values[key]-a.values[key];
+    const valid=first.numeric && second.numeric && Number.isFinite(difference);
+    return {first,second,delta:valid?difference:null};
+  }
+  function controlsForCurrent() {
+    const group=$('#metric-alternatives');
+    const actions=example==='custom' ? [['upload',mode==='single'?'另选评估图':'另选融合图 F']] :
+      mode==='single' ? [['pick','切换实例图 ↑']] : methodChoices(example).map(method=>[method,methods[method]]);
+    const key=JSON.stringify(actions);
+    if(group.dataset.actions!==key){
+      group.dataset.actions=key;
+      group.replaceChildren(...actions.map(([value,label])=>{
+        const b=document.createElement('button');b.type='button';b.value=value;b.textContent=label;return b;
+      }));
+    }
+    for(const button of group.children){
+      if(button.value in methods) button.setAttribute('aria-pressed',String(button.value===methodSelect.value));
+    }
+  }
+  function drawComparison() {
+    const ref=baselines.get(mode),current=latest?.mode===mode ? latest : null;
+    pin.disabled=!current || ref===current;
+    pin.textContent=!ref?'设为基准':ref===current?'已设为基准':'更新基准';
+    comparison.hidden=!ref;
+    openTable.hidden=comparisonExport.hidden=true;
+    if(table.open) table.close();
+    const redraw=drawnBaseline!==ref || drawnResult!==current;
+    if(redraw){
+      for(const {row} of comparisons.values())row.remove();
+      comparisons.clear();drawnBaseline=ref;drawnResult=current;
+    }
+    if(!ref)return;
+    controlsForCurrent();
+    $('#metric-reference').textContent=ref.inputs.fused+' · '+ref.width+'×'+ref.height+'\u00a0px';
+    const note=$('#metric-diff-state');
+    if(!current){note.textContent='基准已保留，等待本次计算完成。';return;}
+    if(ref===current){
+      note.textContent=mode==='single'?'选择另一张同尺寸图像，比较同一场景下的统计变化。':
+        '保持 IR 和 VIS 不变，切换融合方式或更换融合图，即可逐项查看差值。';return;
+    }
+    if(mode==='fusion' && (ref.example!==current.example ||
+        (ref.example==='custom' && ref.sourceVersion!==current.sourceVersion))){
+      note.textContent='红外或可见光输入已更换。为避免跨场景比较，暂不显示差值。可将本次结果设为新基准。';return;
+    }
+    if(ref.width!==current.width || ref.height!==current.height){
+      note.textContent='图像尺寸与基准不同，暂不显示差值。请更换同尺寸图像或更新基准。';return;
+    }
+    if(redraw)for(const card of resultCards(mode)){
+      const key=card.dataset.metricId.toLowerCase(),entry=compareOne(ref,current,key);
+      const row=document.createElement('div'),base=document.createElement('span'),delta=document.createElement('span');
+      row.className='measure-change';base.textContent='基准 '+entry.first.text;base.title='基准 A：'+entry.first.csv;
+      const d=entry.delta;
+      delta.textContent='Δ '+(d===null?'—':(d>0?'+':'')+resultValue(d).text);
+      delta.title=d===null?'含未定义、无穷大或缺失值，无法计算差值':'当前值 − 基准值：'+d;
+      row.append(base,delta);card.append(row);
+      comparisons.set(card,{...entry,row});
+    }
+    const count=visibleResults.filter(card=>comparisons.get(card)?.delta!=null).length;
+    note.textContent=visibleResults.length===0 ? '当前筛选未匹配到结果。清除筛选后可继续比较。' :
+      '当前 B 与基准 A 有 '+count+' / '+visibleResults.length+' 项可比。Δ = B − A，正负仅表示增减。'+
+      (count<visibleResults.length?'“—” 表示含特殊值。':'')+(mode==='single'?'请在同一场景下解读。':'');
+    comparisonExport.hidden=!visibleResults.length;
+    openTable.hidden=comparisonExport.hidden || !table.showModal;
+    comparisonExport.textContent='导出对比 CSV · '+visibleResults.length+' 项 ↓';
+  }
+  pin.addEventListener('click',()=>{
+    if(!latest || latest.mode!==mode)return;
+    baselines.set(mode,latest);drawComparison();
+    $('#metric-alternatives button:not([aria-pressed="true"])')?.focus({preventScroll:true});
+  });
+  $('#metric-unpin').addEventListener('click',()=>{
+    baselines.delete(mode);drawComparison();(pin.disabled?select:pin).focus({preventScroll:true});
+  });
+  $('#metric-alternatives').addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    if(button.value==='upload')$('#metric-file').click();
+    else if(button.value==='pick'){select.focus({preventScroll:true});select.scrollIntoView({block:'center'});}
+    else if(methodSelect.value!==button.value){
+      methodSelect.value=button.value;
+      methodSelect.dispatchEvent(new Event('change'));
+    }
+  });
+  const comparisonColumns=['指标','名称','方向','基准 A','当前 B','差值 B-A','单位'];
+  function comparisonRows(){
+    return visibleResults.map(card=>{
+      const id=card.dataset.metricId,{first,second,delta}=comparisons.get(card);
+      return [id,card.querySelector('a').textContent.slice(id.length).trim(),card.querySelector('.measure-direction').textContent,
+        first.csv,second.csv,delta??'NA',card.querySelector('.measure-reading small').textContent];
+    });
+  }
+  comparisonExport.addEventListener('click',()=>{
+    const a=baselines.get(mode),b=latest;
+    if(!a || !b || comparisonExport.hidden || !visibleResults.length)return;
+    const context=[mode,safe(a.inputs.fused),safe(b.inputs.fused),safe(b.inputs.ir||''),safe(b.inputs.vis||''),b.width,b.height];
+    downloadCSV([[...comparisonColumns,'模式','基准图','当前图','IR','VIS','宽','高'],
+      ...comparisonRows().map(row=>[...row,...context])],'mmifusion-'+mode+'-comparison');
+  });
+  openTable.addEventListener('click',()=>{
+    if(openTable.hidden || !latest || !baselines.has(mode))return;
+    const rows=comparisonRows();
+    $('#metric-table-title').textContent='指标对比 · '+rows.length+' 项';
+    const [a,b]=table.querySelectorAll('.measurement-samples p');
+    a.textContent='A　'+baselines.get(mode).inputs.fused;
+    b.textContent='B　'+latest.inputs.fused;
+    // Clipboards receive only numeric results and public labels, no local paths.
+    copyTable.dataset.copy=[comparisonColumns,...rows].map(row=>row.join('\t')).join('\r\n');
+    const printable=['| 指标 | 基准 A | 当前 B | Δ (B − A) |','| --- | ---: | ---: | ---: |'];
+    table.querySelector('tbody').replaceChildren(...rows.map(([id,name,direction],i)=>{
+      const {first,second,delta}=comparisons.get(visibleResults[i]);
+      const row=document.createElement('tr'),label=document.createElement('th'),subtitle=document.createElement('small');
+      subtitle.textContent=name+' · '+direction;
+      label.scope='row';label.append(id,subtitle);row.append(label);
+      const diff=delta===null ? {text:'—',csv:'NA'} : resultValue(delta);
+      for(const value of [first,second,diff]){
+        const cell=document.createElement('td');
+        cell.textContent=(value===diff && delta>0?'+':'')+value.text;
+        cell.title=value.csv;row.append(cell);
+      }
+      // Keep four compact columns for phone layouts. Use the same direction
+      // and formatted cells readers see, including unavailable differences.
+      const metric=[id,direction,rows[i][6]].filter(Boolean).join(' · ').replaceAll('|','\\|');
+      printable.push('| '+[metric,...Array.from(row.cells).slice(1).map(c=>c.textContent)].join(' | ')+' |');
+      return row;
+    }));
+    copyMarkdown.dataset.copy=printable.join('\n');
+    table.showModal();table.querySelector('.measurement-grid').scrollTop=0;
+  });
+  table.querySelector('.quick-close').addEventListener('click',()=>table.close());
+  table.addEventListener('click',event=>{
+    if(event.target!==table) return;
+    const rect=table.getBoundingClientRect();
+    if(event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom) table.close();
+  });
+  table.addEventListener('close',()=>{
+    if(table.open)return;
+    table.querySelector('tbody').replaceChildren();
+    table.querySelectorAll('.measurement-samples p').forEach(node=>node.textContent='');
+    delete copyTable.dataset.copy;
+    delete copyMarkdown.dataset.copy;
   });
   // Bookmarks to a formula can open without fetching the engine and sample images.
   const readingGuide=guide.contains(document.getElementById(location.hash.slice(1))) && 'IntersectionObserver' in window;

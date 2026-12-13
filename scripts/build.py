@@ -77,6 +77,20 @@ def qr_dialog():
 def nav_label(text):
     return f'<span class="nav-label">{E(text)}</span>'
 
+def quick_search():
+    digest = hashlib.sha256((ROOT/'data/resource-index.json').read_bytes()).hexdigest()[:12]
+    return f'''<dialog id="quick-search" class="quick-search" data-index="data/resource-index.json?v={digest}" data-search-src="assets/resource-search.js" aria-labelledby="quick-title">
+<div class="quick-heading"><h2 id="quick-title">全站检索</h2><button type="button" class="quick-close" aria-label="关闭检索">×</button></div>
+<label class="quick-field">{icon('search')}<input type="search" autocomplete="off" maxlength="160" aria-label="全站检索关键词" placeholder="搜论文、数据集、指标…" enterkeyhint="search" autofocus></label>
+<div class="quick-body">
+<div class="quick-start"><p>常用入口</p><div class="quick-paths">
+<a href="papers.html?saved=1">{icon('book')}我的收藏</a><a href="calendar.html#agenda">{icon('calendar')}近期日程</a>
+<a href="metrics.html#metric-lab">{icon('chart')}指标计算</a><a href="palettes.html#palette-studio">{icon('palette')}自定义色盘</a></div></div>
+<p class="quick-state" role="status"></p><ul class="quick-results" aria-label="检索结果"></ul>
+<button type="button" class="text-link" data-quick-retry hidden>重新加载</button>
+</div><div class="quick-foot"><span>↑ ↓ 选择　回车打开</span><a class="text-link" data-quick-all href="resources.html#resource-search">进入学术资源 →</a></div>
+</dialog>'''
+
 def header(active, filename):
     nav=[('home','index.html','首页'),('submission','submission.html','我要投稿'),('resources','resources.html','学术资源'),('about','about.html','关于我们')]
     links=''.join(f'<a href="{E(url)}"'+(' aria-current="page"' if active==key else '')+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https:') else '')+f'>{label}</a>' for key,url,label in nav)
@@ -85,9 +99,13 @@ def header(active, filename):
     return f'''<a class="skip-link" href="#main">跳转到主要内容</a>
 <div class="site-navigation"><div class="navigation-surface"><div class="reading-progress" aria-hidden="true"><span></span></div><header class="site-header"><div class="header-inner wrap">
 <a class="brand" href="index.html" aria-label="多模态信息融合首页"><img src="assets/avatar.png" width="46" height="46" alt="多模态信息融合公众号头像"><span><strong>多模态信息融合</strong><small>MMIFUSION · OPEN RESEARCH</small></span></a>
-<button class="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="primary-nav">菜单 <span>☰</span></button>
+<div class="reader-tools"><a class="quick-open" href="resources.html#resource-search" aria-label="全站检索" title="全站检索（Ctrl / ⌘ K）">{icon('search')}<span>全站检索</span><kbd>Ctrl K</kbd></a>{design.motion_controls()}</div>
+<button class="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="primary-nav"><span class="menu-label">菜单</span><span aria-hidden="true">☰</span></button>
 <nav id="primary-nav" aria-label="主导航">{links}</nav>
-<a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell"><nav class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav></div></div></div>'''
+<a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell">
+<button type="button" class="column-step" data-step="-1" aria-label="上一组学术栏目" aria-controls="resource-nav" aria-disabled="true"></button>
+<nav id="resource-nav" class="resource-nav wrap" aria-label="学术栏目"><span class="resource-indicator" aria-hidden="true"></span>{resource_links}<a class="resource-contribute" href="contribute.html">推荐资源 ＋</a></nav>
+<button type="button" class="column-step" data-step="1" aria-label="下一组学术栏目" aria-controls="resource-nav"></button></div></div></div>'''
 
 # Small inline navigation glyphs stay legible even when external services are offline.
 FOOTER_GLYPHS = {
@@ -122,18 +140,18 @@ def page(filename, title, body, active='resources', description=None, extras='')
         intro = re.search(r'<p class="page-description">([^<]+)</p>', body)
         description = html.unescape(intro.group(1)) if intro else SITE['description']
     canonical=SITE['url']+'/' + ('' if filename=='index.html' else filename)
-    doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8">{site_policy.meta(filename)}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>{site_policy.BOOTSTRAP}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="preload" href="assets/fonts/mmifusion-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer data-fallback="site" data-nav-prefetch="{E(site_policy.PREFETCH)}"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer()}{qr_dialog()}{design.motion_controls()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
+    doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8">{site_policy.meta(filename)}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>{site_policy.BOOTSTRAP}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="preload" href="assets/fonts/mmifusion-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer data-fallback="site" data-nav-prefetch="{E(site_policy.PREFETCH)}"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer()}{qr_dialog()}{quick_search()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
     doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview{display:none}.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
     doc=doc.replace('</head>', extras+'</head>')
     doc=performance.images(doc)
     # Match each document to its exact JS/CSS, including across rolling Pages caches.
-    doc=re.sub(r'((?:href|src|data-worker-src)=")(?P<asset>assets/[^"?]+\.(?:css|js|woff2))"',
+    doc=re.sub(r'((?:href|src|data-worker-src|data-search-src)=")(?P<asset>assets/[^"?]+\.(?:css|js|woff2))"',
         lambda m: m.group(1)+m.group('asset')+'?v='+hashlib.sha256((ROOT/m.group('asset')).read_bytes()).hexdigest()[:12]+'"', doc)
     if filename=='404.html':
         doc=doc.replace('<head>', '<head><meta name="robots" content="noindex">')
         # Pages serves this document at arbitrary paths. Keep fragment links on the
         # requested page and resolve site assets and navigation from the site root.
-        doc=re.sub(r'(\s(?:href|src|data-original-src)=")(?!#)([^"]+)(")',
+        doc=re.sub(r'(\s(?:href|src|data-original-src|data-search-src|data-index)=")(?!#)([^"]+)(")',
                    lambda m: m[1]+urljoin('/',m[2])+m[3], doc)
     validate_page_links(doc, filename)
     (OUT/filename).write_text(doc)
@@ -157,6 +175,21 @@ def row(a):
     panel,title=article_statistics(a)
     return f'''<article class="article-row" data-article-id="{a['id']}" data-article-venue="{E(a['venue'])}" data-article-topics="{E(json.dumps(a['topics'],ensure_ascii=False,separators=(',',':')))}"><div class="article-date"><time datetime="{a['date']}">{a['date'].replace('-','.')}</time><span>{E(a['section'])}</span></div><div class="article-body"><div class="article-tags">{''.join('<span>'+E(t)+'</span>' for t in a['topics'][:3])}</div><div class="article-stat-wrap"><h3>{title}</h3>{panel}</div></div><button class="bookmark-button" data-bookmark="{a['id']}" aria-pressed="false" aria-label="收藏文章">☆<span>收藏</span></button></article>'''
 
+def reading_list_dialog():
+    return '''<dialog class="reading-list-dialog" id="reading-list" aria-labelledby="reading-list-title">
+<div class="quick-heading"><h2 id="reading-list-title">我的收藏</h2><button type="button" class="quick-close" aria-label="关闭收藏管理" autofocus>×</button></div>
+<div class="shelf-body"><div class="shelf-total"><div><strong data-shelf-total>0</strong> 篇文章<p>包含各页收藏，不受当前筛选影响。</p></div><button type="button" class="text-link" data-shelf-view>查看全部 →</button></div>
+<div class="shelf-actions">
+<button type="button" data-shelf-markdown><strong>导出阅读清单 ↓</strong><small>Markdown · 标题、日期和原文链接</small></button>
+<button type="button" data-shelf-backup><strong>备份收藏 ↓</strong><small>JSON · 换设备时可导入</small></button></div>
+<div class="shelf-import"><h3>从备份导入</h3>
+<p>选择本站导出的 JSON 文件，核对后再合并。只添加新收藏，已有收藏会保留。文件仅在本机读取。</p>
+<input type="file" accept=".json,application/json" data-shelf-file hidden>
+<button type="button" class="button secondary" data-shelf-choose>选择备份文件</button>
+<p role="status" data-shelf-status></p><ul data-shelf-preview hidden></ul>
+<button type="button" class="button primary" data-shelf-merge hidden>合并收藏</button></div></div></dialog>'''
+
+
 def collection(items, scope='all', filterable=True):
     sections=Counter(a['section'] for a in items)
     topic_counts=Counter(t for a in items for t in a['topics'])
@@ -170,7 +203,8 @@ def collection(items, scope='all', filterable=True):
     if filterable:
         options=lambda entries: ''.join(f'<option value="{E(s)}">{E(s)}</option>' for s in entries)
         tabs=''.join(f'<button type="button" data-section="{E(s)}" aria-pressed="false">{E(s)} <span>{n}</span></button>' for s,n in sections.items())
-        controls=f'''<div class="collection-controls"><div class="search-and-sort"><label class="search-input">{icon('search')}<input type="search" id="article-search" placeholder="搜索论文、方法、学校或关键词…" autocomplete="off" aria-label="搜索文章"><kbd>/</kbd></label><label class="select-label">排序<select id="sort-order"><option value="newest">最新发布</option><option value="oldest">最早发布</option></select></label></div><div class="filter-line"><label>研究方向<select id="topic-filter"><option value="">全部方向</option>{options(sorted(topic_counts))}</select></label><label>会议 / 期刊<select id="venue-filter"><option value="">全部会议期刊</option>{venue_options}</select></label><label class="saved-filter"><input type="checkbox" id="saved-only">只看收藏</label><button class="reset-button" type="button" id="reset-filters">重置筛选 ↺</button></div><div class="section-tabs" aria-label="文章类型"><button type="button" data-section="" class="active" aria-pressed="true">全部 <span>{len(items)}</span></button>{tabs}</div></div>'''
+        manage = '<button type="button" id="reading-list-open" aria-haspopup="dialog" aria-controls="reading-list" hidden>收藏管理 <span>0</span></button>' if scope=='all' else ''
+        controls=f'''<div class="collection-controls"><div class="search-and-sort"><label class="search-input">{icon('search')}<input type="search" id="article-search" placeholder="搜论文、方法或学校" autocomplete="off" aria-label="搜索文章"><kbd>/</kbd></label><label class="select-label">排序<select id="sort-order"><option value="newest">最新发布</option><option value="oldest">最早发布</option></select></label></div><div class="filter-line"><label>研究方向<select id="topic-filter"><option value="">全部方向</option>{options(sorted(topic_counts))}</select></label><label>会议 / 期刊<select id="venue-filter"><option value="">全部会议期刊</option>{venue_options}</select></label><div class="saved-actions"><label class="saved-filter"><input type="checkbox" id="saved-only">只看收藏</label>{manage}<button class="reset-button" type="button" id="reset-filters">重置筛选 ↺</button></div></div><div class="section-tabs" aria-label="文章类型"><button type="button" data-section="" class="active" aria-pressed="true">全部 <span>{len(items)}</span></button>{tabs}</div></div>'''
     heading = '<h2 class="sr-only">文章列表</h2>' if scope == 'all' else ''
     summary = f'<p id="result-count" role="status" aria-live="polite">共 {len(items)} 篇文章</p>'
     if scope == 'all':
@@ -182,7 +216,7 @@ def collection(items, scope='all', filterable=True):
                    f'<p class="archive-sync">{icon("clock")}最近同步 '
                    f'<time data-article-sync datetime="{beijing.isoformat()}">{beijing:%Y.%m.%d %H:%M}</time>'
                    f'<small>（北京时间）</small></p></div>')
-    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{heading}{controls}<div class="result-summary" id="article-results" tabindex="-1">{summary}<span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><span id="page-info"></span><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
+    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{heading}{controls}<div class="result-summary" id="article-results" tabindex="-1">{summary}<span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button><a class="text-link archive-global" href="resources.html#resource-search" hidden>在全站检索 →</a></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><select id="page-info" aria-label="跳转到文章页"></select><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
 
 def title_block(en, title, desc, current=None):
     current = current or title
@@ -314,7 +348,13 @@ def content_updates():
 
     def entry(item, heading='h3', repository=SITE['repository']):
         date, clock = item['time'].split('T')
-        points = ''.join(f'<li>{E(change)}</li>' for change in item['changes'])
+        points = [f'<li>{E(change)}</li>' for change in item['changes']]
+        if heading == 'h3' and len(points) > 5:
+            body = (f'<ul>{"".join(points[:3])}</ul><details class="update-more">'
+                    f'<summary><span>另有 {len(points)-3} 项更新</span><span>收起其余更新</span></summary>'
+                    f'<ul>{"".join(points[3:])}</ul></details>')
+        else:
+            body = f'<ul>{"".join(points)}</ul>'
         source = ''
         if item.get('commit'):
             url = repository + '/commit/' + item['commit']
@@ -322,7 +362,7 @@ def content_updates():
                       f'aria-label="{E(item["title"])}，查看对应版本">查看改动 ↗</a>')
         return (f'<li class="update-entry"><div class="update-stamp"><time datetime="{E(item["time"])}">'
                 f'{E(date)} <span>{E(clock[:8])}</span></time>{source}</div>'
-                f'<div><{heading}>{E(item["title"])}</{heading}><ul>{points}</ul></div></li>')
+                f'<div><{heading}>{E(item["title"])}</{heading}>{body}</div></li>')
 
     def archive(items, prefix, label, summary, css_class, repository, description=''):
         if not items:
@@ -346,7 +386,13 @@ def content_updates():
                               '数据资源独立站与迁移', 'dataset-update-history', dataset_repo,
                               '这里记录了并入主站前的 35 次更新，以及迁移后让旧链接继续可用的 1 次改动。')
     return f'''<section class="content-updates" id="updates" aria-labelledby="updates-heading">
-      <header class="update-heading"><h2 id="updates-heading">内容更新日志</h2><span>主站 {len(updates)} 条 · 数据资源旧站 {len(datasets)} 条 · 北京时间</span></header>
+      <header class="update-heading"><h2 id="updates-heading">内容更新日志</h2><span>主站 {len(updates)} 条 · 数据资源旧站 {len(datasets)} 条 · <span>北京时间</span></span></header>
+      <div class="update-tools" role="search" aria-label="查找网站更新" hidden>
+        <input id="update-query" type="search" aria-label="搜索更新内容或日期" placeholder="搜索更新，如公式、配色、2026-12" maxlength="100" autocomplete="off">
+        <select id="update-group" aria-label="更新范围"><option value="">全部记录</option><option value="site">主站</option><option value="archive">数据资源旧站</option></select>
+        <button id="update-clear" type="button">清除筛选</button>
+      </div>
+      <p id="update-status" role="status" hidden></p>
       <ol class="update-list">{"".join(entry(item) for item in visible)}</ol>{site_archive}{dataset_archive}
       <details class="update-sources"><summary>资源收录与统计说明</summary><ul class="prose-list" id="sources"><li>当前文章索引已合并公众号导出表，更新于 {DATA['snapshotDate']}，共 {len(ARTICLES)} 条，最新文章日期为 {DATA['latestArticleDate']}。</li>
 <li>文章保留原始标题与发表日期。点击标题跳转公众号阅读原文；不同文章分别收录；经核对的重复文章合并，保留原有文章编号。</li>
@@ -366,16 +412,16 @@ def main():
     OUT.mkdir()
     metric_catalog.build_browser_engine()
     portal.build_downloads(COMMUNITY['palettes'],COMMUNITY['basicPalettes'])
-    resource_search.write_index(ROOT/'data/resource-index.json', ARTICLES, dataset_catalog.ITEMS, portal.P, COMMUNITY)
+    resource_search.write_index(ROOT/'data/resource-index.json', ARTICLES, dataset_catalog.ITEMS, portal.P, COMMUNITY, MODULES)
     performance.bundles()
     shutil.copytree(ROOT/'assets', OUT/'assets')
     shutil.copytree(ROOT/'downloads', OUT/'downloads', ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     (OUT/'data').mkdir()
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
     page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/fusion-scene.css"><link rel="stylesheet" href="assets/reading-covers.css">'+palette_showcase.ASSETS)
-    page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" defer></script>')
-    page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/datasets.js" defer></script>')
-    page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}</div>','papers')
+    page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" type="module"></script>')
+    page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、多项对比、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/dataset-reader.js" defer></script>')
+    page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}{reading_list_dialog()}</div>','papers',extras='<script defer src="assets/reading-list.js"></script>')
     metric_reading=[a for a in ARTICLES if '评估与指标' in a['topics']]
     page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>',extras='<link rel="stylesheet" href="assets/metric-lab.css"><script src="assets/metric-lab.js" defer></script>')
     page('teams.html','融合团队',title_block('PEOPLE BEHIND THE RESEARCH','融合团队','从研究方向认识同行，从公开主页继续探索。')+portal.teams(ARTICLES),extras='<link rel="stylesheet" href="assets/people.css">')
@@ -386,17 +432,16 @@ def main():
     page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','让学术与科研相关的信息，被合适的人看见。')+community.advertising())
     page('fortune.html','投稿日历',title_block('A LITTLE LUCK, A LOT OF PREPARATION','投稿日历','挑个好日子，带着底气出发。')+community.fortune_page())
     page('palettes.html','配色模板',palettes(),extras=palette_assets())
-    page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css">')
+    page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css"><script defer src="assets/update-log.js"></script>')
     page('submission.html','我要投稿',submission.submission(),'submission',
-         description='为公众号多模态信息融合排版与投递稿件，支持 Markdown、公众号 HTML、图片、公式及完整投稿包。',
+         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、60 套模板、手机预览、本机稿夹、图片公式及完整投稿包。',
          extras=('<link rel="stylesheet" href="assets/submission-vendor/codemirror-5.65.21.css">'
-                 '<link rel="stylesheet" href="assets/submission.css"><link rel="stylesheet" href="assets/submission-align.css">'
+                 '<link rel="stylesheet" href="assets/submission-workspace.css">'
                  '<script defer src="assets/submission-vendor/codemirror-5.65.21.min.js"></script>'
                  '<script defer src="assets/submission-vendor/markdown-it.min.js"></script>'
                  '<script defer src="assets/submission-render.js"></script><script defer src="assets/submission-export.js"></script>'
-                 '<script defer src="assets/submission-draft.js"></script><script defer src="assets/submission-source.js"></script>'
-                 '<script defer src="assets/submission-view.js"></script><script defer src="assets/submission-style.js"></script>'
-                 '<script defer src="assets/submission.js"></script>'))
+                 '<script defer src="assets/submission-draft.js"></script>'
+                 '<script defer src="assets/submission-workspace.js"></script>'))
     missing_feedback = E(portal.feedback(SITE['url'] + '/404.html', '页面未找到'))
     page('404.html','页面未找到',f'<section class="wrap empty-feature"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>这一页暂时没有找到。</h1><p>可以搜索论文、数据集和其他学术资源，也可以返回首页。</p><a class="button primary" href="resources.html#resource-search">搜索学术资源 →</a> <a class="button secondary" href="/">返回首页</a> <a class="button secondary" href="{missing_feedback}" data-missing-page-feedback>反馈问题</a></section>')
     (OUT/'.nojekyll').touch()

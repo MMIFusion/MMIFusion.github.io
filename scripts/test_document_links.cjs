@@ -122,6 +122,37 @@ async function checkResponsiveNavigation(browser, base) {
     await page.setViewportSize({width:390,height:844});await settled();
     assert.ok(await visible('[aria-current]'),'current column remains visible after narrowing the viewport');
 
+    await page.evaluate(()=>scrollTo({top:460,behavior:'instant'}));
+    const previous=page.locator('.column-step[data-step="-1"]'),next=page.locator('.column-step[data-step="1"]');
+    for (const w of [320,390,480,568,640,768,850,884,980,1151]){
+      await page.setViewportSize({width:w,height:844});await settled();
+      await rail.evaluate(nav=>nav.scrollLeft=0);await settled();
+      const seen=new Set();
+      for(let group=0;group<4;group++){
+        const state=await rail.evaluate(nav=>{
+          const box=nav.getBoundingClientRect(),full=[],partial=[];
+          for(const a of nav.querySelectorAll('.resource-item')){
+            const r=a.getBoundingClientRect();
+            if(r.right<=box.left+1 || r.left>=box.right-1)continue;
+            const fits=r.left>=box.left-1 && r.right<=box.right+1 && a.scrollWidth<=a.clientWidth+1;
+            (fits?full:partial).push(a.textContent);
+          }
+          return {full,partial};
+        });
+        assert.deepEqual(state.partial,[],'whole column labels at '+w);
+        state.full.forEach(label=>seen.add(label));
+        if(!await next.isVisible() || await next.getAttribute('aria-disabled')==='true')break;
+        await next.click();await settled();
+      }
+      assert.equal(seen.size,await rail.locator('.resource-item').count(),'all columns reachable at '+w);
+    }
+    await page.setViewportSize({width:390,height:844});await settled();
+    await rail.evaluate(nav=>nav.scrollLeft=0);await settled();
+    const before=await page.evaluate(()=>scrollY);
+    await next.click();await settled();await previous.click();await settled();
+    assert.equal(await rail.evaluate(nav=>nav.scrollLeft),0);
+    assert.equal(await page.evaluate(()=>scrollY),before,'horizontal controls leave the document alone');
+
     // Swiping away from the current column should not snap the user back on resize.
     await rail.evaluate(nav=>nav.scrollLeft=0);await settled();
     assert.equal(await visible('[aria-current]'),false);
@@ -208,6 +239,49 @@ async function checkHeaderFocus(browser, base) {
   } finally {await page.close();}
 }
 
+async function checkLog(browser,base,width){
+  const mobile=width<=500;
+  const page=await browser.newPage({viewport:{width,height:780},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  page.setDefaultTimeout(6000);
+  const all=page.locator('#updates'),query=all.locator('#update-query'),scope=all.locator('#update-group');
+  const archive=all.locator('.dataset-update-history'),old=all.locator('.update-history');
+  const results=all.locator('.update-entry:visible'),initial=all.locator(':scope > .update-list .update-entry').first();
+  const firstDetails=initial.locator('.update-more');
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto(base+'about.html#updates');
+    await query.waitFor();
+    if(await firstDetails.count())assert.equal(await initial.locator('ul li:visible').count(),3);
+    assert.equal(await results.count(),3);
+    await old.locator('summary').first().click();
+    const byDate=await old.locator('.update-day').first().getAttribute('id');
+    await scope.selectOption('archive');
+    assert.equal(await results.count(),36);
+    assert.ok(await archive.isVisible());
+    await query.fill('2026/11/11 旧数据站链接');
+    const normalized=await results.count();assert.equal(normalized,1);
+    await query.fill('2026-11-11 旧数据站链接');assert.equal(await results.count(),normalized);
+    await query.fill('20261111 旧数据站链接');assert.equal(await results.count(),1);
+    await query.fill('没有此版本 2999');assert.equal(await results.count(),0);
+    assert.match(await all.locator('#update-status').textContent(),/没有/);
+    await scope.selectOption('site');await query.fill('本机稿夹');
+    assert.ok(await results.count()>=1);
+    if(await firstDetails.count() && (await firstDetails.textContent()).includes('本机稿夹'))
+      assert.ok(await firstDetails.evaluate(d=>d.open));
+    await all.locator('#update-clear').click();
+    assert.ok(await old.evaluate(d=>d.open));
+    assert.ok(!await archive.evaluate(d=>d.open));
+    if(await firstDetails.count())assert.ok(!await firstDetails.evaluate(d=>d.open));
+    await scope.selectOption('archive');
+    await page.evaluate(id=>{location.hash=id;},byDate);
+    await page.locator('#'+byDate).waitFor();
+    assert.equal(await scope.inputValue(),'');
+    assert.equal(await query.inputValue(),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+  }finally{await page.close();}
+}
+
 (async()=>{
   const local=await serve();
   let browser;
@@ -215,12 +289,13 @@ async function checkHeaderFocus(browser, base) {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkAnchors(browser,local.url);
     await checkDirectory(browser,local.url);
+    for(const width of [320,1280])await checkLog(browser,local.url,width);
     for(const mobile of [false,true])await checkEarlyNavigation(browser,local.url,mobile);
     await checkResponsiveNavigation(browser,local.url);
     await checkHeaderFocus(browser,local.url);
     await checkMissingPage(browser,local.url,true);
     await checkMissingPage(browser,local.url,false);
-    console.log('PASS: short-screen anchors, directory searches and history, keyboard gallery, responsive header/dialog focus and nested 404 navigation.');
+    console.log('PASS: short-screen anchors, local log search and restoring archive days, directory searches and history, keyboard gallery, responsive header/dialog focus and nested 404 navigation.');
   } finally {
     await browser?.close();
     await new Promise(resolve=>local.server.close(resolve));

@@ -15,10 +15,11 @@ from metric_catalog import SAMPLE_SCORES, load_portal, sample_fingerprint, sampl
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / 'scripts/fixtures/metric-results.json'
 RUN_JS = """
-const {measure} = require('./assets/metrics-core.js');
+const {measure,fusedStatistics} = require('./assets/metrics-core.js');
 const input = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 const planes = input.planes.map(p=>Uint8Array.from(Buffer.from(p,'base64')));
 const values = measure(planes,input.w,input.h);
+if (input.includeStats) Object.assign(values,fusedStatistics(planes[2],input.w,input.h));
 console.log(JSON.stringify(values,(_,v)=>typeof v==='number'&&!Number.isFinite(v)?String(v):v));
 """
 
@@ -30,6 +31,13 @@ def scenes():
             with Image.open(ROOT/'assets/metric-samples'/f'{name}-{role}.png') as im:
                 planes.append(np.array(im.convert('L')))
         yield name, planes
+        # The farm PNG already is its rounded mean. All other selectable
+        # TNO variants have their own F and must never reuse another score.
+        a,b=planes[:2]
+        if name=='entrance':
+            mean=((a.astype(np.uint16)+b+1)//2).astype(np.uint8)
+            yield name+'-mean',[a,b,mean]
+        yield name+'-max',[a,b,np.maximum(a,b)]
     for name,shape in [('single pixel',(1,1)),('odd flat',(17,31)),('odd textured',(165,193))]:
         rng = np.random.default_rng(754)
         a,b,f = [rng.integers(0,256,size=shape,dtype=np.uint8) for _ in range(3)]
@@ -55,9 +63,9 @@ def scenes():
     yield 'identical low contrast', [f, f, f]
 
 
-def compare(name, planes, expected, keys):
+def compare(name, planes, expected, keys, include_stats=False):
     h,w = planes[0].shape
-    payload = dict(w=w,h=h,planes=[base64.b64encode(p.tobytes()).decode('ascii') for p in planes])
+    payload = dict(w=w,h=h,includeStats=include_stats,planes=[base64.b64encode(p.tobytes()).decode('ascii') for p in planes])
     raw = subprocess.check_output(['node','-e',RUN_JS], text=True, cwd=ROOT, input=json.dumps(payload))
     actual = json.loads(raw)
     assert_scores(name, actual, expected, keys)
@@ -85,7 +93,7 @@ def canonical(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update-from', type=Path, metavar='REFERENCE', help='refresh fixtures using a local, independently verified Python implementation')
-    parser.add_argument('--refresh-samples', action='store_true', help='save the verified JS scores for the two fixed TNO image sets')
+    parser.add_argument('--refresh-samples', action='store_true', help='save the verified JS scores for all fixed TNO examples and fusion methods')
     args = parser.parse_args()
     reference = None
     if args.update_from:
@@ -98,19 +106,28 @@ def main():
     finite_ids = set()
     samples = {}
     cached = json.loads(sample_payload())['samples']
+    extra_stats = {'en','sd','sf','ag'}
     for scene,frames in scenes():
         scene_count += 1
+        derived = scene in {'tno-max','entrance-mean','entrance-max'}
         if scene=='tno':
             mean = (frames[0].astype(np.uint16) + frames[1] + 1) // 2
             assert np.array_equal(frames[2], mean), 'The farm fusion sample must be the rounded mean'
         for group,planes in [('single',frames[-1:]),('fusion',frames)]:
+            if derived and group=='single':
+                continue
             name = f'{scene}/{group}'
             if reference:
                 fn = reference.single_metrics if group=='single' else reference.fusion_metrics
                 expected[name] = {key.lower():canonical(value) for key,value in fn(*planes).items()}
+                if derived:
+                    expected[name].update({key.lower():canonical(value) for key,value in
+                                           reference.single_metrics(planes[2]).items() if key.lower() in extra_stats})
             keys = {row['id'].lower() for row in records if row['group']==group}
-            actual = compare(name,planes,expected[name],keys)
-            if scene in ('tno','entrance'):
+            if derived:
+                keys |= extra_stats
+            actual = compare(name,planes,expected[name],keys,derived)
+            if derived or scene in ('tno','entrance'):
                 samples[name] = actual
                 if cached and not args.refresh_samples:
                     assert_scores(name+'/cached', cached[name], actual, keys)
@@ -126,6 +143,8 @@ def main():
     if args.refresh_samples:
         cache = {'version': sample_fingerprint(), 'samples': samples}
         SAMPLE_SCORES.write_text(json.dumps(cache, sort_keys=True, indent=2, allow_nan=False)+'\n')
+    elif not reference:
+        assert cached.keys()==samples.keys(), 'Sample data missing or stale. Run with --refresh-samples after verifying the implementation.'
     print(f'PASS: {count} independent metric comparisons across {scene_count} scenes.')
 
 

@@ -23,7 +23,7 @@ NIQE 自然图像模型随计算模块提供，原作者声明见[模型文件�
 
 | 复核对象 | 可复核的证据 |
 | --- | --- |
-| 全部 201 项的公式与数值 | 每个条目同时检查公式、来源、说明、两种实现的数值容差与无定义条件。两组 TNO 图像加上七组人工样例共进行 1,809 次逐项对照；每个指标至少有一个有限参考值。原始对照数据以场景、输入模式和指标 ID 排列。[数值对照表](../scripts/fixtures/metric-results.json) · [检查程序](../scripts/test_metric_parity.py) |
+| 全部 201 项的公式与数值 | 两组 TNO 图像和七组人工样例共核对 1,809 个数值。农场最大值、行人均值、行人最大值分别核对 73 项融合指标和 4 项融合图统计，另计 231 个数值。12 组输入共 2,040 次对照，每个指标至少有一个有限参考值。检查覆盖两种实现的数值容差与无定义条件。[数值对照表](../scripts/fixtures/metric-results.json) · [检查程序](../scripts/test_metric_parity.py) |
 | FMI-EDGE 外部对照 | 按公开验证程序选取 7 个 64×64 图块，以三路原输入重算 Sobel 边缘。21 张二值边缘图全部逐像素一致，7 个融合分数与公开的 Octave 参考值最大绝对差为 1.5×10⁻¹⁵ 以内（包括饱和、低对比和二值输入）。[对照程序及输入图块位置](https://github.com/VuVietAnh2309/fusion-metrics/blob/83c70ddeafe5dac2a3d9066aa253bb8c9f2f0ccc/verify/selftest.py) · [公开参考值](https://github.com/VuVietAnh2309/fusion-metrics/blob/83c70ddeafe5dac2a3d9066aa253bb8c9f2f0ccc/verify/reference_values.json) |
 | IBSI 纹理特征 | 分别核对矩阵定义与特征公式；GLSZM、GLDZM、NGLDM、NGTDM 中的 47 项还对照了 IBSI 官方公开体模的二维分层参考值。全幅灰度图的分级、方向合并方式与体模的 ROI 输入可在条目中核对。[IBSI 体模](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) · [数值测试](../scripts/test_metrics_matrix.cjs) |
 | 自然图像模型与感知质量 | BRISQUE 对照 OpenCV 4.11 的三个实测参考结果，NIQE 检查公开模型、裁剪尺寸和常量区域。MEF-SSIM、FSIM、FMI 等使用对应的数值样例、恒等或边界测试。不同算法的模型、窗口和聚合方式分别注明。[BRISQUE](../scripts/test_metrics_brisque.cjs) · [NIQE](../scripts/test_metrics_natural.cjs) · [MEF-SSIM](../scripts/test_metrics_exposure.cjs) · [FSIM](../scripts/test_metrics_visual.cjs) · [FMI](../scripts/test_metrics_perceptual.cjs) |

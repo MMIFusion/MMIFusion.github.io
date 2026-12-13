@@ -83,6 +83,7 @@
     }).catch(error=>{draftState.textContent='本机保存失败';feedback(error.message);});
   }
   function markDraftChanged() {
+    proof?.invalidate();
     draftRevision++;touched=true;
     draftState.textContent=writable?'正在保存…':'建议下载投稿包备份';
     clearTimeout(saveTimer);saveTimer=setTimeout(storeDraft,480);
@@ -117,6 +118,7 @@
   }
   function setButtons(){
     const ready=rendered===version&&Boolean(source.value.trim())&&current&&!preparing;
+    $('#sub-proof-open').disabled=preparing||rendered!==version||!proof;
     for(const el of all('[data-sub-action]')){
       if(actions.includes(el.dataset.subAction))el.disabled=!ready;
     }
@@ -279,11 +281,56 @@
       const heading=mode==='html'?'<'+kind+'>'+esc(value)+'</'+kind+'>':'#'.repeat(Number(kind[1]))+' '+value;
       replaceSelection('\n'+heading+'\n');focusEditor();return;
     }
-    const value=selected||({bold:'重点文字',quote:'引用文字',math:'F=wA+(1-w)B',link:'链接文字'}[kind]);
-    const plain={bold:'**'+value+'**',quote:'\n> '+value.replace(/\n/g,'\n> ')+'\n',math:'\n$$\n'+value+'\n$$\n',link:'['+value+'](https://example.org)'};
-    const html={bold:'<strong>'+esc(value)+'</strong>',quote:'<blockquote>'+esc(value)+'</blockquote>',math:'<p>$$'+esc(value)+'$$</p>',link:'<a href="https://example.org">'+esc(value)+'</a>'};
+    if(kind==='link'){openLink(start,end,selected);return;}
+    const value=selected||({bold:'重点文字',quote:'引用文字',math:'F=wA+(1-w)B'}[kind]);
+    const plain={bold:'**'+value+'**',quote:'\n> '+value.replace(/\n/g,'\n> ')+'\n',math:'\n$$\n'+value+'\n$$\n'};
+    const html={bold:'<strong>'+esc(value)+'</strong>',quote:'<blockquote>'+esc(value)+'</blockquote>',math:'<p>$$'+esc(value)+'$$</p>'};
     replaceSelection((mode==='html'?html:plain)[kind]);focusEditor();
   }
+  const linkDialog=$('#sub-link-dialog'),urlField=$('#sub-link-url'),linkLabel=$('#sub-link-label'),linkNote=$('#sub-link-note');
+  const linkHint=linkNote.textContent;
+  let pendingLink;
+  function openLink(start,end,raw){
+    const picked=SubmissionRender.linkSelection(mode,raw);
+    if(!picked){
+      feedback('请选择同一段中的普通文字，或把光标放在链接的插入处。',true);return;
+    }
+    const text=picked.label;
+    const url=SubmissionRender.articleLink(text.trim());
+    if((url?urlField:linkLabel).maxLength<text.length){
+      feedback('选中的文字过长，请缩短后再插入链接。',true);return;
+    }
+    pendingLink={start,end,source:source.value,mode,session:draftSession,picked};
+    urlField.value=url?text.trim():'';
+    linkLabel.value=url?'':text;
+    linkNote.textContent=linkHint;linkDialog.showModal();
+    (url?linkLabel:urlField).focus();
+  }
+  linkDialog.addEventListener('close',()=>{if(!linkDialog.open){pendingLink=null;urlField.value=linkLabel.value='';}});
+  $('#sub-link-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!pendingLink)return;
+    const {start,end}=pendingLink;
+    if(pendingLink.session!==draftSession||pendingLink.mode!==mode||pendingLink.source!==source.value){
+      linkDialog.close();feedback('原稿已变化，请重新选择链接位置。',true);return;
+    }
+    const raw=urlField.value.trim(),url=SubmissionRender.articleLink(raw);
+    if(!url||!/^(?:https?:\/\/|mailto:.)/i.test(raw)||/\s/.test(raw)){
+      linkNote.textContent='请填写完整的网页或邮件地址，网址中不能包含空格。';urlField.focus();return;
+    }
+    const label=linkLabel.value.trim()||raw;
+    const mdText=label.replace(/&/g,'&amp;').replace(/([\\[\]*_~$<>\x60])/g,'\\$1');
+    const {picked}=pendingLink;
+    const inner=mode==='html'?esc(label):picked.marked&&picked.label===label?picked.marked:mdText;
+    if(!SubmissionRender.canMarkSelection(mode,source.value,start,end,inner,true)){
+      linkNote.textContent='此处不适合插入链接。请避开已有链接、代码、公式和标签。';return;
+    }
+    const value=mode==='html'?'<a href="'+esc(url)+'">'+inner+'</a>':'['+inner+'](<'+url.replaceAll('&','&amp;')+'>)';
+    if(source.value.length-end+start+value.length>MAX_SOURCE){linkNote.textContent='原稿已接近长度上限，请缩短链接。';return;}
+    linkDialog.close();
+    if(editor)editor.setSelection(start,end,{focus:false});else source.setSelectionRange(start,end);
+    replaceSelection(value);focusEditor();
+  });
   function initInkTools(){
     const dialog=$('#sub-ink-dialog'),picker=$('#sub-ink-value'),swatches=$('.sub-ink-swatches');
     const sample=$('#sub-ink-sample'),note=$('#sub-ink-status'),apply=$('#sub-ink-apply');
@@ -522,6 +569,32 @@
     studio.dataset.pane=pane;
     for(const el of all('[data-editor-pane]'))el.setAttribute('aria-pressed',String(el.dataset.editorPane===pane));
   }
+  function revealTool(){
+    if(loading)return;
+    // A bookmarked preview tool is in the inactive pane on narrow screens.
+    // Reveal its toolbar, leaving the actual dialog for the reader to open.
+    const id=location.hash.slice(1);
+    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open','sub-vault-open'].includes(id))return;
+    const target=document.getElementById(id);
+    if(id!=='sub-vault-open'){
+      if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
+      switchPane('preview');
+    }
+    requestAnimationFrame(()=>{
+      if(location.hash!=='#'+id)return;
+      const group=target.closest('.sub-panes');
+      (group||target).scrollIntoView({block:group?'start':'center',behavior:'instant'});
+      if(!target.disabled)target.focus({preventScroll:true});
+    });
+  }
+  window.addEventListener('hashchange',revealTool);
+  // Selecting the same result after hiding the preview does not change
+  // the URL. Route that explicit click through the same reveal operation.
+  document.getElementById('quick-search')?.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+    const link=event.target.closest('a[href]');
+    if(link&&!link.target&&link.href===location.href)revealTool();
+  });
   async function readManuscript(file){
     if(/\.zip$/i.test(file.name)){
       feedback('正在打开投稿包与原图…');return SubmissionExport.importZip(file);
@@ -634,7 +707,77 @@
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
   const view=SubmissionView.init(studio);
   const editor=window.SubmissionSource;
-  const styles=SubmissionStyle.init(studio,()=>flagEdit());
+  const styles=SubmissionStyle.init(studio,()=>flagEdit(),(...args)=>proof?.trial(...args));
+  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,canReplace,
+    article:()=>rendered===version?current:null,revision:()=>draftRevision,
+    restore(draft){
+      replaceDraft(draft,draft.assets);switchPane('edit');
+      feedback('已打开副本。继续编辑时，稿夹中的版本保持不变。',true);
+    },
+    visit(action,line,range){
+      if(action==='materials'){$('#sub-open-materials').click();return;}
+      const field=({title,author,affiliation})[action];
+      if(field){
+        field.focus({preventScroll:true});field.scrollIntoView({block:'center',behavior:'instant'});return;
+      }
+      switchPane('edit');
+      const text=source.value;
+      let start=range?.start||0;
+      for(let i=0;!range&&i<line;i++){
+        const next=text.indexOf('\n',start);
+        if(next<0)break;
+        start=next+1;
+      }
+      const newline=text.indexOf('\n',start);
+      const end=range?.end??Math.min(start+256,newline<0?text.length:newline);
+      const draft=draftSession;
+      requestAnimationFrame(()=>{
+        if(draft!==draftSession||source.value!==text)return;
+        const bar=$('#sub-edit-pane .sub-panel-bar');
+        const pinned=(parseFloat(getComputedStyle(bar).top)||0)+bar.offsetHeight;
+        const contained=studio.dataset.scrollMode==='independent'||mode==='html';
+        let y=editor?.revealSelection(start,end,contained);
+        if(!editor){source.focus({preventScroll:true});source.setSelectionRange(start,end);}
+        if(y==null){
+          // The phone editor is a growing textarea, so measure the wrapped
+          // prefix rather than guessing a scroll position from line counts.
+          const twin=source.cloneNode(false);twin.removeAttribute('id');twin.classList.add('sub-source-measure');
+          const css=getComputedStyle(source);
+          twin.style.width=css.width;twin.style.minHeight='0';twin.value=text.slice(0,start)+'x';
+          twin.setAttribute('aria-hidden','true');twin.inert=true;source.parentNode.append(twin);
+          const offset=twin.scrollHeight-parseFloat(css.lineHeight)-parseFloat(css.paddingBottom);twin.remove();
+          y=source.getBoundingClientRect().top+(offset-source.scrollTop)*(source.currentCSSZoom||1);
+        }
+        scrollBy({top:y-pinned*(bar.currentCSSZoom||1)-36,behavior:'instant'});
+      });
+    }
+  });
+  // Keep one tool row. When a tablet or zoomed viewport clips the last
+  // tools, provide a real paging button without touching document scroll.
+  const strip=$('#sub-tool-strip'),more=$('#sub-tools-more');
+  function stripLabel(){
+    const end=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;
+    if(end===more.hasAttribute('data-return'))return;
+    more.toggleAttribute('data-return',end);
+    more.setAttribute('aria-label',end?'返回前面的工具':'显示后面的工具');
+    more.firstElementChild.textContent=end?'‹':'›';
+  }
+  function sizeTools(){
+    const width=strip.parentElement.clientWidth;
+    if(!width)return;
+    if(strip.scrollWidth>width+1)more.hidden=false;
+    else more.hidden=true;
+    stripLabel();
+  }
+  const stripObserver=new ResizeObserver(sizeTools);
+  stripObserver.observe(strip.parentElement);
+  for(const group of strip.children)stripObserver.observe(group);
+  document.fonts.ready.then(sizeTools);
+  strip.addEventListener('scroll',stripLabel,{passive:true});
+  more.addEventListener('click',()=>{
+    strip.scrollTo({left:more.hasAttribute('data-return')?0:strip.scrollLeft+strip.clientWidth*.8,
+      behavior:document.documentElement.dataset.motion==='off'?'instant':'smooth'});
+  });
   initInkTools();
   $('#sub-open-materials').addEventListener('click',()=>{showWechatImages();materials.showModal();});
   preview.addEventListener('click',event=>{
@@ -691,6 +834,7 @@
       for(const field of [title,author,affiliation])field.disabled=false;
       $('.sub-draft-tools').inert=false;
       studio.inert=false;studio.removeAttribute('aria-busy');setButtons();
+      if(performance.getEntriesByType('navigation')[0]?.type==='navigate')revealTool();
     }
   }
   start();

@@ -27,6 +27,19 @@
   function focus(){
     if(active())cm.focus();else field?.focus({preventScroll:true});
   }
+  // Explicit jumps from the proof only. The independent pane can be taller
+  // than the browser viewport, so CodeMirror's default "visible" bottom
+  // edge is not necessarily on the reader's screen.
+  function revealSelection(start,end,contained){
+    setSelection(start,end,{focus:false});focus();
+    if(!active())return null;
+    const point=cm.posFromIndex(start);
+    if(contained){
+      cm.scrollTo(null,Math.max(0,cm.charCoords(point,'local').top-36));
+      return cm.charCoords(point,'window').top;
+    }
+    return lineTop(point.line);
+  }
   function refresh(){
     if(!active())return;
     if(cm.getValue()!==field.value){
@@ -152,7 +165,7 @@
     return text?text.getBoundingClientRect().top:cm.charCoords({line,ch:0},'window').top;
   }
   window.SubmissionSource={
-    init(node){field=node;},active,setActive,selection,setSelection,focus,refresh,setValue,getValue:()=>field.value,replaceSelection,
+    init(node){field=node;},active,setActive,selection,setSelection,revealSelection,focus,refresh,setValue,getValue:()=>field.value,replaceSelection,
     scrollElement:()=>active()?cm.getScrollerElement():field,
     lineTop,lineCount:()=>cm?.lineCount()||0,clearGaps,addGaps,
     measure(){if(active())cm.refresh();},

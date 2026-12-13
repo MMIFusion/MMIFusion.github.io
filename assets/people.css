@@ -37,10 +37,12 @@
   margin-bottom: 1.15rem;
 }
 .about-copy .update-heading h2 { margin: 0; }
+.update-heading > span > span { white-space: nowrap; }
 .update-heading > span, .update-entry time {
   color: #615b75;
   font-size: .875rem;
 }
+@media(max-width: 350px) { .update-heading > span { font-size: 13px; } }
 .update-list, .update-entry ul {
   list-style: none;
   margin: 0;
@@ -115,3 +117,21 @@
 @media (max-width: 640px) {
   .update-stamp { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; }
 }
+
+/* Date and topic filtering is local to the public change log. */
+.content-updates [hidden] {display:none!important}
+.update-tools {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin:14px 0}
+.update-tools :is(input,select,button) {border:1px solid #dcddee;border-radius:9px;min-height:44px;font:inherit;font-size:16px;padding:8px 13px;color:var(--ink);min-width:0;background:white}
+.update-tools button {font-size:14px;font-weight:600;color:#5c4499;background:#f4f1fd}
+.update-tools button:disabled {color:#6b6981;background:#f6f6fa;cursor:default}
+.update-tools :focus-visible {outline:2px solid #856fd1;outline-offset:1px}
+#update-status {margin:12px 0;color:#5c5671;font-size:15px}
+.content-updates .update-more summary {padding:10px 0 5px;min-height:40px;font-size:15px}
+.update-more:not([open]) summary span:last-child,.update-more[open] summary span:first-child {display:none}
+.content-updates .update-more ul {margin-top:6px}
+.content-updates .update-entry {overflow-wrap:anywhere}
+@media(max-width:620px) {
+  .update-tools{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .update-tools input{grid-column:1/-1;padding-inline:9px}
+}
+@media print {.update-tools,#update-status {display:none}}

@@ -6,11 +6,19 @@
   const month = panel.querySelector('#agenda-month');
   const zone = document.querySelector('#calendar-timezone');
   const list = panel.querySelector('ol');
-  const count = panel.querySelector('[role=status]');
+  const count = panel.querySelector('.agenda-count');
   const more = panel.querySelector('.agenda-more');
   const tabs = [...panel.querySelectorAll('.agenda-filters button')];
   const download = panel.querySelector('#agenda-export');
   const downloadNote = panel.querySelector('#agenda-export-note');
+  const meetings = [...panel.querySelectorAll('.agenda-choices input')];
+  const scope = panel.querySelector('#agenda-scope');
+  const reset = panel.querySelector('#agenda-clear');
+  const alarm = panel.querySelector('#agenda-alarm');
+  const alarmHint = panel.querySelector('#agenda-alarm-hint');
+  const keyword = panel.querySelector('#agenda-keyword');
+  const normalize=text=>text.normalize('NFKC').trim().toLowerCase();
+  const chosen = () => meetings.filter(box=>box.checked);
   const ranges = new Map([['upcoming','近期与进行中'],['week','未来 7 天（含今天）'],['next30','未来 30 天（含今天）']]);
   let matchingIds = [], downloading = false, calendarSource;
   const records = [...directory.querySelectorAll('[data-calendar-event]')].map(row => {
@@ -26,8 +34,11 @@
     } else if (/会议|教程|研讨会|工作坊/.test(event.label)) {
       type = 'meeting';
     }
-    return {event, type, row, card, name:card.querySelector('h2').textContent};
+    const name=card.querySelector('h2').textContent;
+    const text=normalize(name+' '+event.label).replace(/[\s_-]+/g,'');
+    return {event,type,row,card,name,text};
   });
+  const byId = new Map(records.map(item=>[item.event.id,item.event]));
   const nextNodes = [...directory.querySelectorAll('.conference-next')].map(node => ({
     node, card:node.closest('.conference-card'), caption:node.querySelector('dt'), link:node.querySelector('a')
   }));
@@ -93,18 +104,41 @@
     return item.start === item.end ? '今日' : '进行中';
   }
 
+  // Only explicitly timed deadlines may carry an alarm. A date with no
+  // published time remains an all-day entry even when reminders are enabled.
+  function reminderDue(id,days,now) {
+    const event=byId.get(id);
+    return days>0 && event?.kind==='deadline' && Date.parse(event.at)-days*86400000>now;
+  }
+  function showAlarmHint(now) {
+    const days=Number(alarm.value);
+    alarmHint.hidden=!days;
+    if (!days) return;
+    const eligible=matchingIds.filter(id=>reminderDue(id,days,now)).length;
+    const text=eligible ? eligible+' 个节点可提前 '+days+' 天提醒。导入后请在日历应用中核对提醒设置。' :
+      '当前筛选中没有可添加提醒的节点。仅日期或提醒时间已过的节点会按原样导出。';
+    if (alarmHint.textContent!==text) alarmHint.textContent=text;
+  }
   function render() {
     const now = new Date();
     const today = format(now).date;
     const days = month.value === 'week' ? 7 : month.value === 'next30' ? 30 : 0;
     const lastDay = days && window.MMIFusionCalendar.lastRangeDay(today,days);
     const nearest = new Map();
+    const terms=normalize(keyword.value).split(/\s+/).map(t=>t.replace(/[_-]/g,'')).filter(Boolean);
+    const chosenBoxes=chosen(), selectedIds=new Set(chosenBoxes.map(box=>box.value));
+    const names=chosenBoxes.map(box=>box.nextElementSibling.textContent);
+    const label=names.length ? names.slice(0,3).join('、')+(names.length>3?' 等 '+names.length+' 场':'') : '全部会议';
+    if(scope.textContent!==label)scope.textContent=label;
+    reset.disabled=!selectedIds.size;
     const visible = records.filter(item => {
       // Floating dates belong to the selected calendar day. Only a published
       // deadline has a precise instant that can be compared to the clock.
       const upcoming = window.MMIFusionCalendar.isUpcoming(item.event,now,today);
       if (upcoming && !nearest.has(item.card)) nearest.set(item.card,item);
+      if (selectedIds.size && !selectedIds.has(item.card.id)) return false;
       if (item.card.hidden || item.row.hidden || (type !== 'all' && item.type !== type)) return false;
+      if (!terms.every(term=>item.text.includes(term))) return false;
       if (days) return upcoming && item.start <= lastDay;
       if (month.value === 'upcoming') return upcoming;
       return item.start.slice(0,7) <= month.value && item.end.slice(0,7) >= month.value;
@@ -112,6 +146,7 @@
     const ids = visible.map(item=>item.event.id);
     if (ids.join() !== matchingIds.join()) downloadNote.textContent = '';
     matchingIds = ids;
+    showAlarmHint(+now);
     download.disabled = downloading || !ids.length;
     const slice = visible.slice(0,limit);
     for (const {label,rows,hasPending} of schedules) {
@@ -132,13 +167,24 @@
     const key = JSON.stringify([today,month.value,zone.value,type,visible.length,...slice.map(item=>item.event.id)]);
     if (key === lastView) return;
     lastView = key;
-    count.textContent = visible.length ? '显示 '+slice.length+' / '+visible.length+' 个节点' : '当前范围没有已公布的节点。可切换月份、节点类型或调整会议筛选。';
+    count.textContent = visible.length ? '显示 '+slice.length+' / '+visible.length+' 个节点' :
+      terms.length ? '未找到匹配节点，试试缩短关键词或放宽筛选。' : '当前范围没有已公布的节点。可切换月份、节点类型或调整会议筛选。';
     list.replaceChildren(...slice.map(item=>rowLink(item,today)));
     more.hidden = limit >= visible.length;
   }
+  function matchesPublishedTime(block,event){
+    if(event.kind==='date'){
+      return block.includes('\r\nDTSTART;VALUE=DATE:'+event.start.replaceAll('-','')+'\r\n') &&
+        block.includes('\r\nDTEND;VALUE=DATE:'+event.endExclusive.replaceAll('-','')+'\r\n');
+    }
+    const instant=new Date(event.at).toISOString().replace(/[-:]/g,'').replace('.000Z','Z');
+    return block.includes('\r\nDTSTART:'+instant+'\r\n');
+  }
   async function downloadMatches() {
+    render();
     const ids = matchingIds.slice();
     if (!ids.length || downloading) return;
+    const days=Number(alarm.value);
     const range = {upcoming:'近期',week:'未来7天',next30:'未来30天'}[month.value] || month.value;
     downloading = download.disabled = true;
     try {
@@ -154,15 +200,28 @@
           calendarSource = content;
         } finally { clearTimeout(timer); }
       }
-      if (ids.join() !== matchingIds.join()) {
+      render();
+      if (days!==Number(alarm.value) || ids.join() !== matchingIds.join()) {
         downloadNote.textContent = '筛选条件已变更，可下载当前结果。';
         return;
       }
-      // Preserve the generated VEVENTs byte-for-byte, including folds, floating dates and UIDs.
+      // Without opt-in, preserve the original VEVENT bytes. For a display
+      // reminder use its already escaped and folded SUMMARY as the description.
       const remaining = new Set(ids);
+      const now=Date.now();
+      let alarms=0;
       const content = calendarSource.replace(/^BEGIN:VEVENT\r\n[\s\S]*?^END:VEVENT\r\n/gm, event => {
         const id = /^UID:([\w-]+)@mmifusion\.github\.io\r$/m.exec(event)?.[1];
-        return remaining.delete(id) ? event : '';
+        if (!remaining.delete(id)) return '';
+        // A page and a cached calendar can straddle an update while keeping
+        // the same UID. Never attach a reminder to a stale start time.
+        if (!matchesPublishedTime(event,byId.get(id))) {calendarSource=null;throw Error('outdated');}
+        if (!reminderDue(id,days,now)) return event;
+        const summary=/^SUMMARY:([^\r\n]*(?:\r\n[ \t][^\r\n]*)*)\r$/m.exec(event)?.[1];
+        if (!summary || !/^DTSTART:\d{8}T\d{6}Z\r$/m.test(event)) {calendarSource=null;throw Error();}
+        alarms++;
+        const reminder='BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-P'+days+'D\r\nDESCRIPTION:\r\n '+summary+'\r\nEND:VALARM\r\n';
+        return event.replace(/^END:VEVENT\r\n/m,()=>reminder+'END:VEVENT\r\n');
       });
       if (remaining.size) { calendarSource = null; throw Error(); }
       if (navigator.userActivation && !navigator.userActivation.isActive) {
@@ -172,20 +231,35 @@
       const link = document.createElement('a');
       const url = URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));
       link.href = url;
-      link.download = 'MMIFusion-'+range+'-'+ids.length+'个节点.ics';
+      link.download = 'MMIFusion-'+range+'-'+ids.length+'个节点'+(alarms?'-提前'+days+'天':'')+'.ics';
       panel.append(link);
       link.click();
       link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
-      downloadNote.textContent = '已准备 '+ids.length+' 个节点的 ICS 文件。';
-    } catch {
-      downloadNote.textContent = '暂时无法生成日历，请重试或从会议详情下载单个节点。';
+      downloadNote.textContent = '已准备 '+ids.length+' 个节点的 ICS 文件'+(days?'，含 '+alarms+' 条截止提醒':'')+'。';
+    } catch (error) {
+      downloadNote.textContent = error.message==='outdated' ?
+        '下载文件与当前页面的时间不一致。请刷新页面后重试，或查看会议官网。' :
+        '暂时无法生成日历，请重试或从会议详情下载单个节点。';
     } finally {
       downloading = false;
       download.disabled = !matchingIds.length;
     }
   }
   download.addEventListener('click',downloadMatches);
+  alarm.addEventListener('change',()=>{downloadNote.textContent='';showAlarmHint(Date.now());});
+  panel.querySelector('#agenda-share').addEventListener('click',async()=>{
+    const url=new URL(location.pathname,location.origin);
+    const params=new URLSearchParams(location.search);
+    for(const key of ['q','field','status','upcoming','tz','month','kind','meet','node']){
+      if(params.get(key))url.searchParams.set(key,params.get(key));
+    }
+    url.hash='agenda';
+    try {
+      await navigator.clipboard.writeText(url.href);
+      window.MMIFusionUI.notify('已复制时间线链接，包含当前筛选');
+    } catch {window.prompt('请复制当前时间线链接',url.href);}
+  });
 
   function selectType(value) {
     type = tabs.some(tab => tab.value === value) ? value : 'all';
@@ -197,6 +271,11 @@
     else url.searchParams.set('month',month.value);
     if (type === 'all') url.searchParams.delete('kind');
     else url.searchParams.set('kind',type);
+    const ids=chosen().map(box=>box.value);
+    if(ids.length) url.searchParams.set('meet',ids.join(','));
+    else url.searchParams.delete('meet');
+    if(keyword.value.trim()) url.searchParams.set('node',keyword.value.trim());
+    else url.searchParams.delete('node');
     history.replaceState({...history.state,agendaView:null},'',url);
     limit = 6;
     render();
@@ -207,6 +286,9 @@
   }
   function restoreView(returning = false) {
     const params = new URLSearchParams(location.search);
+    keyword.value=(params.get('node')||'').slice(0,keyword.maxLength);
+    const selectedIds=new Set((params.get('meet')||'').split(','));
+    meetings.forEach(box=>{box.checked=selectedIds.has(box.value);});
     prepareDates();
     const requested = params.get('month');
     month.value = [...month.options].some(option => option.value === requested) ? requested : 'upcoming';
@@ -228,6 +310,14 @@
     }
   }
   month.addEventListener('change',updateView);
+  keyword.addEventListener('input',event=>{if(!event.isComposing)updateView();});
+  keyword.addEventListener('compositionend',updateView);
+  panel.querySelector('.agenda-choices').addEventListener('change',updateView);
+  reset.addEventListener('click',()=>{
+    meetings.forEach(box=>{box.checked=false;});
+    updateView();
+    panel.querySelector('.agenda-meetings summary').focus({preventScroll:true});
+  });
   zone.addEventListener('change',()=>{prepareDates();updateView();});
   tabs.forEach(button=>button.addEventListener('click',()=>{selectType(button.value);updateView();}));
   more.addEventListener('click',()=>{

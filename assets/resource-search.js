@@ -1,3 +1,81 @@
+// Loaded on the directory page or on the first quick query. Both share one
+// validated index, including when two requests arrive before it finishes.
+const norm = s => s.normalize('NFKC').toLowerCase().trim();
+const nameKey = text => text.replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
+const kinds = new Set(['站内服务', ...Array.from(document.querySelectorAll('.resource-item'),node=>node.textContent.trim())]);
+let pending, index;
+
+function readRecord(row) {
+  if (!Array.isArray(row) || row.length!==4 || !row.every(v=>typeof v==='string')) return null;
+  const [kind,title,url,keywords]=row;
+  if (!kinds.has(kind) || !title.trim() || !url || /[\s\\\u0000-\u001f\u007f]/u.test(url)) return null;
+  if (kind==='论文阅读') {
+    let dest;
+    try {dest=new URL(url);} catch {return null;}
+    if (!/^https:\/\//i.test(url) || dest.origin!=='https://mp.weixin.qq.com' ||
+        dest.username || dest.password || !(dest.pathname==='/s' || dest.pathname.startsWith('/s/'))) return null;
+  } else if (!/^[a-z][a-z0-9-]*\.html(?:[?#]|$)/.test(url)) return null;
+  const label=norm(title);
+  const name=label.split(' · ')[0];
+  const compact=['数据资源','会议日历','评估指标','期刊推荐'].includes(kind) ? nameKey(name) : '';
+  const series=kind==='会议日历' && name===label ? compact.replace(/20\d{2}$/,'') : '';
+  return {kind,title,url,label,compact,series,text:norm([kind,title,keywords].join(' '))};
+}
+
+
+export function loadIndex() {
+  if (index) return Promise.resolve(index);
+  if (pending) return pending;
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),15000);
+  const url = document.getElementById('quick-search').dataset.index;
+  pending = fetch(url,{signal:controller.signal}).then(response => {
+    if (!response.ok) throw Error();
+    return response.json();
+  }).then(rows => {
+    if (!Array.isArray(rows)) throw Error();
+    const records=rows.map(readRecord).filter(Boolean);
+    if (!records.length) throw Error();
+    index=records;
+    return records;
+  }).finally(()=>{clearTimeout(timeout);pending=null;});
+  return pending;
+}
+
+export function findResources(value,category='') {
+  const query = norm(value);
+  const terms = query.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
+  const keys = terms.map(t=>[t,nameKey(t)]);
+  const hits = index.filter(r=>(!category || r.kind===category) &&
+    keys.every(([text,key])=>r.text.includes(text) || (key && r.compact.includes(key))));
+  if (query) {
+    const exactName=nameKey(query);
+    // A conference name should surface its schedule alongside the publication
+    // profile, ahead of the many reading notes that start with the same acronym.
+    const score = r => {
+      if (r.label===query) return 7;
+      if (exactName && r.compact===exactName && !r.label.includes(' · ')) return 6;
+      if (exactName && r.series===exactName) return 5;
+      if (exactName && r.compact===exactName) return 4;
+      if (r.label.startsWith(query)) return 3;
+      if (r.label.includes(query)) return 2;
+      return terms.every(t=>r.label.includes(t)) ? 1 : 0;
+    };
+    hits.sort((a,b)=>score(b)-score(a));
+  }
+  return hits;
+}
+
+export function resultLink(record) {
+  const a=document.createElement('a'), tag=document.createElement('small');
+  tag.textContent=record.kind;
+  a.href=record.url;
+  if (record.kind==='论文阅读') {a.target='_blank';a.rel='noopener noreferrer';}
+  else if (document.body.classList.contains('page-404')) a.href='/'+record.url;
+  a.append(tag,document.createTextNode(record.title));
+  return a;
+}
+
 (() => {
   const panel = document.querySelector('#resource-search');
   if (!panel) return;
@@ -7,70 +85,31 @@
   const status = panel.querySelector('[role=status]');
   const more = panel.querySelector('[data-more]');
   const retry = panel.querySelector('[data-retry]');
-  const norm = s => s.normalize('NFKC').toLowerCase().trim();
-  const nameKey = text => text.replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
-  const kinds = new Set([...select.options].map(option=>option.value).filter(Boolean));
-  let pending, index, limit = 12;
-  let returnLink = '';
-
-  function readRecord(row) {
-    if (!Array.isArray(row) || row.length!==4 || !row.every(v=>typeof v==='string')) return null;
-    const [kind,title,url,keywords]=row;
-    if (!kinds.has(kind) || !title.trim() || !url || /[\s\\\u0000-\u001f\u007f]/u.test(url)) return null;
-    if (kind==='论文阅读') {
-      let dest;
-      try {dest=new URL(url);} catch {return null;}
-      if (!/^https:\/\//i.test(url) || dest.origin!=='https://mp.weixin.qq.com' ||
-          dest.username || dest.password || !(dest.pathname==='/s' || dest.pathname.startsWith('/s/'))) return null;
-    } else if (!/^[a-z][a-z0-9-]*\.html(?:[?#]|$)/.test(url)) return null;
-    const label=norm(title);
-    return {kind,title,url,label,datasetName:kind==='数据资源'?nameKey(label):'',text:norm([kind,title,keywords].join(' '))};
-  }
+  let limit = 12, returnLink = '', waiting = false;
 
   function render() {
-    const query = norm(input.value);
-    const terms = query.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
-    if (!terms.length && !select.value) {
+    if (!norm(input.value) && !select.value) {
       status.textContent = '';
       list.replaceChildren(); more.hidden = true; retry.hidden = true;
       return;
     }
     if (!index) {
       status.textContent = '正在加载检索目录…'; retry.hidden = true;
-      if (!pending) {
-        const controller = new AbortController();
-        const timeout = setTimeout(()=>controller.abort(),15000);
-        pending = fetch(panel.dataset.index,{signal:controller.signal}).then(response => {
-          if (!response.ok) throw Error();
-          return response.json();
-        }).then(rows => {
-          if (!Array.isArray(rows)) throw Error();
-          const records=rows.map(readRecord).filter(Boolean);
-          if (!records.length) throw Error();
-          index = records;
-          render();
-        }).catch(()=>{
+      if (!waiting) {
+        waiting = true;
+        loadIndex().then(render).catch(()=>{
           if (norm(input.value) || select.value) {
             status.textContent = '检索目录暂时无法加载，也可使用下方栏目入口。';
             retry.hidden = false;
           }
-        }).finally(()=>{clearTimeout(timeout);pending=null;});
+        }).finally(()=>{waiting=false;});
       }
       return;
     }
-    const keys = terms.map(t=>[t,nameKey(t)]);
-    const hits = index.filter(r=>(!select.value || r.kind===select.value) &&
-      keys.every(([text,key])=>r.text.includes(text) || (key && r.datasetName.includes(key))));
-    if (query) {
-      const exactName=nameKey(query);
-      const score = r => r.label===query || (exactName && r.datasetName===exactName) ? 4 : r.label.startsWith(query+' · ') ? 3 : r.label.startsWith(query) ? 2 : r.label.includes(query) ? 1 : 0;
-      hits.sort((a,b)=>score(b)-score(a));
-    }
+    const hits = findResources(input.value,select.value);
     list.replaceChildren(...hits.slice(0,limit).map(r=>{
-      const li=document.createElement('li'), a=document.createElement('a'), tag=document.createElement('small');
-      tag.textContent=r.kind; a.href=r.url;
-      if(r.kind==='论文阅读'){a.target='_blank';a.rel='noopener noreferrer';}
-      a.append(tag,document.createTextNode(r.title));li.append(a);return li;
+      const li=document.createElement('li');
+      li.append(resultLink(r));return li;
     }));
     status.textContent=hits.length ? '共 '+hits.length+' 项，已显示 '+list.children.length+' 项' : '未找到匹配资源，可缩短关键词或切换栏目。';
     more.hidden=limit>=hits.length;
@@ -113,7 +152,9 @@
   }
   addEventListener('popstate',()=>requestAnimationFrame(()=>restoreSearch(true)));
   addEventListener('pageshow',event=>{if (event.persisted) restoreSearch(true);});
-  input.addEventListener('input',change); select.addEventListener('change',change);
+  input.addEventListener('input',event=>{if(!event.isComposing)change();});
+  input.addEventListener('compositionend',change);
+  select.addEventListener('change',change);
   retry.addEventListener('click',render);
   more.addEventListener('click',()=>{const prev=list.children.length;limit+=12;remember();render();list.children[prev]?.querySelector('a').focus();});
   list.addEventListener('click',event=>{

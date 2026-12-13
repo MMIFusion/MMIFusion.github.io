@@ -257,4 +257,7 @@
   document.querySelectorAll('[data-catalog-controls]').forEach(element => {element.hidden=false;});
   bindImageErrors(library);
   syncHash();
+  // Keep ordinary search and full profiles available if the optional
+  // comparison controls cannot load.
+  window.MMIFusionCompareDatasets?.({library,records,byId,bindImageErrors});
 })();

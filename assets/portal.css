@@ -18,6 +18,35 @@ textarea{font:inherit;resize:vertical;outline-offset:4px}input[type=checkbox]{ac
 @media(max-width:640px){.resource-nav{padding-block:11px;gap:8px 16px}.resource-nav a{font-size:13px}.resource-nav a:last-child{margin-left:0}.hero{padding-top:30px;gap:35px}.hero-search{margin-top:22px}.hero-topic-links{font-size:13px;gap:10px}.deadline-strip{margin-top:24px}.deadline-caption,.deadline-teaser{padding:17px 14px}.deadline-teaser strong{font-size:17px}.deadline-teaser span{font-size:13px}.deadline-teaser small{font-size:13px}.deadline-caption strong{font-size:16px}.bookmark-button{padding:5px;font-size:20px}.bookmark-button span{display:none}.article-row{position:relative;padding-right:32px}.bookmark-button{position:absolute;right:0;top:16px}.directory-toolbar{padding:15px;gap:12px}.directory-search{flex-basis:100%;min-width:0}.directory-toolbar select{max-width:140px;padding-right:12px;font-size:13px}.directory-toolbar label{font-size:13px;gap:6px}.directory-count{margin-left:auto}.calendar-tools{gap:12px}.calendar-tools p{flex-basis:100%}.calendar-tools .button{font-size:13px;padding:10px}.calendar-tools select{max-width:173px;font-size:13px}.conference-card{padding:20px}.conference-title h2{font-size:24px}.conference-title>.text-link{font-size:13px;white-space:nowrap}.event-row{flex-direction:column;align-items:stretch;gap:12px}.event-actions{display:flex;justify-content:space-between;align-items:center;text-align:left}.event-actions span{font-size:16px}.event-row time{font-size:13px}.event-row small{font-size:13px}.conference-description{font-size:13px}.opportunity-header{flex-direction:column;gap:14px}.profile-card,.venue-card,.opportunity-card{padding:22px}.opportunity-header h2{font-size:21px}.opportunity-card details{padding:14px}.comparison-bar{align-items:flex-start;flex-direction:column;gap:12px}.portal-dialog{padding:18px}.portal-dialog #compare-content{grid-template-columns:1fr}.dialog-heading h2{font-size:21px}.lab-heading{padding:22px}.lab-heading h2{font-size:21px}.lab-layout{padding:20px;gap:28px}.canvas-frame{height:225px;padding:12px}.metric-values{gap:7px}.metric-values>div{padding:12px 8px}.metric-values strong{font-size:23px;letter-spacing:-1px}.metric-values span{font-size:13px}.lab-input>.small-note{font-size:13px}.metric-definition{padding:22px}.download-grid{grid-template-columns:1fr}.template-feature,.download-grid>.download-card:nth-child(2){grid-column:auto}.download-card{padding:22px}.submission-preview{padding:22px}.contribution-form h2,.submission-preview h2{font-size:21px}.source-line{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .directory-toolbar .reset-button{width:auto}
+.admission-note{margin:-4px 0 23px;font-size:15px;color:#585e79;line-height:1.85}
+.admission-note strong{font-weight:550;color:#423956}
+.opportunity-list{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.opportunity-list .opportunity-card{display:flex;flex-direction:column}
+.opportunity-list .opportunity-card>p{flex:1}
+.opportunity-list .opportunity-card .card-actions{margin-top:18px}
+.opportunity-list .opportunity-header h2{font-size:clamp(20px,1.8vw,25px);line-height:1.45}
+.opportunity-list .opportunity-header{flex-wrap:wrap;gap:8px 16px}
+.opportunity-list .opportunity-header>div{flex:1 1 290px}
+@media(min-width:1060px){
+  .opportunity-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+}
+@media(max-width:640px){
+  .opportunity-list .opportunity-header>div{flex:auto}
+}
+.opportunity-header .status-label{margin-left:0}
+.opportunity-header .expired{background:#f0f1f6;color:#595e74}
+.opportunity-card[data-listing*="招募说明"] .status-label{background:#e8f6f0;color:#255f54}
+@media(min-width:641px) and (max-width:1220px){
+  .page-opportunities .directory-toolbar .directory-search{flex-basis:100%}
+}
+@media(max-width:640px){
+  .page-opportunities .directory-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .page-opportunities .directory-toolbar .directory-search{grid-column:1/-1;min-width:0}
+  .page-opportunities .directory-toolbar label:not(.directory-search){flex-direction:column;align-items:stretch}
+  .page-opportunities .directory-toolbar select{min-width:0;max-width:none;width:100%;font-size:16px}
+  .page-opportunities .directory-toolbar .reset-button{justify-self:start}
+  .page-opportunities .directory-count{text-align:right;justify-self:end}
+}
 @media(max-width:640px){.filter-line{display:grid;grid-template-columns:1fr 1fr}.filter-line .saved-filter{flex-direction:row;align-items:center;min-height:30px}.filter-line .reset-button{width:auto;align-self:center}.directory-toolbar .reset-button{margin-left:0}}
 
 /* Original QR assets are clipped by layout only: no redraw, tint or distortion. */

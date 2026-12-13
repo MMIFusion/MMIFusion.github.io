@@ -12,6 +12,7 @@
     const button = $('.motion-toggle');
     button?.setAttribute('aria-pressed', String(!motion));
     button?.setAttribute('aria-label', motion ? '暂停装饰动画' : '开启装饰动画');
+    if (button) button.title = button.getAttribute('aria-label');
     if ($('[data-motion-label]')) $('[data-motion-label]').textContent = motion ? '动效开启' : '动效暂停';
     if (!motion) {
       running.forEach(animation => animation.finish()); running.clear();
@@ -175,16 +176,22 @@
 
   // Native content is never hidden waiting for an animation library or observer.
   if ('IntersectionObserver' in window) {
+    const revealed = new WeakSet();
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || entry.target.hidden || revealed.has(entry.target)) return;
         reveal.unobserve(entry.target);
+        revealed.add(entry.target);
         if (!motion || !entry.target.animate) return;
         const animation = entry.target.animate([{opacity:.12,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});
         running.add(animation); animation.onfinish = () => running.delete(animation);
       });
     }, {threshold:.08});
-    $$('.section-heading,.path-card,.dataset-preview,.dataset-overview,.catalog-card,.dataset-about,.venue-overview,.venue-spotlight,.team-overview,.community-members,.workbench-card,.module,.conference-card,.profile-card,.venue-card,.opportunity-card,.metric-definition,.download-card,.qr-card').filter(e => !e.closest('dialog')).forEach(e => reveal.observe(e));
+    $$('.section-heading,.path-card,.dataset-preview,.dataset-overview,.catalog-card,.dataset-about,.venue-overview,.venue-spotlight,.team-overview,.community-members,.workbench-card,.module,.conference-card,.profile-card,.venue-card:not([hidden]),.opportunity-card,.metric-definition,.download-card,.qr-card').filter(e => !e.closest('dialog')).forEach(e => reveal.observe(e));
+    $('[data-directory="venues"]')?.addEventListener('venue-page-change',({detail})=>{
+      detail.leaving.forEach(card=>reveal.unobserve(card));
+      detail.entering.forEach(card=>{if(!revealed.has(card)) reveal.observe(card);});
+    });
   }
 
   const progressBar = $('.reading-progress>span'), backToTop = $('.back-to-top');
@@ -206,7 +213,7 @@
   addEventListener('scroll', scheduleProgress, {passive:true});
   addEventListener('resize', scheduleProgress);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
-  progress();
+  scheduleProgress();
   backToTop?.addEventListener('click', event => {
     if (event.detail === 0) $('.site-header .brand')?.focus({preventScroll:true});
     scrollTo({top:0,behavior:motion?'smooth':'instant'});

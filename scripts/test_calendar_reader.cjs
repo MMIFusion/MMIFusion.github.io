@@ -45,6 +45,14 @@ async function exercise(browser, base, width) {
     await download.click();
     await page.waitForFunction(()=>document.querySelector('#agenda-export-note').textContent.includes('请重试'));
     assert.ok(await download.isEnabled());
+    // Old files can have the right UID but a different time. Don't export a
+    // misleading reminder if the two public caches updated at different times.
+    const obsolete=fullText.replace('DTSTART:20270101T115959Z','DTSTART:20270101T015959Z');
+    assert.notEqual(obsolete,fullText);
+    await page.route(fullPath,r=>r.fulfill({contentType:'text/calendar',body:obsolete}),{times:1});
+    await download.click();
+    await page.waitForFunction(()=>document.querySelector('#agenda-export-note').textContent.includes('时间不一致'));
+    assert.ok(await download.isEnabled());
     let requests = 0;
     await page.route(fullPath,route=>{requests++;return route.continue();});
     assert.deepEqual(await savedCalendar(),[master.get('ieee-vr2027-revision'),master.get('ieee-vr2027-camera')]);
@@ -71,6 +79,55 @@ async function exercise(browser, base, width) {
     await query.fill('no-conference-matches-this');
     assert.ok(await download.isDisabled());assert.equal(await note.textContent(),'');
     await query.fill('');
+    // Multiple meetings share a URL but adding notifications to a personal
+    // calendar is always opt-in. No reminders for date-only or elapsed events.
+    const meetings=page.locator('.agenda-meetings');
+    const alarm=page.locator('#agenda-alarm');
+    await meetings.locator('summary').click();
+    const toggle=async id=>meetings.locator('input[value="'+id+'"]').check();
+    await toggle('icml2027');await toggle('cvpr2027');
+    const names=await page.locator('.agenda-list a > div > strong').allTextContents();
+    assert.deepEqual([...new Set(names)].sort(),['CVPR 2027','ICML 2027']);
+    const selected=await savedCalendar();
+    assert.ok(selected.length>2 && selected.every(block=>/^UID:(cvpr|icml)2027-/m.test(block)));
+    assert.ok(selected.every(block=>!block.includes('VALARM')));
+    await alarm.selectOption('3');
+    const reminders=await savedCalendar();
+    assert.equal(reminders.length,selected.length);
+    assert.ok(reminders.some(block=>block.includes('BEGIN:VALARM')));
+    assert.ok(reminders.some(block=>block.includes('DTSTART;VALUE=DATE')));
+    for (const [index,block] of reminders.entries()) {
+      const timed=block.includes('DTSTART:');
+      const alarms=block.match(/BEGIN:VALARM\r\n[\s\S]*?END:VALARM\r\n/g) || [];
+      assert.equal(alarms.length,timed?1:0);
+      if(timed){
+        assert.ok(alarms[0].includes('TRIGGER:-P3D\r\n') && alarms[0].includes('ACTION:DISPLAY\r\n'));
+        const unfolded=block.replace(/\r\n /g,'');
+        assert.ok(unfolded.includes('DESCRIPTION:'+unfolded.match(/^SUMMARY:(.+)$/m)[1]+'\r\n'));
+      }
+      assert.ok(block.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
+      assert.equal(block.replace(/BEGIN:VALARM\r\n[\s\S]*?END:VALARM\r\n/g,''),selected[index]);
+    }
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>{window.agendaCopy=s;}}}));
+    await page.locator('#agenda-share').click();
+    const copy=new URL(await page.evaluate(()=>window.agendaCopy));
+    assert.equal(copy.hash,'#agenda');assert.equal(copy.searchParams.get('meet'),'cvpr2027,icml2027');
+    assert.equal(copy.searchParams.get('month'),'2027-01');assert.equal(copy.searchParams.get('tz'),'local');
+    await page.clock.setFixedTime(new Date('2027-01-14T12:00:00Z'));
+    await page.goto('about:blank');
+    await page.goto(copy.href);
+    assert.equal(await alarm.inputValue(),'0');
+    assert.equal(await meetings.locator('input:checked').count(),2);
+    await alarm.selectOption('3');
+    const near=await savedCalendar();
+    assert.ok(!near.find(e=>e.includes('UID:icml2027-abstract@')).includes('VALARM'),'do not import an expired reminder');
+    assert.ok(near.find(e=>e.includes('UID:icml2027-paper@')).includes('VALARM'));
+    await meetings.locator('summary').click();
+    await page.locator('#agenda-clear').click();
+    assert.equal(await meetings.locator('input:checked').count(),0);
+    assert.equal(new URL(page.url()).searchParams.has('meet'),false);
+    await alarm.selectOption('0');
+    await page.clock.setFixedTime(new Date('2026-12-02T04:00:00Z'));
     const columns = await page.locator('.conference-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
     assert.equal(columns, width < 900 ? 1 : 2);
     assert.match(await page.locator('#cvpr2027 .conference-facts').innerText(), /06\.22.*06\.24/);
@@ -137,6 +194,27 @@ async function exercise(browser, base, width) {
     assert.equal(await expanded.count(),shown);
     await page.goForward();
     assert.equal(new URL(page.url()).hash,originHash);
+
+    // The search inside the timeline narrows the file and the share link,
+    // not the cards below it. Only filters, never unrelated URL values, travel.
+    await page.goto(base+'calendar.html?ref=test-only&month=2027-03&meet=acl2027#agenda');
+    const keyword=page.locator('#agenda-keyword');
+    await keyword.fill('ＡＣＬ Commitment');
+    assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),['#acl2027-commitment']);
+    assert.deepEqual(await savedCalendar(),[master.get('acl2027-commitment')]);
+    assert.ok(await page.locator('#cvpr2027').isVisible());
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>{window.agendaLink=s;}}}));
+    await page.locator('#agenda-share').click();
+    const filteredLink=new URL(await page.evaluate(()=>window.agendaLink));
+    assert.equal(filteredLink.searchParams.has('ref'),false);
+    assert.equal(filteredLink.searchParams.get('node'),'ＡＣＬ Commitment');
+    await page.goto('about:blank');await page.goto(filteredLink.href);
+    assert.equal(await keyword.inputValue(),'ＡＣＬ Commitment');
+    assert.deepEqual(await savedCalendar(),[master.get('acl2027-commitment')]);
+    await keyword.fill('not-a-calendar-item');
+    assert.ok(await download.isDisabled());
+    await page.goto(base+'calendar.html?month=2027-11&meet=ieee-vis2027#agenda');
+    assert.deepEqual(await savedCalendar(),[master.get('ieee-vis2027-main')]);
 
     // Official date-only values stay floating; the reader's current calendar date does not.
     await page.clock.setFixedTime(new Date('2027-04-07T17:00:00Z'));

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:www2027-tutorial-decision@mmifusion.github.io
+DTSTAMP:20261213T000000Z
+SUMMARY:WWW 2027 · 教程提案录用通知
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+DESCRIPTION:2027-01-25 · 官方日期，具体时刻未列明\n官方来
+ 源：https://www2027.thewebconf.org/tutorials/\n核对日期：2026-12-13
+URL:https://www2027.thewebconf.org/tutorials/
+END:VEVENT
+END:VCALENDAR

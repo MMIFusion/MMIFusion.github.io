@@ -66,7 +66,33 @@
     else fallback?.();
   }
   // One live region and timer across features, including modal dialogs.
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus};
+  // A dialog's queued "close" may arrive after Back, Forward and Escape.
+  // Only explicit dismissal requests may consume a history entry. Keep the
+  // background inert until the browser has completed that one traversal.
+  function bindComparisonDismiss(dialog,button,fragment,marker,onShared){
+    let returning=false;
+    const dismiss=()=>{
+      if(!dialog.open||returning)return;
+      const active=location.hash===fragment;
+      if(active&&history.state?.[marker]&&history.length>1){
+        returning=true;
+        history.back();
+        return;
+      }
+      dialog.close();
+      if(active)onShared();
+    };
+    addEventListener('popstate',()=>{returning=false;});
+    addEventListener('pageshow',()=>{returning=false;});
+    button.addEventListener('click',dismiss);
+    dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+    dialog.addEventListener('click',event=>{
+      if(event.target!==dialog)return;
+      const r=dialog.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dismiss();
+    });
+  }
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -74,6 +100,33 @@
       document.body.append($('#toast'));
     }
   }));
+  // A one-line prompt loses TSV/Markdown row breaks. Build the manual copy
+  // surface only when the clipboard fails and discard its contents on close.
+  function manualCopy(text,button) {
+    const owner=button.closest('dialog');
+    if (!button.isConnected || (owner && !owner.open)) return;
+    if (!/[\r\n]/.test(text) || typeof HTMLDialogElement==='undefined') {
+      window.prompt('请复制以下内容：',text);return;
+    }
+    const dialog=document.createElement('dialog');
+    dialog.className='manual-copy';dialog.setAttribute('aria-label','手动复制');
+    const head=document.createElement('div'),title=document.createElement('h2'),close=document.createElement('button');
+    title.textContent='手动复制';head.className='quick-heading';
+    close.type='button';close.textContent='×';close.className='quick-close';close.setAttribute('aria-label','关闭手动复制');
+    const note=document.createElement('p'),field=document.createElement('textarea');
+    note.textContent='浏览器未允许直接复制。请复制下方选中的内容，保留表格换行。';
+    field.setAttribute('aria-label','待复制的内容');field.readOnly=true;field.spellcheck=false;field.value=text;
+    head.append(title,close);dialog.append(head,note,field);
+    const dismiss=()=>dialog.close();
+    close.addEventListener('click',dismiss);
+    owner?.addEventListener('close',dismiss);
+    dialog.addEventListener('close',()=>{
+      owner?.removeEventListener('close',dismiss);
+      dialog.remove();
+      if(button.isConnected && (!owner||owner.open))button.focus({preventScroll:true});
+    },{once:true});
+    document.body.append(dialog);dialog.showModal();field.focus({preventScroll:true});field.select();
+  }
   document.addEventListener('click', async event => {
       const button = event.target.closest('button[data-copy]');
       if (!button) return;
@@ -82,8 +135,7 @@
         await navigator.clipboard.writeText(text);
         toast(button.dataset.copyFeedback || `已复制：${text}`);
       } catch {
-        // Keep the exact value accessible when clipboard permission is unavailable.
-        window.prompt('请复制以下内容：', text);
+        manualCopy(text,button);
       }
   });
 
@@ -137,6 +189,7 @@
     }
   };
   let onBookmarkChange = () => {};
+  let addBookmarks;
   if (bookmarkButtons.size) {
     const sessionOnly = new Map();
     const setChoice = (selection,id,active) => {
@@ -172,10 +225,7 @@
     };
     restoreBookmarks();
     bookmarkButtons.forEach(syncBookmark);
-    document.addEventListener('click', event => {
-      const button = event.target.closest('[data-bookmark]');
-      if (!button) return;
-      const id = button.dataset.bookmark, active = !saved.has(id);
+    function writeBookmark(id,active) {
       setChoice(saved,id,active);
       // One synchronous write per article lets independent tabs save different
       // articles safely. A zero also overrides a bookmark from the old array.
@@ -184,13 +234,34 @@
         sessionOnly.delete(id);
       } catch {
         sessionOnly.set(id,active);
-        toast('浏览器无法保存收藏，本次打开期间仍然可用');
       }
       syncBookmark(bookmarkButtons.get(id),id);
+      return !sessionOnly.has(id);
+    }
+    addBookmarks=ids=>{
+      let added=0, temporary=0;
+      for(const id of ids) {
+        if(!bookmarkButtons.has(id) || saved.has(id)) continue;
+        if(!writeBookmark(id,true)) temporary++;
+        added++;
+      }
+      if(added) onBookmarkChange();
+      return {added,temporary};
+    };
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-bookmark]');
+      if (!button) return;
+      const id = button.dataset.bookmark;
+      if(!writeBookmark(id,!saved.has(id))) toast('浏览器无法保存收藏，本次打开期间仍然可用');
       onBookmarkChange();
     });
+    let syncTimer;
     addEventListener('storage', event => {
-      if (event.key === null || event.key === legacyBookmarks || event.key.startsWith(bookmarkPrefix)) restoreBookmarks();
+      if (event.key === null || event.key === legacyBookmarks || event.key.startsWith(bookmarkPrefix)) {
+        // A backup merge can send hundreds of events to each sibling tab.
+        clearTimeout(syncTimer);
+        syncTimer=setTimeout(restoreBookmarks,30);
+      }
     });
     addEventListener('pageshow', event => { if (event.persisted) restoreBookmarks(); });
   }
@@ -305,11 +376,17 @@
       $('#empty-results h3').textContent = title;
       $('#empty-results p').textContent = hint;
       $('#empty-results [data-reset]').textContent = action;
+      const wider=$('#empty-results .archive-global');
+      wider.hidden=!state.query.trim() || state.saved;
+      if(!wider.hidden) wider.href='resources.html?'+new URLSearchParams({q:state.query.trim()})+'#resource-search';
     }
     $('#result-count').textContent = totalPages > 1
       ? `共 ${filtered.length} 篇文章 · 第 ${state.page} / ${totalPages} 页` : `共 ${filtered.length} 篇文章`;
     $('#pagination').hidden = filtered.length <= pageSize;
-    $('#page-info').textContent = `${state.page} / ${totalPages}`;
+    const jump = $('#page-info');
+    if (jump.options.length!==totalPages) jump.replaceChildren(...Array.from({length:totalPages},(_,i)=>
+      new Option(`${i+1} / ${totalPages}`,String(i+1))));
+    jump.value=String(state.page);
     $('#prev-page').disabled = state.page === 1;
     $('#next-page').disabled = state.page === totalPages;
     syncControls();
@@ -332,7 +409,17 @@
     });
     state = loadState();
     render();
+    if ($('#reading-list')) {
+      const catalogue=new Map(records.map(({node,article})=>[article.id,{...article,url:node.querySelector('h3 a').href}]));
+      window.MMIFusionUI.readingList={
+        entries:()=>[...catalogue.values()].filter(article=>saved.has(article.id)),
+        lookup:id=>catalogue.get(id), contains:id=>saved.has(id),
+        merge:addBookmarks,
+        show:()=>{reset(true);summary.focus({preventScroll:true});summary.scrollIntoView({block:'start'});}
+      };
+    }
     onBookmarkChange = () => {
+      if ($('#reading-list')) collection.dispatchEvent(new Event('reading-list-change'));
       if (!state.saved) return;
       const focused = document.activeElement;
       const priorIndex = [...$('#article-list').children].indexOf(focused.closest('.article-row'));
@@ -355,14 +442,15 @@
       reset(keepSaved);
       summary.focus();
     });
-    for (const [id, step] of [['prev-page', -1], ['next-page', 1]]) {
-      $(`#${id}`).addEventListener('click', () => {
-        state.page += step;
-        render('push');
-        summary.focus({preventScroll:true});
-        summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
-      });
-    }
+    const turnPage=next=>{
+      state.page=next;
+      render('push');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
+    };
+    $('#prev-page').addEventListener('click',()=>turnPage(state.page-1));
+    $('#next-page').addEventListener('click',()=>turnPage(state.page+1));
+    $('#page-info').addEventListener('change',event=>turnPage(Number(event.target.value)));
     addEventListener('popstate', () => { state = loadState(); render(null); });
     document.addEventListener('keydown', (event) => {
       if (event.key === '/' && !event.isComposing && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {

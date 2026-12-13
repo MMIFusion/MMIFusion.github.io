@@ -112,6 +112,8 @@ def calendar():
         ('field', '领域', list(dict.fromkeys(c['field'] for c in entries))),
         ('status', '日程', ['已公布日程','待补充日程','届次说明'])])
     total_events = sum(len(c['events']) for c in P['conferences'])
+    choices=''.join(f'<label><input type="checkbox" value="{E(c["id"])}"><span>{E(c["name"].removesuffix(" 2027"))}</span></label>'
+                    for c in P['conferences'] if c['events'])
     return f'''<section class="wrap section compact-top" data-directory="calendar">
 <div class="calendar-mast"><div><p>2027 年度</p><h2>视觉与多模态学术日程</h2><small>依据 CCF 第七版 · 核对至 {E(P['calendarVerifiedAt'])}</small></div>
 <dl><div><dt>A 类会议</dt><dd>{len(P['conferences'])}</dd></div><div><dt>已公布节点</dt><dd>{total_events}</dd></div></dl></div>
@@ -120,9 +122,16 @@ def calendar():
 <a href="downloads/mmifusion-calendar.ics" download class="button secondary">下载全部日程 · ICS ↓</a></div>
 <section class="agenda-panel" id="agenda" aria-labelledby="agenda-title" hidden>
 <div class="agenda-heading"><h2 id="agenda-title">日程时间线</h2><label>时间范围 <select id="agenda-month"><option value="upcoming">近期与进行中</option></select></label></div>
-<div class="agenda-filters" role="group" aria-label="时间线节点类型">
-<button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button></div>
-<div class="agenda-results"><p class="agenda-count" role="status"></p><button type="button" class="text-link" id="agenda-export" disabled>下载筛选结果 · ICS ↓</button></div><p class="agenda-export-note" id="agenda-export-note" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
+<div class="agenda-filters" role="group" aria-label="时间线节点筛选">
+<button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button>
+<input type="search" id="agenda-keyword" aria-label="检索时间线中的会议或节点" placeholder="查节点，如摘要、终稿或资源" maxlength="90" autocomplete="off"></div>
+<details class="agenda-meetings"><summary>选择会议 <span id="agenda-scope">全部会议</span></summary>
+<div class="agenda-choices" role="group" aria-label="选择时间线中的会议，可多选">{choices}</div>
+<div class="agenda-help"><span>可多选。仅筛选时间线和下载内容，下方会议卡片全部保留。</span><button type="button" class="text-link" id="agenda-clear">恢复全部</button></div></details>
+<div class="agenda-results"><p class="agenda-count" role="status"></p><button type="button" class="text-link" id="agenda-share">复制时间线链接</button>
+<div class="agenda-download"><label for="agenda-alarm">截止提醒</label><select id="agenda-alarm"><option value="0">不添加</option><option value="1">提前 1 天</option><option value="3">提前 3 天</option><option value="7">提前 7 天</option></select>
+<button type="button" class="text-link" id="agenda-export" disabled>下载筛选结果 · ICS ↓</button></div></div>
+<p id="agenda-alarm-hint" hidden></p><p class="agenda-export-note" id="agenda-export-note" role="status"></p><ol class="agenda-list"></ol><button type="button" class="button secondary agenda-more" hidden>显示更多节点 ↓</button></section>
 <div class="schedule-directory-title" id="conference-directory"><h2>按会议查看</h2><a href="fortune.html">趣味投稿日历 ↗</a></div>
 <div class="calendar-view-options"><label><input type="checkbox" id="calendar-upcoming">只看未归档节点</label><p id="calendar-event-summary" role="status"></p><span>仅公布日期的节点在 UTC−12 的当日结束后归档，能否提交请以会议官网为准。</span></div>
 <div class="conference-grid">{''.join(cards)}</div>{empty()}
@@ -164,14 +173,15 @@ def teams(articles):
 def opportunities():
     entries = P['opportunities']
     filters = [
+        ('listing', '资料', ['招募说明','方向咨询','已截止']),
         ('type', '类别', list(dict.fromkeys(kind for entry in entries for kind in entry['types']))),
         ('institution', '院校', list(dict.fromkeys(entry['institution'] for entry in entries))),
         ('city', '城市', list(dict.fromkeys(entry['city'] for entry in entries))),
     ]
     cards = []
     for o in entries:
-        words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['status'], o['description'], *o['types'], *o['tags']])
-        attrs = filterattrs(o, words, city=[o['city']], institution=[o['institution']], type=o['types'])
+        words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['description'], *o['types'], *o['tags']])
+        attrs = filterattrs(o, words, listing=[o['listing']], city=[o['city']], institution=[o['institution']], type=o['types'])
         extra_links = ''.join(link(item['url'], item['label']) for item in o.get('links', []))
         profile = f'<a href="teams.html#{E(o["teamId"])}" class="text-link">了解团队 →</a>' if o.get('teamId') else ''
         expiry = f' data-admission-expires="{E(o["expires"])}"' if o.get('expires') else ''
@@ -180,7 +190,8 @@ def opportunities():
 {tags(o['types'])}<p>{E(o['description'])}</p><details><summary>申请准备与联系渠道</summary><p>{E(o['requirements'])}</p></details>
 <div class="card-actions">{link(o['source'],o.get('sourceLabel','查看招生原文'),'button primary')}{extra_links}{profile}<button class="text-link" data-copy-link="opportunities.html#{E(o['id'])}">复制条目链接</button></div>
 {source(o['source'],o.get('verifiedAt'))}</article>''')
-    return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜索学校、导师或研究方向",filters)}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>申请批次、剩余名额和材料要求以院校或导师最新公布的信息为准。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
+    note = '<p class="admission-note">「招募说明」收录导师或团队发布的招募与申请邀请。「方向咨询」提供研究方向和联系渠道。<strong>申请前请查看原文，确认当年批次和剩余名额。</strong></p>'
+    return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜学校、导师或研究方向",filters)}{note}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>申请批次、剩余名额和材料要求以院校或导师最新公布的信息为准。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
 
 def venues(articles):
     entries = P['venues']
@@ -306,9 +317,29 @@ def metrics():
       <p class="measure-hint" id="metric-hint">三张图需完成配准，宽高一致。每张最多 400 万像素。</p>
       <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>农场与行人的两路输入均来自 Alexander Toet / TNO（Soesterberg, The Netherlands）。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}。行人对应 Kaptein_1123 场景，融合原图由本站提供，三张图均为 620 × 450 像素。</p><p>融合对照中，均值取两路同位置灰度的算术平均并四舍五入，最大值逐像素保留较亮的灰度。行人默认展示本站提供的融合图。渐变的红外输入沿水平方向变化，可见光输入沿垂直方向变化。棋盘的两路方格边长分别为 16 和 32 像素。黑白使用一张纯黑图与一张纯白图。单图统计直接读取对应示例；上传时按所选原图计算。</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。单图指标描述评估图的灰度、纹理或清晰度。融合对照指标把 IR 和 VIS 当作源输入。接近某一路输入的程度，应结合任务及另一模态的信息保留情况解读。</p><p>2026 年 11 月 28 日更新了 AG、PIQE、SSIM、GMSD、QY 的计算约定和转灰度时的舍入。同日校正了 LABF 和 NABF 的梯度尺度与边界处理，提高了近常量图像的标准差和相关系数精度，以及互信息对微弱关联的分辨能力。比较旧实验时，请用同一版本重算各组图像。</p></details>
       <nav class="measure-quick" aria-labelledby="metric-quick-title"><h3 id="metric-quick-title">图像融合常用 32 项</h3><p>选择指标跳到本次结果。EN、SD、SF、AG 直接取自当前融合图。</p><div class="measure-quick-legend" aria-label="指标方向"><span class="direction-higher">↑ 越大越好</span><span class="direction-lower">↓ 越小越好</span><span class="direction-proxy">↗ 通常看高值，也受噪声或反差影响</span></div><div class="measure-quick-grid">{''.join(common_links)}</div></nav>
-      <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
+      <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div>
+      <div class="measure-actions"><button class="button secondary" type="button" id="metric-pin" title="固定本次结果，换图或切换融合方式后查看差值" disabled>设为基准</button><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div></div>
+      <section class="measure-comparison" aria-label="比较两次计算结果" hidden>
+        <div class="comparison-identity"><h4>基准 A</h4><span id="metric-reference"></span><button class="text-link" type="button" id="metric-unpin">取消基准</button></div>
+        <p id="metric-diff-state" role="status"></p>
+        <div class="comparison-switch"><div id="metric-alternatives" role="group" aria-label="切换当前结果"></div>
+        <div class="comparison-actions"><button type="button" class="text-link" id="metric-table-open" aria-haspopup="dialog" aria-controls="metric-table" hidden>查看对比表</button>
+        <button type="button" class="text-link" id="metric-compare-export" hidden>导出对比 CSV ↓</button></div></div>
+      </section>
+      <dialog class="measurement-table" id="metric-table" aria-labelledby="metric-table-title">
+        <div class="quick-heading"><h3 id="metric-table-title">指标对比</h3><button type="button" class="quick-close" aria-label="关闭对比表" autofocus>×</button></div>
+        <div class="measurement-samples"><p></p><p></p></div>
+        <div class="measurement-grid" tabindex="0" role="region" aria-label="筛选后的指标对比，可滚动查看">
+          <table><thead><tr><th scope="col">指标</th><th scope="col">基准 A</th><th scope="col">当前 B</th><th scope="col">Δ <span>差值</span></th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="quick-foot"><p>Δ = B − A。Excel 保留完整精度，Markdown 沿用表中显示值。</p><div class="measurement-copy">
+          <button type="button" class="button secondary" id="metric-copy-table" data-copy-feedback="已复制对比表，可直接粘贴到 Excel">复制到 Excel</button>
+          <button type="button" class="button secondary" id="metric-copy-markdown" data-copy-feedback="已复制 Markdown 表格，可粘贴到投稿台原稿">复制 Markdown</button>
+        </div></div>
+      </dialog>
       <details class="measure-protocol"><summary>怎样读 CSV 里的特殊值？</summary><p>CSV 保留数值的原始精度。NA 表示该图像或窗口下指标无定义，size-limit 表示超过该算法的计算尺寸上限，model-unavailable 表示所需模型未加载。Infinity 或 -Infinity 是公式在该输入下得到的正、负无穷。比较多张图时请单独处理这些情况，避免把缺失值当成 0。</p></details>
-      <div class="measure-result-tools" hidden><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
+      <div class="measure-result-tools" hidden><label>查找结果<input type="search" id="metric-find" placeholder="如 MI、VIF 或边缘" autocomplete="off" maxlength="180"></label><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
+      <div class="measure-matches" hidden><p role="status" id="metric-found"></p><button class="text-link" id="metric-show-all" type="button">清除筛选</button></div>
       <section class="measure-fused-stats"><h4>当前融合图的单图统计</h4><div class="measure-values">{''.join(fused_cards)}</div></section>
       {"".join(result_sections)}</div>
       <dialog id="metric-preview" class="measure-dialog" aria-labelledby="metric-preview-caption"><div><h3 id="metric-preview-caption">图像预览</h3><button type="button" data-preview-close autofocus>关闭</button></div><canvas aria-label="放大图像"></canvas></dialog></div>
@@ -318,7 +349,7 @@ def metrics():
       <p>DenseFuse 与 NestFuse 的 SSIMa 对两路 SSIM 取均值，可查<a class="text-link" href="#definition-SSIM">SSIM</a>。DenseFuse 的 MS_SSIM 引用 Ma 等的<a class="text-link" href="#definition-MEF-SSIM">多曝光结构相似性</a>，NestFuse 的 VIF 引用 Han 等的<a class="text-link" href="#definition-VIFF">融合视觉保真度</a>。{link("https://arxiv.org/pdf/1804.08361#page=6","DenseFuse 公式（8）")} · {link("https://arxiv.org/pdf/2007.00328#page=6","NestFuse 公式（11）")}</p>
       <p>运行 Fast-FMI 时，作者的 fmi.m 省略特征参数会选择<a class="text-link" href="#definition-FMI-EDGE">二值边缘（FMI-EDGE）</a>。要比较原始灰度，在作者函数中指定 none，对应本站<a class="text-link" href="#definition-FMI-PIXEL">像素版</a>。{link("https://github.com/mhaghighat/fmi/blob/master/fmi.m#L54-L85","查看特征选择代码")}</p>
       <p>复现 VIFB 的交叉熵可选 <a class="text-link" href="#definition-CE">CE</a>。若源图的某个灰度在融合图中消失，CE 跳过该灰度，<a class="text-link" href="#definition-OCE">OCE</a> 则返回正无穷。</p><p>单图统计中的共生、游程、连通区和邻域指标描述纹理。<a class="text-link" href="#definition-NIQE">NIQE</a> 衡量图像与自然照片统计的距离，<a class="text-link" href="#definition-BRISQUE">BRISQUE</a> 根据自然图像训练模型预测失真程度。评价红外图时，可将这些结果与目标边缘、可见光纹理及融合对照分数一起解读。</p><p>{link("https://github.com/MMIFusion/MMIFusion.github.io/blob/main/docs/METRIC-COVERAGE.md","查看基准清单、同义指标与适用范围")}</p></details>
-      <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或用途" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option></select></label><label>指标大类<select id="metric-formula-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-formula-subcategory"><option value="">全部用途</option></select></label><p id="metric-formula-count" role="status"></p></div>
+      <div class="definition-tools" hidden><label>查找指标<input type="search" id="metric-formula-query" placeholder="输入简称、名称或用途" autocomplete="off"></label><label>计算模式<select id="metric-formula-mode"><option value="">全部模式</option><option value="single">单图统计</option><option value="fusion">融合对照</option><option value="combined">融合及附加统计</option></select></label><label>指标大类<select id="metric-formula-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-formula-subcategory"><option value="">全部用途</option></select></label><p id="metric-formula-count" role="status"></p></div>
       <p class="definition-empty" hidden>没有匹配的指标。<button class="text-link" type="button" id="metric-formula-reset">清除筛选</button></p>
       <div class="measure-definitions">{''.join(definitions)}</div></section>
     </section>'''

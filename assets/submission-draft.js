@@ -64,5 +64,39 @@
     queue=current.catch(()=>{});
     return current;
   }
-  window.SubmissionDraft={open,save};
+  // Explicit copies are immutable. They share the original database so old
+  // drafts still open, but never share mutable IDs with current attachments.
+  // Listing a folder only reads the small copy-info records.
+  function copies(mutate,work){
+    return new Promise((resolve,reject)=>{
+      if(!db){reject(Error('本机稿夹不可用，请下载完整投稿包备份。'));return;}
+      const tx=db.transaction('draft',mutate?'readwrite':'readonly'),store=tx.objectStore('draft');
+      const request=work(store);
+      tx.oncomplete=()=>resolve(request?.result);
+      tx.onabort=()=>reject(Error(mutate?'无法写入稿夹，请检查本机存储空间，或下载完整投稿包。':'无法读取稿夹，请重新打开页面。'));
+    });
+  }
+  async function listCopies(){
+    const rows=await copies(false,store=>store.getAll(IDBKeyRange.bound('copy-info:','copy-info:\uffff')));
+    return rows.sort((a,b)=>b.created-a.created);
+  }
+  function saveCopy(snapshot,name){
+    const id=crypto.randomUUID(),created=Date.now();
+    const assets=snapshot.assets.map(({src,...file})=>file);
+    return copies(true,store=>{
+      store.add({id,name,created,title:snapshot.title,author:snapshot.author,mode:snapshot.mode,images:assets.length},'copy-info:'+id);
+      return store.add({...snapshot,assets},'copy-data:'+id);
+    });
+  }
+  async function readCopy(id){
+    const result=await copies(false,store=>store.get('copy-data:'+id));
+    if(!result)throw Error('副本已在其他页面移除，请重新打开稿夹。');
+    if(typeof result.source!=='string'||!Array.isArray(result.assets)||result.assets.some(a=>!(a.blob instanceof Blob)))
+      throw Error('副本数据不完整，当前稿件未变。');
+    return result;
+  }
+  function removeCopy(id){
+    return copies(true,store=>{store.delete('copy-info:'+id);return store.delete('copy-data:'+id);});
+  }
+  window.SubmissionDraft={open,save,listCopies,saveCopy,readCopy,removeCopy};
 })();

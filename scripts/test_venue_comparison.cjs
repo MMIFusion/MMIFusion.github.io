@@ -45,7 +45,12 @@ async function exercise(browser, base, width) {
     await page.goBack(); await dialog.waitFor({state:'hidden'});
     assert.deepEqual(await chosen(),['tpami','cvpr']);
     await page.goForward(); await dialog.waitFor();
-    await dialog.getByRole('button',{name:'关闭对比'}).click();
+    assert.ok(await dialog.getByRole('button',{name:'关闭对比'}).evaluate(button=>{
+      button.click();button.click();return button.closest('dialog').open;
+    }),'even two consecutive requests should traverse only one entry');
+    await page.waitForURL(url=>url.hash==='' && url.searchParams.get('q')==='IJCV');
+    await page.goForward();await dialog.waitFor();
+    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
     await page.waitForURL(url=>url.hash==='' && url.searchParams.get('q')==='IJCV');
     if (await manage.isVisible() && await manage.getAttribute('aria-expanded') === 'false') await manage.click();
     await page.locator('#compare-clear').click();

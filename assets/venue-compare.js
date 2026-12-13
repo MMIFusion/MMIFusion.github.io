@@ -1,6 +1,6 @@
 (() => {
   const grid = document.querySelector('.venue-grid');
-  if (!grid || !window.MMIFusionUI) return;
+  if (!grid || !window.MMIFusionUI?.bindComparisonDismiss) return;
   const boxes = new Map(Array.from(grid.querySelectorAll('[data-compare]'), box => [box.dataset.compare, box]));
   const checked = new Set();
   const bar = document.querySelector('.comparison-bar');
@@ -118,19 +118,11 @@
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     document.documentElement.classList.remove('compare-modal-open');
-    if (location.hash !== dialogHash) return;
-    if (history.state?.venueCompareDialog) history.back();
-    else {
-      const url = new URL(location.href);
-      url.hash = '';
-      history.replaceState(history.state, '', url);
-    }
   });
-  dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  window.MMIFusionUI.bindComparisonDismiss(dialog, dialog.querySelector('[data-close-dialog]'), dialogHash, 'venueCompareDialog', () => {
+    const url = new URL(location.href);
+    url.hash = '';
+    history.replaceState(history.state, '', url);
   });
   window.addEventListener('hashchange', restore);
   window.addEventListener('popstate', restore);

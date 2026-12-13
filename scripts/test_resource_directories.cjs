@@ -31,6 +31,27 @@ const serve = require('./browser_test_server.cjs');
       assert.ok(await page.locator('.directory-empty').isVisible());
     }
 
+    await goto('opportunities.html');
+    const admissionType=page.locator('[data-card-filter="listing"]');
+    const admissionCards=page.locator('.opportunity-card:visible');
+    for (const kind of ['招募说明','方向咨询','已截止']) {
+      await admissionType.selectOption(kind);
+      assert.ok(await admissionCards.count());
+      assert.ok(await admissionCards.evaluateAll((cards,kind)=>cards.every(card=>
+        JSON.parse(card.dataset.listing).includes(kind) &&
+        card.querySelector('.status-label').textContent.includes('已截止')===(kind==='已截止')),kind));
+      await page.reload();
+      assert.equal(await admissionType.inputValue(),kind);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await page.locator('[data-card-reset]').first().click();
+    await page.locator('[data-card-search]').fill('招募说明 刘日升');
+    assert.equal(await admissionCards.getAttribute('id'),'vlog-open');
+    await goto('resources.html?q='+encodeURIComponent('刘日升 招募说明'));
+    const notice=page.locator('#resource-search a[href="opportunities.html#vlog-open"]');
+    await notice.waitFor();
+    assert.match(await notice.innerText(),/大连理工大学.*刘日升/);
+
     await goto('datasets.html#dataset=missing-dataset-name');
     await page.locator('#dataset-message').waitFor();
     await page.locator('#dataset-search').fill('MFNet');

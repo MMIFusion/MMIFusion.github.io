@@ -347,7 +347,15 @@ async function checkResearchTemplates(page){
       bulletin:['blockquote','borderRightStyle','dashed'],column:['blockquote','borderRightWidth','2px'],
       derivation:['blockquote','borderRightStyle','double'],failure:['blockquote','borderTopStyle','dashed'],
       facing:['tbody td:nth-child(2)','backgroundColor','rgb(251, 241, 225)'],bilingual:['blockquote','fontStyle','italic'],
-      milestones:['strong','borderTopLeftRadius','2px'],errata:['s','backgroundColor','rgb(248, 232, 235)']
+      milestones:['strong','borderTopLeftRadius','2px'],errata:['s','backgroundColor','rgb(248, 232, 235)'],
+      spectrum:['tbody td:nth-child(2)','backgroundColor','rgb(255, 240, 223)'],lightbox:['blockquote','textAlign','center'],
+      benchmark:['blockquote','borderTopStyle','dashed'],optics:['ol','listStyleType','lower-alpha'],
+      notebook:['pre','borderTopWidth','4px'],annotation:['li','borderBottomStyle','dotted'],
+      mechanics:['ol','borderLeftWidth','3px'],fieldtest:['blockquote','borderBottomWidth','1px'],
+      opening:['blockquote','borderTopStyle','double'],digest:['blockquote','borderTopRightRadius','18px'],
+      marginalia:['blockquote','borderRightWidth','4px'],literature:['ol','listStyleType','upper-roman'],
+      roundtable:['tbody td:nth-child(2)','backgroundColor','rgb(229, 242, 238)'],seminar:['blockquote','borderTopLeftRadius','12px'],
+      dispatch:['blockquote','borderLeftWidth','5px'],postcard:['h2','textAlign','right']
     };
     const read=(html)=>new DOMParser().parseFromString(html,'text/html');
     const result=[];

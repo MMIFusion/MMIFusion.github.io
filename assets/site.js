@@ -68,7 +68,33 @@
     else fallback?.();
   }
   // One live region and timer across features, including modal dialogs.
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus};
+  // A dialog's queued "close" may arrive after Back, Forward and Escape.
+  // Only explicit dismissal requests may consume a history entry. Keep the
+  // background inert until the browser has completed that one traversal.
+  function bindComparisonDismiss(dialog,button,fragment,marker,onShared){
+    let returning=false;
+    const dismiss=()=>{
+      if(!dialog.open||returning)return;
+      const active=location.hash===fragment;
+      if(active&&history.state?.[marker]&&history.length>1){
+        returning=true;
+        history.back();
+        return;
+      }
+      dialog.close();
+      if(active)onShared();
+    };
+    addEventListener('popstate',()=>{returning=false;});
+    addEventListener('pageshow',()=>{returning=false;});
+    button.addEventListener('click',dismiss);
+    dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+    dialog.addEventListener('click',event=>{
+      if(event.target!==dialog)return;
+      const r=dialog.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dismiss();
+    });
+  }
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -76,6 +102,33 @@
       document.body.append($('#toast'));
     }
   }));
+  // A one-line prompt loses TSV/Markdown row breaks. Build the manual copy
+  // surface only when the clipboard fails and discard its contents on close.
+  function manualCopy(text,button) {
+    const owner=button.closest('dialog');
+    if (!button.isConnected || (owner && !owner.open)) return;
+    if (!/[\r\n]/.test(text) || typeof HTMLDialogElement==='undefined') {
+      window.prompt('请复制以下内容：',text);return;
+    }
+    const dialog=document.createElement('dialog');
+    dialog.className='manual-copy';dialog.setAttribute('aria-label','手动复制');
+    const head=document.createElement('div'),title=document.createElement('h2'),close=document.createElement('button');
+    title.textContent='手动复制';head.className='quick-heading';
+    close.type='button';close.textContent='×';close.className='quick-close';close.setAttribute('aria-label','关闭手动复制');
+    const note=document.createElement('p'),field=document.createElement('textarea');
+    note.textContent='浏览器未允许直接复制。请复制下方选中的内容，保留表格换行。';
+    field.setAttribute('aria-label','待复制的内容');field.readOnly=true;field.spellcheck=false;field.value=text;
+    head.append(title,close);dialog.append(head,note,field);
+    const dismiss=()=>dialog.close();
+    close.addEventListener('click',dismiss);
+    owner?.addEventListener('close',dismiss);
+    dialog.addEventListener('close',()=>{
+      owner?.removeEventListener('close',dismiss);
+      dialog.remove();
+      if(button.isConnected && (!owner||owner.open))button.focus({preventScroll:true});
+    },{once:true});
+    document.body.append(dialog);dialog.showModal();field.focus({preventScroll:true});field.select();
+  }
   document.addEventListener('click', async event => {
       const button = event.target.closest('button[data-copy]');
       if (!button) return;
@@ -84,8 +137,7 @@
         await navigator.clipboard.writeText(text);
         toast(button.dataset.copyFeedback || `已复制：${text}`);
       } catch {
-        // Keep the exact value accessible when clipboard permission is unavailable.
-        window.prompt('请复制以下内容：', text);
+        manualCopy(text,button);
       }
   });
 
@@ -139,6 +191,7 @@
     }
   };
   let onBookmarkChange = () => {};
+  let addBookmarks;
   if (bookmarkButtons.size) {
     const sessionOnly = new Map();
     const setChoice = (selection,id,active) => {
@@ -174,10 +227,7 @@
     };
     restoreBookmarks();
     bookmarkButtons.forEach(syncBookmark);
-    document.addEventListener('click', event => {
-      const button = event.target.closest('[data-bookmark]');
-      if (!button) return;
-      const id = button.dataset.bookmark, active = !saved.has(id);
+    function writeBookmark(id,active) {
       setChoice(saved,id,active);
       // One synchronous write per article lets independent tabs save different
       // articles safely. A zero also overrides a bookmark from the old array.
@@ -186,13 +236,34 @@
         sessionOnly.delete(id);
       } catch {
         sessionOnly.set(id,active);
-        toast('浏览器无法保存收藏，本次打开期间仍然可用');
       }
       syncBookmark(bookmarkButtons.get(id),id);
+      return !sessionOnly.has(id);
+    }
+    addBookmarks=ids=>{
+      let added=0, temporary=0;
+      for(const id of ids) {
+        if(!bookmarkButtons.has(id) || saved.has(id)) continue;
+        if(!writeBookmark(id,true)) temporary++;
+        added++;
+      }
+      if(added) onBookmarkChange();
+      return {added,temporary};
+    };
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-bookmark]');
+      if (!button) return;
+      const id = button.dataset.bookmark;
+      if(!writeBookmark(id,!saved.has(id))) toast('浏览器无法保存收藏，本次打开期间仍然可用');
       onBookmarkChange();
     });
+    let syncTimer;
     addEventListener('storage', event => {
-      if (event.key === null || event.key === legacyBookmarks || event.key.startsWith(bookmarkPrefix)) restoreBookmarks();
+      if (event.key === null || event.key === legacyBookmarks || event.key.startsWith(bookmarkPrefix)) {
+        // A backup merge can send hundreds of events to each sibling tab.
+        clearTimeout(syncTimer);
+        syncTimer=setTimeout(restoreBookmarks,30);
+      }
     });
     addEventListener('pageshow', event => { if (event.persisted) restoreBookmarks(); });
   }
@@ -307,11 +378,17 @@
       $('#empty-results h3').textContent = title;
       $('#empty-results p').textContent = hint;
       $('#empty-results [data-reset]').textContent = action;
+      const wider=$('#empty-results .archive-global');
+      wider.hidden=!state.query.trim() || state.saved;
+      if(!wider.hidden) wider.href='resources.html?'+new URLSearchParams({q:state.query.trim()})+'#resource-search';
     }
     $('#result-count').textContent = totalPages > 1
       ? `共 ${filtered.length} 篇文章 · 第 ${state.page} / ${totalPages} 页` : `共 ${filtered.length} 篇文章`;
     $('#pagination').hidden = filtered.length <= pageSize;
-    $('#page-info').textContent = `${state.page} / ${totalPages}`;
+    const jump = $('#page-info');
+    if (jump.options.length!==totalPages) jump.replaceChildren(...Array.from({length:totalPages},(_,i)=>
+      new Option(`${i+1} / ${totalPages}`,String(i+1))));
+    jump.value=String(state.page);
     $('#prev-page').disabled = state.page === 1;
     $('#next-page').disabled = state.page === totalPages;
     syncControls();
@@ -334,7 +411,17 @@
     });
     state = loadState();
     render();
+    if ($('#reading-list')) {
+      const catalogue=new Map(records.map(({node,article})=>[article.id,{...article,url:node.querySelector('h3 a').href}]));
+      window.MMIFusionUI.readingList={
+        entries:()=>[...catalogue.values()].filter(article=>saved.has(article.id)),
+        lookup:id=>catalogue.get(id), contains:id=>saved.has(id),
+        merge:addBookmarks,
+        show:()=>{reset(true);summary.focus({preventScroll:true});summary.scrollIntoView({block:'start'});}
+      };
+    }
     onBookmarkChange = () => {
+      if ($('#reading-list')) collection.dispatchEvent(new Event('reading-list-change'));
       if (!state.saved) return;
       const focused = document.activeElement;
       const priorIndex = [...$('#article-list').children].indexOf(focused.closest('.article-row'));
@@ -357,14 +444,15 @@
       reset(keepSaved);
       summary.focus();
     });
-    for (const [id, step] of [['prev-page', -1], ['next-page', 1]]) {
-      $(`#${id}`).addEventListener('click', () => {
-        state.page += step;
-        render('push');
-        summary.focus({preventScroll:true});
-        summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
-      });
-    }
+    const turnPage=next=>{
+      state.page=next;
+      render('push');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
+    };
+    $('#prev-page').addEventListener('click',()=>turnPage(state.page-1));
+    $('#next-page').addEventListener('click',()=>turnPage(state.page+1));
+    $('#page-info').addEventListener('change',event=>turnPage(Number(event.target.value)));
     addEventListener('popstate', () => { state = loadState(); render(null); });
     document.addEventListener('keydown', (event) => {
       if (event.key === '/' && !event.isComposing && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
@@ -450,6 +538,8 @@
     const deadline = Date.parse(label.dataset.admissionExpires);
     if (!Number.isFinite(deadline)) return;
     const original = label.textContent;
+    const card = label.closest('[data-directory-card]');
+    const listing = card.dataset.listing;
     let timer;
     const update = () => {
       clearTimeout(timer);
@@ -457,6 +547,11 @@
       const closed = remaining <= 0;
       label.textContent = closed ? '本批次已截止' : original;
       label.classList.toggle('expired', closed);
+      const nextListing = closed ? '["已截止"]' : listing;
+      if (card.dataset.listing!==nextListing) {
+        card.dataset.listing=nextListing;
+        card.dispatchEvent(new Event('admission-status-change',{bubbles:true}));
+      }
       if (!closed) timer = setTimeout(update, Math.min(remaining, 2147483647));
     };
     update();
@@ -487,7 +582,8 @@
       const {node,status} = record;
       node.classList.toggle('event-ended',status.ended);
       node.classList.toggle('event-imminent',status.imminent);
-      node.hidden = !!upcoming?.checked && status.ended;
+      const hide = !!upcoming?.checked && status.ended;
+      if (node.hidden!==hide) node.hidden=hide;
       const counter = node.querySelector('[data-countdown]');
       if (counter) {
         setText(counter, countdown(status));
@@ -540,33 +636,45 @@
       selects.forEach(select => { select.value = params.get(select.dataset.cardFilter) || ''; });
     };
     readLocation();
-    // Index card text and filter values once. Paging only changes the cards
-    // that enter or leave the visible twelve; comparison selections stay live.
-    const records = new Map(cards.map(card => {
+    // The full catalog is readable without JS. Browsing the first page or
+    // turning a page needs neither a search index nor 678 sets of JSON fields.
+    const records = new Map();
+    function recordFor(card) {
+      if (records.has(card)) return records.get(card);
       const values = Object.fromEntries(selects.map(select => {
         const key = select.dataset.cardFilter;
         return [key, JSON.parse(card.dataset[key])];
       }));
-      // Keep controls and link captions out of venue matches.
-      const searchText = paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
+      const record = {values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')};
+      records.set(card,record);
+      return record;
+    }
+    function matchesText(card,record,terms) {
+      if (!terms.length) return true;
+      // Cache once on first text match, excluding controls and link captions.
+      const {values}=record;
+      if (values.listing) record.words ??= norm([card.dataset.search, ...values.listing, card.querySelector('.status-label').textContent].join(' '));
+      record.words ??= norm(paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
         ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
-      ].join(' ') : card.dataset.search;
-      return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
-    }));
-    const matchesFilters = (record, terms, filters, activeFilters) => terms.every(term => record.words.includes(term))
-      && activeFilters.every(([key,value]) => record.values[key].includes(value))
+      ].join(' ') : card.dataset.search);
+      return terms.every(term => record.words.includes(term));
+    }
+    const matchesFilters = (card, record, terms, filters, activeFilters) =>
+      activeFilters.every(([key,value]) => record.values[key].includes(value))
       && (!filters.area || !filters.ccf || !record.pairs.length ||
-        record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
+        record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf))
+      && matchesText(card,record,terms);
+    let visiblePage;
     const render = (historyAction = 'replace', hash = '', target = null) => {
       const terms = termsFor(search.value);
       const activeFilters = selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]);
       const filters = Object.fromEntries(activeFilters);
-      const matches = [];
-      cards.forEach(card => {
+      const unfiltered = !activeFilters.length && !terms.length;
+      const matches = paginated && unfiltered ? cards : cards.filter(card => {
         const available = !upcoming?.checked || directory.dataset.directory !== 'calendar' || card.dataset.reference === 'true' || card.dataset.pending === 'true' || [...card.querySelectorAll('.event-row')].some(row => !row.hidden);
-        const show = available && matchesFilters(records.get(card), terms, filters, activeFilters);
+        const show = available && (unfiltered || matchesFilters(card,recordFor(card), terms, filters, activeFilters));
         if (!paginated && card.hidden === show) card.hidden = !show;
-        if (show) matches.push(card);
+        return show;
       });
       const count = matches.length;
       if (paginated) {
@@ -575,7 +683,22 @@
         const pages = Math.max(1, Math.ceil(count / pageSize));
         page = Math.min(page, pages);
         const visible = new Set(matches.slice((page-1)*pageSize,page*pageSize));
-        cards.forEach(card => { if (card.hidden === visible.has(card)) card.hidden = !card.hidden; });
+        const leaving=[];
+        for (const card of visiblePage || cards) {
+          if (visible.has(card)) continue;
+          card.hidden=true;
+          if (visiblePage) leaving.push(card);
+        }
+        const entering=[];
+        for (const card of visible) {
+          if (visiblePage?.has(card)) continue;
+          card.hidden=false;
+          if (visiblePage) entering.push(card);
+        }
+        visiblePage=visible;
+        if (entering.length || leaving.length) {
+          directory.dispatchEvent(new CustomEvent('venue-page-change',{detail:{entering,leaving}}));
+        }
         directory.querySelector('.venue-grid').classList.add('venue-paged');
         directory.querySelectorAll('[data-venue-pagination]').forEach(nav => {
           nav.hidden = count <= pageSize;
@@ -620,6 +743,9 @@
       }
     };
     search.addEventListener('input', () => {page = 1; render();});
+    if(directory.dataset.directory==='opportunities'){
+      directory.addEventListener('admission-status-change',event=>{records.delete(event.target);render(false);});
+    }
     selects.forEach(s => s.addEventListener('change', () => {page = 1; render();}));
     directory.querySelectorAll('[data-card-reset]').forEach(b => b.addEventListener('click', () => { page = 1; search.value = ''; selects.forEach(s => s.value = ''); if (upcoming) {upcoming.checked=false;refreshEvents();} render(); }));
     if (paginated) {
@@ -644,9 +770,9 @@
         readLocation();
         let target;
         try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
-        const record = records.get(target);
-        if (!record) { render(false); return; }
-        if (!termsFor(search.value).every(term => record.words.includes(term))) search.value = '';
+        if (!target || !cards.includes(target)) { render(false); return; }
+        const record = recordFor(target);
+        if (!matchesText(target,record,termsFor(search.value))) search.value = '';
         selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
         if (paginated) {
           const area = directory.querySelector('[data-card-filter="area"]').value;
@@ -855,8 +981,16 @@
 
   const refreshCalendar = () => {refreshEvents();refreshDirectories.forEach(render => render());};
   if (calendarEvents.length || teaserEvents.length) {
-    setInterval(refreshCalendar,30000);
-    document.addEventListener('visibilitychange', () => {if (!document.hidden) refreshCalendar();});
+    let timer;
+    const syncRefresh=()=>{
+      clearInterval(timer);
+      if(document.hidden)return;
+      refreshCalendar();
+      timer=setInterval(refreshCalendar,30000);
+    };
+    if(!document.hidden)timer=setInterval(refreshCalendar,30000);
+    document.addEventListener('visibilitychange',syncRefresh);
+    addEventListener('pageshow',event=>{if(event.persisted)syncRefresh();});
   }
   const timezone = $('#calendar-timezone');
   if (timezone) {
@@ -903,6 +1037,7 @@
     const button = $('.motion-toggle');
     button?.setAttribute('aria-pressed', String(!motion));
     button?.setAttribute('aria-label', motion ? '暂停装饰动画' : '开启装饰动画');
+    if (button) button.title = button.getAttribute('aria-label');
     if ($('[data-motion-label]')) $('[data-motion-label]').textContent = motion ? '动效开启' : '动效暂停';
     if (!motion) {
       running.forEach(animation => animation.finish()); running.clear();
@@ -1066,16 +1201,22 @@
 
   // Native content is never hidden waiting for an animation library or observer.
   if ('IntersectionObserver' in window) {
+    const revealed = new WeakSet();
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || entry.target.hidden || revealed.has(entry.target)) return;
         reveal.unobserve(entry.target);
+        revealed.add(entry.target);
         if (!motion || !entry.target.animate) return;
         const animation = entry.target.animate([{opacity:.12,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});
         running.add(animation); animation.onfinish = () => running.delete(animation);
       });
     }, {threshold:.08});
-    $$('.section-heading,.path-card,.dataset-preview,.dataset-overview,.catalog-card,.dataset-about,.venue-overview,.venue-spotlight,.team-overview,.community-members,.workbench-card,.module,.conference-card,.profile-card,.venue-card,.opportunity-card,.metric-definition,.download-card,.qr-card').filter(e => !e.closest('dialog')).forEach(e => reveal.observe(e));
+    $$('.section-heading,.path-card,.dataset-preview,.dataset-overview,.catalog-card,.dataset-about,.venue-overview,.venue-spotlight,.team-overview,.community-members,.workbench-card,.module,.conference-card,.profile-card,.venue-card:not([hidden]),.opportunity-card,.metric-definition,.download-card,.qr-card').filter(e => !e.closest('dialog')).forEach(e => reveal.observe(e));
+    $('[data-directory="venues"]')?.addEventListener('venue-page-change',({detail})=>{
+      detail.leaving.forEach(card=>reveal.unobserve(card));
+      detail.entering.forEach(card=>{if(!revealed.has(card)) reveal.observe(card);});
+    });
   }
 
   const progressBar = $('.reading-progress>span'), backToTop = $('.back-to-top');
@@ -1097,7 +1238,7 @@
   addEventListener('scroll', scheduleProgress, {passive:true});
   addEventListener('resize', scheduleProgress);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
-  progress();
+  scheduleProgress();
   backToTop?.addEventListener('click', event => {
     if (event.detail === 0) $('.site-header .brand')?.focus({preventScroll:true});
     scrollTo({top:0,behavior:motion?'smooth':'instant'});
@@ -1243,14 +1384,38 @@
   const nav = $('.resource-nav'), indicator = $('.resource-indicator');
   if (nav && indicator) {
     const links = [...nav.querySelectorAll('.resource-item')];
+    const steps = [...nav.parentElement.querySelectorAll('.column-step')];
     const active = links.find(a => a.hasAttribute('aria-current')) || null;
     let displayed = active;
     const selected = () => nav.querySelector('.resource-item:focus') || active;
-    const center = link => {
-      if (link && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = link.offsetLeft - (nav.clientWidth-link.offsetWidth)/2;
+    // Only move the rail. A click or swipe must never scroll the document.
+    let destination = null;
+    const syncSteps = () => {
+      const x=nav.scrollLeft, end=nav.scrollWidth-nav.clientWidth;
+      if(destination!==null && Math.abs(x-destination)<1.5) destination=null;
+      for (const btn of steps) {
+        const disabled=btn.dataset.step==='1' ? x>=end-1 : x<=1;
+        if((btn.getAttribute('aria-disabled')==='true')!==disabled)
+          btn.setAttribute('aria-disabled', String(disabled));
+      }
     };
-    let lastWidth = nav.clientWidth, followSelection = true;
+    const release = () => {destination=null;};
+    for(const name of ['pointerdown','wheel','keydown','scrollend'])
+      nav.addEventListener(name,release,{passive:true});
+    steps.forEach(btn=>btn.addEventListener('click',()=>{
+      const width=nav.clientWidth, end=nav.scrollWidth-width;
+      const from=destination ?? nav.scrollLeft;
+      destination=Math.max(0,Math.min(end,from+Number(btn.dataset.step)*(width+2)));
+      nav.scrollTo({left:destination,behavior:motion()?'smooth':'instant'});
+      syncSteps();
+    }));
+    const center = link => {
+      if (link && nav.scrollWidth > nav.clientWidth)
+        nav.scrollTo({left:link.offsetLeft - (nav.clientWidth-link.offsetWidth)/2, behavior:'instant'});
+    };
+    let lastWidth = 0, followSelection = true;
     const rememberPosition = () => {
+      syncSteps();
       const link = selected();
       if (link && nav.clientWidth === lastWidth) {
         followSelection = link.offsetLeft + link.offsetWidth > nav.scrollLeft + 1 &&
@@ -1259,34 +1424,44 @@
     };
     nav.addEventListener('scroll', rememberPosition, {passive:true});
     const move = target => {
+      const width=target?.offsetWidth, left=target?.offsetLeft;
       displayed = target;
       links.forEach(a => a.classList.toggle('indicator-selected',a === target));
       indicator.style.opacity = target ? '1' : '0';
       if (!target) return;
-      indicator.style.width = `${target.offsetWidth}px`;
-      indicator.style.transform = `translateX(${target.offsetLeft}px)`;
+      indicator.style.width = `${width}px`;
+      indicator.style.transform = `translateX(${left}px)`;
     };
-    move(active);
-    requestAnimationFrame(() => nav.classList.add('indicator-ready'));
     links.forEach(link => {
       link.addEventListener('pointerenter', () => move(link));
       link.addEventListener('focus', () => {followSelection = true;move(link);});
     });
     nav.addEventListener('pointerleave', () => move(selected()));
     nav.addEventListener('focusout', event => {if (!nav.contains(event.relatedTarget)) {move(active);rememberPosition();}});
-    if ('ResizeObserver' in window) new ResizeObserver(() => {
-      if (nav.clientWidth !== lastWidth) {
-        lastWidth = nav.clientWidth;
+    // Measure after layout. Reading the width synchronously in the shared
+    // script can force the entire document to lay out before page setup ends.
+    const measure = () => {
+      const width=nav.clientWidth;
+      release();
+      if (!lastWidth) {
+        lastWidth=width;
+        document.fonts.ready.then(() => {
+          if (followSelection) center(selected());
+          syncSteps();
+          move(displayed);
+        });
+        requestAnimationFrame(() => nav.classList.add('indicator-ready'));
+      } else if (width !== lastWidth) {
+        lastWidth = width;
         const link = selected();
         if (followSelection && link && (link.offsetLeft < nav.scrollLeft - 1 ||
           link.offsetLeft + link.offsetWidth > nav.scrollLeft + lastWidth + 1)) center(link);
       }
+      syncSteps();
       move(displayed);
-    }).observe(nav);
-    document.fonts.ready.then(() => {
-      move(displayed);
-      if (followSelection) center(selected());
-    });
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(nav);
+    else {requestAnimationFrame(measure);addEventListener('resize',measure);}
   }
 
   const {dateFormat,clockFormat,paintClock} = window.MMIFusionLiveBar;
@@ -1563,5 +1738,135 @@
     });
     window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
   }
+})();
+
+;
+/* Source: quick-search.js */
+/* A native link remains usable while the search code is still on its way. */
+(() => {
+  const trigger=document.querySelector('.quick-open'), dialog=document.getElementById('quick-search');
+  if (!trigger || !dialog?.showModal) return;
+  const input=dialog.querySelector('input'), list=dialog.querySelector('.quick-results');
+  const paths=dialog.querySelector('.quick-start'), state=dialog.querySelector('.quick-state');
+  const all=dialog.querySelector('[data-quick-all]'), retry=dialog.querySelector('[data-quick-retry]');
+  const script=new URL(dialog.dataset.searchSrc,document.baseURI);
+  let generation=0, composing=false, loading=false;
+
+  // Mobile keyboards can cover a dialog without changing CSS viewport units.
+  // Keep the search field and the end of the list inside the visible area,
+  // without resizing the page behind it or trying to counteract pinch zoom.
+  const view=window.visualViewport;
+  function fitKeyboard(){
+    const compact=dialog.open && Math.abs(view.scale-1)<.02 && innerHeight-view.height>80;
+    dialog.classList.toggle('quick-keyboard',compact);
+    if (compact){
+      dialog.style.setProperty('--quick-height',Math.floor(view.height)+'px');
+      dialog.style.setProperty('--quick-top',Math.max(0,Math.round(view.offsetTop))+'px');
+    }
+  }
+  const update=async()=>{
+    const key=++generation, term=input.value.trim();
+    const destination=new URL(trigger.href);
+    if (term) destination.searchParams.set('q',term);
+    all.href=destination.href;
+    all.textContent=term?'查看全部结果 →':'进入学术资源 →';
+    paths.hidden=Boolean(term);list.replaceChildren();retry.hidden=true;loading=Boolean(term);
+    state.textContent='';
+    if (!term) return;
+    const pending=setTimeout(()=>{if (key===generation) state.textContent='正在加载检索目录…';},160);
+    try {
+      // Only the public index is requested. A partial query is never sent to a search service.
+      const api=await import(script.href).catch(error=>{
+        script.searchParams.set('retry',String(key));throw error;
+      });
+      if (key!==generation) return;
+      await api.loadIndex();
+      if (key!==generation || !dialog.open) return;
+      const hits=api.findResources(term);
+      state.textContent=hits.length ? '找到 '+hits.length+' 项'+(hits.length>8?'，显示前 8 项':'') :
+        '没有匹配结果。试试简称或更短的关键词。';
+      list.replaceChildren(...hits.slice(0,8).map(item=>{
+        const li=document.createElement('li');
+        li.append(api.resultLink(item));return li;
+      }));
+      dialog.querySelector('.quick-body').scrollTop=0;
+    } catch {
+      if (key!==generation) return;
+      state.textContent='检索暂时不可用，请重试或进入学术资源。';
+      paths.hidden=false;retry.hidden=false;
+    } finally {if (key===generation) loading=false;clearTimeout(pending);}
+  };
+  function show() {
+    if (document.querySelector('dialog[open]')) return;
+    const menu=document.querySelector('.menu-toggle[aria-expanded=true]');
+    if (menu) menu.click();
+    dialog.showModal();
+    if(view){
+      view.addEventListener('resize',fitKeyboard);
+      view.addEventListener('scroll',fitKeyboard);
+      fitKeyboard();
+    }
+    input.focus({preventScroll:true});input.select();
+    update();
+  }
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-controls',dialog.id);
+  trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent='⌘ K';
+  trigger.addEventListener('click',event=>{
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();show();
+  });
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
+        !event.key || event.key.toLowerCase()!=='k' || !(event.metaKey || event.ctrlKey) ||
+        event.target.isContentEditable || event.target.closest?.('input,textarea,select,dialog')) return;
+    event.preventDefault();show();
+  });
+  dialog.addEventListener('keydown',event=>{
+    if (event.isComposing || composing || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.key==='Escape') {event.preventDefault();dialog.close();return;}
+    if (event.key==='Enter' && event.target===input && input.value.trim()) {
+      event.preventDefault();
+      // A cold fetch must not send the reader away from an open draft/lab.
+      // Only an already displayed result can be opened with Enter.
+      if (loading) state.textContent='正在检索，结果显示后可按回车打开首项。';
+      else if (paths.hidden) list.querySelector('a')?.click();
+      return;
+    }
+    if (event.key!=='ArrowUp' && event.key!=='ArrowDown') return;
+    const links=[...dialog.querySelectorAll('.quick-body a')].filter(a=>a.getClientRects().length);
+    if (event.target!==input && !links.includes(event.target)) return;
+    event.preventDefault();
+    const i=links.indexOf(event.target), step=event.key==='ArrowUp'?-1:1;
+    const next=i<0 && step<0 ? links.length-1 : i+step;
+    (links[next] || input).focus();
+  });
+  input.addEventListener('compositionstart',()=>{composing=true;});
+  input.addEventListener('compositionend',()=>{composing=false;update();});
+  input.addEventListener('input',event=>{if (!event.isComposing && !composing) update();});
+  retry.addEventListener('click',()=>{input.focus();update();});
+  dialog.querySelector('.quick-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{
+    if (event.target===dialog) {
+      const b=dialog.getBoundingClientRect();
+      if (event.clientX<b.left || event.clientX>b.right || event.clientY<b.top || event.clientY>b.bottom) dialog.close();
+    }
+    const link=event.target.closest('a');
+    if (link && !link.target && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      // Formula lookups must not reload a lab containing a reader's own files.
+      if (link.pathname===location.pathname && link.hash && !link.search && link!==all) link.search=location.search;
+      dialog.close();
+    }
+  });
+  dialog.addEventListener('close',()=>{
+    if (dialog.open) return;
+    view?.removeEventListener('resize',fitKeyboard);
+    view?.removeEventListener('scroll',fitKeyboard);
+    dialog.classList.remove('quick-keyboard');
+    ++generation;loading=composing=false;
+    if (document.activeElement===document.body) trigger.focus({preventScroll:true});
+  });
+  addEventListener('pagehide',()=>{if (dialog.open) dialog.close();});
 })();
 

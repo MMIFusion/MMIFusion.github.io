@@ -2,7 +2,15 @@
 
 站内地址：https://mmifusion.github.io/datasets.html
 
-主站数据文件为 `data/datasets.json`，页面由 `scripts/datasets.py` 构建。`assets/datasets.css` 和 `assets/datasets.js` 仅在数据资源页加载，页头、栏目导航、时间栏、扫码窗口与页脚复用主站公共组件。
+主站数据文件为 `data/datasets.json`，页面由 `scripts/datasets.py` 构建。`assets/datasets.css`、`assets/datasets.js` 和 `assets/dataset-compare.js` 仅在数据资源页加载，页头、栏目导航、时间栏、扫码窗口与页脚复用主站公共组件。
+
+## 对比数据集
+
+在卡片中点「加入对比」，选取 2–3 项。切换任务、重新检索和重置筛选会保留已选项。在手机上点「已选」可展开清单。对比表读取各档案原有的方向、任务、论文、团队、开放说明及链接，缩略图沿用轻量预览。读者可只看差异，或复制当前可见字段的 Markdown 表格到投稿台。表格保留档案入口，图片不嵌入稿件。
+
+分享地址只携带数据集 ID，例如 [TNO、RoadScene 和 MSRS](https://mmifusion.github.io/datasets.html?compare=tno,roadscene,msrs#dataset-compare)。不携带检索词、筛选条件和原图。无效 ID 会跳过，重复 ID 只取一次。链接中有效项目不足两项时返回目录。
+
+调整档案字段或链接时，运行 `node scripts/test_dataset_reader.cjs` 和 `node scripts/test_dataset_compare.cjs`。两项测试覆盖关闭档案返回、无脚本阅读、图片重试、跨筛选对比、浏览器前进后退、剪贴板限制和投稿台表格渲染。
 
 ## 初次整合与来源
 

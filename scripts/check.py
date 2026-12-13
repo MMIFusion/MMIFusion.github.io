@@ -220,12 +220,16 @@ assert set(event_ids).issubset(pages['calendar.html'].ids), 'Calendar deep links
 combined=(OUT/'downloads/mmifusion-calendar.ics').read_text()
 assert combined.count('BEGIN:VEVENT')==len(event_ids)
 assert 'DTSTART:20261117T115900Z' in (OUT/'downloads/cvpr2027-paper.ics').read_text()
+assert 'DTSTART:20270508T065900Z' in (OUT/'downloads/cvpr2027-early-registration.ics').read_text()
+assert 'DTSTART;VALUE=DATE:20270423' in (OUT/'downloads/cvpr2027-workshop-camera.ics').read_text()
 for category in ('teams','opportunities','venues','datasets'):
     records=portal[category]
     assert len({r['id'] for r in records})==len(records)
     for record in records:
         assert urlsplit(record['source']).scheme=='https'
 for record in portal['opportunities']:
+    assert record['listing'] in {'招募说明','方向咨询','已截止'}, record['id']
+    assert ('已截止' in record['status']) == (record['listing']=='已截止'), record['id']
     profile = record.get('teamId')
     if profile:
         assert profile in {team['id'] for team in portal['teams']}
@@ -292,6 +296,12 @@ assert 'DTSTART:20270101T115959Z' in (OUT/'downloads/ieee-vr2027-revision.ics').
 assert 'DTSTART;VALUE=DATE:20270407' in (OUT/'downloads/uist2027-paper.ics').read_text()
 assert 'DTSTART:20270122T115900Z' in (OUT/'downloads/sigir2027-paper.ics').read_text()
 assert 'DTSTART:20270105T115900Z' in (OUT/'downloads/acl2027-arr.ics').read_text()
+assert 'DTSTART:20270316T115900Z' in (OUT/'downloads/acl2027-commitment.ics').read_text()
+assert 'DTEND;VALUE=DATE:20270219' in (OUT/'downloads/acl2027-response.ics').read_text()
+assert 'DTEND;VALUE=DATE:20271113' in (OUT/'downloads/ieee-vis2027-main.ics').read_text()
+assert 'DTSTART:20261218T115900Z' in (OUT/'downloads/www2027-resource-paper.ics').read_text()
+assert 'DTSTART:20270212T115900Z' in (OUT/'downloads/sigir2027-resource-repro-paper.ics').read_text()
+assert 'DTSTART:20270305T115900Z' in (OUT/'downloads/chi2027-video.ics').read_text()
 assert 'DTEND;VALUE=DATE:20270625' in (OUT/'downloads/cvpr2027-main.ics').read_text()
 # Generated search links may point to deferred cards or native detail elements.
 # Their target IDs must exist in the complete, server-rendered page.
@@ -311,6 +321,7 @@ assert {row[2] for row in library if row[0]=='评估指标' and row[2].startswit
     'metrics.html#definition-'+m['id'] for m in portal['metrics']
 }
 assert {'submission.html','about.html#updates','papers.html?saved=1'} <= {row[2] for row in library if row[0]=='站内服务'}
+assert {'calendar.html#'+identity for identity in event_ids} <= {row[2] for row in library if row[0]=='会议日历'}
 metric_tags = {row[2]:row[3] for row in library if row[0]=='评估指标'}
 for item in portal['metrics']:
     tags = metric_tags['metrics.html#definition-'+item['id']]

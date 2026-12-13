@@ -11,6 +11,8 @@
     const deadline = Date.parse(label.dataset.admissionExpires);
     if (!Number.isFinite(deadline)) return;
     const original = label.textContent;
+    const card = label.closest('[data-directory-card]');
+    const listing = card.dataset.listing;
     let timer;
     const update = () => {
       clearTimeout(timer);
@@ -18,6 +20,11 @@
       const closed = remaining <= 0;
       label.textContent = closed ? '本批次已截止' : original;
       label.classList.toggle('expired', closed);
+      const nextListing = closed ? '["已截止"]' : listing;
+      if (card.dataset.listing!==nextListing) {
+        card.dataset.listing=nextListing;
+        card.dispatchEvent(new Event('admission-status-change',{bubbles:true}));
+      }
       if (!closed) timer = setTimeout(update, Math.min(remaining, 2147483647));
     };
     update();
@@ -48,7 +55,8 @@
       const {node,status} = record;
       node.classList.toggle('event-ended',status.ended);
       node.classList.toggle('event-imminent',status.imminent);
-      node.hidden = !!upcoming?.checked && status.ended;
+      const hide = !!upcoming?.checked && status.ended;
+      if (node.hidden!==hide) node.hidden=hide;
       const counter = node.querySelector('[data-countdown]');
       if (counter) {
         setText(counter, countdown(status));
@@ -101,33 +109,45 @@
       selects.forEach(select => { select.value = params.get(select.dataset.cardFilter) || ''; });
     };
     readLocation();
-    // Index card text and filter values once. Paging only changes the cards
-    // that enter or leave the visible twelve; comparison selections stay live.
-    const records = new Map(cards.map(card => {
+    // The full catalog is readable without JS. Browsing the first page or
+    // turning a page needs neither a search index nor 678 sets of JSON fields.
+    const records = new Map();
+    function recordFor(card) {
+      if (records.has(card)) return records.get(card);
       const values = Object.fromEntries(selects.map(select => {
         const key = select.dataset.cardFilter;
         return [key, JSON.parse(card.dataset[key])];
       }));
-      // Keep controls and link captions out of venue matches.
-      const searchText = paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
+      const record = {values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')};
+      records.set(card,record);
+      return record;
+    }
+    function matchesText(card,record,terms) {
+      if (!terms.length) return true;
+      // Cache once on first text match, excluding controls and link captions.
+      const {values}=record;
+      if (values.listing) record.words ??= norm([card.dataset.search, ...values.listing, card.querySelector('.status-label').textContent].join(' '));
+      record.words ??= norm(paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
         ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
-      ].join(' ') : card.dataset.search;
-      return [card, {words:norm(searchText), values, pairs:JSON.parse(card.dataset.venueClassifications || '[]')}];
-    }));
-    const matchesFilters = (record, terms, filters, activeFilters) => terms.every(term => record.words.includes(term))
-      && activeFilters.every(([key,value]) => record.values[key].includes(value))
+      ].join(' ') : card.dataset.search);
+      return terms.every(term => record.words.includes(term));
+    }
+    const matchesFilters = (card, record, terms, filters, activeFilters) =>
+      activeFilters.every(([key,value]) => record.values[key].includes(value))
       && (!filters.area || !filters.ccf || !record.pairs.length ||
-        record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf));
+        record.pairs.some(([area,rank]) => area === filters.area && rank === filters.ccf))
+      && matchesText(card,record,terms);
+    let visiblePage;
     const render = (historyAction = 'replace', hash = '', target = null) => {
       const terms = termsFor(search.value);
       const activeFilters = selects.filter(s => s.value).map(s => [s.dataset.cardFilter,s.value]);
       const filters = Object.fromEntries(activeFilters);
-      const matches = [];
-      cards.forEach(card => {
+      const unfiltered = !activeFilters.length && !terms.length;
+      const matches = paginated && unfiltered ? cards : cards.filter(card => {
         const available = !upcoming?.checked || directory.dataset.directory !== 'calendar' || card.dataset.reference === 'true' || card.dataset.pending === 'true' || [...card.querySelectorAll('.event-row')].some(row => !row.hidden);
-        const show = available && matchesFilters(records.get(card), terms, filters, activeFilters);
+        const show = available && (unfiltered || matchesFilters(card,recordFor(card), terms, filters, activeFilters));
         if (!paginated && card.hidden === show) card.hidden = !show;
-        if (show) matches.push(card);
+        return show;
       });
       const count = matches.length;
       if (paginated) {
@@ -136,7 +156,22 @@
         const pages = Math.max(1, Math.ceil(count / pageSize));
         page = Math.min(page, pages);
         const visible = new Set(matches.slice((page-1)*pageSize,page*pageSize));
-        cards.forEach(card => { if (card.hidden === visible.has(card)) card.hidden = !card.hidden; });
+        const leaving=[];
+        for (const card of visiblePage || cards) {
+          if (visible.has(card)) continue;
+          card.hidden=true;
+          if (visiblePage) leaving.push(card);
+        }
+        const entering=[];
+        for (const card of visible) {
+          if (visiblePage?.has(card)) continue;
+          card.hidden=false;
+          if (visiblePage) entering.push(card);
+        }
+        visiblePage=visible;
+        if (entering.length || leaving.length) {
+          directory.dispatchEvent(new CustomEvent('venue-page-change',{detail:{entering,leaving}}));
+        }
         directory.querySelector('.venue-grid').classList.add('venue-paged');
         directory.querySelectorAll('[data-venue-pagination]').forEach(nav => {
           nav.hidden = count <= pageSize;
@@ -181,6 +216,9 @@
       }
     };
     search.addEventListener('input', () => {page = 1; render();});
+    if(directory.dataset.directory==='opportunities'){
+      directory.addEventListener('admission-status-change',event=>{records.delete(event.target);render(false);});
+    }
     selects.forEach(s => s.addEventListener('change', () => {page = 1; render();}));
     directory.querySelectorAll('[data-card-reset]').forEach(b => b.addEventListener('click', () => { page = 1; search.value = ''; selects.forEach(s => s.value = ''); if (upcoming) {upcoming.checked=false;refreshEvents();} render(); }));
     if (paginated) {
@@ -205,9 +243,9 @@
         readLocation();
         let target;
         try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
-        const record = records.get(target);
-        if (!record) { render(false); return; }
-        if (!termsFor(search.value).every(term => record.words.includes(term))) search.value = '';
+        if (!target || !cards.includes(target)) { render(false); return; }
+        const record = recordFor(target);
+        if (!matchesText(target,record,termsFor(search.value))) search.value = '';
         selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
         if (paginated) {
           const area = directory.querySelector('[data-card-filter="area"]').value;
@@ -416,8 +454,16 @@
 
   const refreshCalendar = () => {refreshEvents();refreshDirectories.forEach(render => render());};
   if (calendarEvents.length || teaserEvents.length) {
-    setInterval(refreshCalendar,30000);
-    document.addEventListener('visibilitychange', () => {if (!document.hidden) refreshCalendar();});
+    let timer;
+    const syncRefresh=()=>{
+      clearInterval(timer);
+      if(document.hidden)return;
+      refreshCalendar();
+      timer=setInterval(refreshCalendar,30000);
+    };
+    if(!document.hidden)timer=setInterval(refreshCalendar,30000);
+    document.addEventListener('visibilitychange',syncRefresh);
+    addEventListener('pageshow',event=>{if(event.persisted)syncRefresh();});
   }
   const timezone = $('#calendar-timezone');
   if (timezone) {

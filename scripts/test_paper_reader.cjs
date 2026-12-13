@@ -94,7 +94,8 @@ async function readArchive(browser, base, mobile) {
     assert.equal(await firstId(),first);
     await checkSyncTime(summary,stamp);
     await page.goForward();
-    assert.match(await page.locator('#page-info').innerText(),/^2 \/ \d+$/);
+    assert.equal(await page.locator('#page-info').inputValue(),'2');
+    assert.match(await page.locator('#page-info option:checked').textContent(),/^2 \/ \d+$/);
     assert.equal(await firstId(),second);
     await page.goto(new URL('resources.html',base).href);
     await page.goto(shared);

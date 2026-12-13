@@ -78,6 +78,61 @@
 #agenda-export:disabled{color:var(--muted);cursor:default}
 .agenda-export-note{margin:.4rem 0;color:var(--muted);font-size:.9rem}
 .agenda-export-note:empty{margin:0}
+#agenda-keyword{
+  margin-left:auto;min-height:43px;max-width:100%;width:clamp(260px,26vw,360px);
+  padding:8px 14px;border:1px solid #d9d5e8;border-radius:9px;background:#fcfbff;
+  font:inherit;font-size:16px;color:var(--ink);
+}
+#agenda-keyword:focus{border-color:#8d75d1;background:#fff}
+@media(max-width:860px){
+  #agenda-keyword{grid-column:1/-1;width:100%;margin:4px 0 0;min-width:0}
+}
+.agenda-meetings{
+  margin:12px clamp(1rem,3.5vw,2.25rem) 10px;padding:0 15px;
+  border:1px solid #e3dfef;border-radius:11px;background:#f9f8fe;
+}
+.agenda-meetings summary{cursor:pointer;color:#514175;font-weight:600;font-size:15px;padding:11px 0}
+.agenda-meetings summary::marker{color:#7965ac}
+#agenda-scope{padding-left:12px;font-weight:450;font-size:14px;color:#635e7b;overflow-wrap:anywhere}
+.agenda-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
+.agenda-choices label{
+  display:flex;align-items:center;gap:8px;cursor:pointer;font:600 15px/1.5 var(--display);
+  min-height:42px;background:white;border:1px solid #e1dfed;color:#454562;border-radius:8px;padding:6px 10px;
+}
+.agenda-choices label:has(:checked){background:#eee8ff;border-color:#a293de;color:#53349b}
+.agenda-choices input{width:16px;height:16px;accent-color:#6846c0;margin:0;flex:none}
+.agenda-help,.agenda-download{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.agenda-help{justify-content:space-between;font-size:14px;color:var(--muted);padding:8px 0}
+.agenda-results{justify-content:flex-start}
+#agenda-share,#agenda-clear{font-size:14px;min-height:40px;color:#64419d}
+.agenda-download{margin-left:auto}
+.agenda-download label,.agenda-download select{font-size:14px;color:#4a405e;white-space:nowrap}
+.agenda-download select{padding:7px 9px;min-height:40px;border:1px solid #dedbe9;border-radius:8px;background:white}
+#agenda-alarm-hint{padding:3px clamp(1rem,3.5vw,2.25rem) 6px;color:#735023;font-size:14px}
+@media(max-width:850px){
+  .agenda-results{justify-content:space-between;gap:5px 10px}
+  .agenda-download{width:100%;justify-content:flex-start;gap:6px 10px}
+  #agenda-export{margin-left:auto}
+  .agenda-download select{font-size:16px}
+}
+@media(max-width:520px){
+  .agenda-heading label{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);white-space:nowrap}
+  .agenda-heading select{min-width:0;width:100%}
+  .agenda-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .agenda-filters button{min-height:42px;padding-inline:5px}
+  .agenda-meetings{padding-inline:10px}
+  .agenda-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .agenda-choices label{padding:6px 7px;gap:6px;font-size:14px}
+  .agenda-count{font-size:14px}
+  .agenda-download{gap:6px}
+  .agenda-download select{padding:6px;max-width:45%}
+  #agenda-export{font-size:14px}
+}
+@media(max-width:410px){
+  #agenda-export{width:100%;justify-content:center;border-radius:8px;padding:8px 6px;background:#f1ecff;color:#5637a1}
+  .agenda-download select{max-width:none;flex:1}
+  #agenda-scope{padding-left:6px}
+}
 
 /* A compact meeting directory with the same dates in its timeline and detail links. */
 .page-calendar .conference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:22px}

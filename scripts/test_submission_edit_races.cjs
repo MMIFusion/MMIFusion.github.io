@@ -25,7 +25,7 @@ module.exports=async function testEditRaces(browser,base) {
       p.on('dialog',d=>d.accept());
       // Exercise the same failure even on browsers whose native scroll anchoring
       // happens to compensate for a restored draft on this particular machine.
-      await p.route('**/assets/submission.css*',async route=>{
+      await p.route('**/assets/submission-workspace.css*',async route=>{
         const response=await route.fetch();
         await route.fulfill({response,body:await response.text()+'\nhtml,body{overflow-anchor:none!important}'});
       });
@@ -78,7 +78,7 @@ module.exports=async function testEditRaces(browser,base) {
       await rendered();
       assert.ok(await p.evaluate(()=>scrollY<2),'restoring a draft respects manual scrolling away from the fragment');
       await p.unroute('**/assets/submission-draft.js*');
-      await p.unroute('**/assets/submission.css*');
+      await p.unroute('**/assets/submission-workspace.css*');
       await p.goto(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'});
       await p.waitForFunction(()=>!document.querySelector('.sub-panes').inert);
       const file=p.locator('#sub-file'),source=sourceField(p),fresh=p.locator('[data-sub-action="new"]');
