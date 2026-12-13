@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
-const pageSize = 18;
+const pageSize = 30;
 const visibleCards = '.venue-grid .venue-card:visible';
 
 // Detail links and the comparison dialog should use the badge color even on
@@ -41,7 +41,9 @@ async function exercise(browser, base, width) {
     const last = Math.ceil(ids.length/pageSize);
     assert.deepEqual(await visibleIds(),ids.slice(0,pageSize));
     assert.equal(await page.locator('[data-venue-jump]').first().locator('option').count(),last);
-    assert.deepEqual(await page.locator('[data-venue-page-label]').allTextContents(),Array(2).fill('每页 18 项'));
+    assert.deepEqual(await page.locator('[data-venue-page-label]').allTextContents(),Array(2).fill(`每页 ${pageSize} 项`));
+    if(width>=1280)assert.equal(await page.locator(visibleCards).evaluateAll(cards=>
+      new Set(cards.map(card=>card.offsetTop)).size),10,'ten rows on the three-column desktop grid');
     assert.ok(await page.locator('#venue-tpami .venue-areas').evaluate(el=>
       el.clientHeight < 2 * parseFloat(getComputedStyle(el).lineHeight)),
       'a short CCF subject must not reserve the space of an entire paragraph');
@@ -135,6 +137,15 @@ async function exercise(browser, base, width) {
     await page.locator('[data-venue-jump]').last().selectOption(String(last));
     assert.deepEqual(await visibleIds(),ids.slice((last-1)*pageSize));
     assert.equal(await next.isDisabled(),true);
+    // Page numbers from the old 18-card layout must not override the target venue.
+    const linked = ids[pageSize * 3 + 1], oldPage = Math.floor(ids.indexOf(linked)/18) + 1;
+    await page.goto(directory+'?page='+oldPage+'#'+linked);
+    await page.waitForFunction(id=>document.activeElement.id===id,linked);
+    assert.equal(new URL(page.url()).searchParams.get('page'),'4');
+    assert.deepEqual(await visibleIds(),ids.slice(3*pageSize,4*pageSize));
+    await page.goto(directory+'?page=38');
+    assert.equal(new URL(page.url()).searchParams.get('page'),String(last));
+    assert.deepEqual(await visibleIds(),ids.slice((last-1)*pageSize));
     await page.goto(directory+'?page=57&compare=eccv,prcv,information-fusion#compare-dialog');
     await dialog.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('page'),String(last));

@@ -100,7 +100,7 @@
       return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
         .trim().split(/\s+/).filter(Boolean);
     };
-    const pageSize = 18; // Match the pre-pagination rule in research.css.
+    const pageSize = 30; // Match the pre-pagination rule in research.css.
     let page;
     const readLocation = () => {
       const params = new URLSearchParams(location.search);

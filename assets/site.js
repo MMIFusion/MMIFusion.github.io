@@ -627,7 +627,7 @@
       return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
         .trim().split(/\s+/).filter(Boolean);
     };
-    const pageSize = 18; // Match the pre-pagination rule in research.css.
+    const pageSize = 30; // Match the pre-pagination rule in research.css.
     let page;
     const readLocation = () => {
       const params = new URLSearchParams(location.search);
@@ -1200,7 +1200,6 @@
   }
 
   const progressBar = $('.reading-progress>span'), backToTop = $('.back-to-top');
-  const returnRing = backToTop?.querySelector('.return-progress');
   let scrollFrame, lastProgress;
   const progress = () => {
     const remaining = document.documentElement.scrollHeight - innerHeight;
@@ -1211,7 +1210,6 @@
     if (backToTop && backToTop.hidden === showReturn) backToTop.hidden = !showReturn;
     if (value !== lastProgress) {
       progressBar?.style.setProperty('--reading-progress',String(value));
-      returnRing?.setAttribute('stroke-dashoffset',String(1-value));
       lastProgress = value;
     }
     scrollFrame = null;

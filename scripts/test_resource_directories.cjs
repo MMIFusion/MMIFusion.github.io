@@ -15,6 +15,31 @@ const serve = require('./browser_test_server.cjs');
     page.on('pageerror', error=>errors.push(error.message));
     await page.route('https://bsz.saop.cc/**', route=>route.abort());
 
+    await goto('teams.html');
+    const profiles=page.locator('.team-card');
+    await page.evaluate(()=>document.fonts.ready);
+    assert.deepEqual((await profiles.locator('h2').allTextContents()).slice(0,4),['马佳义','刘日升','吴小俊','刘羽']);
+    await profiles.evaluateAll(cards=>cards.forEach(card=>{card.querySelector('details').open=true;}));
+    for (const width of [320,390,851,1024,1440]) {
+      await page.setViewportSize({width,height:844});
+      const problems=await profiles.evaluateAll(cards=>cards.filter(card=>{
+        const box=card.getBoundingClientRect();
+        const copy=card.querySelector('[data-copy-link]');
+        if (card.querySelector('summary').textContent.includes('学术入口')!==Boolean(card.querySelector('.team-detail-links a'))) return true;
+        if (box.width<=0 || box.left<0 || box.right>innerWidth ||
+            copy.dataset.copyLink!=='teams.html#'+card.id || !copy.getAttribute('aria-label')?.includes(card.querySelector('h2').textContent)) return true;
+        return [...card.querySelectorAll('a,summary,button')].some(action=>{
+          const r=action.getBoundingClientRect();
+          return r.left<box.left || r.right>box.right || r.width<32 || r.height<32;
+        });
+      }).map(card=>card.id));
+      assert.deepEqual(problems,[],'expanded team links and copy buttons at '+width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await profiles.first().locator('summary').click();
+    assert.ok(await profiles.first().locator('.team-detail-links').isHidden());
+    assert.ok(await profiles.nth(1).locator('.team-detail-links').isVisible());
+
     for (const [file,id] of [['teams','vlog'],['opportunities','vlog-open']]) {
       await goto(file+'.html?q=unmatched-keyword#'+id);
       await page.waitForFunction(id=>document.activeElement.id===id,id);

@@ -12,6 +12,7 @@ const targets = [
 
 async function checkAnchors(browser, base) {
   const page = await browser.newPage({viewport:{width:844,height:390}, reducedMotion:'reduce'});
+  let returnIcon;
   try {
     for (const [file,id] of targets) {
       await page.goto(new URL(file+'.html#'+id,base).href);
@@ -21,6 +22,12 @@ async function checkAnchors(browser, base) {
         const nav=document.querySelector('.navigation-surface').getBoundingClientRect();
         return top >= nav.bottom-1 && top <= nav.bottom+30;
       },id,{timeout:5000}).catch(err=>{throw Error(file+'#'+id+': '+err.message);});
+      const icon=await page.locator('.back-to-top svg').evaluate(svg=>{
+        const disc=getComputedStyle(svg.querySelector('.return-disc'));
+        return [svg.outerHTML,disc.fill,disc.stroke,getComputedStyle(svg.querySelector('.return-arrow')).stroke];
+      });
+      returnIcon ??= icon;
+      assert.deepEqual(icon,returnIcon,'same return icon at '+file+'#'+id);
     }
   } finally {await page.close();}
 }

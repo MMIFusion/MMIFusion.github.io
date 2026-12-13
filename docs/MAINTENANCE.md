@@ -176,7 +176,7 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 ### 投稿目录扩充（2026-11-12）
 
-目录与筛选范围见 [VENUES.md](VENUES.md)。修改 `data/portal.json` 的 `venues`；每项维护 `focus`、分类与 PDF 页码、研究范围、条件性选刊思路、官方入口和资料日期。跨学科收录记入 `ccfListings`，每行包括 `area`、`rank`、`page`、`number`。目录独有条目使用 `catalogOnly` 标明来源。编辑标记 `recommendation` 可取「图像融合重点」或「视觉相关」，其他条目省略。新增侧重时同步 `venueFocusOrder`。不要把“相关方向”写成官方录用承诺，不要将未收录期刊归入 CCF。每页 18 项，搜索/筛选覆盖全部条目，对比跨页保留。新增汉字后重新生成字体子集。
+目录与筛选范围见 [VENUES.md](VENUES.md)。修改 `data/portal.json` 的 `venues`；每项维护 `focus`、分类与 PDF 页码、研究范围、条件性选刊思路、官方入口和资料日期。跨学科收录记入 `ccfListings`，每行包括 `area`、`rank`、`page`、`number`。目录独有条目使用 `catalogOnly` 标明来源。编辑标记 `recommendation` 可取「图像融合重点」或「视觉相关」，其他条目省略。新增侧重时同步 `venueFocusOrder`。不要把“相关方向”写成官方录用承诺，不要将未收录期刊归入 CCF。每页 30 项，搜索/筛选覆盖全部条目，对比跨页保留。新增汉字后重新生成字体子集。
 
 ## 性能维护
 

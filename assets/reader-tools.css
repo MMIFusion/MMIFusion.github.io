@@ -5,18 +5,18 @@
   background:none;border:0;color:#603cbd;outline-offset:3px;
 }
 .back-to-top svg {display:block;width:38px;height:38px}
-.return-disc {fill:#f3efff;stroke:#e4dcfc;stroke-width:1.5}
-.return-progress {stroke:#855fe5;stroke-width:2;stroke-linecap:round}
-.back-to-top:is(:hover,:focus-visible) {color:#fff}
-.back-to-top:is(:hover,:focus-visible) .return-disc {fill:#6845d2;stroke:#6845d2}
-.back-to-top:is(:hover,:focus-visible) .return-progress {stroke:#bfaafc}
-.back-to-top:focus-visible {outline:2px solid #6845d2}
+.return-disc {fill:#f3efff;stroke:#cbbbf8;stroke-width:1.5}
+.back-to-top:focus-visible {outline:2px solid #6845d2;color:#fff}
+.back-to-top:focus-visible .return-disc {fill:#6845d2;stroke:#6845d2}
 html[data-motion=on] .return-disc {transition:fill .18s,stroke .18s}
 html[data-motion=on] .return-arrow {transition:transform .2s ease}
-html[data-motion=on] .back-to-top:hover .return-arrow {transform:translateY(-1.5px)}
+@media (hover:hover) and (pointer:fine){
+  .back-to-top:hover {color:#fff}
+  .back-to-top:hover .return-disc {fill:#6845d2;stroke:#6845d2}
+  html[data-motion=on] .back-to-top:hover .return-arrow {transform:translateY(-1.5px)}
+}
 @media (forced-colors:active){
   .return-disc{fill:Canvas;stroke:CanvasText}
-  .return-progress{stroke:Highlight}
   .return-arrow{stroke:CanvasText}
 }
 @media(min-width:981px){

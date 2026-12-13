@@ -71,3 +71,11 @@ textarea{font:inherit;resize:vertical;outline-offset:4px}input[type=checkbox]{ac
 @media(min-width:761px) and (max-width:1150px){.connect-section .qr-card{flex-direction:column;text-align:center;gap:15px}.connect-section .qr-actions{justify-content:center}}
 @media(max-width:760px){.connect-section .qr-grid{grid-template-columns:1fr}.connect-section .qr-card{gap:22px}.qr-copy h3{font-size:20px}}
 @media(max-width:640px){.connect-section{padding-block:8px 38px}.connect-section .section-heading{align-items:flex-start}.connect-section .section-heading>.text-link{white-space:nowrap;font-size:13px;margin-top:5px}.connect-section .section-heading h2{font-size:22px}.connect-section .qr-card{flex-direction:column;text-align:center;padding:24px 20px;gap:16px}.connect-section .qr-actions{justify-content:center}.connect-section .qr-copy{max-width:270px}.qr-grid{gap:18px}.qr-help{font-size:13px}.qr-dialog{padding:22px 18px;width:calc(100% - 24px);max-height:calc(100dvh - 24px)}.qr-dialog-heading{margin-bottom:20px}.qr-dialog-heading h2{font-size:24px}.qr-dialog .qr-grid{grid-template-columns:1fr}.qr-dialog .qr-card{padding:20px 16px}.qr-dialog .qr-copy>p:not(.eyebrow){min-height:0}}
+
+:is(.venue-card,.team-card) a::after {
+  content:"";flex:none;width:.95em;height:.95em;background:currentColor;
+  clip-path:polygon(0 45%,80% 45%,48% 13%,56% 5%,100% 50%,56% 95%,48% 87%,80% 55%,0 55%);
+}
+:is(.venue-card,.team-card) a[target="_blank"]::after {
+  clip-path:polygon(10% 83%,73% 20%,27% 20%,27% 10%,90% 10%,90% 73%,80% 73%,80% 27%,17% 90%);
+}

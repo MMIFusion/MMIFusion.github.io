@@ -21,6 +21,12 @@
 .dataset-image-retry{border:0;background:transparent;color:var(--red);font:inherit;font-weight:600;min-height:44px;padding:4px 8px}
 .dataset-image-retry[aria-disabled=true]{opacity:.65}
 
+/* The desktop sidebar takes 698px below its 190px sticky offset. Let the
+   whole column scroll with the page when the last controls would be cut off. */
+@media (max-height:887px) {
+  .catalog-sidebar {position:static}
+}
+
 /* Keep the selection within the catalog and above the bottom safe area. */
 .catalog-card-links {align-items:center}
 .ds-pick,#ds-dialog .ds-options button {

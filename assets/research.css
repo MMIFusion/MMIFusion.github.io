@@ -17,7 +17,7 @@
 .venue-pagination{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0;}.venue-pagination>span{color:var(--muted);font-size:14px;text-align:center}.venue-pagination button:disabled{opacity:.4;cursor:default}.venue-pagination:focus-visible{outline:2px solid var(--accent,#7048e8);outline-offset:6px;border-radius:8px}.page-venues .venue-card h2{overflow-wrap:anywhere}.page-venues .directory-search{flex-basis:100%}.page-venues .comparison-bar{position:static;bottom:64px;z-index:12;background:var(--paper,#fff);padding:18px 22px;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 28px #2a205515}.page-venues .venue-card{animation:venue-appear .25s ease both}@keyframes venue-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}html[data-motion=off] .page-venues .venue-card{animation:none}@media(prefers-reduced-motion:reduce){.page-venues .venue-card{animation:none}}@media(max-width:640px){.venue-pagination{gap:8px}.venue-pagination .button{padding:10px 12px;font-size:14px}.venue-pagination>span{font-size:12px}.page-venues .comparison-bar{bottom:8px;padding:14px 16px}.page-venues .directory-toolbar>label:not(.directory-search){flex:1 1 40%;min-width:0}.page-venues .directory-toolbar select{max-width:100%;min-width:0;flex:1}}
 
 .page-venues .comparison-bar.has-selection{position:sticky;bottom:64px}
-.js .venue-grid:not(.venue-paged) > .venue-card:nth-child(n+19){display:none}
+.js .venue-grid:not(.venue-paged) > .venue-card:nth-child(n+31){display:none}
 .page-venues .venue-areas{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .venue-page-picker{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
 .venue-page-picker select{font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
@@ -106,13 +106,6 @@
 .venue-card .card-actions a {font-size:14px;font-weight:500}
 .venue-card .card-actions a:first-child {font-weight:600}
 .venue-card :is(.card-actions,.source-line) a {color:var(--venue-ink);gap:.26em}
-.venue-card a::after {
-  content:"";flex:none;width:.95em;height:.95em;background:currentColor;
-  clip-path:polygon(0 45%,80% 45%,48% 13%,56% 5%,100% 50%,56% 95%,48% 87%,80% 55%,0 55%);
-}
-.venue-card a[target="_blank"]::after {
-  clip-path:polygon(10% 83%,73% 20%,27% 20%,27% 10%,90% 10%,90% 73%,80% 73%,80% 27%,17% 90%);
-}
 .venue-card a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
 .venue-card .source-line {margin:0;gap:3px 8px;padding:3px 0 0}
 .venue-card .card-actions.source-line {margin-top:14px;gap:0 12px}

@@ -138,6 +138,10 @@ def calendar():
 <p class="small-note">有明确截止时刻的节点随显示时区换算。仅公布日期的节点沿用官方日期，时间线和卡片按所选时区的今天推荐近期节点。「未来 7 天」和「未来 30 天」从今天算起，也包含进行中的活动。AoE 为 UTC−12。ICS 保留核对时的官方日程，后续变更以会议官网为准。</p></section>'''
 
 
+def official_link(url, label):
+    # Directory cards draw their arrows in currentColor, independent of emoji fonts.
+    return f'<a class="text-link" href="{E(url)}" target="_blank" rel="noopener noreferrer">{E(label)}</a>'
+
 def teams(articles):
     import unicodedata
     def normalize(text):
@@ -147,28 +151,41 @@ def teams(articles):
     for entry in P['opportunities']:
         if entry.get('teamId'):
             admissions.setdefault(entry['teamId'], []).append(entry)
+    institutions = list(dict.fromkeys(t['institution'] for t in P['teams']))
+    tones = ('iris', 'jade', 'blue', 'rose', 'indigo', 'amber')
+    accents = {name: tones[i % len(tones)] for i, name in enumerate(institutions)}
     cards=[]
     for t in P['teams']:
         entries = admissions.get(t['id'], [])
         attrs=filterattrs(t,' '.join([t['name'],t['institution'],t['city'],t['description'],*t['tags'],*t.get('aliases',[])]),institution=[t['institution']],city=t.get('cities',[t['city']]),topic=t['tags'],admissions=['已收录'] if entries else [])
-        opportunity=''.join(f'<a href="opportunities.html#{E(o["id"])}">{E(o["title"]) if len(entries)>1 else "招生信息"} →</a>' for o in entries)
+        labels = ['、'.join(o['types']) + ('方向' if o['listing']=='方向咨询' else '') for o in entries]
+        if len(entries) == 1:
+            labels = ['招生信息']
+        elif len(set(labels)) < len(entries) or not all(labels):
+            labels = [o['title'] for o in entries]
+        opportunity = ''.join(
+            f'<a href="opportunities.html#{E(o["id"])}" title="{E(o["title"])}">{E(label)}</a>'
+            for o, label in zip(entries, labels))
         badge='<span class="team-extension">相关方向</span>' if t.get('extension') else ''
-        detail_links=''.join(link(item['url'],item['label']) for item in t['links'])
+        detail_links=''.join(official_link(item['url'],item['label']) for item in t['links'])
+        detail_label='研究资料与学术入口' if detail_links else '研究资料'
+        if detail_links:
+            detail_links=f'<div class="team-detail-links">{detail_links}</div>'
         verification={'official':'主要信息已核对','conference':'依据会议官方简介','publication':'依据论文与作者项目','archive':'资料整理 · 主页待核'}[t['verification']]
         query = t['relatedQuery']
         reading = ''
         if query and any(all(term in text for term in normalize(query).split()) for text in article_texts):
-            reading = f'<a href="{E(related(query))}">检索「{E(query)}」的文章 →</a>'
-        cards.append(f'''<article class="profile-card team-card" id="{t['id']}" {attrs}>
-<div class="team-card-heading"><div class="profile-badge" aria-hidden="true">{E(t['institution'][:2])}</div><div class="profile-heading"><p>{E(t['institution'])} · {E(t['city'])}</p><h2>{E(t['name'])}</h2></div>{badge}</div>
+            reading = f'<a href="{E(related(query))}" title="检索「{E(query)}」的文章" aria-label="相关文章，检索「{E(query)}」">相关文章</a>'
+        source_label = t.get('sourceLabel','访问主页').replace('学校硕导名录','硕导名录')
+        cards.append(f'''<article class="profile-card team-card" id="{t['id']}" data-tone="{accents[t['institution']]}" {attrs}>
+<div class="team-card-heading"><div class="profile-badge" aria-hidden="true">{E(t['name'][0])}</div><div class="profile-heading"><div class="team-name"><h2>{E(t['name'])}</h2>{badge}</div><p>{E(t['institution'])}<span class="team-city">{E(t['city'])}</span></p></div></div>
 {tags(t['tags'])}<p class="profile-description">{E(t['description'])}</p>
-<details class="team-detail"><summary>研究资料与学术入口<span aria-hidden="true">＋</span></summary><div><p>{E(t['note'])}</p><div class="team-detail-links">{detail_links}</div></div></details>
-<div class="card-actions">{link(t['source'],t.get('sourceLabel','访问主页'))}{reading}{opportunity}<button class="text-link" data-copy-link="teams.html#{t['id']}">复制链接</button></div>
-<div class="source-line"><span>{verification} · {E(t.get('verifiedAt', P['teamCollection']['updatedAt']))}</span><a href="{E(feedback(t['source'],t['name']+' · 团队信息勘误'))}">反馈勘误 →</a></div></article>''')
+<details class="team-detail"><summary>{detail_label}</summary><div><p>{E(t['note'])}</p>{detail_links}</div></details>
+<div class="card-actions">{official_link(t['source'],source_label)}{reading}{opportunity}<button class="text-link" data-copy-link="teams.html#{t['id']}" title="复制链接" aria-label="复制链接，{E(t['name'])}的团队档案"><span>复制链接</span></button></div>
+<div class="source-line"><span>{verification} · {E(t.get('verifiedAt', P['teamCollection']['updatedAt']))}</span><a href="{E(feedback(t['source'],t['name']+' · 团队信息勘误'))}">反馈勘误</a></div></article>''')
     cities=list(dict.fromkeys(city for t in P['teams'] for city in t.get('cities',[t['city']])))
-    institutions=len(set(t['institution'] for t in P['teams']))
-    overview=f'<div class="team-overview"><div><p class="eyebrow">PEOPLE, IDEAS & CONNECTIONS</p><h2>找到同行，也找到新的研究线索。</h2><p>一人一卡，从研究方向与所在机构出发，认识图像融合和多模态研究领域的同行。</p></div><div class="team-totals"><div><strong>{len(P["teams"])}</strong><span>位研究者</span></div><div><strong>{institutions}</strong><span>所研究机构</span></div></div></div>'
-    return f'<section class="wrap section compact-top" data-directory="teams">{overview}{filterbar("teams","搜索学者、学校或研究方向",[("institution","机构",list(dict.fromkeys(t["institution"] for t in P["teams"]))),("city","地区",cities),("topic","方向",sorted(set(x for t in P["teams"] for x in t["tags"]))),("admissions","招生信息",["已收录"])])}<p class="team-reading-note">展开资料可查看学者主页、论文与项目。选择招生信息中的「已收录」，可查看有公开招生说明或院校报考咨询入口的导师。</p><div class="profile-grid">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>整理自所提供的团队资料与公开学术主页；任职、成员与研究动态以原始来源为准。</p><a href="contribute.html?type=团队档案" class="text-link">推荐研究团队 →</a></div></section>'
+    overview=f'<div class="team-overview"><div><p class="eyebrow">PEOPLE, IDEAS & CONNECTIONS</p><h2>找到同行，也找到新的研究线索。</h2><p>一人一卡，从研究方向与所在机构出发，认识图像融合和多模态研究领域的同行。</p></div><div class="team-totals"><div><strong>{len(P["teams"])}</strong><span>位研究者</span></div><div><strong>{len(institutions)}</strong><span>所研究机构</span></div></div></div>'
+    return f'<section class="wrap section compact-top" data-directory="teams">{overview}{filterbar("teams","搜索学者、学校或研究方向",[("institution","机构",institutions),("city","地区",cities),("topic","方向",sorted(set(x for t in P["teams"] for x in t["tags"]))),("admissions","招生信息",["已收录"])])}<p class="team-reading-note">展开资料可查看学者主页、论文与项目。选择招生信息中的「已收录」，可查看有公开招生说明或院校报考咨询入口的导师。</p><div class="profile-grid">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>整理自所提供的团队资料与公开学术主页；任职、成员与研究动态以原始来源为准。</p><a href="contribute.html?type=团队档案" class="text-link">推荐研究团队 →</a></div></section>'
 
 def opportunities():
     entries = P['opportunities']
@@ -194,10 +211,6 @@ def opportunities():
     return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜学校、导师或研究方向",filters)}{note}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>申请批次、剩余名额和材料要求以院校或导师最新公布的信息为准。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
 
 def venues(articles):
-    def official_link(url, label):
-        # Card arrows are drawn with currentColor, independent of emoji fonts.
-        return f'<a class="text-link" href="{E(url)}" target="_blank" rel="noopener noreferrer">{E(label)}</a>'
-
     entries = P['venues']
     indexed_venues = {a['venue'].casefold(): a['venue'] for a in articles if a['venue']}
     cards = []

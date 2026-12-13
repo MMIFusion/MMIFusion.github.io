@@ -165,7 +165,6 @@
   }
 
   const progressBar = $('.reading-progress>span'), backToTop = $('.back-to-top');
-  const returnRing = backToTop?.querySelector('.return-progress');
   let scrollFrame, lastProgress;
   const progress = () => {
     const remaining = document.documentElement.scrollHeight - innerHeight;
@@ -176,7 +175,6 @@
     if (backToTop && backToTop.hidden === showReturn) backToTop.hidden = !showReturn;
     if (value !== lastProgress) {
       progressBar?.style.setProperty('--reading-progress',String(value));
-      returnRing?.setAttribute('stroke-dashoffset',String(1-value));
       lastProgress = value;
     }
     scrollFrame = null;

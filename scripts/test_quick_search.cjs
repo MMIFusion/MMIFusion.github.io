@@ -41,9 +41,10 @@ async function run(browser,base,mobile) {
       assert.ok(box.width>=40 && box.height>=40);
       assert.ok(await button.evaluate(el=>{
         const remaining=document.documentElement.scrollHeight-innerHeight;
-        const ring=el.querySelector('.return-progress');
-        return Math.abs(1-scrollY/remaining-Number(ring.getAttribute('stroke-dashoffset')))<.002;
-      }),'ring follows current page progress at '+width);
+        const bar=document.querySelector('.reading-progress>span');
+        return el.querySelector('circle.return-disc') && !el.querySelector('[stroke-dashoffset]') &&
+          Math.abs(scrollY/remaining-Number(bar.style.getPropertyValue('--reading-progress')))<.002;
+      }),'only the top bar follows progress at '+width);
       const check=await page.locator('.header-inner').evaluate(header=>{
         const controls=[...header.querySelectorAll('button,a')].filter(el=>el.getClientRects().length);
         return controls.every(el=>{

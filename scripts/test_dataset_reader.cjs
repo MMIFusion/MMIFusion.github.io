@@ -31,6 +31,31 @@ async function checkReadingDestinations(browser,base) {
   } finally {await page.close();}
 }
 
+async function checkSidebar(browser,base) {
+  const page=await browser.newPage({viewport:{width:1024,height:540},reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('datasets.html#catalog',base).href);
+    await page.evaluate(()=>document.fonts.ready);
+    const visible=el=>{
+      const r=el.getBoundingClientRect(),nav=document.querySelector('.navigation-surface').getBoundingClientRect();
+      return r.top>=nav.bottom && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    };
+    const last=page.locator('[data-dataset-category]').last();
+    const metrics=page.locator('.catalog-sidebar-note a');
+    for(const [width,height] of [[1024,540],[1280,720]]) {
+      await page.setViewportSize({width,height});
+      for(const target of [last,metrics]) {
+        await target.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        assert.ok(await target.evaluate(visible),'lower sidebar action within reach at '+height+'px');
+      }
+    }
+    await page.setViewportSize({width:1440,height:900});
+    await page.evaluate(()=>scrollBy({top:1400,behavior:'instant'}));
+    assert.ok(await page.locator('[data-dataset-category]').first().evaluate(visible),'tall desktop keeps filters pinned');
+    assert.ok(await metrics.evaluate(visible),'the pinned sidebar fits entirely');
+  } finally {await page.close();}
+}
+
 async function check(browser, base, mobile) {
   const context = await browser.newContext({
     viewport:mobile ? {width:390,height:844} : {width:1280,height:850},
@@ -200,6 +225,7 @@ async function check(browser, base, mobile) {
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkReadingDestinations(browser,local.url);
+    await checkSidebar(browser,local.url);
     for(const mobile of [true,false]) await check(browser,local.url,mobile);
   } finally {
     await browser?.close();
