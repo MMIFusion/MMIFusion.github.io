@@ -99,7 +99,7 @@ def header(active, filename):
     return f'''<a class="skip-link" href="#main">跳转到主要内容</a>
 <div class="site-navigation"><div class="navigation-surface"><div class="reading-progress" aria-hidden="true"><span></span></div><header class="site-header"><div class="header-inner wrap">
 <a class="brand" href="index.html" aria-label="多模态信息融合首页"><img src="assets/avatar.png" width="46" height="46" alt="多模态信息融合公众号头像"><span><strong>多模态信息融合</strong><small>MMIFUSION · OPEN RESEARCH</small></span></a>
-<div class="reader-tools"><a class="quick-open" href="resources.html#resource-search" aria-label="全站检索" title="全站检索（Ctrl / ⌘ K）">{icon('search')}<span>全站检索</span><kbd>Ctrl K</kbd></a>{design.motion_controls()}</div>
+<div class="header-return">{design.return_control()}</div>
 <button class="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="primary-nav"><span class="menu-label">菜单</span><span aria-hidden="true">☰</span></button>
 <nav id="primary-nav" aria-label="主导航">{links}</nav>
 <a href="about.html#connect" class="button small wechat-link" data-qr-open>关注公众号 <span aria-hidden="true">＋</span></a></div></header><div class="resource-nav-shell">
@@ -128,7 +128,9 @@ def footer():
 <nav class="footer-index" aria-label="页脚站内索引"><span class="footer-index-label">{footer_glyph("index")}站内索引</span><a href="papers.html" title="文章索引更新至 {latest}">{nav_label("文章目录")}</a><a href="resources.html">{nav_label("学术资源")}</a><a href="submission.html">{nav_label("我要投稿")}</a><a href="about.html#updates">{nav_label("更新日志")}</a><a href="about.html">{nav_label("关于我们")}</a></nav>
 <nav class="footer-social" aria-label="社交平台与社区">{profiles}<a href="about.html#connect" data-qr-open aria-label="公众号，扫码关注与交流">{footer_glyph("wechat")}{nav_label("公众号")}</a><a href="{E(SITE['github'])}" target="_blank" rel="noopener noreferrer">{footer_glyph("github")}{nav_label("GitHub")}</a></nav>
 </div>
-<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong class="nav-label">{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small></div>
+<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong class="nav-label">{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small>
+<div class="reader-tools"><a class="quick-open" href="resources.html#resource-search" aria-label="全站检索" title="全站检索（Ctrl / ⌘ K）">{icon('search')}<span>全站检索</span><kbd>Ctrl K</kbd></a>{design.motion_toggle()}</div>
+</div>
 </div></footer>'''
 
 def page(filename, title, body, active='resources', description=None, extras=''):
@@ -293,7 +295,7 @@ def palette_studio():
 </div>
 <span class="sr-only" id="studio-keys">左右方向键调整色相，上下方向键调整饱和度。按住 Shift 可增大步长。</span>
 <div class="studio-inputs">
-  <label class="studio-native">系统取色<span class="studio-native-trigger">取色 ↗<input type="color" value="#4978AE" data-studio-picker aria-label="打开系统取色器"></span></label>
+  <label class="studio-native">系统取色<span class="studio-native-trigger">取色<input type="color" value="#4978AE" data-studio-picker aria-label="打开系统取色器"></span></label>
   <label class="studio-hex">HEX 色值<input type="text" value="#4978AE" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="studio-validation" data-studio-hex></label>
   <div class="studio-sliders"><label>饱和度 <span data-studio-s-value></span><input type="range" min="0" max="100" data-studio-s></label><label>明度 <span data-studio-l-value></span><input type="range" min="0" max="100" data-studio-l></label></div>
 </div>
@@ -429,12 +431,13 @@ def main():
     page('venues.html','期刊推荐',title_block('JOURNALS & CONFERENCES','期刊推荐','查找 CCF 第七版收录的期刊和会议，按研究方向比较投稿去处。')+portal.venues(ARTICLES),extras='<link rel="stylesheet" href="assets/research.css"><script defer src="assets/venue-compare.js"></script>')
     page('opportunities.html','导师招生',title_block('RESEARCH OPPORTUNITIES','导师招生','连接研究兴趣、团队方向与公开招募信息。')+portal.opportunities())
     page('contribute.html','推荐资源',title_block('BUILD THE COMMONS TOGETHER','一起完善这份资源。','推荐值得分享的研究资源，也欢迎指出已有内容中的错误。','推荐资源')+portal.contribute()+'<noscript><div class="wrap note-box"><p>启用 JavaScript 可生成投稿草稿，也可直接前往 <a href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new">GitHub 提交资源</a>。</p></div></noscript>')
-    page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','让学术与科研相关的信息，被合适的人看见。')+community.advertising())
+    page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','欢迎分享研究成果、发起学术交流，或联系本站洽谈品牌合作。')+community.advertising(),
+         extras='<link rel="stylesheet" href="assets/alliance.css">')
     page('fortune.html','投稿日历',title_block('A LITTLE LUCK, A LOT OF PREPARATION','投稿日历','挑个好日子，带着底气出发。')+community.fortune_page())
     page('palettes.html','配色模板',palettes(),extras=palette_assets())
     page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css"><script defer src="assets/update-log.js"></script>')
     page('submission.html','我要投稿',submission.submission(),'submission',
-         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、60 套模板、手机预览、本机稿夹、图片公式及完整投稿包。',
+         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、60 套模板、手机预览、交稿检查、图片公式及完整投稿包。',
          extras=('<link rel="stylesheet" href="assets/submission-vendor/codemirror-5.65.21.css">'
                  '<link rel="stylesheet" href="assets/submission-workspace.css">'
                  '<script defer src="assets/submission-vendor/codemirror-5.65.21.min.js"></script>'

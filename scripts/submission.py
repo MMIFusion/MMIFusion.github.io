@@ -110,7 +110,6 @@ def submission():
         <label class="sub-filename" for="sub-affiliation"><span>单位<small aria-hidden="true">必填</small></span><input type="text" id="sub-affiliation" value="多模态信息融合" placeholder="学校或机构" autocomplete="organization" required disabled></label>
       </div>
       <div class="sub-document-actions" role="group" aria-label="稿件操作">
-        <button class="sub-text-action sub-archive-button" id="sub-vault-open" type="button" aria-haspopup="dialog" aria-controls="sub-vault">本机稿夹</button>
         <label class="sub-file-action" title="打开投稿 ZIP、Markdown、HTML 或文本文件">打开稿件
           <input id="sub-file" type="file" accept=".zip,.md,.markdown,.txt,.html,.htm,application/zip,text/plain,text/markdown,text/html"></label>
         <button class="sub-text-action" type="button" data-sub-action="example" title="查看排版及投稿步骤示例">载入示例</button>
@@ -268,22 +267,22 @@ def submission():
       </section>
       <aside class="sub-proof-side">
         <div class="sub-proof-stats" id="sub-proof-stats" aria-live="polite"></div>
-        <section id="sub-proof-check"><h3>交稿检查</h3><p class="sub-help" id="sub-proof-note"></p><div id="sub-proof-issues"></div></section>
+        <section id="sub-proof-check">
+          <h3>交稿检查</h3>
+          <div class="sub-check-ai">
+            <strong>AI 率检测</strong>
+            <p>建议人工特征大于 80%，以纯文本检测为准。请在腾讯朱雀粘贴正文，本站不会自动提交。</p>
+            <button type="button" class="sub-button sub-primary" id="sub-proof-ai" disabled>复制纯文本并前往检测 <span aria-hidden="true">↗</span></button>
+            <p role="status" id="sub-proof-ai-status"></p>
+            <a id="sub-proof-ai-link" target="_blank" rel="noopener noreferrer" hidden>打开腾讯朱雀 ↗</a>
+            <p>已安装 <code>humanizer-wechat</code> 技能的作者可用它辅助降重，改后请核对数据、原意与引用。</p>
+          </div>
+          <p class="sub-help" id="sub-proof-note"></p><div id="sub-proof-issues"></div>
+        </section>
         <section id="sub-proof-outline"><h3>文章目录</h3><div id="sub-proof-toc"></div></section>
       </aside>
     </div>
     <footer><span id="sub-proof-info" role="status"></span><button type="button" class="sub-button" id="sub-proof-edit" hidden>回到原稿</button></footer>
-  </dialog>
-  <dialog class="sub-studio-dialog sub-vault" id="sub-vault" aria-labelledby="sub-vault-title">
-    <header><h2 id="sub-vault-title">本机稿夹</h2><form method="dialog"><button type="submit" autofocus class="sub-button">关闭</button></form></header>
-    <div class="sub-vault-body">
-      <p class="sub-help">把当前稿件连同图片和排版存一份。打开副本后，可继续编辑，已存的副本保持原样。</p>
-      <form id="sub-vault-save"><input id="sub-vault-name" maxlength="90" autocomplete="off" aria-label="副本名称" placeholder="副本名称，可用标题或版本名"><button class="sub-button sub-primary" type="submit">保存副本</button></form>
-      <p class="sub-local-status" id="sub-vault-status" role="status"></p>
-      <div class="sub-saved-head"><h3>已存副本</h3><input type="search" id="sub-vault-filter" maxlength="100" placeholder="查找名称、标题或署名" aria-label="查找稿件副本"></div>
-      <div id="sub-vault-items" class="sub-style-records"></div>
-      <p class="sub-help sub-vault-note">仅保存在当前浏览器，清除站点数据会一并清除副本。公用设备上请留意隐私，重要稿件请另存完整投稿包。</p>
-    </div>
   </dialog>
   <dialog class="sub-studio-dialog sub-link-dialog" id="sub-link-dialog" aria-labelledby="sub-link-heading">
     <header><h2 id="sub-link-heading">插入链接</h2><form method="dialog"><button type="submit" class="sub-button">取消</button></form></header>
@@ -308,7 +307,7 @@ def submission():
     <header><h2 id="sub-storage-heading">本机草稿保存说明</h2><form method="dialog"><button class="sub-button" type="submit" autofocus>关闭</button></form></header>
     <div class="sub-storage-body">
       <p>草稿和添加的图片保存在这台设备的当前浏览器。下次用同一浏览器打开投稿台，可以继续编辑。保存到本机后，稿件仍未发送给编辑。</p>
-      <p>自动保存只记录最后一份编辑稿。要同时保留多篇文章或不同版本，点顶部的「本机稿夹」保存副本。</p>
+      <p>自动保存只保留最后一份编辑稿。新建或打开其他稿件前，请先下载需要保留的版本。</p>
       <p>使用无痕或私密窗口时，关闭窗口可能清除草稿。清理本站数据也会删除本机草稿。若使用公用设备，请留意同一浏览器中的其他使用者也可打开它。</p>
       <p>需要备份或换设备时，先下载<strong>完整投稿包</strong>，之后可用「打开稿件」导入 ZIP。准备投稿时，把这个 ZIP 发给编辑微信 <strong>MMIFusion_</strong>。</p>
     </div>

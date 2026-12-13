@@ -43,7 +43,7 @@
   .footer-index, .footer-social {column-gap:15px}
   .footer-navigation a {min-height:40px; font-size:14px}
   .footer-identity {gap:12px; min-height:72px; padding-block:16px}
-  .footer-inner {padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+  .footer-inner {padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 @media (max-width:480px) {
   /* Five clearly named links fit on each line even at 320 CSS pixels. */

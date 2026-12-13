@@ -1,0 +1,83 @@
+/* Keep the three founding accounts together, above the separate services. */
+.page-advertising .page-heading {padding-block:19px 26px}
+.page-advertising .breadcrumb {margin-bottom:16px}
+.page-advertising .page-heading h1 {line-height:1.3}
+.page-advertising .page-description {margin-top:9px}
+.page-advertising .page-heading .eyebrow {margin-bottom:8px}
+.alliance {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:35% minmax(0,1fr);align-items:center;
+  gap:clamp(22px,3vw,48px);margin-bottom:28px;border-radius:20px;
+  padding:clamp(28px,2.6vw,42px) clamp(30px,3.3vw,52px);color:white;
+  background:radial-gradient(ellipse at 67% -28%,#7961c89c,transparent 70%),
+    radial-gradient(ellipse at 110% 115%,#4756a6ad,transparent 63%),
+    linear-gradient(116deg,#181b38 0%,#302652 72%,#252442 100%);
+}
+.alliance::before,.alliance::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  border:1px solid #e2ddff22;border-radius:50%;width:80%;height:136%;
+  transform:rotate(-13deg);top:-20%;left:30%;
+}
+.alliance::after {top:-25%;left:31%;border-color:#d0c5ff15}
+.alliance .eyebrow {
+  display:flex;gap:10px;align-items:center;color:#cec4ff;font:600 12px var(--display);
+  letter-spacing:.15em;
+}
+.alliance .eyebrow::before {content:"";width:25px;height:2px;background:currentColor}
+.alliance h2 {margin:10px 0 12px;color:white;font-size:clamp(28px,2.5vw,38px);line-height:1.4;letter-spacing:.015em}
+.alliance-intro p:not(.eyebrow) {font-size:16px;line-height:1.85;color:#dedcf6;text-wrap:balance}
+.alliance-submit {
+  display:inline-flex;align-items:center;gap:14px;margin-top:21px;min-height:44px;
+  font-weight:650;font-size:15px;color:#262044;background:#eae5ff;
+  padding:8px 19px;border-radius:10px;
+}
+.alliance-submit span {font:600 20px/1 var(--display)}
+.alliance-submit:hover {background:white;color:#5132a9}
+.alliance-submit:focus-visible {outline:2px solid white;outline-offset:4px}
+.alliance-members {
+  --portrait:clamp(88px,8.2vw,116px);position:relative;
+  display:grid;grid-template-columns:1fr 1.22fr 1fr;list-style:none;
+  align-items:start;padding:0;margin:0;
+}
+.alliance-members::before {
+  content:"";position:absolute;z-index:-1;top:calc(var(--portrait)/2);
+  left:15%;right:15%;border-top:1px dashed #dfd6ff73;
+}
+.alliance-members li {display:grid;justify-items:center;text-align:center;gap:22px}
+.alliance-members img {
+  display:block;border-radius:50%;width:var(--portrait);height:var(--portrait);
+  background:white;box-shadow:0 0 0 2px #e1e3eb,0 0 0 9px #ffffff0d,0 8px 25px #0c112d44;
+}
+.alliance-members strong {font-size:clamp(16px,1.32vw,20px);line-height:1.55;word-break:keep-all;color:#fbfaff}
+.alliance-members [lang=en] {font-family:var(--display);margin-right:.2em}
+.page-advertising .cooperation-grid article {display:flex;flex-direction:column}
+.page-advertising .cooperation-grid p {min-height:0;flex:1;color:#62576c}
+.page-advertising .cooperation-grid a {align-self:flex-start;color:#714290}
+@media(max-width:970px){
+  .page-advertising .page-heading {padding-block:12px 20px}
+  .page-advertising .breadcrumb {margin-bottom:8px}
+  .page-advertising .page-heading .eyebrow {display:none}
+  .alliance {grid-template-columns:minmax(0,1fr);gap:34px}
+  .alliance-intro {position:relative;padding-right:150px}
+  .alliance-submit {position:absolute;top:0;right:0;margin:0}
+  .alliance-members {--portrait:82px}
+}
+@media(max-width:620px){
+  .page-advertising .page-description {display:none}
+  .alliance {padding:22px 16px;gap:18px;border-radius:16px;text-align:center}
+  .alliance::before,.alliance::after {width:150%;left:16%;height:100%;top:-24%}
+  .alliance-intro {display:contents}
+  .alliance .eyebrow {justify-content:center;font-size:11px}
+  .alliance .eyebrow::after {content:"";width:25px;height:2px;background:currentColor}
+  .alliance h2 {font-size:26px;margin:-12px 0 4px}
+  .alliance-intro p:not(.eyebrow) {font-size:15px;order:1}
+  .alliance-submit {position:static;order:2;justify-content:center}
+  .alliance-members {--portrait:clamp(56px,16.5vw,74px);grid-template-columns:1fr 1.15fr 1fr}
+  .alliance-members li {gap:14px}
+  .alliance-members img {box-shadow:0 0 0 1px #d6d9e5,0 0 0 5px #ffffff0e}
+  .alliance-members strong {font-size:clamp(13px,3.65vw,16px)}
+  .alliance-members strong span {display:block;margin-right:0}
+}
+@media(max-width:360px){
+  .alliance {padding-inline:10px}
+}

@@ -215,8 +215,14 @@
   if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
   scheduleProgress();
   backToTop?.addEventListener('click', event => {
-    if (event.detail === 0) $('.site-header .brand')?.focus({preventScroll:true});
-    scrollTo({top:0,behavior:motion?'smooth':'instant'});
+    const keyboard = event.detail === 0;
+    if (keyboard) {
+      // Remove the next tab stop synchronously. The scroll frame may arrive
+      // after Tab and would hide the button while it has focus again.
+      $('.site-header .brand')?.focus({preventScroll:true});
+      backToTop.hidden=true;
+    }
+    scrollTo({top:0,behavior:motion && !keyboard?'smooth':'instant'});
   });
   $$('.resource-nav a').forEach(link => {
     if (new URL(link.href).pathname === location.pathname && !link.hash) link.setAttribute('aria-current','page');

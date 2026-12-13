@@ -1190,101 +1190,38 @@
     return {start,end:start+label.length};
   }
 
-  function initVault(studio,api) {
-    const $=s=>studio.querySelector(s),dialog=$('#sub-vault'),name=$('#sub-vault-name');
-    const filter=$('#sub-vault-filter'),list=$('#sub-vault-items'),save=$('#sub-vault-save');
-    const status=$('#sub-vault-status'),store=window.SubmissionDraft;
-    const date=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',
-      hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    let sequence=0,records=[],working=false;
-    const norm=s=>s.normalize('NFKC').toLowerCase();
-    function render(){
-      const words=norm(filter.value).split(/\s+/g).filter(Boolean);
-      list.replaceChildren();
-      for(const item of records){
-        const text=norm([item.name,item.title,item.author].join(' '));
-        if(!words.every(w=>text.includes(w)))continue;
-        const row=make('div','','sub-saved-row'),details=make('div',''),actions=make('div','','sub-saved-actions');
-        const author=item.author?' · '+item.author:'';
-        details.append(make('strong',item.name),make('p',date.format(item.created)+' 北京时间'));
-        if(item.title&&item.name!==item.title)details.append(make('p',item.title));
-        details.append(make('p',(item.mode==='markdown'?'Markdown':'HTML')+' · '+item.images+' 张图'+author));
-        function action(text,handler){
-          const b=make('button',text,'sub-button');b.type='button';b.disabled=working;
-          b.addEventListener('click',()=>operate(handler));actions.append(b);
-        }
-        action('打开副本',async key=>{
-          const rev=api.revision(),draft=await store.readCopy(item.id);
-          if(key!==sequence||!dialog.open)return;
-          if(rev!==api.revision()){status.textContent='当前稿件已变化，请确认后重新打开。';return;}
-          if(!api.canReplace())return;
-          dialog.close();api.restore(draft);
-        });
-        action('移除',async key=>{
-          if(!confirm('从本机稿夹移除「'+item.name+'」？此操作无法撤销，正在编辑的稿件会保留。'))return;
-          await store.removeCopy(item.id);
-          if(key!==sequence)return;
-          await refresh(key);status.textContent='副本已移除。';filter.focus({preventScroll:true});
-        });
-        row.append(details,actions);list.append(row);
-      }
-      if(!list.childElementCount)list.append(make('p',records.length?'未找到副本，试试其他名称或署名。':'还没有副本。写到一个阶段时，可以在这里保存当前版本。','sub-saves-empty'));
-    }
-    async function refresh(key) {
-      const items=await store.listCopies();
-      if(key!==sequence||!dialog.open)return;
-      records=items;render();
-    }
-    async function operate(task){
-      if(working)return;
-      const key=sequence;
-      working=true;
-      for(const b of dialog.querySelectorAll('.sub-vault-body button'))b.disabled=true;
-      try{await task(key);}
-      catch(e){if(key===sequence)status.textContent=e.message||'本机稿夹操作失败，建议下载投稿包。';}
-      finally{
-        if(key===sequence){
-          working=false;
-          for(const b of dialog.querySelectorAll('.sub-vault-body button'))b.disabled=false;
-        }
-      }
-    }
-    $('#sub-vault-open').addEventListener('click',()=>{
-      sequence++;working=false;filter.value='';name.value='';records=[];list.replaceChildren();status.textContent='';
-      name.placeholder=$('#sub-title').value.trim()?'留空用文章标题':'副本名称';
-      dialog.showModal();dialog.querySelector('.sub-vault-body').scrollTop=0;
-      operate(refresh);
-    });
-    filter.addEventListener('input',render);
-    save.addEventListener('submit',event=>{
-      event.preventDefault();
-      operate(async key=>{
-        const draft=api.snapshot();
-        if(!draft.source.trim()&&!draft.assets.length){status.textContent='请先写入正文或添加图片。';return;}
-        const label=(name.value.trim()||draft.title.trim()||'未命名稿件').slice(0,90);
-        status.textContent='正在保存副本…';
-        await store.saveCopy(draft,label);
-        if(key!==sequence)return;
-        name.value='';filter.value='';await refresh(key);
-        if(key===sequence)status.textContent='已保存「'+label+'」。之后的编辑不会覆盖这份副本。';
-      });
-    });
-    dialog.addEventListener('close',()=>{
-      if(dialog.open)return;
-      sequence++;records=[];list.replaceChildren();filter.value=name.value='';
-    });
-  }
-
   function init(studio,api){
-    initVault(studio,api);
     const $=s=>studio.querySelector(s);
     const dialog=$('#sub-proof'),sheet=$('#sub-proof-sheet'),canvas=dialog.querySelector('.sub-proof-canvas');
     const issues=$('#sub-proof-issues'),toc=$('#sub-proof-toc'),note=$('#sub-proof-info'),apply=$('#sub-proof-apply');
     const edit=$('#sub-proof-edit'),opener=$('#sub-proof-open');
+    const ai=$('#sub-proof-ai'),status=$('#sub-proof-ai-status'),detector=$('#sub-proof-ai-link');
     const devices=[...dialog.querySelectorAll('[data-preview-width]')];
     const tabs=[...dialog.querySelectorAll('[data-review]')];
     const compact=matchMedia('(max-width:720px)');
     let ticket=0,backTo=opener,width=375,trialAction,article,selection,inspectionFrame;
+    ai.addEventListener('click',async()=>{
+      if(ai.disabled||!article||!dialog.open)return;
+      const serial=ticket;
+      ai.disabled=true;detector.hidden=true;status.textContent='正在复制纯文本…';
+      try{
+        // Use exactly the same plaintext conversion as the editor. Only open
+        // the fixed public URL after a successful write, never the manuscript.
+        const result=await SubmissionExport.run('text',{...api.snapshot(),element:article});
+        if(serial!==ticket||!dialog.open)return;
+        detector.href=$('.sub-ai-link').href;detector.hidden=false;
+        if(result.manual){
+          status.textContent='请先手动复制全文，再点下方链接打开检测页。';
+        }else{
+          status.textContent='已复制纯文本。若新标签页未打开，请点下方链接。';
+          detector.click();
+        }
+      }catch(e){
+        if(serial===ticket&&dialog.open)status.textContent=e.message||'复制失败，请稍后重试。';
+      }finally{
+        if(serial===ticket&&dialog.open)ai.disabled=false;
+      }
+    });
     function switchView(view){
       dialog.dataset.view=view;
       tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.review===view)));
@@ -1360,6 +1297,7 @@
       $('#sub-proof-theme').textContent=item?.text||'';
       note.textContent=id?'只预览，应用后才会更改排版。':help;
       apply.hidden=!id;edit.hidden=true;apply.disabled=true;
+      ai.disabled=true;detector.hidden=true;detector.removeAttribute('href');status.textContent='';
       $('#sub-proof-stats').replaceChildren();issues.replaceChildren();toc.replaceChildren();
       for(const label of ['#sub-proof-note','#sub-proof-n','#sub-proof-h'])$(label).textContent='';
       Object.assign(sheet.style,SubmissionRender.paperPaint(draft.headingStyles,active));
@@ -1390,6 +1328,8 @@
       }else sheet.replaceChildren(make('p','输入正文后，在这里查看手机排版。','sub-help'));
       canvas.scrollTop=0;
       showInspection(draft);apply.disabled=false;
+      ai.disabled=!article||!draft.source.trim();
+      if(ai.disabled)status.textContent='请先输入稿件正文。';
     }
     function launch(...args){
       const pending=open(...args),key=ticket;
@@ -2000,12 +1940,10 @@
     // A bookmarked preview tool is in the inactive pane on narrow screens.
     // Reveal its toolbar, leaving the actual dialog for the reader to open.
     const id=location.hash.slice(1);
-    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open','sub-vault-open'].includes(id))return;
+    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open'].includes(id))return;
     const target=document.getElementById(id);
-    if(id!=='sub-vault-open'){
-      if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
-      switchPane('preview');
-    }
+    if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
+    switchPane('preview');
     requestAnimationFrame(()=>{
       if(location.hash!=='#'+id)return;
       const group=target.closest('.sub-panes');
@@ -2134,12 +2072,8 @@
   const view=SubmissionView.init(studio);
   const editor=window.SubmissionSource;
   const styles=SubmissionStyle.init(studio,()=>flagEdit(),(...args)=>proof?.trial(...args));
-  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,canReplace,
-    article:()=>rendered===version?current:null,revision:()=>draftRevision,
-    restore(draft){
-      replaceDraft(draft,draft.assets);switchPane('edit');
-      feedback('已打开副本。继续编辑时，稿夹中的版本保持不变。',true);
-    },
+  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,
+    article:()=>rendered===version?current:null,
     visit(action,line,range){
       if(action==='materials'){$('#sub-open-materials').click();return;}
       const field=({title,author,affiliation})[action];

@@ -6,7 +6,7 @@
   const paths=dialog.querySelector('.quick-start'), state=dialog.querySelector('.quick-state');
   const all=dialog.querySelector('[data-quick-all]'), retry=dialog.querySelector('[data-quick-retry]');
   const script=new URL(dialog.dataset.searchSrc,document.baseURI);
-  let generation=0, composing=false, loading=false;
+  let generation=0, composing=false, loading=false, openedFromFooter=false;
 
   // Mobile keyboards can cover a dialog without changing CSS viewport units.
   // Keep the search field and the end of the list inside the visible area,
@@ -52,8 +52,9 @@
       paths.hidden=false;retry.hidden=false;
     } finally {if (key===generation) loading=false;clearTimeout(pending);}
   };
-  function show() {
+  function show(fromFooter=false) {
     if (document.querySelector('dialog[open]')) return;
+    openedFromFooter=fromFooter;
     const menu=document.querySelector('.menu-toggle[aria-expanded=true]');
     if (menu) menu.click();
     dialog.showModal();
@@ -71,7 +72,7 @@
   if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent='⌘ K';
   trigger.addEventListener('click',event=>{
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();show();
+    event.preventDefault();show(true);
   });
   document.addEventListener('keydown',event=>{
     if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
@@ -121,7 +122,8 @@
     view?.removeEventListener('scroll',fitKeyboard);
     dialog.classList.remove('quick-keyboard');
     ++generation;loading=composing=false;
-    if (document.activeElement===document.body) trigger.focus({preventScroll:true});
+    // A keyboard search from mid-article should never move tab focus to the footer.
+    if (openedFromFooter && document.activeElement===document.body) trigger.focus({preventScroll:true});
   });
   addEventListener('pagehide',()=>{if (dialog.open) dialog.close();});
 })();

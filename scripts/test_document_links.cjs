@@ -7,7 +7,7 @@ const serve = require('./browser_test_server.cjs');
 const targets = [
   ['teams', 'yu-liu'], ['opportunities', 'mifp-admissions'], ['datasets', 'catalog'],
   ['calendar', 'iccv2027'], ['calendar', 'conference-directory'], ['metrics', 'definition-VIF'], ['resources', 'resource-search'],
-  ['index', 'popular'], ['about', 'updates'], ['palettes', 'basic-palettes'],
+  ['index', 'popular'], ['about', 'updates'], ['palettes', 'basic-palettes'], ['advertising','alliance'],
 ];
 
 async function checkAnchors(browser, base) {
@@ -46,7 +46,23 @@ async function checkDirectory(browser, base) {
     await page.goBack();
     assert.equal(await input.inputValue(),'内容更新日志');
     assert.equal(await page.locator('#resource-kind').inputValue(),'站内服务');
+    await page.goto(new URL('advertising.html#alliance',base).href);
+    const names=page.locator('#alliance .alliance-members strong');
+    assert.deepEqual(await names.allTextContents(),['多模态信息融合','Xbotics具身智能实验室','视觉语言导航']);
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await page.locator('#alliance img').evaluateAll(images=>
+      images.length===3 && images.every(i=>i.complete && i.naturalWidth>0 && i.naturalWidth===i.naturalHeight)));
+    for(const width of [320,390,620,768,980,1440]){
+      await page.setViewportSize({width,height:840});
+      assert.ok(await names.evaluateAll(items=>{
+        const rects=items.map(i=>i.getBoundingClientRect());
+        return rects.every((r,i)=>r.width>0 && r.left>=0 && r.right<=innerWidth &&
+          (!i || r.left>=rects[i-1].right) && r.height<=parseFloat(getComputedStyle(items[i]).lineHeight)*2+1);
+      }),'three readable, separate account labels at '+width);
+    }
     await page.goto(new URL('palettes.html#palette-showcase',base).href);
+    assert.equal((await page.locator('.studio-native-trigger').textContent()).trim(),'取色');
+    assert.equal(await page.locator('[data-studio-picker]').getAttribute('type'),'color');
     const track = page.locator('#palette-gallery-track');
     await track.focus();
     const top = await page.evaluate(()=>window.scrollY);
@@ -54,14 +70,18 @@ async function checkDirectory(browser, base) {
     await page.waitForFunction(()=>document.querySelector('#palette-gallery-track').scrollLeft > 0);
     assert.equal(await page.evaluate(()=>window.scrollY),top);
     await page.goto(new URL('about.html#updates',base).href);
-    // On a cold navigation the native anchor scroll can precede the animation
-    // frame that reveals the control. Keyboard users can reach it once visible.
-    await page.locator('.back-to-top').waitFor({state:'visible'});
-    await page.locator('.back-to-top').focus();
-    await page.keyboard.press('Enter');
-    await page.waitForFunction(()=>scrollY === 0 && document.activeElement.matches('.site-header .brand'));
-    await page.keyboard.press('Tab');
-    assert.ok(await page.locator('.site-header :focus').count());
+    for (const width of [1440,390]) {
+      await page.setViewportSize({width,height:844});
+      await page.evaluate(()=>scrollTo({top:1050,behavior:'instant'}));
+      await page.locator('.back-to-top').waitFor({state:'visible'});
+      await page.locator('.back-to-top').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>scrollY === 0 && document.activeElement.matches('.site-header .brand'));
+      await page.keyboard.press('Tab');
+      const expected=width===390?'.menu-toggle':'#primary-nav a:first-child';
+      assert.ok(await page.locator(expected).evaluate(el=>el===document.activeElement),
+        'Tab moves past the disappearing return button at '+width);
+    }
   } finally {await page.close();}
 }
 

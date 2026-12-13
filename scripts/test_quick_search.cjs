@@ -18,6 +18,8 @@ async function run(browser,base,mobile) {
   page.on('request',r=>{if(r.url().includes('resource-index.json')) requests.push(r.url());});
   try {
     await page.goto(base+'index.html');await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator('.site-navigation :is(.quick-open,.motion-toggle)').count(),0);
+    assert.equal(await page.locator('.site-footer :is(.quick-open,.motion-toggle)').count(),2);
     for (const width of (mobile?[320,351,375,390,430,521,681,980]:[981,1024,1151,1280,1350,1440])) {
       await page.setViewportSize({width,height:790});
       await page.evaluate(()=>scrollTo({top:920,behavior:'instant'}));
@@ -32,7 +34,10 @@ async function run(browser,base,mobile) {
       });
       assert.ok(check,'Header actions remain inside the top row at '+width);
     }
-    if(mobile)await page.setViewportSize({width:320,height:720});
+    if(mobile){
+      await page.setViewportSize({width:320,height:720});
+      await open.scrollIntoViewIfNeeded();
+    }
     const top=await page.evaluate(()=>scrollY);
     if(mobile) await open.tap();else await page.keyboard.press('Control+k');
     await ctrl('#quick-search input');
@@ -58,7 +63,7 @@ async function run(browser,base,mobile) {
     await search('投稿模板','submission.html#sub-open-gallery');
     await search('稿件检查','submission.html#sub-proof-open');
     await search('我的样式','submission.html#sub-open-heading-styles');
-    await search('本机稿夹','submission.html#sub-vault-open');
+    await search('学术公众号联盟','advertising.html#alliance');
     await search('数据集对比','datasets.html#catalog');
     await search('CVPR 2027','calendar.html#cvpr2027');
     if(mobile){
@@ -112,7 +117,7 @@ async function run(browser,base,mobile) {
     await studioTool('投稿模板','sub-open-gallery');
     await studioTool('稿件检查','sub-proof-open');
     await studioTool('我的样式','sub-open-heading-styles');
-    await studioTool('本机稿夹','sub-vault-open');
+    assert.equal(await page.locator('#sub-vault-open,#sub-vault').count(),0);
     assert.ok(await page.evaluate(()=>window.sameDraft),'finding tools must preserve the active manuscript');
     await page.goto(base+'metrics.html?sample=entrance&method=max#metric-lab');
     await page.evaluate(()=>{window.keptExperiment=true;});

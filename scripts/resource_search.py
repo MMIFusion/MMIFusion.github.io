@@ -56,8 +56,7 @@ def write_index(path, articles, datasets, portal, community, modules):
         ('我要投稿', 'submission.html', '投稿系统 公众号投稿 Markdown HTML 排版 编辑 预览'),
         ('浏览投稿模板', 'submission.html#sub-open-gallery', '图文预览 排版样式 试排 选择模板 公众号模板 模板收藏'),
         ('自定义排版样式', 'submission.html#sub-open-heading-styles', '我的样式 标题颜色 行距 段落 缩进 色号 字号 纸张 字体'),
-        ('手机预览与交稿检查', 'submission.html#sub-proof-open', '投稿校对 稿件检查 文章目录 正文 插图 预览'),
-        ('本机稿夹', 'submission.html#sub-vault-open', '投稿副本 保存副本 版本管理 草稿箱 本地草稿 带图恢复'),
+        ('手机预览与交稿检查', 'submission.html#sub-proof-open', '投稿校对 稿件检查 文章目录 正文 插图 预览 AI检测 朱雀 复制为纯文本'),
         ('数据集对比', 'datasets.html#catalog', '数据资源对比 比较数据集 只看差异 复制 Markdown 对比表'),
         ('投稿包与编辑联系方式', 'submission.html#sub-deliver', '交稿 ZIP 编辑微信 MMIFusion_'),
         ('我的收藏', 'papers.html?saved=1', '收藏夹 保存的文章 已收藏论文 备份 迁移 导出清单'),
@@ -74,7 +73,8 @@ def write_index(path, articles, datasets, portal, community, modules):
     add('配色模板', '自定义色盘', 'palettes.html#palette-studio', '取色器 色轮 生成色阶 HEX 对比色')
     add('配色模板', '基础色系', 'palettes.html#basic-palettes', '单色色阶 从浅到深')
     add('配色模板', '组会配色', 'palettes.html#combined-palettes', '组合配色 汇报 幻灯片 科研图表')
-    add('评估指标', '图像融合指标计算', 'metrics.html#metric-lab', '指标计算器 在线计算 单图统计 IR VIS 红外 可见光 指标对比 基准 对比表 CSV Excel Markdown')
+    add('评估指标', '图像融合指标计算', 'metrics.html#metric-lab', '指标计算器 在线计算 单图统计 IR VIS 红外 可见光 查找结果 公式 CSV')
     add('评估指标', '指标公式与计算说明', 'metrics.html#metric-guide', '指标定义 计算公式 参考来源')
+    add('广告合作', '学术公众号联盟', 'advertising.html#alliance', '多模态信息融合 Xbotics具身智能实验室 视觉语言导航 学术交流 投稿 Talk')
     add('广告合作', '广告合作与联系方式', 'advertising.html', '公众号 合作 推广')
     path.write_text(json.dumps(rows, ensure_ascii=False, separators=(',',':'))+'\n')

@@ -40,13 +40,6 @@
   const select=$('#metric-example'), message=$('#metric-message'), info=$('#metric-image-info'), exporter=$('#metric-export');
   const uploads={single:{},fusion:{}}, selected={}, renders={};
   const category=$('#metric-category'), subcategory=$('#metric-subcategory'), find=$('#metric-find');
-  const pin=$('#metric-pin'), comparison=$('.measure-comparison'), comparisonExport=$('#metric-compare-export');
-  const table=$('#metric-table'), openTable=$('#metric-table-open'), copyTable=$('#metric-copy-table');
-  const copyMarkdown=$('#metric-copy-markdown');
-  const baselines=new Map();
-  // Increment only when either source is replaced. Changing F alone is the
-  // intended custom-image comparison; matching file names do not prove identity.
-  let sourceVersion=0, visibleResults=[];
   const fusedStats=$('.measure-fused-stats');
   const resultCards=activeMode=>all('[data-result-group="'+activeMode+'"],[data-result-extra="'+activeMode+'"]');
   const catalog=all('.measure-result-section').map(node=>({
@@ -85,13 +78,13 @@
   function filterResults(){
     const match=metricMatcher(find.value,true);
     const hasCategory=Boolean(category.value || subcategory.value);
-    visibleResults=[];
+    let visibleResults=0;
     const filterCards=cards=>{
       let count=0;
       for(const card of cards){
         const show=match(definitionIndex.get(card.dataset.metricId));
         if(card.hidden===show) card.hidden=!show;
-        if(show){visibleResults.push(card);count++;}
+        if(show){visibleResults++;count++;}
       }
       return count;
     };
@@ -109,8 +102,8 @@
       if(visible)group.node.querySelector('h4 small').textContent=visible+' 项';
     }
     $('.measure-matches').hidden=!(hasCategory || find.value.trim());
-    $('#metric-found').textContent=visibleResults.length ? '显示 '+visibleResults.length+' 项' : '没有匹配的结果，请更换关键词或筛选条件。';
-    updateGuideLink();drawComparison();
+    $('#metric-found').textContent=visibleResults ? '显示 '+visibleResults+' 项' : '没有匹配的结果，请更换关键词或筛选条件。';
+    updateGuideLink();
   }
   $('.measure-result-tools').hidden=false;
   category.addEventListener('change',()=>{updatePickers(mode,category,subcategory,category.value);filterResults();writeExperiment(true);});
@@ -233,7 +226,7 @@
     }
   }
   function clearResults() {
-    latest=null;exporter.disabled=true;info.textContent='';drawComparison();
+    latest=null;exporter.disabled=true;info.textContent='';
     for(const el of all('.measure-value strong')){
       el.textContent='—';el.removeAttribute('title');el.style.removeProperty('--value-chars');
     }
@@ -432,7 +425,7 @@
           if(Number.isFinite(value)) node.title=String(value);
         }
       };
-      // Built-in pixels are deterministic. Revisiting a baseline can reuse its scores.
+      // Built-in pixels are deterministic. Revisiting a sample can reuse its scores.
       const values=cached?.values ?? await calculate(inputs,w,h,signal,partial=>{
         if(signal.aborted) return;
         renderValues(partial,true);
@@ -445,9 +438,8 @@
       const modelUnavailable=values.brisque==='model-unavailable';
       if(cacheKey && !cached && !modelUnavailable) builtInResults.set(cacheKey,{values,skipped});
       $('#metric-retry').hidden=!modelUnavailable;
-      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,skipped,sourceVersion};
+      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,skipped};
       exporter.disabled=false;
-      drawComparison();
       const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
       const obtained=fields.filter(([,k])=>resultValue(values[k],skipped.has(k)).numeric).length;
       message.textContent='共 '+fields.length+' 项，'+obtained+' 项有数值。'+
@@ -494,7 +486,6 @@
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{
     if(!input.files.length) return;
     const key=input.dataset.metricFile;
-    if(mode==='fusion' && key!=='fused') sourceVersion++;
     uploads[mode][key]=input.files[0];input.value='';
     selected[mode]=example='custom';select.value='custom';syncMethod();writeExperiment();run();
   }));
@@ -656,154 +647,6 @@
     downloadCSV([cols,row],['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-'));
   });
 
-  // A baseline keeps just the existing numbers and input identifiers for this
-  // page. It neither recalculates scores nor persists images or file names.
-  let drawnBaseline,drawnResult;
-  const comparisons=new Map();
-  function compareOne(a,b,key) {
-    const read=record=>resultValue(record.values[key],record.skipped.has(key));
-    const first=read(a),second=read(b);
-    const difference=b.values[key]-a.values[key];
-    const valid=first.numeric && second.numeric && Number.isFinite(difference);
-    return {first,second,delta:valid?difference:null};
-  }
-  function controlsForCurrent() {
-    const group=$('#metric-alternatives');
-    const actions=example==='custom' ? [['upload',mode==='single'?'另选评估图':'另选融合图 F']] :
-      mode==='single' ? [['pick','切换实例图 ↑']] : methodChoices(example).map(method=>[method,methods[method]]);
-    const key=JSON.stringify(actions);
-    if(group.dataset.actions!==key){
-      group.dataset.actions=key;
-      group.replaceChildren(...actions.map(([value,label])=>{
-        const b=document.createElement('button');b.type='button';b.value=value;b.textContent=label;return b;
-      }));
-    }
-    for(const button of group.children){
-      if(button.value in methods) button.setAttribute('aria-pressed',String(button.value===methodSelect.value));
-    }
-  }
-  function drawComparison() {
-    const ref=baselines.get(mode),current=latest?.mode===mode ? latest : null;
-    pin.disabled=!current || ref===current;
-    pin.textContent=!ref?'设为基准':ref===current?'已设为基准':'更新基准';
-    comparison.hidden=!ref;
-    openTable.hidden=comparisonExport.hidden=true;
-    if(table.open) table.close();
-    const redraw=drawnBaseline!==ref || drawnResult!==current;
-    if(redraw){
-      for(const {row} of comparisons.values())row.remove();
-      comparisons.clear();drawnBaseline=ref;drawnResult=current;
-    }
-    if(!ref)return;
-    controlsForCurrent();
-    $('#metric-reference').textContent=ref.inputs.fused+' · '+ref.width+'×'+ref.height+'\u00a0px';
-    const note=$('#metric-diff-state');
-    if(!current){note.textContent='基准已保留，等待本次计算完成。';return;}
-    if(ref===current){
-      note.textContent=mode==='single'?'选择另一张同尺寸图像，比较同一场景下的统计变化。':
-        '保持 IR 和 VIS 不变，切换融合方式或更换融合图，即可逐项查看差值。';return;
-    }
-    if(mode==='fusion' && (ref.example!==current.example ||
-        (ref.example==='custom' && ref.sourceVersion!==current.sourceVersion))){
-      note.textContent='红外或可见光输入已更换。为避免跨场景比较，暂不显示差值。可将本次结果设为新基准。';return;
-    }
-    if(ref.width!==current.width || ref.height!==current.height){
-      note.textContent='图像尺寸与基准不同，暂不显示差值。请更换同尺寸图像或更新基准。';return;
-    }
-    if(redraw)for(const card of resultCards(mode)){
-      const key=card.dataset.metricId.toLowerCase(),entry=compareOne(ref,current,key);
-      const row=document.createElement('div'),base=document.createElement('span'),delta=document.createElement('span');
-      row.className='measure-change';base.textContent='基准 '+entry.first.text;base.title='基准 A：'+entry.first.csv;
-      const d=entry.delta;
-      delta.textContent='Δ '+(d===null?'—':(d>0?'+':'')+resultValue(d).text);
-      delta.title=d===null?'含未定义、无穷大或缺失值，无法计算差值':'当前值 − 基准值：'+d;
-      row.append(base,delta);card.append(row);
-      comparisons.set(card,{...entry,row});
-    }
-    const count=visibleResults.filter(card=>comparisons.get(card)?.delta!=null).length;
-    note.textContent=visibleResults.length===0 ? '当前筛选未匹配到结果。清除筛选后可继续比较。' :
-      '当前 B 与基准 A 有 '+count+' / '+visibleResults.length+' 项可比。Δ = B − A，正负仅表示增减。'+
-      (count<visibleResults.length?'“—” 表示含特殊值。':'')+(mode==='single'?'请在同一场景下解读。':'');
-    comparisonExport.hidden=!visibleResults.length;
-    openTable.hidden=comparisonExport.hidden || !table.showModal;
-    comparisonExport.textContent='导出对比 CSV · '+visibleResults.length+' 项 ↓';
-  }
-  pin.addEventListener('click',()=>{
-    if(!latest || latest.mode!==mode)return;
-    baselines.set(mode,latest);drawComparison();
-    $('#metric-alternatives button:not([aria-pressed="true"])')?.focus({preventScroll:true});
-  });
-  $('#metric-unpin').addEventListener('click',()=>{
-    baselines.delete(mode);drawComparison();(pin.disabled?select:pin).focus({preventScroll:true});
-  });
-  $('#metric-alternatives').addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if(!button)return;
-    if(button.value==='upload')$('#metric-file').click();
-    else if(button.value==='pick'){select.focus({preventScroll:true});select.scrollIntoView({block:'center'});}
-    else if(methodSelect.value!==button.value){
-      methodSelect.value=button.value;
-      methodSelect.dispatchEvent(new Event('change'));
-    }
-  });
-  const comparisonColumns=['指标','名称','方向','基准 A','当前 B','差值 B-A','单位'];
-  function comparisonRows(){
-    return visibleResults.map(card=>{
-      const id=card.dataset.metricId,{first,second,delta}=comparisons.get(card);
-      return [id,card.querySelector('a').textContent.slice(id.length).trim(),card.querySelector('.measure-direction').textContent,
-        first.csv,second.csv,delta??'NA',card.querySelector('.measure-reading small').textContent];
-    });
-  }
-  comparisonExport.addEventListener('click',()=>{
-    const a=baselines.get(mode),b=latest;
-    if(!a || !b || comparisonExport.hidden || !visibleResults.length)return;
-    const context=[mode,safe(a.inputs.fused),safe(b.inputs.fused),safe(b.inputs.ir||''),safe(b.inputs.vis||''),b.width,b.height];
-    downloadCSV([[...comparisonColumns,'模式','基准图','当前图','IR','VIS','宽','高'],
-      ...comparisonRows().map(row=>[...row,...context])],'mmifusion-'+mode+'-comparison');
-  });
-  openTable.addEventListener('click',()=>{
-    if(openTable.hidden || !latest || !baselines.has(mode))return;
-    const rows=comparisonRows();
-    $('#metric-table-title').textContent='指标对比 · '+rows.length+' 项';
-    const [a,b]=table.querySelectorAll('.measurement-samples p');
-    a.textContent='A　'+baselines.get(mode).inputs.fused;
-    b.textContent='B　'+latest.inputs.fused;
-    // Clipboards receive only numeric results and public labels, no local paths.
-    copyTable.dataset.copy=[comparisonColumns,...rows].map(row=>row.join('\t')).join('\r\n');
-    const printable=['| 指标 | 基准 A | 当前 B | Δ (B − A) |','| --- | ---: | ---: | ---: |'];
-    table.querySelector('tbody').replaceChildren(...rows.map(([id,name,direction],i)=>{
-      const {first,second,delta}=comparisons.get(visibleResults[i]);
-      const row=document.createElement('tr'),label=document.createElement('th'),subtitle=document.createElement('small');
-      subtitle.textContent=name+' · '+direction;
-      label.scope='row';label.append(id,subtitle);row.append(label);
-      const diff=delta===null ? {text:'—',csv:'NA'} : resultValue(delta);
-      for(const value of [first,second,diff]){
-        const cell=document.createElement('td');
-        cell.textContent=(value===diff && delta>0?'+':'')+value.text;
-        cell.title=value.csv;row.append(cell);
-      }
-      // Keep four compact columns for phone layouts. Use the same direction
-      // and formatted cells readers see, including unavailable differences.
-      const metric=[id,direction,rows[i][6]].filter(Boolean).join(' · ').replaceAll('|','\\|');
-      printable.push('| '+[metric,...Array.from(row.cells).slice(1).map(c=>c.textContent)].join(' | ')+' |');
-      return row;
-    }));
-    copyMarkdown.dataset.copy=printable.join('\n');
-    table.showModal();table.querySelector('.measurement-grid').scrollTop=0;
-  });
-  table.querySelector('.quick-close').addEventListener('click',()=>table.close());
-  table.addEventListener('click',event=>{
-    if(event.target!==table) return;
-    const rect=table.getBoundingClientRect();
-    if(event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom) table.close();
-  });
-  table.addEventListener('close',()=>{
-    if(table.open)return;
-    table.querySelector('tbody').replaceChildren();
-    table.querySelectorAll('.measurement-samples p').forEach(node=>node.textContent='');
-    delete copyTable.dataset.copy;
-    delete copyMarkdown.dataset.copy;
-  });
   // Bookmarks to a formula can open without fetching the engine and sample images.
   const readingGuide=guide.contains(document.getElementById(location.hash.slice(1))) && 'IntersectionObserver' in window;
   readExperiment();

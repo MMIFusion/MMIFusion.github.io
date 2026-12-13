@@ -1,4 +1,4 @@
-// Integration coverage for template discovery, phone proofs and explicit copies.
+// Integration coverage for template discovery, phone proofs, plain text checks and autosave.
 // Run after scripts/build.py. Only the loopback site is used.
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
@@ -63,10 +63,21 @@ async function studio(browser,base,width) {
   };
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(8000);
-  let allow=false;
-  p.on('dialog',dlg=>allow?dlg.accept():dlg.dismiss());
-  await p.route('https://**/*',route=>route.abort());
+  p.on('dialog',dlg=>dlg.dismiss());
+  const detector='https://matrix.tencent.com/ai-detect/',external=[];
+  // Intercept the popup's very first request, even with noopener. Never send
+  // the test manuscript, browser metadata or a request to a real detector.
+  await context.route('https://**/*',route=>{
+    const req=route.request();
+    if(!req.url().startsWith('https://matrix.tencent.com/'))return route.abort();
+    external.push([req.url(),req.method(),req.postData(),req.headers().referer]);
+    return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Local fixture</title>'});
+  });
   await p.addInitScript(()=>{
+    Object.defineProperty(navigator.clipboard,'writeText',{value:async text=>{
+      if(window.blockCopy)throw Error('Clipboard denied');
+      window.testPlainText=text;
+    }});
     Object.defineProperty(navigator.clipboard,'write',{value:async entries=>{
       window.testCopiedHTML=await(await entries[0].getType('text/html')).text();
     }});
@@ -74,11 +85,34 @@ async function studio(browser,base,width) {
   try{
     await p.goto(base+'submission.html');await ready();await preview();
     const sample=await field.inputValue();
+    assert.equal(await loc('#sub-vault,#sub-vault-open').count(),0);
+    assert.equal(await loc('#sub-edit-pane .sub-ai-link').getAttribute('href'),detector);
+    assert.equal(await loc('#sub-proof-open').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(241, 236, 252)');
+    await click('[data-sub-action=text]');
+    const expected=await p.evaluate(()=>window.testPlainText);
+    assert.ok(expected.includes('核心创新')&&!expected.includes('humanizer-wechat'));
+    await p.evaluate(()=>{window.testPlainText='';});
     await click('#sub-proof-open');
     assert.equal(await loc('#sub-proof-issues button').count(),4,'example and three image placeholders');
     assert.equal(await loc('#sub-proof-toc button').count(),9);
     assert.equal(await loc('#sub-proof-sheet [data-formula] svg').count(),4);
     assert.equal(await loc('#sub-proof-sheet [style*="--sub-align-offset"]').count(),0);
+    if(mobile)await click('[data-review=audit]');
+    const check=loc('#sub-proof-ai');
+    assert.ok(await check.isEnabled());
+    assert.ok(await loc('.sub-check-ai').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.match(await loc('.sub-check-ai').innerText(),/humanizer-wechat/);
+    assert.deepEqual(external,[]);
+    const [popup]=await Promise.all([context.waitForEvent('page'),check.click()]);
+    await popup.waitForURL(detector);
+    assert.equal(await popup.evaluate(()=>window.opener),null);
+    await popup.close();
+    assert.deepEqual(external,[[detector,'GET',null,undefined]]);
+    assert.equal(await p.evaluate(()=>window.testPlainText),expected);
+    assert.match(await loc('#sub-proof-ai-status').textContent(),/已复制纯文本/);
+    assert.equal(await loc('#sub-proof-ai-link').getAttribute('href'),detector);
+    assert.equal(await field.inputValue(),sample);
+    if(mobile)await click('[data-review=read]');
     if(!mobile)await checkPhoneWidths(p,sample);
     for(const size of [320,430,375]){
       await click('[data-preview-width="'+size+'"]');
@@ -213,13 +247,10 @@ async function studio(browser,base,width) {
     await loc('#sub-images').setInputFiles(path.join(__dirname,'../assets/favicon.png'));
     await p.waitForFunction(()=>document.querySelector('#sub-preview img[data-asset-id]')?.naturalWidth>0);await ready();
     const draft=await field.inputValue();
-    await click('#sub-vault-open');await loc('#sub-vault-name').fill('留档 A');await click('#sub-vault-save button');
-    await loc('#sub-vault-items .sub-saved-row').waitFor();await close('#sub-vault');await stored();
+    await stored();
     await click('[data-sub-action=new]');assert.equal(await field.inputValue(),draft,'declining replacement preserves the manuscript');
-    allow=true;await click('[data-sub-action=new]');await ready();await field.fill('另一篇没有图的稿件');await ready();await stored();
-    await p.reload();await ready();await click('#sub-vault-open');await loc('#sub-vault-filter').fill('没有这个副本');
-    await loc('#sub-vault-items .sub-saves-empty').waitFor();await loc('#sub-vault-filter').fill('测试作者');
-    await click('#sub-vault-items button');await p.waitForFunction(()=>document.querySelector('#sub-preview img[data-asset-id]')?.naturalWidth>0);
+    await p.reload();await ready();
+    await p.waitForFunction(()=>document.querySelector('#sub-preview img[data-asset-id]')?.naturalWidth>0);
     assert.equal(await field.inputValue(),draft);assert.equal(await loc('#sub-setting-body-gap').inputValue(),'18');
     const zip=await JSZip.loadAsync(await download('[data-sub-action=zip]'));
     const manifest=JSON.parse(await zip.file('manifest.json').async('string'));
@@ -231,16 +262,18 @@ async function studio(browser,base,width) {
     if(mobile)await click('[data-review=audit]');
     const messages=await loc('#sub-proof-issues').textContent();
     for(const msg of ['图片待补充','替换占位文字','示例网址','素材未在正文使用'])assert.ok(messages.includes(msg),msg);
+    await p.evaluate(()=>{window.blockCopy=true;document.execCommand=()=>false;});
+    await click('#sub-proof-ai');
+    const manual=p.getByRole('dialog',{name:'手动复制为纯文本'});await manual.waitFor();
+    assert.match(await manual.getByRole('textbox').inputValue(),/第二篇/);
+    await manual.getByRole('button',{name:'关闭'}).click();
+    assert.match(await loc('#sub-proof-ai-status').textContent(),/手动复制/);
+    assert.ok(await loc('#sub-proof-ai-link').isVisible());
+    assert.equal(external.length,1,'denied clipboard must not lead to pasting stale content');
     await close('#sub-proof');
-    await editor();await click('#sub-vault-open');allow=false;
-    await click('#sub-vault-items .sub-saved-actions button:last-child');
-    assert.equal(await loc('#sub-vault-items .sub-saved-row').count(),1);
-    // Restrict this to the disposable profile created by this test.
-    allow=true;await click('#sub-vault-items .sub-saved-actions button:last-child');
-    await loc('#sub-vault-items .sub-saves-empty').waitFor();await close('#sub-vault');
     assert.match(await field.inputValue(),/第二篇/);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px: read-only trials, outline, proof checks, style import/export, marks, links, recovery with original PNG and ZIP.');
+    console.log('PASS '+width+'px: trials, outline, proof and AI copy (blocked + success), style import/export, links and autosave with PNG and ZIP.');
   }finally{await context.close();}
 }
 async function reviewEdges(browser,base,width){
@@ -265,9 +298,8 @@ async function reviewEdges(browser,base,width){
   try{
     await page.goto(base+'submission.html');await settle();
     assert.match(await loc('#sub-draft-state').textContent(),/不可用/);
-    await click('#sub-vault-open');
-    await page.waitForFunction(()=>document.querySelector('#sub-vault-status').textContent.includes('下载'));
-    await page.keyboard.press('Escape');await preview();await click('#sub-open-gallery');
+    assert.equal(await loc('#sub-vault-open').count(),0);
+    await preview();await click('#sub-open-gallery');
     await click('[data-star-theme=spectrum]');await click('#sub-gallery-stars');
     assert.equal(await loc('.sub-gallery-card:visible').count(),1);
     await click('#sub-workspace-saved');await loc('#sub-style-name').fill('本页临时样式');

@@ -48,9 +48,10 @@ def research_paths(articles):
 def tool_spotlight():
     return '''<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">04 / THE RESEARCH WORKBENCH</p><h2>有想法，也要有顺手的工具。</h2><p>从评测到表达，让下一步更容易开始。</p></div></div><div class="workbench-grid"><a class="workbench-card workbench-metrics" href="metrics.html"><div class="workbench-art" aria-hidden="true"><span>EN<small>信息量</small></span><span>SD<small>对比度</small></span><span>SF<small>空间变化</small></span><div class="chart-sticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="workbench-copy"><span class="eyebrow">MEASURE WITH CARE</span><h3>先理解指标，再比较方法。</h3><p>选择红外与可见光示例，试算融合指标，导出结果。</p><span class="text-link">进入评估实验台 ↗</span></div></a><a class="workbench-card workbench-colors" href="palettes.html"><div class="workbench-art palette-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="workbench-copy"><span class="eyebrow">DESIGN FOR CLARITY</span><h3>让你的研究，被清楚看见。</h3><p>原创配色、可编辑框架图与绘图脚本，下载即可开始。</p><span class="text-link">探索配色与模板 ↗</span></div></a></div></section>'''
 
-def motion_controls():
-    return '''<div class="experience-controls">
-<button type="button" class="motion-toggle" aria-pressed="false" aria-label="暂停装饰动画" title="切换装饰动画">
+def motion_toggle():
+    return '''<button type="button" class="motion-toggle" aria-pressed="false" aria-label="暂停装饰动画" title="切换装饰动画">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="motion-pause" d="M9.5 9v6m5-6v6"/><path class="motion-play" d="M10 8.8 15 12l-5 3.2z"/></svg>
-<span data-motion-label>动效开启</span></button>
-<button type="button" class="back-to-top" aria-label="返回页首" title="返回页首" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14M6 13l6-6 6 6m-6-6v13"/></svg></button></div>'''
+<span data-motion-label>动效开启</span></button>'''
+
+def return_control():
+    return '''<button type="button" class="back-to-top" aria-label="返回页首" title="返回页首" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14M6 13l6-6 6 6m-6-6v13"/></svg></button>'''

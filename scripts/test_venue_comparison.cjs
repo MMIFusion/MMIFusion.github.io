@@ -14,6 +14,15 @@ async function exercise(browser, base, width) {
     const dialog = page.locator('#compare-dialog');
     const search = page.locator('[data-card-search]');
     await page.goto(directory);
+    const cardsFit = cards => cards.every(card => card.scrollWidth <= card.clientWidth + 1 &&
+      [...card.querySelectorAll('h2,.venue-fullname,.venue-areas,.tag-list,.card-actions,.source-line')]
+        .every(node => node.scrollWidth <= node.clientWidth + 1));
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await page.locator('.venue-grid .venue-card:visible').evaluateAll(cardsFit));
+    assert.ok(await page.locator('#venue-tpami .venue-areas').evaluate(el=>
+      el.clientHeight < 2 * parseFloat(getComputedStyle(el).lineHeight)),
+      'a short CCF subject must not reserve the space of an entire paragraph');
+    assert.equal(await page.locator('#venue-information-fusion .venue-areas span').textContent(),'侧重');
     for (const id of ['tpami','tip','cvpr']) await page.locator('[data-compare="'+id+'"]').check();
     await page.locator('[data-compare="tmm"]').click();
     assert.deepEqual(await chosen(),['tpami','tip','cvpr']);
@@ -31,6 +40,7 @@ async function exercise(browser, base, width) {
     assert.equal(await search.inputValue(),'IJCV');
     await page.locator('#compare-open').click();
     assert.deepEqual(await dialog.locator('article h2').allTextContents(),['IEEE TPAMI','CVPR']);
+    assert.ok(await dialog.locator('article').evaluateAll(cardsFit));
     await page.getByRole('button',{name:'复制对比链接'}).click();
     const link = new URL(await page.evaluate(()=>navigator.clipboard.readText()));
     assert.equal(link.pathname,'/venues.html'); assert.equal(link.hash,'#compare-dialog');
@@ -89,6 +99,11 @@ async function exercise(browser, base, width) {
     await page.goto(directory+'?compare=unknown,tip,tip#compare-dialog');
     await page.waitForURL(url=>url.searchParams.get('compare')==='tip' && !url.hash);
     assert.deepEqual(await chosen(),['tip']);
+    await page.goto(directory+'#venue-concurrency-and-computation-practice-and-experience');
+    const longName = page.locator('#venue-concurrency-and-computation-practice-and-experience');
+    await longName.waitFor();
+    assert.ok(await longName.evaluateAll(cardsFit),'long journal names wrap without clipping');
+    assert.equal(await longName.locator('.source-line .source-feedback').count(),1);
     await page.goto(directory+'#venue-%74pami');
     await page.waitForFunction(()=>document.activeElement.id==='venue-tpami');
     assert.deepEqual(errors,[]);

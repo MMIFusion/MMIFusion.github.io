@@ -392,7 +392,8 @@
     const focus=document.activeElement, area=document.createElement(article?'div':'textarea');
     area.style.cssText='position:fixed;left:-10000px;top:0;background:white';area.setAttribute('aria-hidden','true');
     if(article)area.append(article.cloneNode(true));else{area.readOnly=true;area.value=plain;}
-    document.body.append(area);
+    // The rest of the document is inert while the phone proof is open.
+    (focus?.closest('dialog[open]')||document.body).append(area);
     if(article)selectContents(area);else{area.focus({preventScroll:true});area.select();}
     const write=event=>{if(event.clipboardData){if(article)event.clipboardData.setData('text/html',article.outerHTML);event.clipboardData.setData('text/plain',plain);event.preventDefault();}};
     document.addEventListener('copy',write);

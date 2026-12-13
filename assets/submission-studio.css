@@ -1,16 +1,14 @@
 /* Submission-only controls. The two editor panels keep the same header rows. */
-.sub-archive-button {display:inline-flex;align-items:center;gap:6px}
-.sub-archive-button::before {content:'';width:16px;height:12px;background:currentColor;clip-path:polygon(0 0,42% 0,55% 18%,100% 18%,100% 100%,0 100%)}
 .sub-studio .sub-copy[data-sub-action="copy"] {background:#6042ad;border-color:#6042ad;color:white}
 .sub-studio .sub-copy[data-sub-action="copy"]:not(:disabled):hover {background:#482c8f;color:white;border-color:#482c8f}
 .sub-studio .sub-copy-text {background:#fff;color:#493a73}
 .sub-proof-trigger {
   display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:33px;
-  margin-right:auto;padding:4px 9px;border:1px solid #c9d9e3;border-radius:7px;
-  background:#f1f9fc;color:#285569;font-size:13px;font-weight:650;white-space:nowrap
+  margin-right:auto;padding:4px 9px;border:1px solid #d7ccef;border-radius:7px;
+  background:#f1ecfc;color:var(--sub-accent);font-size:13px;font-weight:650;white-space:nowrap
 }
 .sub-proof-trigger:disabled {opacity:.55;cursor:default}
-.sub-proof-trigger:hover {border-color:#7698ac;background:#e6f3f8}
+.sub-proof-trigger:not(:disabled):hover {border-color:#af96e3;background:#e8defb;color:var(--sub-dark)}
 .sub-proof-trigger i {width:11px;height:16px;border:1.5px solid currentColor;border-radius:3px;position:relative}
 .sub-proof-trigger i::after {content:"";position:absolute;width:3px;height:1px;bottom:1px;left:50%;transform:translateX(-50%);background:currentColor}
 .sub-proof-trigger b {font-weight:inherit}
@@ -18,7 +16,7 @@
 .sub-studio .sub-format button {font-family:var(--font),sans-serif}
 .sub-studio .sub-swipe-hint:focus-visible {outline-offset:-3px}
 .sub-panes {scroll-margin-top:var(--sub-tabs-height)}
-.sub-studio :is(#sub-open-gallery,#sub-open-heading-styles,#sub-proof-open,#sub-vault-open):target {box-shadow:0 0 0 2px #9276df;border-radius:7px}
+.sub-studio :is(#sub-open-gallery,#sub-open-heading-styles,#sub-proof-open):target {box-shadow:0 0 0 2px #9276df;border-radius:7px}
 @container sub-pane (max-width:540px) {
   .sub-proof-trigger b {display:none}
 }
@@ -48,17 +46,16 @@
   #sub-word-count {flex:1 1 auto;min-width:0;text-align:right;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 }
 @media(max-width:480px) {
-  .sub-document-actions {display:grid;width:100%;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:3px}
+  .sub-document-actions {display:grid;width:100%;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:3px}
   .sub-document-actions :is(button,label){font-size:14px;min-height:36px}
 }
 @media(max-width:355px) {
-  .sub-archive-button::before {display:none}
   .sub-document-actions :is(button,label){font-size:13px}
 }
 
 /* Keep search reachable throughout the gallery. Do not animate card geometry. */
-.sub-gallery-dialog,.sub-proof,.sub-vault {border-radius:18px}
-.sub-gallery-dialog>header,.sub-proof>header,.sub-vault>header {background:linear-gradient(110deg,#faf8ff,#fff 65%);padding:14px 22px}
+.sub-gallery-dialog,.sub-proof {border-radius:18px}
+.sub-gallery-dialog>header,.sub-proof>header {background:linear-gradient(110deg,#faf8ff,#fff 65%);padding:14px 22px}
 .sub-gallery-dialog .sub-style-context {gap:5px 16px;align-items:center}
 .sub-style-context>span {padding:4px 10px;border-radius:7px;background:#efebfb;color:#61567b}
 .sub-gallery-dialog .sub-workspace-tabs {gap:8px;padding:7px 20px}
@@ -128,7 +125,7 @@
 .sub-saved-styles h3 {font-size:18px}
 .sub-style-save p,.sub-saved-row p {font-size:14px;color:var(--sub-muted);margin:4px 0 0}
 .sub-style-save form {flex:1 0 min(355px,100%);max-width:440px}
-.sub-style-save input,.sub-vault input {
+.sub-style-save input {
   flex:1 1 165px;min-width:0;padding:8px 12px;height:42px;border:1px solid #d5cfe3;border-radius:8px;font:inherit;color:var(--sub-ink);background:white
 }
 .sub-saved-head {margin:22px 0 5px}
@@ -161,7 +158,7 @@
 @media(max-width:560px) {
   .sub-gallery-tools {gap:7px;padding:10px 0}
   .sub-gallery-grid {grid-template-columns:minmax(0,1fr)}
-  .sub-gallery-dialog>header,.sub-proof>header,.sub-vault>header {padding:10px 12px;gap:6px}
+  .sub-gallery-dialog>header,.sub-proof>header {padding:10px 12px;gap:6px}
   .sub-gallery-dialog .sub-workspace-tabs {padding:5px 9px;gap:2px;justify-content:space-between}
   .sub-workspace-tabs button {font-size:14px;padding:7px}
   .sub-gallery-dialog .sub-style-context {gap:4px}
@@ -180,7 +177,7 @@
 @media(max-height:515px){
   .sub-gallery-tools {position:relative;padding:6px 0}
   .sub-gallery-body {scroll-padding-top:8px}
-  .sub-gallery-dialog>header,.sub-proof>header,.sub-vault>header {padding-block:5px}
+  .sub-gallery-dialog>header,.sub-proof>header {padding-block:5px}
   .sub-gallery-dialog .sub-workspace-tabs {padding-block:3px}
 }
 /* In landscape, keep the first thumbnails in view on short phones. */
@@ -246,6 +243,17 @@
 .sub-proof-stats>div+div {border-left:1px solid #e4dff1}
 .sub-proof-stats strong {font:600 21px/1.25 var(--display),sans-serif;display:block;color:#4b3680;font-variant-numeric:tabular-nums}
 .sub-proof-stats span {font-size:13px;color:var(--sub-muted)}
+.sub-check-ai {
+  margin:10px 0 16px;padding:13px 14px;border:1px solid #ddd4f5;border-radius:12px;
+  color:#554870;background:linear-gradient(120deg,#f4efff,#faf8ff);font-size:14px;line-height:1.55;
+  overflow-wrap:anywhere
+}
+.sub-check-ai strong {color:var(--sub-dark);font-size:16px}
+.sub-check-ai p {margin:6px 0 0}
+.sub-check-ai p:empty {display:none}
+.sub-check-ai code {color:var(--sub-dark);font-size:.94em}
+.sub-check-ai .sub-button {width:100%;min-height:40px;margin-block:10px 2px;padding:7px;font-size:14px}
+.sub-check-ai a {display:inline-block;color:var(--sub-accent);padding-block:5px;text-decoration:underline;text-underline-offset:3px}
 .sub-proof-issue {display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px;border:1px solid #f0dfce;border-radius:10px;color:#724327;background:#fffbf5;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .sub-proof-issue strong {display:block;font-size:15px}
 .sub-proof-issue span {color:#69533e}
@@ -259,14 +267,7 @@ button.sub-proof-issue:hover {background:#fff5e9;border-color:#d1a97d}
 .sub-proof>footer {background:white;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--sub-line);min-height:52px;color:var(--sub-muted);font-size:13px}
 .sub-proof>footer button {white-space:nowrap;min-height:35px;padding:5px 9px}
 .sub-proof-controls {display:none}
-.sub-vault {width:min(694px,calc(100% - 26px))}
-.sub-vault-body,#sub-link-form {padding:19px 22px;overflow:auto;overscroll-behavior:contain}
-.sub-vault-note {padding-top:15px;margin-top:15px;border-top:1px solid var(--sub-line)}
-#sub-vault-save {display:flex;gap:10px;margin-top:14px}
-#sub-vault-save button {flex:none}
-#sub-vault-filter {flex:none;max-width:100%;width:245px;font-size:16px}
-.sub-vault .sub-saved-row>div:first-child {flex:1 1 260px}
-#sub-link-form {display:grid;gap:14px}
+#sub-link-form {display:grid;gap:14px;padding:19px 22px;overflow:auto;overscroll-behavior:contain}
 #sub-link-form input {display:block;min-height:44px;padding:8px 11px;width:100%;margin-top:6px;border:1px solid #d3cddd;background:#fff;border-radius:8px;color:#242336;font-size:16px;font-weight:400}
 #sub-link-form label {font-size:15px;font-weight:600}
 #sub-link-form button {justify-self:end;min-width:115px}
@@ -285,10 +286,8 @@ button.sub-proof-issue:hover {background:#fff5e9;border-color:#d1a97d}
   .sub-proof>footer {padding:6px 11px;min-height:48px;font-size:12px}
   .sub-proof-canvas {scrollbar-gutter:auto}
   .sub-proof-sheet {padding:17px 14px 26px}
-  .sub-vault-body,#sub-link-form {padding:14px}
+  #sub-link-form {padding:14px}
   .sub-saved-head {gap:8px;margin-top:14px}
-  .sub-studio .sub-vault input {max-width:100%}
-  #sub-vault-filter {flex:1 1 190px}
 }
 @media(max-width:420px){
   .sub-proof>header h2 {font-size:18px}

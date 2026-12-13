@@ -214,7 +214,8 @@ def venues(articles):
             pairs = [(row['area'], row['rank']) for row in listings]
             attrs += f' data-venue-classifications="{E(json.dumps(pairs, ensure_ascii=False))}"'
             fields = [f'{area}（{rank} 类）' for area, rank in pairs]
-        field_line = f'<p class="venue-areas">{E(" · ".join(fields))}</p>' if fields else ''
+        area_label, subjects = ('学科', fields) if fields else ('侧重', v['focus'])
+        field_line = f'<p class="venue-areas"><span>{area_label}</span>{E(" · ".join(subjects))}</p>'
         grade = '领域补充 · 未收录' if v['ccf']=='未收录' else 'CCF ' + ' / '.join(grades)
         gradecss = 'extra' if v['ccf']=='未收录' else grades[0].lower()
         calendarlink = f'<a href="calendar.html#{v["calendar"]}">查看日程 →</a>' if v.get('calendar') else ''
@@ -226,9 +227,22 @@ def venues(articles):
         fullname = f'<p class="venue-fullname">{E(v["fullName"])}</p>' if v['fullName']!=v['name'] else ''
         scope = f'<p class="venue-scope">{E(v["scope"])}</p>' if v.get('scope') else ''
         fit = f'<div class="fit-note"><strong>投稿建议</strong><p>{E(v["fit"])}</p></div>' if v.get('fit') else ''
-        stamp = '' if v.get('catalogOnly') else f'<span>核对于 {E(v.get("verifiedAt") or P["verifiedAt"])}</span>'
-        credit = f'<div class="source-line">{stamp}<a class="source-feedback" href="{E(feedback(v["source"],v["name"]))}">反馈勘误 →</a></div>'
-        cards.append(f'<article class="venue-card" id="venue-{E(v["id"])}" tabindex="-1" {attrs}><div class="venue-top"><div><span class="ccf-badge ccf-{gradecss}">{E(grade)}</span><span class="venue-type">{E(v["type"])}</span></div><label class="compare-check"><input type="checkbox" data-compare="{E(v["id"])}" aria-label="将 {E(v["name"])} 加入对比">加入对比</label></div><h2>{E(v["name"])}</h2>{fullname}{field_line}{tags(v["tags"])}{scope}{fit}<div class="card-actions">{link(v["source"],v.get("sourceLabel","征稿范围"))}{guide}{reading}{calendarlink}</div>{guide_note}{credit}</article>')
+        actions = link(v['source'], v.get('sourceLabel', '征稿范围')) + guide + reading + calendarlink
+        correction = f'<a class="source-feedback" href="{E(feedback(v["source"],v["name"]))}">反馈勘误 →</a>'
+        if v.get('catalogOnly'):
+            footer = f'<div class="card-actions source-line">{actions}{correction}</div>'
+        else:
+            stamp = f'<span>核对于 {E(v.get("verifiedAt") or P["verifiedAt"])}</span>'
+            footer = f'<div class="card-actions">{actions}</div><div class="source-line">{stamp}{correction}</div>'
+        heading = 'venue-heading long-name' if len(v['name']) > 14 else 'venue-heading'
+        cards.append(
+            f'<article class="venue-card" id="venue-{E(v["id"])}" tabindex="-1" {attrs}>'
+            f'<div class="venue-top"><div><span class="ccf-badge ccf-{gradecss}">{E(grade)}</span>'
+            f'<span class="venue-type">{E(v["type"])}</span></div>'
+            f'<label class="compare-check"><input type="checkbox" data-compare="{E(v["id"])}" '
+            f'aria-label="将 {E(v["name"])} 加入对比">加入对比</label></div>'
+            f'<div class="{heading}"><h2>{E(v["name"])}</h2>{fullname}</div>'
+            f'{field_line}{tags(v["tags"])}{scope}{fit}{guide_note}{footer}</article>')
     pagination = '<nav class="venue-pagination" data-venue-pagination aria-label="期刊推荐分页" tabindex="-1" hidden><button type="button" class="button secondary" data-venue-prev>← 上一页</button><label class="venue-page-picker"><select data-venue-jump aria-label="跳转到指定页"></select><span data-venue-page-label></span></label><button type="button" class="button secondary" data-venue-next>下一页 →</button></nav>'
     spotlight = '<aside class="venue-spotlight"><div><span class="eyebrow">JOURNAL SPOTLIGHT</span><h2>Information Fusion</h2><p>聚焦多源信息融合的期刊 · 图像融合与多模态研究</p></div><a class="button secondary" href="venues.html?type=期刊&amp;q=Information%20Fusion#venue-information-fusion">查看期刊档案 →</a></aside>'
     types = {kind:sum(v['type']==kind for v in entries) for kind in ['期刊','会议']}
@@ -318,26 +332,7 @@ def metrics():
       <details class="measure-protocol"><summary>样例来源与计算约定</summary><p>农场与行人的两路输入均来自 Alexander Toet / TNO（Soesterberg, The Netherlands）。{link("https://doi.org/10.6084/m9.figshare.1008029.v2","原始数据")} · {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}。行人对应 Kaptein_1123 场景，融合原图由本站提供，三张图均为 620 × 450 像素。</p><p>融合对照中，均值取两路同位置灰度的算术平均并四舍五入，最大值逐像素保留较亮的灰度。行人默认展示本站提供的融合图。渐变的红外输入沿水平方向变化，可见光输入沿垂直方向变化。棋盘的两路方格边长分别为 16 和 32 像素。黑白使用一张纯黑图与一张纯白图。单图统计直接读取对应示例；上传时按所选原图计算。</p><p>按解码后的原始分辨率计算，透明像素与白底合成，彩色图按 0.299R + 0.587G + 0.114B 四舍五入到 8 位灰度。单图指标描述评估图的灰度、纹理或清晰度。融合对照指标把 IR 和 VIS 当作源输入。接近某一路输入的程度，应结合任务及另一模态的信息保留情况解读。</p><p>2026 年 11 月 28 日更新了 AG、PIQE、SSIM、GMSD、QY 的计算约定和转灰度时的舍入。同日校正了 LABF 和 NABF 的梯度尺度与边界处理，提高了近常量图像的标准差和相关系数精度，以及互信息对微弱关联的分辨能力。比较旧实验时，请用同一版本重算各组图像。</p></details>
       <nav class="measure-quick" aria-labelledby="metric-quick-title"><h3 id="metric-quick-title">图像融合常用 32 项</h3><p>选择指标跳到本次结果。EN、SD、SF、AG 直接取自当前融合图。</p><div class="measure-quick-legend" aria-label="指标方向"><span class="direction-higher">↑ 越大越好</span><span class="direction-lower">↓ 越小越好</span><span class="direction-proxy">↗ 通常看高值，也受噪声或反差影响</span></div><div class="measure-quick-grid">{''.join(common_links)}</div></nav>
       <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div>
-      <div class="measure-actions"><button class="button secondary" type="button" id="metric-pin" title="固定本次结果，换图或切换融合方式后查看差值" disabled>设为基准</button><button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div></div>
-      <section class="measure-comparison" aria-label="比较两次计算结果" hidden>
-        <div class="comparison-identity"><h4>基准 A</h4><span id="metric-reference"></span><button class="text-link" type="button" id="metric-unpin">取消基准</button></div>
-        <p id="metric-diff-state" role="status"></p>
-        <div class="comparison-switch"><div id="metric-alternatives" role="group" aria-label="切换当前结果"></div>
-        <div class="comparison-actions"><button type="button" class="text-link" id="metric-table-open" aria-haspopup="dialog" aria-controls="metric-table" hidden>查看对比表</button>
-        <button type="button" class="text-link" id="metric-compare-export" hidden>导出对比 CSV ↓</button></div></div>
-      </section>
-      <dialog class="measurement-table" id="metric-table" aria-labelledby="metric-table-title">
-        <div class="quick-heading"><h3 id="metric-table-title">指标对比</h3><button type="button" class="quick-close" aria-label="关闭对比表" autofocus>×</button></div>
-        <div class="measurement-samples"><p></p><p></p></div>
-        <div class="measurement-grid" tabindex="0" role="region" aria-label="筛选后的指标对比，可滚动查看">
-          <table><thead><tr><th scope="col">指标</th><th scope="col">基准 A</th><th scope="col">当前 B</th><th scope="col">Δ <span>差值</span></th></tr></thead><tbody></tbody></table>
-        </div>
-        <div class="quick-foot"><p>Δ = B − A。Excel 保留完整精度，Markdown 沿用表中显示值。</p><div class="measurement-copy">
-          <button type="button" class="button secondary" id="metric-copy-table" data-copy-feedback="已复制对比表，可直接粘贴到 Excel">复制到 Excel</button>
-          <button type="button" class="button secondary" id="metric-copy-markdown" data-copy-feedback="已复制 Markdown 表格，可粘贴到投稿台原稿">复制 Markdown</button>
-        </div></div>
-      </dialog>
-      <details class="measure-protocol"><summary>怎样读 CSV 里的特殊值？</summary><p>CSV 保留数值的原始精度。NA 表示该图像或窗口下指标无定义，size-limit 表示超过该算法的计算尺寸上限，model-unavailable 表示所需模型未加载。Infinity 或 -Infinity 是公式在该输入下得到的正、负无穷。比较多张图时请单独处理这些情况，避免把缺失值当成 0。</p></details>
+      <button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
       <div class="measure-result-tools" hidden><label>查找结果<input type="search" id="metric-find" placeholder="如 MI、VIF 或边缘" autocomplete="off" maxlength="180"></label><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
       <div class="measure-matches" hidden><p role="status" id="metric-found"></p><button class="text-link" id="metric-show-all" type="button">清除筛选</button></div>
       <section class="measure-fused-stats"><h4>当前融合图的单图统计</h4><div class="measure-values">{''.join(fused_cards)}</div></section>

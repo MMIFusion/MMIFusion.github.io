@@ -574,12 +574,10 @@
     // A bookmarked preview tool is in the inactive pane on narrow screens.
     // Reveal its toolbar, leaving the actual dialog for the reader to open.
     const id=location.hash.slice(1);
-    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open','sub-vault-open'].includes(id))return;
+    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open'].includes(id))return;
     const target=document.getElementById(id);
-    if(id!=='sub-vault-open'){
-      if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
-      switchPane('preview');
-    }
+    if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
+    switchPane('preview');
     requestAnimationFrame(()=>{
       if(location.hash!=='#'+id)return;
       const group=target.closest('.sub-panes');
@@ -708,12 +706,8 @@
   const view=SubmissionView.init(studio);
   const editor=window.SubmissionSource;
   const styles=SubmissionStyle.init(studio,()=>flagEdit(),(...args)=>proof?.trial(...args));
-  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,canReplace,
-    article:()=>rendered===version?current:null,revision:()=>draftRevision,
-    restore(draft){
-      replaceDraft(draft,draft.assets);switchPane('edit');
-      feedback('已打开副本。继续编辑时，稿夹中的版本保持不变。',true);
-    },
+  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,
+    article:()=>rendered===version?current:null,
     visit(action,line,range){
       if(action==='materials'){$('#sub-open-materials').click();return;}
       const field=({title,author,affiliation})[action];
