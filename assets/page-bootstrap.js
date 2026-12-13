@@ -2,9 +2,7 @@
 (() => {
   const root=document.documentElement;
   root.classList.replace('no-js','js');
-  let saved;
-  try {saved=localStorage.getItem('mmifusion-motion');} catch {}
-  root.dataset.motion=saved==='on' || (saved!=='off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'on' : 'off';
+  root.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
 
   // The header can already be painted while the shared bundle is in flight.
   // The button's own state also works if its following nav is still being parsed.

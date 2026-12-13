@@ -79,7 +79,7 @@ def nav_label(text):
 
 def quick_search():
     digest = hashlib.sha256((ROOT/'data/resource-index.json').read_bytes()).hexdigest()[:12]
-    return f'''<dialog id="quick-search" class="quick-search" data-index="data/resource-index.json?v={digest}" data-search-src="assets/resource-search.js" aria-labelledby="quick-title">
+    return f'''<dialog id="quick-search" class="quick-search" aria-keyshortcuts="Control+k Meta+k" data-index="data/resource-index.json?v={digest}" data-search-src="assets/resource-search.js" aria-labelledby="quick-title">
 <div class="quick-heading"><h2 id="quick-title">全站检索</h2><button type="button" class="quick-close" aria-label="关闭检索">×</button></div>
 <label class="quick-field">{icon('search')}<input type="search" autocomplete="off" maxlength="160" aria-label="全站检索关键词" placeholder="搜论文、数据集、指标…" enterkeyhint="search" autofocus></label>
 <div class="quick-body">
@@ -129,7 +129,6 @@ def footer():
 <nav class="footer-social" aria-label="社交平台与社区">{profiles}<a href="about.html#connect" data-qr-open aria-label="公众号，扫码关注与交流">{footer_glyph("wechat")}{nav_label("公众号")}</a><a href="{E(SITE['github'])}" target="_blank" rel="noopener noreferrer">{footer_glyph("github")}{nav_label("GitHub")}</a></nav>
 </div>
 <div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong class="nav-label">{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small>
-<div class="reader-tools"><a class="quick-open" href="resources.html#resource-search" aria-label="全站检索" title="全站检索（Ctrl / ⌘ K）">{icon('search')}<span>全站检索</span><kbd>Ctrl K</kbd></a>{design.motion_toggle()}</div>
 </div>
 </div></footer>'''
 

@@ -194,6 +194,10 @@ def opportunities():
     return f'<section class="wrap section compact-top" data-directory="opportunities">{filterbar("opportunities","搜学校、导师或研究方向",filters)}{note}<div class="opportunity-list">{"".join(cards)}</div>{empty()}<div class="directory-bottom"><p>申请批次、剩余名额和材料要求以院校或导师最新公布的信息为准。</p><a class="text-link" href="contribute.html?type=招生信息">提交招生信息 →</a></div></section>'
 
 def venues(articles):
+    def official_link(url, label):
+        # Card arrows are drawn with currentColor, independent of emoji fonts.
+        return f'<a class="text-link" href="{E(url)}" target="_blank" rel="noopener noreferrer">{E(label)}</a>'
+
     entries = P['venues']
     indexed_venues = {a['venue'].casefold(): a['venue'] for a in articles if a['venue']}
     cards = []
@@ -218,17 +222,17 @@ def venues(articles):
         field_line = f'<p class="venue-areas"><span>{area_label}</span>{E(" · ".join(subjects))}</p>'
         grade = '领域补充 · 未收录' if v['ccf']=='未收录' else 'CCF ' + ' / '.join(grades)
         gradecss = 'extra' if v['ccf']=='未收录' else grades[0].lower()
-        calendarlink = f'<a href="calendar.html#{v["calendar"]}">查看日程 →</a>' if v.get('calendar') else ''
-        guide = link(v['guide'], v.get('guideLabel','作者指南')) if v.get('guide') else ''
+        calendarlink = f'<a href="calendar.html#{v["calendar"]}">查看日程</a>' if v.get('calendar') else ''
+        guide = official_link(v['guide'], v.get('guideLabel','作者指南')) if v.get('guide') else ''
         guide_note = f'<p class="venue-guide-note">{E(v["guideNote"])}</p>' if v.get('guideNote') else ''
         candidates = [v.get('articleVenue'), *aliases, v['fullName'], v.get('relatedQuery')]
         venue = next((indexed_venues[name.casefold()] for name in candidates if name and name.casefold() in indexed_venues), None)
-        reading = f'<a href="papers.html?{E(urlencode({"venue":venue}))}">相关解读 →</a>' if venue else ''
+        reading = f'<a href="papers.html?{E(urlencode({"venue":venue}))}">相关解读</a>' if venue else ''
         fullname = f'<p class="venue-fullname">{E(v["fullName"])}</p>' if v['fullName']!=v['name'] else ''
         scope = f'<p class="venue-scope">{E(v["scope"])}</p>' if v.get('scope') else ''
         fit = f'<div class="fit-note"><strong>投稿建议</strong><p>{E(v["fit"])}</p></div>' if v.get('fit') else ''
-        actions = link(v['source'], v.get('sourceLabel', '征稿范围')) + guide + reading + calendarlink
-        correction = f'<a class="source-feedback" href="{E(feedback(v["source"],v["name"]))}">反馈勘误 →</a>'
+        actions = official_link(v['source'], v.get('sourceLabel', '征稿范围')) + guide + reading + calendarlink
+        correction = f'<a class="source-feedback" href="{E(feedback(v["source"],v["name"]))}">反馈勘误</a>'
         if v.get('catalogOnly'):
             footer = f'<div class="card-actions source-line">{actions}{correction}</div>'
         else:
@@ -236,7 +240,7 @@ def venues(articles):
             footer = f'<div class="card-actions">{actions}</div><div class="source-line">{stamp}{correction}</div>'
         heading = 'venue-heading long-name' if len(v['name']) > 14 else 'venue-heading'
         cards.append(
-            f'<article class="venue-card" id="venue-{E(v["id"])}" tabindex="-1" {attrs}>'
+            f'<article class="venue-card" data-grade="{gradecss}" id="venue-{E(v["id"])}" tabindex="-1" {attrs}>'
             f'<div class="venue-top"><div><span class="ccf-badge ccf-{gradecss}">{E(grade)}</span>'
             f'<span class="venue-type">{E(v["type"])}</span></div>'
             f'<label class="compare-check"><input type="checkbox" data-compare="{E(v["id"])}" '

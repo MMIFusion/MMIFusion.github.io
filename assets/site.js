@@ -627,7 +627,7 @@
       return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
         .trim().split(/\s+/).filter(Boolean);
     };
-    const pageSize = 12;
+    const pageSize = 18; // Match the pre-pagination rule in research.css.
     let page;
     const readLocation = () => {
       const params = new URLSearchParams(location.search);
@@ -682,6 +682,16 @@
         if (targetIndex >= 0) page = Math.floor(targetIndex / pageSize) + 1;
         const pages = Math.max(1, Math.ceil(count / pageSize));
         page = Math.min(page, pages);
+        // Old bookmarks may point beyond the new final page. Preserve a
+        // comparison and its fragment when normalizing a restored URL.
+        if (!historyAction) {
+          const url = new URL(location.href);
+          if (url.searchParams.has('page') && url.searchParams.get('page') !== String(page)) {
+            if (page > 1) url.searchParams.set('page', String(page));
+            else url.searchParams.delete('page');
+            history.replaceState(history.state,'',url);
+          }
+        }
         const visible = new Set(matches.slice((page-1)*pageSize,page*pageSize));
         const leaving=[];
         for (const card of visiblePage || cards) {
@@ -1028,49 +1038,19 @@
   'use strict';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let motion = root.dataset.motion !== 'off';
-  const motionKey = 'mmifusion-motion';
-  let followsSystem = true, localChoice = false;
+  let motion;
   const running = new Set();
-  const syncMotion = () => {
+  function syncMotion() {
+    motion = !reduced.matches;
     root.dataset.motion = motion ? 'on' : 'off';
-    const button = $('.motion-toggle');
-    button?.setAttribute('aria-pressed', String(!motion));
-    button?.setAttribute('aria-label', motion ? '暂停装饰动画' : '开启装饰动画');
-    if (button) button.title = button.getAttribute('aria-label');
-    if ($('[data-motion-label]')) $('[data-motion-label]').textContent = motion ? '动效开启' : '动效暂停';
     if (!motion) {
       running.forEach(animation => animation.finish()); running.clear();
       $('.fusion-core')?.style.removeProperty('--scene-x'); $('.fusion-core')?.style.removeProperty('--scene-y');
     }
-  };
-  function restoreMotion() {
-    if (localChoice) return; // A storage write failed; keep this tab's choice.
-    try {
-      const value = localStorage.getItem(motionKey);
-      followsSystem = value !== 'on' && value !== 'off';
-      motion = followsSystem ? !reduced.matches : value === 'on';
-    } catch { if (followsSystem) motion = !reduced.matches; }
-    syncMotion();
   }
-  restoreMotion();
-  addEventListener('storage', event => {
-    if (event.key === motionKey || event.key === null) restoreMotion();
-  });
-  addEventListener('pageshow', event => { if (event.persisted) restoreMotion(); });
-  $('.motion-toggle')?.addEventListener('click', () => {
-    followsSystem = false;
-    motion = !motion;
-    try { localStorage.setItem(motionKey, motion ? 'on' : 'off'); localChoice = false; }
-    catch { localChoice = true; }
-    syncMotion();
-  });
-  reduced.addEventListener('change', event => {
-    if (followsSystem) {
-      motion = !event.matches;
-      syncMotion();
-    }
-  });
+  syncMotion();
+  reduced.addEventListener('change',syncMotion);
+  addEventListener('pageshow',event=>{if(event.persisted)syncMotion();});
 
   const scenes = {
     vision:['红外',['热辐射','目标线索'],'可见光',['纹理','颜色信息'],'互补信息，融合表达'],
@@ -1220,16 +1200,20 @@
   }
 
   const progressBar = $('.reading-progress>span'), backToTop = $('.back-to-top');
+  const returnRing = backToTop?.querySelector('.return-progress');
   let scrollFrame, lastProgress;
   const progress = () => {
     const remaining = document.documentElement.scrollHeight - innerHeight;
-    const value = remaining > 0 ? String(Math.max(0, Math.min(1,scrollY / remaining))) : '0';
+    const value = remaining > 0 ? Math.max(0, Math.min(1,scrollY / remaining)) : 0;
     // Keep this inherited property off <html>: updating it there invalidates
     // styles across every card and detail in the document on every scroll frame.
-    if (progressBar && value !== lastProgress) {
-      progressBar.style.setProperty('--reading-progress',value);lastProgress = value;
+    const showReturn = remaining > 0 && scrollY >= Math.min(650,remaining);
+    if (backToTop && backToTop.hidden === showReturn) backToTop.hidden = !showReturn;
+    if (value !== lastProgress) {
+      progressBar?.style.setProperty('--reading-progress',String(value));
+      returnRing?.setAttribute('stroke-dashoffset',String(1-value));
+      lastProgress = value;
     }
-    if (backToTop && backToTop.hidden !== (scrollY < 650)) backToTop.hidden = scrollY < 650;
     scrollFrame = null;
   };
   const scheduleProgress = () => {
@@ -1748,15 +1732,16 @@
 
 ;
 /* Source: quick-search.js */
-/* A native link remains usable while the search code is still on its way. */
+/* Keyboard shortcut for the shared directory. No index request until the first query. */
 (() => {
-  const trigger=document.querySelector('.quick-open'), dialog=document.getElementById('quick-search');
-  if (!trigger || !dialog?.showModal) return;
+  const dialog=document.getElementById('quick-search');
+  if (!dialog?.showModal) return;
   const input=dialog.querySelector('input'), list=dialog.querySelector('.quick-results');
   const paths=dialog.querySelector('.quick-start'), state=dialog.querySelector('.quick-state');
   const all=dialog.querySelector('[data-quick-all]'), retry=dialog.querySelector('[data-quick-retry]');
   const script=new URL(dialog.dataset.searchSrc,document.baseURI);
-  let generation=0, composing=false, loading=false, openedFromFooter=false;
+  const directoryURL=all.href;
+  let generation=0, composing=false, loading=false;
 
   // Mobile keyboards can cover a dialog without changing CSS viewport units.
   // Keep the search field and the end of the list inside the visible area,
@@ -1772,7 +1757,7 @@
   }
   const update=async()=>{
     const key=++generation, term=input.value.trim();
-    const destination=new URL(trigger.href);
+    const destination=new URL(directoryURL);
     if (term) destination.searchParams.set('q',term);
     all.href=destination.href;
     all.textContent=term?'查看全部结果 →':'进入学术资源 →';
@@ -1802,9 +1787,8 @@
       paths.hidden=false;retry.hidden=false;
     } finally {if (key===generation) loading=false;clearTimeout(pending);}
   };
-  function show(fromFooter=false) {
+  function show() {
     if (document.querySelector('dialog[open]')) return;
-    openedFromFooter=fromFooter;
     const menu=document.querySelector('.menu-toggle[aria-expanded=true]');
     if (menu) menu.click();
     dialog.showModal();
@@ -1816,14 +1800,6 @@
     input.focus({preventScroll:true});input.select();
     update();
   }
-  trigger.setAttribute('aria-haspopup','dialog');
-  trigger.setAttribute('aria-controls',dialog.id);
-  trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
-  if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent='⌘ K';
-  trigger.addEventListener('click',event=>{
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();show(true);
-  });
   document.addEventListener('keydown',event=>{
     if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
         !event.key || event.key.toLowerCase()!=='k' || !(event.metaKey || event.ctrlKey) ||
@@ -1872,8 +1848,6 @@
     view?.removeEventListener('scroll',fitKeyboard);
     dialog.classList.remove('quick-keyboard');
     ++generation;loading=composing=false;
-    // A keyboard search from mid-article should never move tab focus to the footer.
-    if (openedFromFooter && document.activeElement===document.body) trigger.focus({preventScroll:true});
   });
   addEventListener('pagehide',()=>{if (dialog.open) dialog.close();});
 })();

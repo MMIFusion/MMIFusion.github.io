@@ -483,15 +483,12 @@ async function checkPage(browser, base, options, verify) {
       'The palette page should show the same posters in the same order as the homepage');
     await checkPage(browser, local.url, {...desktop,reducedMotion:'reduce'}, verifyDisabledMotion);
     await checkPage(browser, local.url, desktop, async (page, section) => {
-      const state = () => page.locator('html').getAttribute('data-motion');
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.waitForFunction(() => document.documentElement.dataset.motion === 'off');
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.waitForFunction(() => document.documentElement.dataset.motion === 'on');
-      await page.locator('.motion-toggle').click();
       await page.emulateMedia({reducedMotion:'reduce'});
-      await page.emulateMedia({reducedMotion:'no-preference'});
-      assert.equal(await state(), 'off', 'An explicit pause should survive system preference changes');
+      await page.waitForFunction(() => document.documentElement.dataset.motion === 'off');
       await verifyDisabledMotion(page, section);
     });
     for (const width of [320,390]) {

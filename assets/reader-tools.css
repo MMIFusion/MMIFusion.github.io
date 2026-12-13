@@ -1,13 +1,29 @@
 /* Returning to the top must not shift the navigation when the button appears. */
-.header-return {flex:0 0 40px}
+.header-return {margin-left:auto;flex:0 0 42px}
 .back-to-top {
-  display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;
-  padding:0;background:transparent;color:#555a76;
+  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;padding:0;
+  background:none;border:0;color:#603cbd;outline-offset:3px;
 }
-.back-to-top svg {width:21px;height:21px}
-.back-to-top:is(:hover,:focus-visible) {background:#f1edff;color:#5b3bb4}
+.back-to-top svg {display:block;width:38px;height:38px}
+.return-disc {fill:#f3efff;stroke:#e4dcfc;stroke-width:1.5}
+.return-progress {stroke:#855fe5;stroke-width:2;stroke-linecap:round}
+.back-to-top:is(:hover,:focus-visible) {color:#fff}
+.back-to-top:is(:hover,:focus-visible) .return-disc {fill:#6845d2;stroke:#6845d2}
+.back-to-top:is(:hover,:focus-visible) .return-progress {stroke:#bfaafc}
+.back-to-top:focus-visible {outline:2px solid #6845d2}
+html[data-motion=on] .return-disc {transition:fill .18s,stroke .18s}
+html[data-motion=on] .return-arrow {transition:transform .2s ease}
+html[data-motion=on] .back-to-top:hover .return-arrow {transform:translateY(-1.5px)}
+@media (forced-colors:active){
+  .return-disc{fill:Canvas;stroke:CanvasText}
+  .return-progress{stroke:Highlight}
+  .return-arrow{stroke:CanvasText}
+}
+@media(min-width:981px){
+  .header-inner nav {margin-left:0}
+  .header-return {margin-right:-6px}
+}
 @media(max-width:980px){
-  .header-return {margin-left:auto}
   .header-inner .menu-toggle {margin-left:0}
 }
 @media(max-width:520px){
@@ -28,35 +44,7 @@
   .header-inner .brand small{font-size:8px}
 }
 
-/* Secondary controls stay in the footer, outside the scrolling content. */
-.reader-tools {
-  display:flex;align-items:center;gap:6px;flex:none;margin-left:auto;
-}
-.reader-tools :is(.quick-open,.motion-toggle) {
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-width:40px;min-height:40px;padding:0 10px;color:#d6d9ec;font-size:14px;
-  border:1px solid transparent;border-radius:8px;background:none;white-space:nowrap;
-}
-.reader-tools svg {width:18px;height:18px;color:#bfb7e0}
-.reader-tools kbd {font:500 12px var(--display);padding:2px 5px;border:1px solid #555a73;border-radius:4px}
-.motion-play,.motion-toggle[aria-pressed=true] .motion-pause{display:none}
-.motion-toggle[aria-pressed=true] .motion-play{display:inline}
-.reader-tools :is(.quick-open,.motion-toggle):is(:hover,:focus-visible) {
-  color:white;background:#ffffff10;border-color:#ffffff22;
-}
-.reader-tools :focus-visible{outline:2px solid #cab5ff;outline-offset:2px}
-.no-js :is(.reader-tools,.header-return){display:none}
-@media(max-width:1000px){.reader-tools kbd{display:none}}
-@media(max-width:740px){
-  .reader-tools span{display:none}
-  .reader-tools{gap:2px}
-  .reader-tools :is(.quick-open,.motion-toggle){padding:0}
-}
-@media(max-width:480px){
-  .footer-inner .footer-identity{flex-wrap:wrap;padding-top:7px}
-  .reader-tools{order:-1;width:100%;justify-content:space-between}
-  .reader-tools span{display:inline}
-}
+.no-js .header-return {display:none}
 
 /* Keep whole four-character labels in view. Only this horizontal rail
    snaps, so swiping it never takes over the document's scrolling. */
@@ -153,7 +141,7 @@ html:has(.quick-search[open],.reading-list-dialog[open]){overflow:hidden}
 .quick-keyboard .quick-body{padding-block:6px;min-height:45px}
 .quick-keyboard .quick-field input{padding-block:9px}
 .quick-keyboard .quick-foot{padding-block:0}
-@media print{.reader-tools,.header-return,.quick-search[open],.reading-list-dialog[open]{display:none}}
+@media print{.header-return,.quick-search[open],.reading-list-dialog[open]{display:none}}
 
 /* Give compact reading and filtering controls their own touch area. */
 @media screen and (max-width:760px),screen and (pointer:coarse) {

@@ -7,7 +7,12 @@ const serve=require('./browser_test_server.cjs');
 async function run(browser,base,mobile) {
   const page=await browser.newPage({viewport:{width:mobile?390:1360,height:780},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
   const errors=[],requests=[];
-  const open=page.locator('.quick-open'),dialog=page.locator('#quick-search');
+  const dialog=page.locator('#quick-search');
+  const open=async()=>{
+    await page.evaluate(()=>document.activeElement?.blur());
+    await page.keyboard.press(mobile?'Meta+k':'Control+k');
+    await field.waitFor();
+  };
   const field=dialog.locator('input'),results=dialog.locator('.quick-results a');
   const ctrl=selector=>page.waitForFunction(s=>document.activeElement.matches(s),selector,{timeout:4000});
   const search=async(value,href)=>{
@@ -19,11 +24,26 @@ async function run(browser,base,mobile) {
   try {
     await page.goto(base+'index.html');await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator('.site-navigation :is(.quick-open,.motion-toggle)').count(),0);
-    assert.equal(await page.locator('.site-footer :is(.quick-open,.motion-toggle)').count(),2);
+    assert.equal(await page.locator('.site-footer :is(.quick-open,.motion-toggle,.reader-tools)').count(),0);
     for (const width of (mobile?[320,351,375,390,430,521,681,980]:[981,1024,1151,1280,1350,1440])) {
       await page.setViewportSize({width,height:790});
+      const neighbour=page.locator(width<=980?'.menu-toggle':'#primary-nav a:first-child');
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      const button=page.locator('.back-to-top');
+      await button.waitFor({state:'hidden'});
+      const initial=await neighbour.boundingBox();
       await page.evaluate(()=>scrollTo({top:920,behavior:'instant'}));
-      await page.locator('.back-to-top').waitFor();
+      await button.waitFor();
+      const box=await button.boundingBox(),after=await neighbour.boundingBox();
+      const gap=after.x-box.x-box.width;
+      assert.deepEqual(after,initial,'return button must not move navigation at '+width);
+      assert.ok(gap>=0 && gap<=26,'return control next to home or mobile menu at '+width);
+      assert.ok(box.width>=40 && box.height>=40);
+      assert.ok(await button.evaluate(el=>{
+        const remaining=document.documentElement.scrollHeight-innerHeight;
+        const ring=el.querySelector('.return-progress');
+        return Math.abs(1-scrollY/remaining-Number(ring.getAttribute('stroke-dashoffset')))<.002;
+      }),'ring follows current page progress at '+width);
       const check=await page.locator('.header-inner').evaluate(header=>{
         const controls=[...header.querySelectorAll('button,a')].filter(el=>el.getClientRects().length);
         return controls.every(el=>{
@@ -36,10 +56,9 @@ async function run(browser,base,mobile) {
     }
     if(mobile){
       await page.setViewportSize({width:320,height:720});
-      await open.scrollIntoViewIfNeeded();
     }
     const top=await page.evaluate(()=>scrollY);
-    if(mobile) await open.tap();else await page.keyboard.press('Control+k');
+    await open();
     await ctrl('#quick-search input');
     assert.equal(requests.length,0);
     let release,started;
@@ -95,13 +114,13 @@ async function run(browser,base,mobile) {
     await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
     assert.equal(await page.evaluate(()=>scrollY),top);
     assert.equal(new URL(page.url()).search,'','opening the dialog should not replace the host page query');
-    await open.click();await search('ICML 摘要','calendar.html#icml2027-abstract');
+    await open();await search('ICML 摘要','calendar.html#icml2027-abstract');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/calendar.html#icml2027-abstract');await ctrl('#icml2027-abstract');
     assert.ok(await page.locator('#icml2027 details').evaluate(d=>d.open));
     const studioTool=async(value,id)=>{
       const destination='submission.html#'+id;
-      await open.click();await search(value,destination);await results.first().click();
+      await open();await search(value,destination);await results.first().click();
       await page.waitForURL('**/'+destination);
       await page.waitForFunction(id=>{
         const b=document.getElementById(id),r=b.getBoundingClientRect();
@@ -121,7 +140,7 @@ async function run(browser,base,mobile) {
     assert.ok(await page.evaluate(()=>window.sameDraft),'finding tools must preserve the active manuscript');
     await page.goto(base+'metrics.html?sample=entrance&method=max#metric-lab');
     await page.evaluate(()=>{window.keptExperiment=true;});
-    await open.click();await search('VIF','metrics.html#definition-VIF');await results.first().click();
+    await open();await search('VIF','metrics.html#definition-VIF');await results.first().click();
     await page.waitForFunction(()=>document.querySelector('#definition-VIF').open);
     assert.ok(await page.evaluate(()=>window.keptExperiment));
     assert.equal(new URL(page.url()).searchParams.get('method'),'max');
@@ -130,7 +149,7 @@ async function run(browser,base,mobile) {
     await page.keyboard.press('Control+k');
     assert.ok(!(await dialog.isVisible()),'does not replace editor or search box shortcuts');
     await page.route('**/data/resource-index.json*',route=>route.abort(),{times:1});
-    await open.click();await field.fill('VIF');
+    await open();await field.fill('VIF');
     await dialog.locator('[data-quick-retry]').click();
     await results.first().waitFor();assert.match(await results.first().innerText(),/VIF/);
     await field.fill('不存在的检索条目xyz');
@@ -141,11 +160,11 @@ async function run(browser,base,mobile) {
     await page.waitForURL(u=>u.pathname==='/resources.html' && u.searchParams.get('q')==='图像融合');
     await page.locator('#resource-search li a').first().waitFor();
     const loaded=requests.length;
-    await open.click();await search('VIF','metrics.html#definition-VIF');
+    await open();await search('VIF','metrics.html#definition-VIF');
     assert.equal(requests.length,loaded,'the directory and quick search share a single request');
     const missing=base+'archived/not-here';
     await page.route(missing,r=>r.fulfill({status:404,contentType:'text/html; charset=utf-8',path:path.resolve(__dirname,'../404.html')}));
-    await page.goto(missing);await open.click();await search('VIF','/metrics.html#definition-VIF');
+    await page.goto(missing);await open();await search('VIF','/metrics.html#definition-VIF');
     assert.deepEqual(errors,[]);
   }finally{await page.close();}
 }

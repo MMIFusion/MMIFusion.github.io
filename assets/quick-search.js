@@ -1,12 +1,13 @@
-/* A native link remains usable while the search code is still on its way. */
+/* Keyboard shortcut for the shared directory. No index request until the first query. */
 (() => {
-  const trigger=document.querySelector('.quick-open'), dialog=document.getElementById('quick-search');
-  if (!trigger || !dialog?.showModal) return;
+  const dialog=document.getElementById('quick-search');
+  if (!dialog?.showModal) return;
   const input=dialog.querySelector('input'), list=dialog.querySelector('.quick-results');
   const paths=dialog.querySelector('.quick-start'), state=dialog.querySelector('.quick-state');
   const all=dialog.querySelector('[data-quick-all]'), retry=dialog.querySelector('[data-quick-retry]');
   const script=new URL(dialog.dataset.searchSrc,document.baseURI);
-  let generation=0, composing=false, loading=false, openedFromFooter=false;
+  const directoryURL=all.href;
+  let generation=0, composing=false, loading=false;
 
   // Mobile keyboards can cover a dialog without changing CSS viewport units.
   // Keep the search field and the end of the list inside the visible area,
@@ -22,7 +23,7 @@
   }
   const update=async()=>{
     const key=++generation, term=input.value.trim();
-    const destination=new URL(trigger.href);
+    const destination=new URL(directoryURL);
     if (term) destination.searchParams.set('q',term);
     all.href=destination.href;
     all.textContent=term?'查看全部结果 →':'进入学术资源 →';
@@ -52,9 +53,8 @@
       paths.hidden=false;retry.hidden=false;
     } finally {if (key===generation) loading=false;clearTimeout(pending);}
   };
-  function show(fromFooter=false) {
+  function show() {
     if (document.querySelector('dialog[open]')) return;
-    openedFromFooter=fromFooter;
     const menu=document.querySelector('.menu-toggle[aria-expanded=true]');
     if (menu) menu.click();
     dialog.showModal();
@@ -66,14 +66,6 @@
     input.focus({preventScroll:true});input.select();
     update();
   }
-  trigger.setAttribute('aria-haspopup','dialog');
-  trigger.setAttribute('aria-controls',dialog.id);
-  trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
-  if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent='⌘ K';
-  trigger.addEventListener('click',event=>{
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();show(true);
-  });
   document.addEventListener('keydown',event=>{
     if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
         !event.key || event.key.toLowerCase()!=='k' || !(event.metaKey || event.ctrlKey) ||
@@ -122,8 +114,6 @@
     view?.removeEventListener('scroll',fitKeyboard);
     dialog.classList.remove('quick-keyboard');
     ++generation;loading=composing=false;
-    // A keyboard search from mid-article should never move tab focus to the footer.
-    if (openedFromFooter && document.activeElement===document.body) trigger.focus({preventScroll:true});
   });
   addEventListener('pagehide',()=>{if (dialog.open) dialog.close();});
 })();

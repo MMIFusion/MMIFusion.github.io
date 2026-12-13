@@ -137,6 +137,7 @@ async function run(){
     const footer=page.locator('footer.site-footer');
     await page.evaluate(()=>document.fonts.ready);
     await checkIndex(footer,local.url);
+    assert.equal(await footer.locator('.quick-open,.motion-toggle,.reader-tools').count(),0);
     const socials=footer.locator('.footer-social');
     for(const label of ['知乎','抖音','小红书']){
       const link=socials.getByRole('link',{name:new RegExp(label)});
@@ -172,6 +173,8 @@ async function run(){
       }
       assert.ok(layout.nav.bottom<=layout.identity.top+1,'navigation precedes the identity row at '+width);
       assert.ok(layout.avatar.width>0 && layout.avatar.height>0);
+      assert.ok(Math.abs(layout.brand.left + layout.copyright.right - layout.viewport)<2,
+        'footer brand, text and copyright stay centered at '+width+'px');
       for(const box of [layout.nav,layout.identity,...layout.links,layout.copyright])
         assert.ok(box.width>0 && box.height>0 && box.left>=-1 && box.right<=layout.viewport+1,
           (box.text||'footer')+' fits at '+width+'px: '+JSON.stringify(box));

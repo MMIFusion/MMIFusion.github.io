@@ -36,7 +36,7 @@
 @media (max-width:920px) {
   .footer-navigation {gap:5px 20px}
   .footer-index, .footer-social {column-gap:16px}
-  .footer-identity {justify-content:flex-start; gap:12px}
+  .footer-identity {gap:12px}
 }
 @media (max-width:700px) {
   .footer-navigation {display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding-block:20px 16px}
@@ -60,7 +60,7 @@
   .footer-copyright {font-size:12px; padding-inline-start:9px}
   .footer-owner {position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
   .footer-rights-short {display:inline}
-  .footer-identity {justify-content:space-between; flex-wrap:wrap}
+  .footer-identity {flex-wrap:wrap}
 }
 @media (max-width:360px) {
   .footer-identity {gap:5px}

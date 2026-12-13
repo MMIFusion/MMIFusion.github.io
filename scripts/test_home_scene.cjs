@@ -202,7 +202,7 @@ async function checkPlayback(browser, base, width=1440) {
     await playback(false);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await playback(true);
-    await page.locator('.motion-toggle').click();
+    await page.emulateMedia({reducedMotion:'reduce'});
     await scene.scrollIntoViewIfNeeded();
     await playback(false);
     await scene.locator('[data-signal-mode="research"]').click();

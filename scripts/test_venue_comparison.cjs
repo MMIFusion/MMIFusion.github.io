@@ -2,6 +2,23 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+const pageSize = 18;
+const visibleCards = '.venue-grid .venue-card:visible';
+
+// Detail links and the comparison dialog should use the badge color even on
+// devices where a Unicode arrow would otherwise use a multicolor emoji font.
+function gradeColorsMatch(cards) {
+  return cards.length > 0 && cards.every(card=>{
+    const ink = getComputedStyle(card.querySelector('.ccf-badge')).backgroundColor;
+    const selected = card.querySelector('[data-compare]:checked');
+    if (selected && (getComputedStyle(selected).backgroundColor !== ink ||
+        getComputedStyle(card).borderTopColor !== ink)) return false;
+    return [...card.querySelectorAll('.venue-type,.fit-note strong,a')].every(el=>
+      getComputedStyle(el).color===ink &&
+      (!el.matches('a') || getComputedStyle(el,'::after').backgroundColor===ink));
+  });
+}
+
 async function exercise(browser, base, width) {
   const context = await browser.newContext({viewport:{width,height:800}, reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
   try {
@@ -19,6 +36,12 @@ async function exercise(browser, base, width) {
         .every(node => node.scrollWidth <= node.clientWidth + 1));
     await page.evaluate(()=>document.fonts.ready);
     assert.ok(await page.locator('.venue-grid .venue-card:visible').evaluateAll(cardsFit));
+    const ids = await page.locator('.venue-grid .venue-card').evaluateAll(cards=>cards.map(c=>c.id));
+    const visibleIds = () => page.locator(visibleCards).evaluateAll(cards=>cards.map(c=>c.id));
+    const last = Math.ceil(ids.length/pageSize);
+    assert.deepEqual(await visibleIds(),ids.slice(0,pageSize));
+    assert.equal(await page.locator('[data-venue-jump]').first().locator('option').count(),last);
+    assert.deepEqual(await page.locator('[data-venue-page-label]').allTextContents(),Array(2).fill('每页 18 项'));
     assert.ok(await page.locator('#venue-tpami .venue-areas').evaluate(el=>
       el.clientHeight < 2 * parseFloat(getComputedStyle(el).lineHeight)),
       'a short CCF subject must not reserve the space of an entire paragraph');
@@ -72,8 +95,10 @@ async function exercise(browser, base, width) {
       await search.fill(query);
       const total = grades.filter(entry=>entry.includes(rank)).length;
       assert.equal(await page.locator('.directory-count').innerText(),`匹配 ${total} / ${grades.length} 项`);
-      assert.equal(await page.locator('.venue-card:visible').count(),Math.min(12,total));
+      assert.equal(await page.locator('.venue-card:visible').count(),Math.min(pageSize,total));
       assert.ok(await page.locator('.venue-card:visible').evaluateAll((cards,r)=>cards.every(card=>JSON.parse(card.dataset.ccf).includes(r)),rank));
+      await page.locator(visibleCards).first().locator('.card-actions a').first().hover();
+      assert.ok(await page.locator(visibleCards).evaluateAll(gradeColorsMatch),rank+' themed card links');
     }
     await search.fill('CCF A ECCV');
     assert.equal(await page.locator('.venue-card:visible').count(),0);
@@ -85,8 +110,19 @@ async function exercise(browser, base, width) {
     await search.fill('');
     const next = page.locator('[data-venue-next]').first();
     const firstCard = page.locator('.venue-card:visible').first();
+    await firstCard.locator('[data-compare]').check();
     await next.click();
+    assert.deepEqual(await visibleIds(),ids.slice(pageSize,2*pageSize));
     const pageTwoId = await firstCard.getAttribute('id');
+    await firstCard.locator('[data-compare]').check();
+    assert.deepEqual(await chosen(),[ids[0],pageTwoId].map(id=>id.slice('venue-'.length)));
+    assert.ok(await page.locator(visibleCards).evaluateAll(gradeColorsMatch));
+    await page.locator('#compare-open').click();
+    await dialog.waitFor();
+    assert.ok(await dialog.locator('article').evaluateAll(gradeColorsMatch));
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    assert.equal(new URL(page.url()).searchParams.get('page'),'2');
     await next.click();
     const pageThreeId = await firstCard.getAttribute('id');
     assert.notEqual(pageTwoId,pageThreeId);
@@ -96,6 +132,20 @@ async function exercise(browser, base, width) {
     await page.goForward();
     await page.waitForFunction(id=>document.querySelector('.venue-card:not([hidden])')?.id===id,pageThreeId);
     assert.equal(new URL(page.url()).searchParams.get('page'),'3');
+    await page.locator('[data-venue-jump]').last().selectOption(String(last));
+    assert.deepEqual(await visibleIds(),ids.slice((last-1)*pageSize));
+    assert.equal(await next.isDisabled(),true);
+    await page.goto(directory+'?page=57&compare=eccv,prcv,information-fusion#compare-dialog');
+    await dialog.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('page'),String(last));
+    assert.ok(await dialog.locator('article').evaluateAll(gradeColorsMatch));
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    assert.deepEqual(await visibleIds(),ids.slice((last-1)*pageSize));
+    await search.fill('CCF B');
+    assert.equal(new URL(page.url()).searchParams.get('page'),null);
+    assert.deepEqual(await visibleIds(),ids.filter((_,i)=>grades[i].includes('B')).slice(0,pageSize));
+    assert.deepEqual(await chosen(),['eccv','prcv','information-fusion']);
     await page.goto(directory+'?compare=unknown,tip,tip#compare-dialog');
     await page.waitForURL(url=>url.searchParams.get('compare')==='tip' && !url.hash);
     assert.deepEqual(await chosen(),['tip']);

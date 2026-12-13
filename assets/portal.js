@@ -100,7 +100,7 @@
       return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
         .trim().split(/\s+/).filter(Boolean);
     };
-    const pageSize = 12;
+    const pageSize = 18; // Match the pre-pagination rule in research.css.
     let page;
     const readLocation = () => {
       const params = new URLSearchParams(location.search);
@@ -155,6 +155,16 @@
         if (targetIndex >= 0) page = Math.floor(targetIndex / pageSize) + 1;
         const pages = Math.max(1, Math.ceil(count / pageSize));
         page = Math.min(page, pages);
+        // Old bookmarks may point beyond the new final page. Preserve a
+        // comparison and its fragment when normalizing a restored URL.
+        if (!historyAction) {
+          const url = new URL(location.href);
+          if (url.searchParams.has('page') && url.searchParams.get('page') !== String(page)) {
+            if (page > 1) url.searchParams.set('page', String(page));
+            else url.searchParams.delete('page');
+            history.replaceState(history.state,'',url);
+          }
+        }
         const visible = new Set(matches.slice((page-1)*pageSize,page*pageSize));
         const leaving=[];
         for (const card of visiblePage || cards) {
