@@ -14,13 +14,12 @@
 .team-card[data-tone=rose] {--accent:#a04569;--tint:#ffeff4;--rim:#f1d9e2}
 .team-card[data-tone=indigo] {--accent:#4b519d;--tint:#eeefff;--rim:#dcdff8}
 .team-card[data-tone=amber] {--accent:#96521c;--tint:#fff1e4;--rim:#f3deca}
-.team-card-heading {display:flex;align-items:center;gap:17px;position:relative;isolation:isolate}
-/* A small pair of intersecting orbits echoes the home illustration. */
-.team-card-heading::before,.team-card-heading::after {
-  content:"";position:absolute;right:4px;z-index:-1;width:94px;height:32px;
-  border:1.5px solid var(--accent);opacity:.17;border-radius:50%;transform:rotate(-24deg);
+.team-card-heading {display:flex;align-items:center;gap:17px}
+.team-mark {
+  display:block;flex:none;margin-inline-start:auto;width:84px;width:clamp(48px,18cqi,94px);height:auto;
+  color:var(--accent);opacity:.58;pointer-events:none;
+  stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
 }
-.team-card-heading::after {transform:rotate(19deg);border-width:2px;opacity:.11}
 .team-card .profile-badge {
   position:relative;flex:none;display:grid;place-items:center;margin:0;width:60px;height:60px;
   border-radius:19px;border:1px solid #fff;background:linear-gradient(145deg,#fff,var(--rim));
@@ -114,13 +113,17 @@ html[data-motion=on] .team-detail>summary::after {transition:transform .2s}
   .team-card .source-line a {margin-left:auto}
 }
 @container (max-width:410px){
-  .team-card-heading::before,.team-card-heading::after {display:none}
+  .team-mark {stroke-width:2.3;opacity:.69}
   .team-card .card-actions {column-gap:10px}
   .team-card .card-actions button {width:42px;justify-content:center;flex:none;border-radius:9px;background:#f5f6fb}
   .team-card .card-actions button::before {width:12px;height:14px}
   .team-card .card-actions button span {display:none}
 }
 @container (max-width:325px){
+  .team-card-heading {gap:10px}
+  .team-mark {width:44px}
+  .team-name {gap:5px}
+  .team-extension {font-size:11px;padding:2px 4px}
   .team-card .card-actions {column-gap:clamp(8px, calc(30cqi - 77px), 18px)}
   .team-card .card-actions a:not(:first-child)::after {display:none}
 }
@@ -131,7 +134,7 @@ html[data-motion=on] .team-detail>summary::after {transition:transform .2s}
 }
 @media (forced-colors:active) {
   .team-card .card-actions>a:first-child {border:1px solid LinkText}
-  .team-card-heading::before,.team-card-heading::after {display:none}
+  .team-mark {display:none}
 }
 
 .community-members{margin-block:36px 44px;}.about-copy .community-members>h2{margin-top:0}.about-copy .community-members>p{font-size:16px}.member-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;list-style:none;padding:0;margin:22px 0 0}.member-card{display:flex;align-items:center;gap:13px;position:relative;min-width:0;min-height:114px;padding:25px 20px 23px;border:1px solid #ded7f3;border-radius:14px;background:linear-gradient(135deg,#f2edff,#fff)}.member-avatar{display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:50%;font-size:23px;font-weight:600;background:#e5dafb;color:#6846bc}.member-card h3{font-size:22px;line-height:1.6;margin:0}.about-copy .member-card p{font-size:13px;line-height:1.8;margin-top:3px;color:var(--muted)}.member-status{position:absolute;right:12px;top:9px;font-size:13px;color:#635397;display:flex;align-items:center;gap:5px}.member-status:before{content:"";width:5px;height:5px;border-radius:50%;background:#8b70d0}.member-departed{background:#f7f8fb;border-color:#e1e4ed;border-style:dashed}.member-departed .member-avatar{background:#e9ecf2;color:#7d8594}.member-departed h3{color:#666f82}.member-departed .member-status{color:#626d80}.member-departed .member-status:before{background:#a3aabb}.member-active:hover{border-color:#bca9e6;box-shadow:0 8px 22px #4e3b7c0a;transform:translateY(-2px)}.member-card{transition:transform .2s,border-color .2s,box-shadow .2s}.contact-card>a[href="#members"]{display:flex;justify-content:center;margin-bottom:18px;min-height:40px;align-items:center}

@@ -3,6 +3,39 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkEmptyReset(page,base) {
+  const search=page.locator('[data-card-search]'),first=page.locator('[data-card-filter]').first();
+  const clear=page.locator('.directory-empty [data-card-reset]'),reset=page.locator('.directory-toolbar [data-card-reset]');
+  for(const file of ['teams','opportunities','venues','calendar']){
+    await page.goto(new URL(file+'.html',base).href);
+    await page.evaluate(()=>document.fonts.ready);
+    const count=page.locator('.directory-count'),initial=await count.innerText();
+    for(const [width,height] of [[844,390],[390,844]]){
+      await page.setViewportSize({width,height});
+      await first.selectOption({index:1});
+      await search.fill('no-such-directory-record');
+      await clear.waitFor();
+      if(width>height)await clear.click();
+      else await clear.press('Enter');
+      assert.ok(await clear.isHidden());
+      assert.equal(await count.innerText(),initial);
+      assert.equal(await search.inputValue(),'');
+      assert.equal(await first.inputValue(),'');
+      assert.equal(page.url(),new URL(file+'.html',base).href);
+      assert.ok(await search.evaluate(el=>{
+        const r=el.getBoundingClientRect(),nav=document.querySelector('.navigation-surface').getBoundingClientRect();
+        return document.activeElement===el && r.top>=nav.bottom && r.bottom<=innerHeight;
+      }),file+' search should be focused and visible at '+width+'px');
+      await page.keyboard.press('Tab');
+      assert.ok(await first.evaluate(el=>el===document.activeElement));
+    }
+    await first.selectOption({index:1});
+    await reset.press('Enter');
+    assert.equal(await count.innerText(),initial);
+    assert.ok(await reset.evaluate(el=>el===document.activeElement),'toolbar reset keeps its focus');
+  }
+}
+
 (async () => {
   const local = process.env.BASE_URL ? null : await serve();
   let browser;
@@ -14,16 +47,23 @@ const serve = require('./browser_test_server.cjs');
     const errors = [];
     page.on('pageerror', error=>errors.push(error.message));
     await page.route('https://bsz.saop.cc/**', route=>route.abort());
+    await checkEmptyReset(page,base);
 
     await goto('teams.html');
     const profiles=page.locator('.team-card');
     await page.evaluate(()=>document.fonts.ready);
     assert.deepEqual((await profiles.locator('h2').allTextContents()).slice(0,4),['马佳义','刘日升','吴小俊','刘羽']);
+    const drawings=await profiles.evaluateAll(cards=>cards.map(card=>card.querySelector('.team-mark').innerHTML));
+    assert.equal(new Set(drawings).size,drawings.length,'one distinct illustration per researcher');
     await profiles.evaluateAll(cards=>cards.forEach(card=>{card.querySelector('details').open=true;}));
     for (const width of [320,390,851,1024,1440]) {
       await page.setViewportSize({width,height:844});
       const problems=await profiles.evaluateAll(cards=>cards.filter(card=>{
         const box=card.getBoundingClientRect();
+        const svg=card.querySelector('svg.team-mark');
+        const mark=svg.getBoundingClientRect();
+        if (svg.getAttribute('aria-hidden')!=='true' || mark.width<40 || mark.right>box.right ||
+            mark.left<card.querySelector('.profile-heading').getBoundingClientRect().right) return true;
         const copy=card.querySelector('[data-copy-link]');
         if (card.querySelector('summary').textContent.includes('学术入口')!==Boolean(card.querySelector('.team-detail-links a'))) return true;
         if (box.width<=0 || box.left<0 || box.right>innerWidth ||
@@ -39,6 +79,18 @@ const serve = require('./browser_test_server.cjs');
     await profiles.first().locator('summary').click();
     assert.ok(await profiles.first().locator('.team-detail-links').isHidden());
     assert.ok(await profiles.nth(1).locator('.team-detail-links').isVisible());
+
+    for (const [file,target] of [['teams','opportunities'],['opportunities','teams']]) {
+      await goto(file+'.html');
+      const details=page.locator('[data-directory-card] > details');
+      assert.equal(await page.locator('[data-directory-card] > details[open]').count(),0);
+      await details.first().locator('summary').click();
+      await page.locator('[data-directory-card] a[href^="'+target+'.html#"]').first().click();
+      await page.waitForURL('**/'+target+'.html#*');
+      await page.goBack();
+      assert.ok(await details.first().evaluate(el=>el.open),'preserve open profile on Back to '+file);
+      assert.ok(await details.nth(1).evaluate(el=>!el.open));
+    }
 
     for (const [file,id] of [['teams','vlog'],['opportunities','vlog-open']]) {
       await goto(file+'.html?q=unmatched-keyword#'+id);

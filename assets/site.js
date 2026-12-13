@@ -636,6 +636,23 @@
       selects.forEach(select => { select.value = params.get(select.dataset.cardFilter) || ''; });
     };
     readLocation();
+    // Keep the expanded profiles with this history entry. Shared links and
+    // new visits still open the default, collapsed directory.
+    if (['teams','opportunities'].includes(directory.dataset.directory)) {
+      const opened = history.state?.openProfiles;
+      if (Array.isArray(opened) && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+        for (const card of cards) {
+          if (opened.includes(card.id)) card.querySelector('details').open=true;
+        }
+      }
+      directory.addEventListener('toggle',event=>{
+        if (!event.target.matches('[data-directory-card] > details')) return;
+        const ids=cards.filter(card=>card.querySelector('details[open]')).map(card=>card.id);
+        if (ids.join() !== (history.state?.openProfiles || []).join()) {
+          history.replaceState({...history.state,openProfiles:ids},'');
+        }
+      },true);
+    }
     // The full catalog is readable without JS. Browsing the first page or
     // turning a page needs neither a search index nor 678 sets of JSON fields.
     const records = new Map();
@@ -757,7 +774,19 @@
       directory.addEventListener('admission-status-change',event=>{records.delete(event.target);render(false);});
     }
     selects.forEach(s => s.addEventListener('change', () => {page = 1; render();}));
-    directory.querySelectorAll('[data-card-reset]').forEach(b => b.addEventListener('click', () => { page = 1; search.value = ''; selects.forEach(s => s.value = ''); if (upcoming) {upcoming.checked=false;refreshEvents();} render(); }));
+    directory.querySelectorAll('[data-card-reset]').forEach(button => button.addEventListener('click', () => {
+      page = 1;
+      search.value = '';
+      selects.forEach(s => s.value = '');
+      if (upcoming) {upcoming.checked=false;refreshEvents();}
+      render();
+      // The empty-state button disappears below the restored cards. Keep
+      // focus and the next Tab at the filters instead of the directory end.
+      if (button.closest('.directory-empty')) {
+        search.focus({preventScroll:true});
+        search.scrollIntoView({block:'center',behavior:'instant'});
+      }
+    }));
     if (paginated) {
       const turn = next => {
         page = next;
@@ -1241,6 +1270,7 @@
   }
 
   const progressBar = $('.reading-progress>span'), backToTop = $('.back-to-top');
+  const returnRing = backToTop?.querySelector('.return-progress');
   let scrollFrame, lastProgress;
   const progress = () => {
     const remaining = document.documentElement.scrollHeight - innerHeight;
@@ -1251,6 +1281,7 @@
     if (backToTop && backToTop.hidden === showReturn) backToTop.hidden = !showReturn;
     if (value !== lastProgress) {
       progressBar?.style.setProperty('--reading-progress',String(value));
+      returnRing?.setAttribute('stroke-dashoffset',String(1-value));
       lastProgress = value;
     }
     scrollFrame = null;

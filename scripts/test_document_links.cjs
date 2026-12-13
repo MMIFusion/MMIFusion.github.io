@@ -24,7 +24,11 @@ async function checkAnchors(browser, base) {
       },id,{timeout:5000}).catch(err=>{throw Error(file+'#'+id+': '+err.message);});
       const icon=await page.locator('.back-to-top svg').evaluate(svg=>{
         const disc=getComputedStyle(svg.querySelector('.return-disc'));
-        return [svg.outerHTML,disc.fill,disc.stroke,getComputedStyle(svg.querySelector('.return-arrow')).stroke];
+        // Each anchor has a different reading position. Compare only the static drawing.
+        const drawing=svg.cloneNode(true);
+        drawing.querySelector('.return-progress').removeAttribute('stroke-dashoffset');
+        return [drawing.outerHTML,disc.fill,disc.stroke,getComputedStyle(svg.querySelector('.return-arrow')).stroke,
+          getComputedStyle(svg.querySelector('.return-progress')).stroke];
       });
       returnIcon ??= icon;
       assert.deepEqual(icon,returnIcon,'same return icon at '+file+'#'+id);
@@ -81,6 +85,21 @@ async function checkDirectory(browser, base) {
       await page.setViewportSize({width,height:844});
       await page.evaluate(()=>scrollTo({top:1050,behavior:'instant'}));
       await page.locator('.back-to-top').waitFor({state:'visible'});
+      const checkProgress=()=>page.waitForFunction(()=>{
+        const value=scrollY/(document.documentElement.scrollHeight-innerHeight);
+        const ring=document.querySelector('.return-progress');
+        const bar=document.querySelector('.reading-progress>span');
+        return Math.abs(Number(ring.getAttribute('stroke-dashoffset'))+value-1)<.002 &&
+          Math.abs(Number(bar.style.getPropertyValue('--reading-progress'))-value)<.002;
+      },null,{timeout:3000});
+      await checkProgress();
+      const archive=page.locator('#updates details').first();
+      await archive.evaluate(el=>{el.open=true;});
+      await checkProgress();
+      await archive.evaluate(el=>{el.open=false;});
+      await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+      await checkProgress();
+      assert.ok(Number(await page.locator('.return-progress').getAttribute('stroke-dashoffset'))<.002);
       await page.locator('.back-to-top').focus();
       await page.keyboard.press('Enter');
       await page.waitForFunction(()=>scrollY === 0 && document.activeElement.matches('.site-header .brand'));

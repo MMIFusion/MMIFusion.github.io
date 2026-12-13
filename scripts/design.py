@@ -52,5 +52,6 @@ def return_control():
     return '''<button type="button" class="back-to-top" aria-label="返回页首" title="返回页首" hidden>
 <svg viewBox="0 0 40 40" width="40" height="40" fill="none" aria-hidden="true" focusable="false">
   <circle class="return-disc" cx="20" cy="20" r="18"/>
+  <circle class="return-progress" cx="20" cy="20" r="18" transform="rotate(-90 20 20)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
   <path class="return-arrow" d="M14 12h12M13.5 22.5 20 16l6.5 6.5M20 16.5v11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></button>'''

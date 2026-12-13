@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 import conference_design
 from metric_catalog import export_columns, load_portal
+from team_marks import team_mark
 
 ROOT=Path(__file__).resolve().parents[1]
 P=load_portal()
@@ -178,7 +179,7 @@ def teams(articles):
             reading = f'<a href="{E(related(query))}" title="检索「{E(query)}」的文章" aria-label="相关文章，检索「{E(query)}」">相关文章</a>'
         source_label = t.get('sourceLabel','访问主页').replace('学校硕导名录','硕导名录')
         cards.append(f'''<article class="profile-card team-card" id="{t['id']}" data-tone="{accents[t['institution']]}" {attrs}>
-<div class="team-card-heading"><div class="profile-badge" aria-hidden="true">{E(t['name'][0])}</div><div class="profile-heading"><div class="team-name"><h2>{E(t['name'])}</h2>{badge}</div><p>{E(t['institution'])}<span class="team-city">{E(t['city'])}</span></p></div></div>
+<div class="team-card-heading"><div class="profile-badge" aria-hidden="true">{E(t['name'][0])}</div><div class="profile-heading"><div class="team-name"><h2>{E(t['name'])}</h2>{badge}</div><p>{E(t['institution'])}<span class="team-city">{E(t['city'])}</span></p></div>{team_mark(t['id'])}</div>
 {tags(t['tags'])}<p class="profile-description">{E(t['description'])}</p>
 <details class="team-detail"><summary>{detail_label}</summary><div><p>{E(t['note'])}</p>{detail_links}</div></details>
 <div class="card-actions">{official_link(t['source'],source_label)}{reading}{opportunity}<button class="text-link" data-copy-link="teams.html#{t['id']}" title="复制链接" aria-label="复制链接，{E(t['name'])}的团队档案"><span>复制链接</span></button></div>
