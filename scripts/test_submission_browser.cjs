@@ -104,6 +104,9 @@ async function check(base) {
     assert.equal(formulaEngineRequested(),false,'opening the default example should not download the full typesetter');
     const topPackage=p.getByRole('button',{name:'下载完整投稿包 ZIP',exact:true});
     const sharePackage=p.getByRole('button',{name:'分享投稿包',exact:true});
+    assert.deepEqual(await loc('.sub-export-buttons button').evaluateAll(nodes=>nodes.map(el=>el.dataset.subAction)),['zip','pdf']);
+    assert.equal(await action('pdf').locator('.sub-filetype').evaluate(el=>getComputedStyle(el).color),
+      await topPackage.evaluate(el=>getComputedStyle(el).backgroundColor),'PDF badge uses the same purple as ZIP');
     assert.equal(await topPackage.evaluate(button=>Boolean(button.compareDocumentPosition(document.querySelector('.sub-panes'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
     assert.ok(await sharePackage.isVisible()&&await sharePackage.isEnabled(),'both package downloads are available on the first preview');
     const paneBoxes=await Promise.all([loc('#sub-edit-pane').boundingBox(),loc('#sub-preview-pane').boundingBox()]);
@@ -217,7 +220,7 @@ async function check(base) {
     const onBlockedDownload=()=>{blockedDownloads++;};
     p.on('download',onBlockedDownload);
     await affiliation.fill('');await author.fill('   ');await ready();
-    for(const trigger of [topPackage,sharePackage,action('markdown'),action('html'),action('pdf')]){
+    for(const trigger of [topPackage,sharePackage,action('pdf')]){
       await trigger.click();assert(await author.evaluate(el=>el===document.activeElement));
     }
     assert.equal(ctx.pages().length,1,'missing metadata must not open a PDF window');
@@ -225,10 +228,11 @@ async function check(base) {
     assert(await affiliation.evaluate(el=>el===document.activeElement));
     await affiliation.fill(institution);await ready();
     p.off('download',onBlockedDownload);assert.equal(blockedDownloads,0);
-    const plainDownload=p.waitForEvent('download');await action('markdown').click();const simpleZip=await plainDownload;
+    const plainDownload=p.waitForEvent('download');await topPackage.click();const simpleZip=await plainDownload;
     assert.equal(simpleZip.suggestedFilename(),exportBase+'.zip');
     const simple=await JSZip.loadAsync(await fs.readFile(await simpleZip.path()));
     const md=await simple.file('article.md').async('string');assert.equal(md,await source.inputValue());
+    assert.deepEqual(Object.keys(simple.files).sort(),['README.txt','article.html','article.md','manifest.json']);
 
     const markdown=String.raw`## 实验设计
 
@@ -356,28 +360,28 @@ $$
     assert.equal(await pasted.locator('h2').evaluate(n=>getComputedStyle(n).textAlign),'center');
     assert.ok(!(await pasted.innerText()).includes('图文预览'));
     await pasted.evaluate(el=>el.remove());
-    for(const name of ['markdown','html']){
-      const promise=p.waitForEvent('download');await action(name).click();const file=await promise;
+    {
+      const promise=p.waitForEvent('download');await topPackage.click();const file=await promise;
       assert.equal(file.suggestedFilename(),exportBase+'.zip');
       const zipped=await fs.readFile(await file.path());
-      const bundle=await p.evaluate(async ({b64,name})=>{
-        // The exporter has already loaded the local JSZip implementation.
-        const z=await JSZip.loadAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
-        const source=await z.file(name==='html'?'article.html':'article.md').async('string');
-        const manifest=JSON.parse(await z.file('manifest.json').async('string'));
-        return {source,names:Object.keys(z.files),theme:manifest.theme,headingStyles:manifest.headingStyles,original:await z.file(manifest.assets[0].path).async('base64')};
-      },{b64:zipped.toString('base64'),name});
-      assert.equal(bundle.original,(await fs.readFile(fixture)).toString('base64'));
+      const archive=await JSZip.loadAsync(zipped,{checkCRC32:true});
+      const bundle=JSON.parse(await archive.file('manifest.json').async('string'));
+      const names=Object.keys(archive.files);
+      assert.deepEqual(names.filter(n=>n.endsWith('.md')),['article.md']);
+      assert.deepEqual(await archive.file(bundle.assets[0].path).async('nodebuffer'),await fs.readFile(fixture));
       assert.equal(bundle.theme,chosenTheme);
       assert.deepEqual(bundle.headingStyles.h2,{...customH2,size:24,color:'theme'});
       assert.equal(bundle.headingStyles.body.size,18);
       assert.equal(bundle.headingStyles.body.color.toLowerCase(),'#304862');
       assert.equal(bundle.headingStyles.paper.pattern,'grid');
-      assert.match(bundle.source,/实验设计/);assert.ok(!bundle.source.includes('src="blob:'));
-      if(name==='markdown'){assert.ok(bundle.source.includes('\\begin{aligned}'));assert.ok(bundle.source.includes(label.trim()));}
-      else{assert.ok(bundle.source.includes('data-heading-number'));assert.doesNotMatch(bundle.source,/--sub-align-offset|data-source-(start|end)/);}
-      assert.ok(bundle.names.some(x=>x.startsWith('formulas/')));
-      assert.ok(bundle.source.includes('media/'));
+      const markdown=await archive.file('article.md').async('string'),html=await archive.file('article.html').async('string');
+      for(const source of [markdown,html]){
+        assert.match(source,/实验设计/);assert.ok(!source.includes('src="blob:'));
+        assert.ok(source.includes(bundle.assets[0].path));
+      }
+      assert.ok(markdown.includes('\\begin{aligned}'));assert.ok(markdown.includes(label.trim()));
+      assert.ok(html.includes('data-heading-number'));assert.doesNotMatch(html,/--sub-align-offset|data-source-(start|end)/);
+      assert.ok(names.some(x=>x.startsWith('formulas/')));
     }
     const printEvent=p.waitForEvent('popup');await action('pdf').click();const print=await printEvent;
     const printButton=print.locator('button[data-print]');

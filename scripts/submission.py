@@ -94,12 +94,10 @@ def submission():
   <noscript><p class="sub-notice">在线编辑与预览需要启用 JavaScript。也可以直接通过下方的微信联系方式向编辑投稿。</p></noscript>
   <div class="sub-workbench">
     <section class="sub-actions" aria-labelledby="sub-export-heading">
-      <div class="sub-export-copy"><h2 id="sub-export-heading">导出稿件</h2><p>向编辑投稿时，请选完整投稿包。</p></div>
+      <div class="sub-export-copy"><h2 id="sub-export-heading">导出稿件</h2><p>投稿包内含 Markdown、HTML 和配套素材。</p></div>
       <div class="sub-export-buttons">
-        <button type="button" class="sub-button sub-primary" data-sub-action="zip" aria-label="下载完整投稿包 ZIP" title="下载含原稿、排版稿与图片的完整投稿包" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span><span class="sub-export-long">完整投稿包</span><span class="sub-export-short" aria-hidden="true">投稿 ZIP</span></button>
-        <button type="button" class="sub-button" data-sub-action="markdown" aria-label="下载 Markdown 版 ZIP" title="下载 Markdown 原稿和图片" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span><span class="sub-export-long">Markdown 版</span><span class="sub-export-short" aria-hidden="true">MD ZIP</span></button>
-        <button type="button" class="sub-button" data-sub-action="html" aria-label="下载 HTML 版 ZIP" title="下载 HTML 排版稿和图片" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span><span class="sub-export-long">HTML 版</span><span class="sub-export-short" aria-hidden="true">HTML ZIP</span></button>
-        <button type="button" class="sub-button" data-sub-action="pdf" aria-label="保存 PDF" title="打开打印预览，可另存为 PDF" disabled><span class="sub-filetype" aria-hidden="true">PDF</span><span class="sub-export-long">保存 PDF</span><span class="sub-export-short" aria-hidden="true">PDF</span></button>
+        <button type="button" class="sub-button sub-primary" data-sub-action="zip" aria-label="下载完整投稿包 ZIP" title="下载含 Markdown、排版 HTML、原图与公式的投稿包" disabled><span class="sub-filetype" aria-hidden="true">ZIP</span>完整投稿包</button>
+        <button type="button" class="sub-button" data-sub-action="pdf" aria-label="保存 PDF" title="打开打印预览，可另存为 PDF" disabled><span class="sub-filetype" aria-hidden="true">PDF</span>保存 PDF</button>
       </div>
     </section>
     <p class="sub-feedback" id="sub-status" role="status" aria-live="polite"></p>

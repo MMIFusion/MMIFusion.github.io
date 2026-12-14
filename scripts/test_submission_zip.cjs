@@ -85,15 +85,14 @@ async function sample(overrides={}) {
   const figure=()=>({dataset:{assetId:'照片'},alt:'小图',getAttribute:()=>'',setAttribute(){}});
   const bodyWithFigures={...element,querySelectorAll:s=>s==='img'?[figure(),figure()]:[]};
   await assert.rejects(copyWindow.SubmissionExport.run('copy',{...portable,element:bodyWithFigures}),/内嵌图片超过/);
-  for(const kind of ['markdown','html','zip','bridge']){
+  for(const kind of ['zip','bridge']){
     const result=await run(kind,portable),bundle=await JSZip.loadAsync(await result.blob.arrayBuffer());
     const names=Object.keys(bundle.files),manifest=JSON.parse(await bundle.file('manifest.json').async('string'));
     assert.match(result.name,/^\d{8}-林雨-材料学院-投稿包\.zip$/);
     assert.ok(names.every(n=>/^[\w./-]+$/.test(n)));
-    assert.ok(names.includes('README.txt') && names.includes('source.md'));
-    assert.equal(names.includes('article.html'),kind!=='markdown');
-    assert.equal(names.includes('article.md'),kind!=='html');
-    assert.equal(manifest.bundle,['bridge','zip'].includes(kind)?'full':kind);
+    assert.deepEqual(names.sort(),['README.txt','article.html','article.md','editor/html.txt','manifest.json','media/upload-001.png']);
+    assert.equal(manifest.source,'article.md');
+    assert.equal(manifest.bundle,'full');
     assert.equal(manifest.author,portable.author);assert.equal(manifest.affiliation,portable.affiliation);
     assert.deepEqual(manifest.headingStyles,headingStyles);
     assert.equal(manifest.assets[0].path,'media/upload-001.png');
@@ -106,7 +105,28 @@ async function sample(overrides={}) {
     assert.ok(opened.assets[0].aliases.includes('media/行人.png'));
     assert.deepEqual(Buffer.from(await opened.assets[0].blob.arrayBuffer()),png);
   }
-  assert.equal(downloads,3);
+  assert.equal(downloads,1);
+  // Duplicate uploads keep independent captions, source IDs and paths for editing.
+  const duplicate={...portable.assets[0],id:'second',name:'不同图注.png',path:'media/second.png',blob:new Blob([png],{type:'image/png'})};
+  const different={...duplicate,id:'third',path:'media/third.png',blob:new Blob([Buffer.concat([png.subarray(0,-1),Buffer.from([png.at(-1)^1])])],{type:'image/png'})};
+  const shared=await run('bridge',{...portable,assets:[...portable.assets,duplicate,different]});
+  const sharedZip=await JSZip.loadAsync(await shared.blob.arrayBuffer(),{checkCRC32:true});
+  const inventory=JSON.parse(await sharedZip.file('manifest.json').async('string'));
+  assert.equal(Object.keys(sharedZip.files).filter(n=>n.startsWith('media/')).length,2);
+  assert.equal(inventory.assets[0].path,inventory.assets[1].path);
+  assert.notEqual(inventory.assets[0].path,inventory.assets[2].path,'same length is insufficient for deduplication');
+  const restored=await importZip(shared.blob);
+  assert.equal(restored.assets[1].name,duplicate.name);assert.equal(restored.assets[1].path,duplicate.path);
+  assert.equal(restored.assets[1].id,duplicate.id);assert.equal(restored.assets[1].blob,restored.assets[0].blob);
+  inventory.assets[1].sharedWith='unrelated';
+  sharedZip.file('manifest.json',JSON.stringify(inventory));
+  await assert.rejects(importZip(new Blob([await sharedZip.generateAsync({type:'uint8array'})])),/重复图片/);
+  const headerElement={...element,querySelector:s=>s==='[data-submission-meta]'?{}:null};
+  const withHeader=await run('bridge',{...portable,element:headerElement});
+  const headerZip=await JSZip.loadAsync(await withHeader.blob.arrayBuffer());
+  assert.equal(await headerZip.file('article.md').async('string'),draft.source+'\n\n'+portable.source);
+  assert.equal((await importZip(withHeader.blob)).source,portable.source,'the reader title does not reappear in the editor');
+  assert.ok(!headerZip.file('editor/markdown.txt'));
   const markdown='自定义标题\n==========\n\n这是[代码][repo]。\n\n[repo]: https://github.com/MMIFusion\n';
   const fromHtml=await run('bridge',{...portable,mode:'html',source:htmlSource,sources:{markdown}});
   const reopened=await importZip(fromHtml.blob);
@@ -121,13 +141,13 @@ async function sample(overrides={}) {
   const long=await run('bridge',{...portable,author:'研究者'.repeat(50),affiliation:'联合实验室'.repeat(50)});
   assert(Buffer.byteLength(long.name,'utf8')<=255);assert(long.name.endsWith('-投稿包.zip'));
   const incomplete={...portable,element:{...element,querySelectorAll:s=>s.includes('data-missing-image')?[{dataset:{missingImage:'模型图'}}]:[]}};
-  for(const kind of ['markdown','html']) await assert.rejects(run(kind,incomplete),/模型图/);
+  for(const kind of ['markdown','html']) await assert.rejects(run(kind,incomplete),/未知的导出格式/);
   const partial=await run('bridge',incomplete);
   const partialZip=await JSZip.loadAsync(await partial.blob.arrayBuffer());
   assert.equal(JSON.parse(await partialZip.file('manifest.json').async('string')).missing[0].label,'模型图');
   assert.match(await partialZip.file('README.txt').async('string'),/图片待补充 模型图/);
-  assert.equal(downloads,3);
+  assert.equal(downloads,1);
   assert.equal(wechatUrl('https://mmbiz-qpic.qpic.cn/example/640'),'https://mmbiz-qpic.qpic.cn/example/640');
   assert.equal(wechatUrl('https://mmbiz-qpic.qpic.cn.example.com/example/640'),'');
-  console.log('PASS submission ZIP: all three export formats, bridge transfer, relative ASCII media paths, Chinese original names, v1 import, missing-image handling and CRC validation.');
+  console.log('PASS submission ZIP: both articles, exact originals, deduplication, bridge transfer, legacy imports, missing images and CRC validation.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

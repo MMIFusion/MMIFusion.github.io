@@ -42,8 +42,7 @@
 .sub-actions h2, .sub-panel-head h2, .sub-delivery h2 { margin: 0; color: var(--sub-ink); font-weight: 700; letter-spacing: -.025em; line-height: 1.4; }
 .sub-actions h2 { font-size: 21px; }
 .sub-actions p { margin: 2px 0 0; color: var(--sub-muted); font-size: 14px; line-height: 1.5; }
-.sub-export-buttons { flex-wrap: wrap; gap: 7px; }
-.sub-export-short { display: none; }
+.sub-export-buttons { gap: 10px; }
 .sub-studio .sub-button, .sub-image-add {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 7px 13px;
   border: 1px solid #d3cddd; border-radius: 8px; background: #fff; color: #443c58; cursor: pointer; text-decoration: none;
@@ -58,7 +57,8 @@
   font: 700 10px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing: .02em;
 }
 .sub-primary .sub-filetype { color: #fff; background: #ffffff28; }
-.sub-export-buttons [data-sub-action="pdf"] .sub-filetype { color: #8f4b45; background: #f7ebe8; }
+.sub-export-buttons .sub-button { min-height: 44px; white-space: nowrap; }
+.sub-export-buttons [data-sub-action="pdf"] .sub-filetype { color: var(--sub-accent); background: #eee8ff; }
 .sub-feedback { margin: 0; padding: 8px var(--sub-inset); border-bottom: 1px solid var(--sub-line); color: var(--sub-dark); font-size: 14px; overflow-wrap: anywhere; }
 .sub-feedback:empty { display: none; }
 .sub-draft-tools { gap: 9px 20px; flex-wrap: wrap; padding: 10px var(--sub-inset); border-bottom: 1px solid var(--sub-line); }
@@ -333,8 +333,8 @@
   .sub-export-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
   .sub-export-copy h2 { font-size: 18px; }
   .sub-export-copy p { font-size: 12px; }
-  .sub-export-buttons { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
-  .sub-export-buttons .sub-button { min-height: 40px; padding: 5px; font-size: 14px; gap: 5px; }
+  .sub-export-buttons { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .sub-export-buttons .sub-button { padding: 5px; font-size: 14px; gap: 6px; }
   .sub-draft-tools { padding-block: 9px; gap: 3px 12px; }
   .sub-manuscript-fields { flex-basis: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 12px; }
   .sub-manuscript-fields .sub-filename:first-child { grid-column: 1 / -1; }
@@ -365,12 +365,9 @@
   .sub-title-group { align-items: center; }
   .sub-title-group h1 { font-size: 29px; }
   .sub-mark { width: 39px; }
-  .sub-title-group p, .sub-actions .sub-export-copy { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-  .sub-export-buttons { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
-  .sub-actions { padding: 7px 9px; }
-  .sub-export-buttons .sub-button { min-height: 37px; padding-inline: 1px; font-size: 13px; white-space: nowrap; }
-  .sub-export-buttons .sub-filetype, .sub-export-long { display: none; }
-  .sub-export-short { display: inline; }
+  .sub-title-group p, .sub-export-copy h2 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .sub-actions { padding: 9px; }
+  .sub-export-copy p { margin: 0; }
   .sub-filename { flex-direction: column; align-items: stretch; gap: 2px; }
   .sub-filename input { flex: none; width: 100%; }
   .sub-document-actions :is(button,label) { min-height: 27px; padding-block: 2px; }

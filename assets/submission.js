@@ -10,7 +10,7 @@
   const materials=$('#sub-material-dialog');
   const selection=()=>editor?.active()?editor.selection():{start:source.selectionStart,end:source.selectionEnd};
   const focusEditor=()=>editor?.active()?editor.focus():source.focus();
-  const actions=['copy','text','markdown','html','pdf','zip'];
+  const actions=['copy','text','pdf','zip'];
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   // Older local drafts can still reference the original built-in illustrations.
   const bundledImages=new Set(['assets/submission-model.png','assets/metric-samples/entrance-fused.png']);
@@ -693,8 +693,9 @@
     preparing=true;setButtons();
     try{
       const result=await SubmissionExport.run(action,{...snapshot(),element:current});
-      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',text:'已复制为纯文本，可粘贴到 AI 检测页。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。',html:'已下载 HTML 压缩包，完整解压后打开网页即可查看配图。',markdown:'已下载 Markdown 压缩包，完整解压后打开正文即可查看配图。'};
+      const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',text:'已复制为纯文本，可粘贴到 AI 检测页。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。'};
       const notes=result.warnings||[];
+      if(action==='zip' && notes.length)msg.zip='投稿包已下载，交稿前请按 README.txt 补齐图片或修正公式。';
       if(result.cancelled)feedback('已关闭打印预览，可随时重新打开。');
       else if(result.manual)feedback(action==='text'?'请在复制窗口中选中纯文本并复制。':'请在复制窗口中选中整篇图文并复制。');
       else feedback(msg[action]+(notes.length?' '+notes.join(' '):''),true);

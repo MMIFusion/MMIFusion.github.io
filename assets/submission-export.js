@@ -88,16 +88,21 @@
     if (!(row.blob instanceof Blob) || !mimeExt[row.blob.type] || row.blob.size>limits.file) throw Error('有附件无法导出，请检查图片格式和大小。');
     if (!row.id || typeof row.id!=='string' || row.id.length>180) throw Error('图片标识无效，请重新添加这张图。');
   }
-  function fileFromAssets(row,index,existing) {
-    const ext=mimeExt[row.blob.type];
-    const preferred=row.path||row.sourcePath;
-    const portable=typeof preferred==='string' && /^media\/[a-z\d_-]+\.[a-z\d]+$/i.test(preferred)
-      && !/^media\/(?:con|prn|aux|nul|com\d|lpt\d)\./i.test(preferred);
-    const used=new Set([...existing.keys()].map(p=>p.toLowerCase()));
-    if (portable && !used.has(preferred.toLowerCase())) return preferred;
-    let n=index+1,path;
-    do { path='media/upload-'+String(n++).padStart(3,'0')+'.'+ext; } while(used.has(path));
-    return path;
+  // Compare only equal-size uploads of the same format. A repeated file
+  // keeps its own editor identity and caption but shares one ZIP entry.
+  async function identicalUpload(blob,manifest,files) {
+    let bytes;
+    for(const row of manifest.assets) {
+      if(row.sharedWith || row.size!==blob.size || row.mime!==blob.type)continue;
+      const candidate=files.get(row.path);
+      if(candidate===blob)return row;
+      bytes??=new Uint8Array(await blob.arrayBuffer());
+      const other=new Uint8Array(await candidate.arrayBuffer());
+      let i=0;
+      while(i<bytes.length && other[i]===bytes[i])i++;
+      if(i===bytes.length)return row;
+    }
+    return null;
   }
   function dataUrl(blob) {
     return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('读取图片失败。'));r.readAsDataURL(blob);});
@@ -166,20 +171,20 @@
     return element;
   }
   function sourceMarkdown(draft,article) {
-    if (draft.mode==='markdown' && !article.querySelector('img,[data-heading-number]')) {
+    if (draft.mode==='markdown' && !article.querySelector('img:not([data-tex]),[data-heading-number],[style*="url("]')) {
       if(article.querySelector('[data-source-has-title]'))return draft.source;
       const header=article.querySelector('[data-submission-meta]');
       const prefix=header && window.SubmissionRender.toMarkdown(header).trim();
       return (prefix?prefix+'\n\n':'')+draft.source;
     }
     // toMarkdown normally omits generated labels when switching editor modes.
-    // Include their actual text in the reader's copy, leaving source.md intact.
+    // Include them in the reader's copy without rewriting the editor source.
     return window.SubmissionRender.toMarkdown(article,{includeHeadingNumbers:true});
   }
   function newManifest(draft) {
     return {format:'mmifusion-submission',version:1,createdAt:new Date().toISOString(),title:draft.title||'',
       author:bylineText(draft.author),affiliation:bylineText(draft.affiliation),
-      theme:draft.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(draft.headingStyles),mode:draft.mode,source:draft.mode==='html'?'source-html.txt':'source.md',
+      theme:draft.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(draft.headingStyles),mode:draft.mode,
       meta:draft.meta||{},imageUrls:{},assets:[],illustrations:[],missing:[]};
   }
   // WeChat drafts use an editable paragraph per bibliographic field. A single
@@ -269,11 +274,15 @@
     for (const [key,url] of Object.entries(mapped)) if (key.length<=16000 && wechatUrl(url)) manifest.imageUrls[key]=wechatUrl(url);
     for (const [index,asset] of picked.entries()) {
       validOriginal(asset);
-      const path=fileFromAssets(asset,index,files);
-      files.set(path,asset.blob);
-      const paths=[path,asset.path,asset.sourcePath].filter(v=>typeof v==='string' && v);
+      const shared=archive && await identicalUpload(asset.blob,manifest,files);
+      const name='media/upload-'+String(index+1).padStart(3,'0')+'.'+mimeExt[asset.blob.type];
+      const path=shared?.path||name;
+      const editorPath=safePath(asset.path)&&asset.path.startsWith('media/')?asset.path:name;
+      if(!shared)files.set(path,asset.blob);
+      const paths=[editorPath,asset.path,asset.sourcePath].filter(v=>typeof v==='string' && v);
       const aliases=unique([...paths,...paths.map(p=>encodeURI(p)),asset.src,asset.id,...(asset.aliases||[])].filter(Boolean));
       const row={id:asset.id,name:String(asset.name||asset.id),path,mime:asset.blob.type,size:asset.blob.size,
+        editorPath:editorPath===path?undefined:editorPath,sharedWith:shared?.id,
         aliases:aliases.filter(portableAlias),
         wechatUrl:wechatUrl(asset.wechatUrl)||''};
       manifest.assets.push(row);
@@ -366,20 +375,8 @@
       warnings.push(reason+'「'+label.slice(0,64)+'」');
       manifest.missing.push({label,reason,source:''});
     }
-    if ((kind==='markdown' || kind==='html') && manifest.missing.length) {
-      const labels=unique(manifest.missing.map(m=>m.label)).slice(0,4).map(x=>'「'+x.slice(0,64)+'」');
-      throw Error('离线包尚缺 '+labels.join('、')+'。请在素材区补入原图或修正公式后再导出。');
-    }
     const markdown=archive?sourceMarkdown(draft,article):'';
-    let imageMarkdown='';
-    if (archive && article.querySelector('img[data-tex],img[data-display]')) {
-      const readable=article.cloneNode(true);
-      for(const img of readable.querySelectorAll('img[data-tex],img[data-display]')) {
-        img.removeAttribute('data-tex');img.removeAttribute('data-display');img.removeAttribute('data-mathml');
-      }
-      imageMarkdown=window.SubmissionRender.toMarkdown(readable,{includeHeadingNumbers:true});
-    }
-    return {article:clean(article,!copying),files,manifest,warnings:unique(warnings),markdown,imageMarkdown};
+    return {article:clean(article,!copying),files,manifest,warnings:unique(warnings),markdown};
   }
   function selectContents(el) {
     const range=document.createRange();range.selectNodeContents(el);
@@ -623,21 +620,21 @@
       throw error;
     }
   }
-  function bundleNotes(manifest,kind,hasMath) {
-    const format=kind==='markdown'?'Markdown 图文包':kind==='html'?'HTML 图文包':'完整投稿包';
-    const lines=['多模态信息融合 · '+format,''];
-    if(manifest.author)lines.push('署名：'+manifest.author);
-    if(manifest.affiliation)lines.push('单位：'+manifest.affiliation);
-    lines.push('','先解压到同一文件夹，保持正文和图片目录的相对位置。');
-    if(kind!=='markdown') lines.push('打开 article.html 可离线阅读排版稿。');
-    if(kind!=='html'){
-      lines.push('article.md 保留可编辑的 Markdown 与 LaTeX 数学公式。');
-      if(hasMath) lines.push('article-images.md 以本地图片显示相同的公式，适用于未安装数学插件的 Markdown 阅读器。');
-    }
-    lines.push('media/ 中是上传的原图，formulas/ 中是公式图，images/ 中是下载的插图。只有实际使用的目录才会出现。',
-      '继续编辑时，在主站「我要投稿」打开整个 ZIP，即可恢复原稿、上传图片及素材链接。',
-      [manifest.source,manifest.alternateSource].filter(Boolean).join('、')+' 保留原始输入。manifest.json 记录主题、各级标题样式、原图名称和文件对应关系。');
-    if(manifest.missing.length) lines.push('','待补图片或待修正公式',...manifest.missing.map(m=>[m.reason,m.label,m.source].filter(Boolean).join(' ')));
+  function bundleNotes(manifest,files) {
+    const lines=['多模态信息融合 · 完整投稿包',
+      [manifest.author,manifest.affiliation].filter(Boolean).join(' · '),'',
+      '继续编辑请在「我要投稿 → 打开稿件」中选择原 ZIP。交稿请直接发送这个 ZIP。',
+      '查看文件请先完整解压，保持文件与素材目录的相对位置。','',
+      'article.html   排版稿，用浏览器打开即可查看图文和公式。',
+      'article.md     可编辑的 Markdown，数学公式保留 LaTeX 源码。'];
+    const folders=[...files.keys()].map(path=>path.split('/')[0]);
+    if(folders.includes('media'))lines.push('media/         上传原图。相同文件只保存一份，原文件名记录在清单中。');
+    if(folders.includes('images'))lines.push('images/        已下载的插图和背景。');
+    if(folders.includes('formulas'))lines.push('formulas/      排版稿使用的公式图片。');
+    if([manifest.source,manifest.alternateSource].some(path=>path?.startsWith('editor/')))
+      lines.push('editor/        用于恢复原始输入的文本，由投稿台读取。');
+    lines.push('manifest.json  稿件信息、样式与素材清单，重新导入时需要。');
+    if(manifest.missing.length) lines.push('','交稿前请核对以下图片或公式',...unique(manifest.missing.map(m=>[m.reason,m.label,m.source].filter(Boolean).join(' '))));
     return lines.join('\n');
   }
   async function run(kind,draft) {
@@ -650,34 +647,47 @@
       catch{manualCopy(null,plain);return {manual:true,warnings:[]};}
     }
     const transfer=kind==='bridge';if (transfer) kind='zip';
-    if (!['zip','markdown','html','pdf'].includes(kind)) throw Error('未知的导出格式。');
+    if (!['zip','pdf'].includes(kind)) throw Error('未知的导出格式。');
     // The existing internal bridge transfers a blob and also accepts older drafts.
     const baseName=transfer && (!bylineText(draft.author)||!bylineText(draft.affiliation))
       ? (filenamePart(bylineText(draft.title)).replace(/^\.+|[. ]+$/g,'').slice(0,96)||'公众号投稿')+'-投稿包'
       : submissionName(draft,new Date());
     if (kind==='pdf') return printWindow(draft,baseName);
     const title=draft.title||'公众号投稿';
-    const {article,files,manifest,warnings,markdown,imageMarkdown}=await prepare(draft,kind);
+    const {article,files,manifest,warnings,markdown}=await prepare(draft,kind);
     const ZIP=await getZip(),zip=new ZIP(),items=[];
-    const text=(path,value)=>items.push([path,new Blob([value],{type:'text/plain;charset=utf-8'}),true]);
-    // Keep every ZIP importable, including files previously exported with the v1 manifest.
-    manifest.bundle=kind==='zip'?'full':kind;
-    text(manifest.source,draft.source);
+    const text=(path,value)=>{
+      const file=new Blob([value],{type:'text/plain;charset=utf-8'});
+      items.push([path,file,true]);
+      return file.size;
+    };
+    manifest.bundle='full';
+    text('article.html',pageHtml(article,title,draft));
+    const markdownSize=text('article.md',markdown);
+    // Reuse the portable Markdown when it is lossless. The title field can
+    // add a heading to the reader's copy that must not reappear in the editor.
+    function saveSource(mode,value) {
+      if(mode==='markdown' && markdownSize<=limits.source) {
+        if(markdown===value)return 'article.md';
+        const extra=markdown.length-value.length;
+        if(value && extra>0 && extra<=2048 && markdown.endsWith('\n\n'+value)) {
+          manifest.markdownPrefix=markdown.slice(0,extra);
+          return 'article.md';
+        }
+      }
+      const path='editor/'+mode+'.txt';
+      if(text(path,value)>limits.source)throw Error('原稿超过 4 MiB，请分稿后再导出。');
+      return path;
+    }
+    manifest.source=saveSource(draft.mode,draft.source);
     const otherMode=draft.mode==='html'?'markdown':'html';
     if(typeof draft.sources?.[otherMode]==='string'){
-      manifest.alternateSource=otherMode==='markdown'?'source.md':'source-html.txt';
-      text(manifest.alternateSource,draft.sources[otherMode]);
+      manifest.alternateSource=saveSource(otherMode,draft.sources[otherMode]);
     }
-    if(items.some(([,blob])=>blob.size>limits.source))throw Error('原稿超过 4 MiB，请分稿后再导出。');
-    if(kind!=='html'){
-      text('article.md',markdown);
-      if(imageMarkdown) text('article-images.md',imageMarkdown);
-    }
-    if(kind!=='markdown') text('article.html',pageHtml(article,title,draft));
     const manifestFile=new Blob([JSON.stringify(manifest,null,2)],{type:'application/json;charset=utf-8'});
     if(manifestFile.size>MiB)throw Error('投稿包清单超过 1 MiB，请精简稿件信息或减少附件后再导出。');
     items.push(['manifest.json',manifestFile,true]);
-    text('README.txt',bundleNotes(manifest,kind,Boolean(imageMarkdown)));
+    text('README.txt',bundleNotes(manifest,files));
     for(const [path,blob] of files) items.push([path,blob,false]);
     if (items.length>limits.count || items.reduce((sum,i)=>sum+i[1].size,0)>limits.expanded || items.some(i=>i[1].size>limits.file)) throw Error('投稿包超过容量，请分稿或缩小附件后再导出。');
     for(const [path,blob,compress] of items) zip.file(path,await blob.arrayBuffer(),{compression:compress?'DEFLATE':'STORE',createFolders:false});
@@ -756,24 +766,51 @@
     let manifest;
     try {manifest=JSON.parse(await (await readEntry(zip,index,'manifest.json',MiB)).text());}
     catch {throw Error('投稿包清单无效或文件已损坏。');}
+    // Also accept the original source paths in earlier full and single-format packages.
+    const sourcePaths={markdown:['article.md','editor/markdown.txt','source.md'],html:['editor/html.txt','source-html.txt']};
     if (!manifest || manifest.format!=='mmifusion-submission' || manifest.version!==1 || !['html','markdown'].includes(manifest.mode) ||
-      manifest.source!==(manifest.mode==='html'?'source-html.txt':'source.md') || !Array.isArray(manifest.assets) || manifest.assets.length>limits.count ||
+      !sourcePaths[manifest.mode].includes(manifest.source) || !Array.isArray(manifest.assets) || manifest.assets.length>limits.count ||
       typeof manifest.title!=='string') throw Error('本站无法识别此投稿包的版本或内容。');
-    const source=await (await readEntry(zip,index,manifest.source,limits.source)).text(), assets=[],ids=new Set(),paths=new Set();
+    async function loadSource(path) {
+      const text=await (await readEntry(zip,index,path,limits.source)).text();
+      if(path!=='article.md' || manifest.markdownPrefix===undefined)return text;
+      const prefix=manifest.markdownPrefix;
+      if(typeof prefix!=='string'||prefix.length>2048||!prefix.endsWith('\n\n')||!text.startsWith(prefix))
+        throw Error('投稿包的 Markdown 标题与清单不符，请重新导出。');
+      return text.slice(prefix.length);
+    }
+    const source=await loadSource(manifest.source),assets=[],ids=new Set(),paths=new Set();
     const sources={[manifest.mode]:source};
     if(manifest.alternateSource!==undefined){
       const otherMode=manifest.mode==='html'?'markdown':'html';
-      const otherPath=otherMode==='markdown'?'source.md':'source-html.txt';
-      if(manifest.alternateSource!==otherPath || manifest.source===otherPath)throw Error('投稿包的原稿目录无效。');
-      sources[otherMode]=await (await readEntry(zip,index,otherPath,limits.source)).text();
+      if(!sourcePaths[otherMode].includes(manifest.alternateSource))throw Error('投稿包的原稿目录无效。');
+      sources[otherMode]=await loadSource(manifest.alternateSource);
     }
+    const originals=new Map();
+    let originalSize=0;
     for (const r of manifest.assets) {
-      if (!r || typeof r.id!=='string' || !r.id || r.id.length>180 || ids.has(r.id) || typeof r.name!=='string' || !safePath(r.path) || !r.path.startsWith('media/') || paths.has(r.path) || !mimeExt[r.mime]) throw Error('投稿包的图片目录无效。');
-      const bytes=await readEntry(zip,index,r.path,limits.file);
-      if (imgBlobType(new Uint8Array(await bytes.slice(0,36).arrayBuffer()))!==r.mime || bytes.size!==r.size) throw Error('图片内容与清单不一致，请重新导出投稿包。');
-      ids.add(r.id);paths.add(r.path);
-      assets.push({id:r.id,name:r.name.slice(0,250),path:r.path,aliases:(Array.isArray(r.aliases)?r.aliases:[]).filter(portableAlias).slice(0,20),
-        blob:new Blob([bytes],{type:r.mime}),wechatUrl:wechatUrl(r.wechatUrl)});
+      const editorPath=r?.editorPath??r?.path;
+      if (!r || typeof r.id!=='string' || !r.id || r.id.length>180 || ids.has(r.id) || typeof r.name!=='string' ||
+          !safePath(r.path) || !r.path.startsWith('media/') || !safePath(editorPath) || !editorPath.startsWith('media/') ||
+          paths.has(editorPath) || !mimeExt[r.mime]) throw Error('投稿包的图片目录无效。');
+      const owner=originals.get(r.path);
+      let blob;
+      if (r.sharedWith!==undefined) {
+        if (!owner || owner.id!==r.sharedWith || owner.blob.type!==r.mime || owner.blob.size!==r.size)
+          throw Error('投稿包的重复图片引用无效。');
+        blob=owner.blob;
+      }else{
+        if(owner)throw Error('投稿包的图片目录无效。');
+        const bytes=await readEntry(zip,index,r.path,limits.file);
+        if (imgBlobType(new Uint8Array(await bytes.slice(0,36).arrayBuffer()))!==r.mime || bytes.size!==r.size) throw Error('图片内容与清单不一致，请重新导出投稿包。');
+        blob=new Blob([bytes],{type:r.mime});
+        originals.set(r.path,{id:r.id,blob});
+      }
+      originalSize+=blob.size;
+      if(originalSize>limits.expanded)throw Error('投稿包的图片总大小超限。');
+      ids.add(r.id);paths.add(editorPath);
+      assets.push({id:r.id,name:r.name.slice(0,250),path:editorPath,aliases:(Array.isArray(r.aliases)?r.aliases:[]).filter(portableAlias).slice(0,20),
+        blob,wechatUrl:wechatUrl(r.wechatUrl)});
     }
     // Preserve accessible remote images across reopening or changing computer, even if their host goes offline.
     for (const row of (Array.isArray(manifest.illustrations) ? manifest.illustrations : [])) {
