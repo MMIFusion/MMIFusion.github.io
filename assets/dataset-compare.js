@@ -172,12 +172,16 @@ window.MMIFusionCompareDatasets = ({library,records,byId,bindImageErrors}) => {
   open.addEventListener('click',()=>{
     if(chosen.size<2)return;
     const url=setParam(new URL(location.href));url.hash=hash;
-    history.pushState({...history.state,dsCompare:true},'',url);show();
+    enterComparison(url,open);show();
   });
-  window.MMIFusionUI.bindComparisonDismiss(dialog,$('#ds-close'),hash,'dsCompare',()=>{
+  const enterComparison=window.MMIFusionUI.bindComparisonDismiss(dialog,$('#ds-close'),hash,'dsCompare',()=>{
     const url=new URL(location.href);url.hash='catalog';
     history.replaceState(history.state,'',url);
-    $('#dataset-search').focus({preventScroll:true});$('#catalog').scrollIntoView({block:'start',behavior:'instant'});
+    // A shared link has no opener. The category list can take up the entire
+    // first screen, so reveal the focused input itself above the sticky tray.
+    const search=$('#dataset-search');
+    search.focus({preventScroll:true});
+    search.scrollIntoView({block:'start',behavior:'instant'});
   });
   dialog.addEventListener('close',()=>{
     if(dialog.open)return;

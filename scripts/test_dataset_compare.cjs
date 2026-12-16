@@ -77,9 +77,22 @@ async function test(browser,base,width){
     if(mobile)await click('#ds-manage');
     await click('[data-ds-remove="tno"]');assert.equal(names(),'roadscene,msrs');
     await click('#ds-clear');assert.equal(names(),null);assert.equal(await loc('#ds-tray').isVisible(),false);
-    await p.goto(url.href);await compare.waitFor();
+    if(mobile)await p.setViewportSize(width===320?{width,height:600}:{width:844,height:390});
+    await p.goto(url.href);await compare.waitFor();await p.evaluate(()=>document.fonts.ready);
     await click('#ds-close');await p.waitForFunction(()=>location.hash==='#catalog');
     assert.equal(names(),'tno,roadscene,msrs');
+    assert.ok(await search.evaluate(input=>{
+      const r=input.getBoundingClientRect(),nav=document.querySelector('.navigation-surface').getBoundingClientRect();
+      return document.activeElement===input && r.top>=nav.bottom && r.bottom<=innerHeight &&
+        input.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),'a shared comparison closes to the search input clear of the navigation and tray');
+    if(mobile)await p.setViewportSize({width,height:850});
+    await loc('#dataset-results').evaluate(node=>node.scrollIntoView({block:'start',behavior:'instant'}));
+    const position=await p.evaluate(()=>scrollY);
+    await click('#ds-compare');await compare.waitFor();
+    await click('#ds-close');await compare.waitFor({state:'hidden'});
+    await p.waitForFunction(y=>location.hash==='#catalog' &&
+      document.activeElement.id==='ds-compare' && Math.abs(scrollY-y)<=1,position);
     await visit('?compare=missing,roadscene,roadscene#dataset-compare');
     assert.equal(names(),'roadscene');assert.equal(await compare.isVisible(),false);
     await visit('?compare=visible-infrared-weather-degradation,condition-embedded-visible-infrared,darkact,msrs#dataset-compare');

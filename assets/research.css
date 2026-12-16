@@ -45,6 +45,18 @@
   .comparison-bar.has-selection #compare-clear{grid-column:1/-1;grid-row:3;justify-self:start;min-height:32px}
   .comparison-bar.has-selection #compare-manage[aria-expanded=false]~.compare-summary,.comparison-bar.has-selection #compare-manage[aria-expanded=false]~.comparison-actions #compare-clear{display:none}
 }
+/* Leave both primary buttons below the fixed navigation in landscape. */
+@media (max-height:520px) {
+  .page-venues .comparison-bar.has-selection {bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .comparison-bar.has-selection .compare-summary {
+    max-height:max(40px,calc(100dvh - 282px - env(safe-area-inset-bottom,0px)));
+    overflow-y:auto;overscroll-behavior:contain
+  }
+}
+@media (max-height:520px) and (min-width:480px) {
+  .comparison-bar.has-selection .compare-summary {grid-column:1;max-height:max(40px,calc(100dvh - 244px - env(safe-area-inset-bottom,0px)))}
+  .comparison-bar.has-selection #compare-clear {grid-column:2;grid-row:2;justify-self:end;min-height:40px;padding-inline:10px}
+}
 
 /* Venue cards use the height of the content, including long, multi-area listings. */
 .page-venues .venue-card {

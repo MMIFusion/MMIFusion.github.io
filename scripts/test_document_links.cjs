@@ -257,7 +257,22 @@ async function checkHeaderFocus(browser, base) {
     await size(1050);await page.keyboard.press('Escape');await focused(current);
     const footerLink=page.locator('footer [data-qr-open]');
     await size(390);await footerLink.click();await focused('#wechat-dialog [data-qr-close]');
+    const qrDialog=page.locator('#wechat-dialog');
+    await qrDialog.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+    assert.ok(await qrDialog.evaluate(el=>el.scrollTop>0),'contact QR requires a scroll');
     await page.keyboard.press('Escape');await focused('footer [data-qr-open]');
+    for(const [width,height] of [[390,844],[568,320]]){
+      await page.setViewportSize({width,height});
+      await footerLink.click();await qrDialog.waitFor();
+      assert.ok(await qrDialog.evaluate(el=>{
+        const code=el.querySelector('.qr-official').getBoundingClientRect();
+        const header=el.querySelector('.qr-dialog-heading').getBoundingClientRect();
+        return el.scrollTop===0 && code.top>=header.bottom && code.bottom<=el.getBoundingClientRect().bottom;
+      }),'reopening shows the whole official QR at '+width);
+      await qrDialog.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+      await page.keyboard.press('Escape');await focused('footer [data-qr-open]');
+    }
+    await size(390);
     // Resizing should never steal focus when the reader is working in another control.
     await page.locator('#resource-query').focus();
     await size(1440);await focused('#resource-query');

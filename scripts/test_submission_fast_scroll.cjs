@@ -25,7 +25,10 @@ function prepareDetector({labels, panes, viewport}) {
   async function draw(data) {
     const raw = Uint8Array.from(atob(data), c => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([raw], {type:'image/jpeg'}));
-    ctx.drawImage(bitmap, 0, 0, width, height); bitmap.close();
+    // Some headless Chromium builds deliver a shorter surface than the
+    // requested viewport. Preserve text coordinates and clear uncovered pixels.
+    ctx.fillStyle='white';ctx.fillRect(0,0,width,height);
+    ctx.drawImage(bitmap, 0, 0, width, bitmap.height*width/bitmap.width); bitmap.close();
   }
   function pixels() {
     const rgba = ctx.getImageData(0, 0, width, height).data, gray = new Uint8Array(width*height);
@@ -95,6 +98,8 @@ async function main() {
     await page.waitForFunction(()=>!document.querySelector('[data-sub-action="copy"]').disabled);
     await page.locator('#sub-file').setInputFiles({name:'双栏滚动.md',mimeType:'text/markdown',buffer:Buffer.from(manuscript)});
     await page.waitForFunction(()=>document.querySelectorAll('#sub-preview h2').length===52);
+    // A transient import toast spans both columns and can mask a blank frame.
+    await page.waitForFunction(()=>!document.querySelector('#toast')?.classList.contains('visible'));
     await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'});});
     const labels=await page.evaluate(()=>['.live-zone','.visit-label'].map(selector=>{
       const el=document.querySelector(selector),range=document.createRange();

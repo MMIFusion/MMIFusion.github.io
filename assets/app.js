@@ -71,6 +71,7 @@
   // background inert until the browser has completed that one traversal.
   function bindComparisonDismiss(dialog,button,fragment,marker,onShared){
     let returning=false;
+    let origin=null;
     const dismiss=()=>{
       if(!dialog.open||returning)return;
       const active=location.hash===fragment;
@@ -91,6 +92,22 @@
       const r=dialog.getBoundingClientRect();
       if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dismiss();
     });
+    // A directory opened via a deep link still has its original fragment
+    // after the reader scrolls away. Back may otherwise jump to that card.
+    addEventListener('hashchange',event=>{
+      const saved=origin;
+      if(saved?.href!==location.href || new URL(event.oldURL).hash!==fragment)return;
+      // Let the directory restore its filters and page before positioning it.
+      requestAnimationFrame(()=>{
+        if(saved!==origin || dialog.open || location.href!==saved.href || !visible(saved.opener))return;
+        window.scrollTo({top:saved.y,behavior:'instant'});
+        saved.opener.focus({preventScroll:true});
+      });
+    });
+    return (url,opener)=>{
+      origin=location.hash ? {href:location.href,y:scrollY,opener} : null;
+      history.pushState({...history.state,[marker]:true},'',url);
+    };
   }
   window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
@@ -154,6 +171,8 @@
         previousFocus = document.activeElement;
         if (menuIsOpen()) closeMenu();
         qrDialog.showModal();
+        // A sticky close button can keep a reopened dialog scrolled to the second code.
+        qrDialog.scrollTop = 0;
         document.documentElement.classList.add('qr-modal-open');
       });
     });
@@ -423,8 +442,17 @@
       if (!state.saved) return;
       const focused = document.activeElement;
       const priorIndex = [...$('#article-list').children].indexOf(focused.closest('.article-row'));
+      const rect = priorIndex >= 0 && focused.getBoundingClientRect();
+      const wasVisible = rect && rect.top < innerHeight &&
+        rect.bottom > $('.navigation-surface').getBoundingClientRect().bottom;
       render();
-      if (priorIndex >= 0 && !focused.isConnected) {
+      if (priorIndex < 0 || document.activeElement !== document.body) return;
+      // A cross-tab update can detach and reinsert the same row. Restore its
+      // control without pulling readers back to a row they scrolled past.
+      if (focused.isConnected) {
+        focused.focus({preventScroll:true});
+        if (wasVisible) focused.scrollIntoView({block:'nearest',behavior:'instant'});
+      } else {
         const remaining = $('#article-list').children;
         const next = remaining[Math.min(priorIndex, remaining.length-1)];
         (next?.querySelector('[data-bookmark]') || savedOnly)?.focus();

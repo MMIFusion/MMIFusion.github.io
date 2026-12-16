@@ -303,9 +303,54 @@
       expand.setAttribute('aria-expanded',String(!expanded));restore.setAttribute('aria-expanded',String(!expanded));
       studio.dispatchEvent(new CustomEvent('submission-layout-change',{bubbles:true,detail:{mode,expanded}}));schedule();
     }
+    // At a mode change the entire page can shrink by thousands of pixels.
+    // Carry the paragraph in view across that one reflow, then release both panes.
+    let switchFrame=0;
+    function readingPosition(){
+      const box=preview.getBoundingClientRect(),bar=toggle.closest('.sub-panel-bar').getBoundingClientRect();
+      const top=Math.max(box.top,bar.bottom),bottom=Math.min(box.bottom,innerHeight);
+      if(!article || bottom<=top || preview.getAttribute('aria-busy')==='true')return;
+      if(box.top>=bar.bottom-1 && !preview.scrollTop)return;
+      const blocks=article.querySelectorAll(':scope > [data-submission-meta] > *, :scope > [data-submission-body] > *');
+      const center=(top+bottom)/2;
+      let target=article,nearest=Infinity;
+      for(const block of blocks){
+        const distance=Math.abs(block.getBoundingClientRect().top-center);
+        if(distance<nearest){target=block;nearest=distance;}
+      }
+      const source=editor?.scrollElement()||field;
+      const line=Number(target.dataset.sourceStart);
+      const linked=studio.dataset.sourceFormat==='markdown' && editor?.active() && Number.isInteger(line) && line>=0 && line<editor.lineCount();
+      return {target,line,linked,top:target.getBoundingClientRect().top,edge:top,
+        sourceOffset:source.scrollTop-source.getBoundingClientRect().top/cssZoom(source)};
+    }
+    function restorePosition(position){
+      if(!position.target.isConnected || expanded || mobile.matches || printing.matches || preview.getAttribute('aria-busy')==='true')return;
+      const {target,line,linked,top,edge,sourceOffset}=position;
+      const source=editor?.scrollElement()||field;
+      if(mode==='independent'){
+        const offset=target.getBoundingClientRect().top-preview.getBoundingClientRect().top;
+        preview.scrollTop+=(offset+edge-top)/cssZoom(preview);
+      }
+      // At the very end of a draft a pane cannot scroll far enough on its
+      // own. Move the page only by the distance left after the pane clamps.
+      const delta=target.getBoundingClientRect().top-top;
+      if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+      if(linked){
+        if(mode==='independent')source.scrollTop+=(editor.lineTop(line)-top)/cssZoom(source);
+      }else source.scrollTop=sourceOffset+source.getBoundingClientRect().top/cssZoom(source);
+    }
     toggle.addEventListener('click',()=>{
       if(mobile.matches||expanded)return;
+      cancelAnimationFrame(switchFrame);
+      const position=readingPosition();
       preference=preference==='page'?'independent':'page';refresh();
+      if(!position)return;
+      switchFrame=requestAnimationFrame(()=>{
+        restorePosition(position);
+        // CodeMirror measures the newly mounted, wrapped rows on the next frame.
+        switchFrame=requestAnimationFrame(()=>restorePosition(position));
+      });
     });
     expand.addEventListener('click',()=>{
       if(mobile.matches||expanded)return;

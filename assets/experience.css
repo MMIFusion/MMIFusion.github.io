@@ -87,6 +87,19 @@ html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:a
 .portal-dialog{overscroll-behavior:contain}
 .portal-dialog .dialog-heading{position:sticky;top:-28px;background:#fff;padding-block:12px;z-index:1}
 .portal-dialog .dialog-heading button{min-width:44px;min-height:44px;border-radius:50%;background:var(--wash)}
+/* Keep scrolling content below the pinned heading, including its top inset. */
+.qr-dialog {padding-top:0}
+.qr-dialog-heading {padding-top:30px}
+@media (max-width:640px) {
+  .qr-dialog-heading {padding-top:23px}
+}
+@media (max-height:470px) {
+  .qr-dialog {max-height:calc(100dvh - 20px)}
+  .qr-dialog-heading {align-items:center;padding-block:7px;margin-bottom:7px}
+  .qr-dialog-heading h2 {margin:0;font-size:20px}
+  .qr-dialog-heading .eyebrow {display:none}
+  .qr-dialog .qr-card {padding-block:10px}
+}
 @media(max-width:640px){.submission-preview textarea{height:300px;min-height:0}}
 /* Leave space for the two-row navigation, preview instructions and copy actions. */
 #submission-text {max-height:max(8rem, 100dvh - 24rem)}

@@ -21,7 +21,11 @@ function installDetector({rows, viewport}) {
   async function pixels(encoded) {
     const bytes = Uint8Array.from(atob(encoded), c=>c.charCodeAt(0));
     const frame = await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));
-    ctx.drawImage(frame,0,0,viewport.width,viewport.height);
+    // Capture surfaces may be cropped vertically. Stretching them to the
+    // nominal height would sample the wrong rows of the fixed header.
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const ratio=frame.width===viewport.width*2?2:1;
+    ctx.drawImage(frame,0,0,frame.width/ratio,frame.height/ratio);
     frame.close();
     return ctx.getImageData(0,0,canvas.width,canvas.height).data;
   }
@@ -133,7 +137,10 @@ async function verify(browser, base, path, viewport) {
       if(bytes>cap){overflow=true;return;}
       frames.push({phase,y:event.metadata.scrollOffsetY,data:event.data});
     });
-    await cdp.send('Page.startScreencast',{format:'jpeg',quality:75,maxWidth:viewport.width,maxHeight:viewport.height,everyNthFrame:1});
+    // Keep the phone surface unscaled. Older headless desktop builds pad
+    // narrow viewports horizontally, outside the CSS page.
+    const factor=viewport.width===phone.width?2:1;
+    await cdp.send('Page.startScreencast',{format:'jpeg',quality:75,maxWidth:factor*viewport.width,maxHeight:factor*viewport.height,everyNthFrame:1});
     try {
       for(const direction of [1,-1]) {
         phase=direction===1?'down':'up';

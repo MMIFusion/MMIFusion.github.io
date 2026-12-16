@@ -127,12 +127,27 @@ async function testSubmissionView(browser,base){
     assert(Math.abs(await sourceScroll.evaluate(n=>n.scrollTop))<1);assert.equal(await preview.evaluate(n=>n.scrollTop),0);
     assert.equal(await source.inputValue(),manuscript);
 
+    async function checkReadingPosition(block){
+      await block.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await frames();
+      const position=()=>block.evaluate(el=>el.getBoundingClientRect().top);
+      const y=await position();
+      for(const mode of ['independent','page']){
+        await button.click();await frames();
+        assert.equal(await studio.getAttribute('data-scroll-mode'),mode);
+        const actual=await position();
+        assert(Math.abs(actual-y)<65,'Keep the same visible paragraph in '+mode+' at '+actual+' vs '+y);
+      }
+    }
+    await checkReadingPosition(preview.locator('h3').nth(16));
+    await aligned(60);
     await button.press('Space');await frames();assert.equal(await studio.getAttribute('data-scroll-mode'),'independent');
     assert.equal(await p.locator('.CodeMirror-code > .sub-near-row').count(),0);
     assert.equal(await preview.locator('[style*="--sub-align-offset"]').count(),0);assert.equal(await p.locator('.sub-source-gap').count(),0);
     const ranges=await Promise.all([sourceScroll,preview].map(n=>n.evaluate(el=>el.scrollHeight-el.clientHeight)));
     assert(ranges.every(h=>h>1200),String(ranges));
-    await sourceScroll.evaluate(el=>{el.scrollTop=950;});await frames();assert.equal(await preview.evaluate(el=>el.scrollTop),0);
+    const previewTop=await preview.evaluate(el=>el.scrollTop);
+    assert(previewTop>1000 && await sourceScroll.evaluate(el=>el.scrollTop>1000),'Both panes follow the visible paragraph into split mode');
+    await sourceScroll.evaluate(el=>{el.scrollTop=950;});await frames();assert.equal(await preview.evaluate(el=>el.scrollTop),previewTop);
     const y=await sourceScroll.evaluate(el=>el.scrollTop);
     await preview.evaluate(el=>{el.scrollTop=650;});await frames();assert(Math.abs(await sourceScroll.evaluate(el=>el.scrollTop)-y)<1);
     await button.click();await frames();assert.equal(await studio.getAttribute('data-scroll-mode'),'page');await aligned(60);
@@ -201,6 +216,8 @@ async function testSubmissionView(browser,base){
       const extra=await preview.evaluate(el=>el.clientHeight-el.querySelector('article').getBoundingClientRect().height);
       assert(extra>=0 && extra<180,`HTML editing surface leaves ${extra}px beyond its short article`);
     }
+    await openHtml(Array.from({length:100},(_,i)=>'<p>HTML 第 '+i+' 段。</p>').join('\n'));await frames();
+    await checkReadingPosition(preview.locator('p').nth(60));
     await openHtml(bodyStart+bodyEnd);const compact=await geometry();
     assert(compact.span<160 && compact.gap>0);assert.equal(compact.spacers,1);
     const wrapped=['<article><p>网页外围</p><section id="js_content"><section><div>',bodyStart,

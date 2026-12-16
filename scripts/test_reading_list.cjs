@@ -8,6 +8,40 @@ async function exportFile(page,selector) {
   const [file]=await Promise.all([page.waitForEvent('download'),page.locator(selector).click()]);
   return readFile(await file.path(),'utf8');
 }
+async function checkLiveFocus(browser,base,width) {
+  const context=await browser.newContext({viewport:{width,height:780},reducedMotion:'reduce'});
+  const reader=await context.newPage(),other=await context.newPage();
+  const stars='#article-list [data-bookmark]';
+  try {
+    await other.goto(base+'papers.html');
+    await other.locator(stars).evaluateAll(nodes=>nodes.slice(0,6).forEach(n=>n.click()));
+    await reader.goto(base+'papers.html?saved=1');
+    await reader.evaluate(()=>document.fonts.ready);
+    const star=reader.locator(stars).nth(2);
+    const id=await star.getAttribute('data-bookmark');
+    const selected=reader.locator('[data-bookmark="'+id+'"]');
+    const toggleFirst=async count=>{
+      await other.locator(stars).first().evaluate(el=>el.click());
+      await reader.waitForFunction(n=>document.querySelectorAll('#article-list [data-bookmark]').length===n,count);
+    };
+    await selected.evaluate(el=>{el.scrollIntoView({block:'start'});el.focus({preventScroll:true});});
+    await toggleFirst(5);
+    assert.ok(await selected.evaluate(el=>el===document.activeElement &&
+      el.getBoundingClientRect().top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1),
+      'removing an earlier bookmark in another tab keeps the current star focused and visible');
+    const title=reader.locator('[data-article-id="'+id+'"] .article-title-link');
+    await title.evaluate(el=>{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});});
+    await toggleFirst(6);
+    assert.ok(await title.evaluate(el=>el===document.activeElement),'the title retains focus when a bookmark is added above it');
+    const input=reader.locator('#article-search');
+    await input.focus();
+    await toggleFirst(5);
+    assert.ok(await input.evaluate(el=>el===document.activeElement),'a list update must not steal search focus');
+    await selected.focus();
+    await selected.press('Enter');
+    assert.ok(await reader.locator(stars).nth(1).evaluate(el=>el===document.activeElement),'removed item still hands focus to its neighbour');
+  }finally {await context.close();}
+}
 async function check(browser,base,width) {
   const mobile=width<500;
   const options={viewport:{width,height:780},reducedMotion:'reduce',isMobile:mobile,hasTouch:mobile};
@@ -84,7 +118,10 @@ async function check(browser,base,width) {
   const local=await serve();let browser;
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
-    for(const width of [320,1340]) await check(browser,local.url,width);
+    for(const width of [320,1340]) {
+      await checkLiveFocus(browser,local.url,width);
+      await check(browser,local.url,width);
+    }
     console.log('PASS: paper page jump, local Markdown and JSON, preview, cancel, deduplication, merge and memory-only backup.');
   }finally{await browser?.close();await new Promise(r=>local.server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -73,9 +73,25 @@ async function exercise(browser, base, width) {
     const fresh = await context.newPage();
     await fresh.goto(link.href);
     assert.deepEqual(await fresh.locator('#compare-dialog[open] article h2').allTextContents(),['IEEE TPAMI','CVPR']);
+    await fresh.locator('#compare-dialog').evaluate(el=>{el.scrollTop=el.scrollHeight;});
     await fresh.keyboard.press('Escape');
     await fresh.waitForURL(url=>!url.hash);
     assert.equal(await fresh.locator('[data-compare]:checked').count(),2);
+    assert.ok(await fresh.locator('[data-card-search]').evaluate(input=>{
+      const rect=input.getBoundingClientRect();
+      return document.activeElement===input && rect.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom &&
+        rect.bottom<=innerHeight;
+    }),'a shared comparison closes to the visible venue filters');
+    await fresh.locator('[data-compare="tip"]').check();
+    await fresh.locator('#compare-open').click();
+    const reopened=fresh.locator('#compare-dialog[open]');
+    assert.equal(await reopened.locator('article').count(),3);
+    assert.equal(await reopened.evaluate(el=>el.scrollTop),0,'a new comparison starts at the first card');
+    await reopened.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+    await fresh.keyboard.press('Escape');
+    await reopened.waitFor({state:'hidden'});
+    await fresh.locator('#compare-open').click();
+    assert.equal(await reopened.evaluate(el=>el.scrollTop),0,'the same comparison also reopens at the top');
     await fresh.close();
     await page.goBack(); await dialog.waitFor({state:'hidden'});
     assert.deepEqual(await chosen(),['tpami','cvpr']);
@@ -167,6 +183,17 @@ async function exercise(browser, base, width) {
     assert.equal(await longName.locator('.source-line .source-feedback').count(),1);
     await page.goto(directory+'#venue-%74pami');
     await page.waitForFunction(()=>document.activeElement.id==='venue-tpami');
+    // Open a comparison after scrolling well past the original card anchor.
+    await page.goto(directory+'?compare=tip,cvpr,tpami#venue-tip');
+    await page.waitForFunction(()=>document.activeElement.id==='venue-tip');
+    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>scrollBy({top:1200,behavior:'instant'}));
+    const beforeCompare=await page.evaluate(()=>scrollY);
+    await page.locator('#compare-open').click();
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(y=>location.hash==='#venue-tip' &&
+      document.activeElement.id==='compare-open' && Math.abs(scrollY-y)<=1,beforeCompare);
     assert.deepEqual(errors,[]);
     console.log('PASS: venue comparisons, share, mobile removal, history and search at '+width+'px.');
   } finally {await context.close();}
@@ -177,6 +204,23 @@ async function exercise(browser, base, width) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     for(const width of [390,1280]) await exercise(browser,local.url,width);
+    const landscape=await browser.newPage({viewport:{width:568,height:320},reducedMotion:'reduce',hasTouch:true,isMobile:true});
+    await landscape.goto(local.url+'venues.html?compare=tip,cvpr,tpami');
+    await landscape.evaluate(()=>document.fonts.ready);
+    for(const width of [568,744,844]){
+      await landscape.setViewportSize({width,height:320});
+      await landscape.evaluate(()=>scrollTo({top:2100,behavior:'instant'}));
+      const manage=landscape.locator('#compare-manage');
+      await manage.tap();
+      for(const selector of ['#compare-manage','#compare-open','#compare-clear']){
+        assert.ok(await landscape.locator(selector).evaluate(el=>{
+          const r=el.getBoundingClientRect(),top=document.querySelector('.navigation-surface').getBoundingClientRect().bottom;
+          return r.top>=top && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }),selector+' reachable when expanded at '+width);
+      }
+      await manage.tap();
+    }
+    await landscape.close();
   } finally {
     await browser?.close();
     await new Promise(resolve=>local.server.close(resolve));

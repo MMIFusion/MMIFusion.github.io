@@ -313,17 +313,22 @@
   keyword.addEventListener('input',event=>{if(!event.isComposing)updateView();});
   keyword.addEventListener('compositionend',updateView);
   panel.querySelector('.agenda-choices').addEventListener('change',updateView);
+  function focusVisible(element) {
+    if (!element) return;
+    element.focus({preventScroll:true});
+    element.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
   reset.addEventListener('click',()=>{
     meetings.forEach(box=>{box.checked=false;});
     updateView();
-    panel.querySelector('.agenda-meetings summary').focus({preventScroll:true});
+    focusVisible(panel.querySelector('.agenda-meetings summary'));
   });
   zone.addEventListener('change',()=>{prepareDates();updateView();});
   tabs.forEach(button=>button.addEventListener('click',()=>{selectType(button.value);updateView();}));
   more.addEventListener('click',()=>{
     const previous=list.children.length;
     limit+=6;rememberView();render();
-    list.children[previous]?.querySelector('a').focus({preventScroll:true});
+    focusVisible(list.children[previous]?.querySelector('a'));
   });
   directory.addEventListener('calendar-filter-change',render);
   list.addEventListener('click',event=>{

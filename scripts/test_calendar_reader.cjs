@@ -126,6 +126,11 @@ async function exercise(browser, base, width) {
     await page.locator('#agenda-clear').click();
     assert.equal(await meetings.locator('input:checked').count(),0);
     assert.equal(new URL(page.url()).searchParams.has('meet'),false);
+    assert.ok(await meetings.locator('summary').evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el===document.activeElement && r.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1 &&
+        r.bottom<=innerHeight+1;
+    }),'reset must leave the meeting filter visible below the header');
     await alarm.selectOption('0');
     await page.clock.setFixedTime(new Date('2026-12-02T04:00:00Z'));
     const columns = await page.locator('.conference-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
@@ -180,10 +185,16 @@ async function exercise(browser, base, width) {
     assert.equal(await page.locator('#jump-eccv').getAttribute('aria-current'),'location');
     // A reader can return to an item beyond the first page or reload the expanded list.
     await page.goto(base+'calendar.html?month=2027-01#agenda');
-    await page.locator('.agenda-more').click();
+    const more=page.locator('.agenda-more');
+    await more.evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+    await more.click();
     const expanded = page.locator('.agenda-list a');
     const shown = await expanded.count();
     assert.ok(shown>6);
+    assert.ok(await expanded.nth(6).evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return document.activeElement===el && r.bottom<=innerHeight+1 && r.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1;
+    }),'the first new meeting should be visible and focused');
     await page.reload();
     assert.equal(await expanded.count(),shown);
     const origin = expanded.nth(shown-1);

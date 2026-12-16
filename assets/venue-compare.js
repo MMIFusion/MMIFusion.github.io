@@ -57,7 +57,12 @@
     const link = setSelectionParam(new URL(location.pathname, location.origin));
     link.hash = dialogHash;
     share.dataset.copy = link.href;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      // The sticky close button can receive focus while the last card is
+      // still showing. Reset the dialog only, leaving the directory alone.
+      dialog.scrollTop = 0;
+    }
     document.documentElement.classList.add('compare-modal-open');
   }
   function restore() {
@@ -112,17 +117,21 @@
   open.addEventListener('click', () => {
     const url = setSelectionParam(new URL(location.href));
     url.hash = dialogHash;
-    history.pushState({...history.state, venueCompareDialog:true}, '', url);
+    enterComparison(url,open);
     show();
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     document.documentElement.classList.remove('compare-modal-open');
   });
-  window.MMIFusionUI.bindComparisonDismiss(dialog, dialog.querySelector('[data-close-dialog]'), dialogHash, 'venueCompareDialog', () => {
+  const enterComparison=window.MMIFusionUI.bindComparisonDismiss(dialog, dialog.querySelector('[data-close-dialog]'), dialogHash, 'venueCompareDialog', () => {
     const url = new URL(location.href);
     url.hash = '';
     history.replaceState(history.state, '', url);
+    // A shared URL has no opener to receive native return focus.
+    const search = document.querySelector('[data-card-search]');
+    search.focus({preventScroll:true});
+    search.scrollIntoView({block:'center',behavior:'instant'});
   });
   window.addEventListener('hashchange', restore);
   window.addEventListener('popstate', restore);
