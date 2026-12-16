@@ -179,6 +179,10 @@
     selects.forEach(select => select.addEventListener('change', filter));
     section.querySelectorAll('[data-palette-reset]').forEach(button => button.addEventListener('click', () => {
       reset(); render(); remember(); input.focus({preventScroll:true});
+      // The results can grow by several screens as the empty-state button disappears.
+      const rect = input.getBoundingClientRect();
+      const navBottom = document.querySelector('.navigation-surface')?.getBoundingClientRect().bottom ?? 0;
+      if (rect.top < navBottom || rect.bottom > innerHeight) input.scrollIntoView({block:'center',behavior:'instant'});
     }));
     section.addEventListener('palette-match',event => {
       reset(); input.value = event.detail; render(); remember(true);

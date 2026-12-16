@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const JSZip=require('../assets/submission-export-vendor/jszip-3.10.1.min.js');
+const {sourceField}=require('./submission_test_source.cjs');
 
 module.exports=async function testLocalImages(page){
   const file=page.locator('#sub-file'),images=page.locator('#sub-images'),preview=page.locator('#sub-preview');
@@ -17,6 +18,31 @@ module.exports=async function testLocalImages(page){
       document.querySelectorAll('#sub-preview img[src^="blob:"]').length===n &&
       !document.querySelector('#sub-preview [data-missing-image]'),count);
   }
+  async function packageDraft(){
+    const download=page.waitForEvent('download');
+    await page.locator('[data-sub-action="zip"]').first().click();
+    const bytes=await fs.readFile(await(await download).path());
+    const zip=await JSZip.loadAsync(bytes);
+    return {bytes,zip,manifest:JSON.parse(await zip.file('manifest.json').async('string'))};
+  }
+  const source=sourceField(page);
+  await open('draft.md','![甲](a.png)\n\n![乙](b.png)');
+  await images.setInputFiles([{name:'a.png',mimeType:'image/png',buffer:bitmap},
+    {name:'b.png',mimeType:'image/png',buffer:await fs.readFile(path.join(__dirname,'../assets/submission-model.png'))}]);
+  await pictures(2);
+  const picturesBefore=await preview.locator('img').evaluateAll(nodes=>nodes.map(n=>n.dataset.assetId));
+  await page.locator('[data-source-mode="html"]').click();
+  await pictures(2);
+  const html=await source.inputValue();
+  assert.doesNotMatch(html,/data-asset-id/);
+  const refs=html.match(/src="media\/[^"]+"/g);
+  // Old converted HTML can still carry an ID after the author changes src.
+  await source.fill(html.replace(refs[0],'data-asset-id="'+picturesBefore[0]+'" '+refs[1]));
+  await pictures(2);
+  assert.deepEqual(await preview.locator('img').evaluateAll(nodes=>nodes.map(n=>n.dataset.assetId)),Array(2).fill(picturesBefore[1]));
+  const changed=await packageDraft();
+  const pathB=changed.manifest.assets.find(asset=>asset.id===picturesBefore[1]).path;
+  assert.deepEqual((await changed.zip.file('article.html').async('string')).match(/src="media\/[^"]+"/g),Array(2).fill('src="'+pathB+'"'));
   for(const [name,source] of [
     ['draft.md','![实验标题](<images/实验 图.png> "保留图注")\n\n结果分析'],
     ['draft.html',"<p>结果分析</p><img src='images/%E5%AE%9E%E9%AA%8C%20%E5%9B%BE.png?v=1' width='27'>"],
@@ -46,6 +72,28 @@ module.exports=async function testLocalImages(page){
       return copy.textContent.replace(/\s/g,'');
     }),'起始[图]中间[图]结束');
   }
+  for(const attr of ['',' id="js_content"']){
+    await open('cover.html','<section'+attr+' style="background-image:url(images/cover.png);background-size:cover"><p>保留背景文字</p></section>');
+    assert.equal(await preview.locator('[data-missing-image]').count(),1);
+    assert.match(await page.locator('#sub-warnings').textContent(),/背景图/);
+    assert.match((await packageDraft()).manifest.missing[0].label,/cover\.png/);
+    await page.locator('[data-source-mode="markdown"]').click();
+    await page.waitForFunction(()=>document.querySelector('#sub-preview').getAttribute('aria-busy')==='false');
+    assert.match(await source.inputValue(),/images\/cover\.png/);
+    await images.setInputFiles({name:'cover.png',mimeType:'image/png',buffer:bitmap});
+    const checkCover=async()=>{
+      await page.waitForFunction(()=>document.querySelector('#sub-preview section[style*="blob:"]')?.style.backgroundSize==='cover');
+      assert.equal(await preview.locator('img,[data-missing-image]').count(),0);
+      assert.match(await preview.innerText(),/保留背景文字/);
+    };
+    await checkCover();
+    const restored=await packageDraft();
+    assert.deepEqual(restored.manifest.missing,[]);
+    assert.ok((await restored.zip.file('article.html').async('string')).includes(restored.manifest.assets[0].path));
+    await open('reset.md','读回背景');
+    await file.setInputFiles({name:'cover.zip',mimeType:'application/zip',buffer:restored.bytes});
+    await checkCover();
+  }
   page.off('request',track);
   assert.deepEqual(strayRequests,[],'a local image reference must not request a file on the website');
   await open('code.md','命名示例：`"实验 图.png"`');await uploadImage();await pictures(1);
@@ -66,9 +114,7 @@ module.exports=async function testLocalImages(page){
   assert.equal(await img.evaluate(node=>node.style.width),'27px');
   assert.match(await preview.innerText(),/片段结尾/);
   assert.doesNotMatch(await page.locator('#sub-source').inputValue(),/file:\/\//);
-  const download=page.waitForEvent('download');await page.locator('[data-sub-action="zip"]').first().click();
-  const bytes=await fs.readFile(await (await download).path()),zip=await JSZip.loadAsync(bytes);
-  const manifest=JSON.parse(await zip.file('manifest.json').async('string'));
+  const {bytes,zip,manifest}=await packageDraft();
   assert.equal(manifest.assets.length,1);assert.deepEqual(await zip.file(manifest.assets[0].path).async('nodebuffer'),bitmap);
   await open('reset.md','重新打开测试');
   await file.setInputFiles({name:'reopened.zip',mimeType:'application/zip',buffer:bytes});await pictures(1);

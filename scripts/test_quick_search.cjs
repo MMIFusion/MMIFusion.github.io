@@ -145,6 +145,12 @@ async function run(browser,base,mobile) {
     await page.evaluate(()=>{window.keptExperiment=true;});
     await open();await search('VIF','metrics.html#definition-VIF');await results.first().click();
     await page.waitForFunction(()=>document.querySelector('#definition-VIF').open);
+    await page.locator('#definition-VIF summary').first().click();
+    assert.equal(await page.locator('#definition-VIF').evaluate(el=>el.open),false);
+    const sameFormulaURL=page.url();
+    await open();await search('VIF','metrics.html#definition-VIF');await field.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#definition-VIF').open,null,{timeout:4000});
+    assert.equal(page.url(),sameFormulaURL,'opening the same definition must not reset the current experiment');
     assert.ok(await page.evaluate(()=>window.keptExperiment));
     assert.equal(new URL(page.url()).searchParams.get('method'),'max');
     await page.goto(base+'papers.html');

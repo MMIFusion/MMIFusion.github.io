@@ -88,6 +88,13 @@ html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:a
 .portal-dialog .dialog-heading{position:sticky;top:-28px;background:#fff;padding-block:12px;z-index:1}
 .portal-dialog .dialog-heading button{min-width:44px;min-height:44px;border-radius:50%;background:var(--wash)}
 @media(max-width:640px){.submission-preview textarea{height:300px;min-height:0}}
+/* Leave space for the two-row navigation, preview instructions and copy actions. */
+#submission-text {max-height:max(8rem, 100dvh - 24rem)}
+@media (max-height:500px) {
+  #submission-help {line-height:1.55;margin-bottom:8px}
+  #submission-text:not([hidden]) {display:block;max-height:max(6rem, 100dvh - 18.5rem)}
+  #submission-actions {margin-top:10px}
+}
 @media(max-width:640px){.calendar-view-options{padding:18px}.calendar-view-options>span{flex-basis:100%}.deadline-empty{grid-column:1/-1}.event-imminent .event-actions{flex-wrap:wrap}.event-imminent .event-actions:before{flex-basis:100%;margin-bottom:0}.portal-dialog .dialog-heading{top:-18px}}
 
 /* Keep directory filters legible on narrow screens, including calendars. */

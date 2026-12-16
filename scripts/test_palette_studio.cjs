@@ -67,6 +67,36 @@ async function checkStudio(browser, base, width) {
     console.log('PASS: '+width+'px custom palette editing, refresh, clipboard links, black dial position, history and all 15 SVG colors.');
   } finally {await context.close();}
 }
+async function checkLibraryReset(browser,base) {
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('palettes.html',base).href);
+    await page.evaluate(()=>document.fonts.ready);
+    for(const [width,height] of [[390,844],[844,390],[1280,720]]) {
+      await page.setViewportSize({width,height});
+      for(const id of ['basic-palettes','combined-palettes']) {
+        const section=page.locator('#'+id);
+        const input=section.locator('[data-palette-search-input]');
+        await input.fill('no-such-palette');
+        const clear=section.locator('[data-palette-empty] [data-palette-reset]');
+        await clear.click();
+        assert.equal(await input.inputValue(),'');
+        assert.ok(await input.evaluate(el=>{
+          const rect=el.getBoundingClientRect(),nav=document.querySelector('.navigation-surface').getBoundingClientRect();
+          return document.activeElement===el && rect.top>=nav.bottom && rect.bottom<=innerHeight &&
+            el.contains(document.elementFromPoint(rect.left+10,rect.top+10));
+        }),id+' search is focused and visible after clearing empty results at '+width);
+        if(width===1280){
+          await input.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});scrollBy({top:50,behavior:'instant'});});
+          const y=await page.evaluate(()=>scrollY);
+          await section.locator('[data-palette-controls] [data-palette-reset]').click();
+          assert.equal(await page.evaluate(()=>scrollY),y,'visible search should stay in place');
+        }
+      }
+    }
+    console.log('PASS: empty palette results and visible reset focus in both libraries.');
+  } finally {await page.close();}
+}
 async function checkLibraryHistory(browser, base, width) {
   const context = await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   try {
@@ -122,6 +152,7 @@ async function checkLibraryHistory(browser, base, width) {
   let browser;
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkLibraryReset(browser,process.env.BASE_URL || local.url);
     for (const width of [390,1280]) {
       await checkStudio(browser,process.env.BASE_URL || local.url,width);
       await checkLibraryHistory(browser,process.env.BASE_URL || local.url,width);

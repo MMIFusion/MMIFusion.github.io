@@ -94,6 +94,15 @@
   const reset = () => {state={q:'',category:'',task:'',sort:'source',page:1};render();};
   categories.forEach(button => button.addEventListener('click', () => {
     state.category = button.dataset.datasetCategory; state.page = 1; render();
+    // The category list can stay pinned while the reader is several cards down.
+    // On narrow screens the same controls sit above the results instead.
+    const first = $('#dataset-results h3 a') || $('#dataset-empty');
+    const rect = first.getBoundingClientRect();
+    const top = $('.navigation-surface').getBoundingClientRect().bottom;
+    if (rect.top >= top && rect.bottom <= innerHeight) return;
+    const count = $('#dataset-result-count');
+    count.focus({preventScroll:true});
+    count.scrollIntoView({block:'start',behavior:'instant'});
   }));
   search.addEventListener('input', () => {state.q=search.value;state.page=1;render();});
   task.addEventListener('change', () => {state.task=task.value;state.page=1;render();});

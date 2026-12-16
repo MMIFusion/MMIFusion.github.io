@@ -53,6 +53,17 @@ async function checkSidebar(browser,base) {
     await page.evaluate(()=>scrollBy({top:1400,behavior:'instant'}));
     assert.ok(await page.locator('[data-dataset-category]').first().evaluate(visible),'tall desktop keeps filters pinned');
     assert.ok(await metrics.evaluate(visible),'the pinned sidebar fits entirely');
+    const medical=page.locator('[data-dataset-category="4"]');
+    await medical.click();
+    const title=page.locator('#dataset-results h3 a').first();
+    assert.ok(await title.evaluate(visible),'a short category should not leave the reader below the first result');
+    const before=await page.evaluate(()=>scrollY);
+    await page.locator('[data-dataset-category="0"]').click();
+    assert.equal(await page.evaluate(()=>scrollY),before,'switching with results already visible must not move the page');
+    await page.evaluate(()=>scrollBy({top:1800,behavior:'instant'}));
+    await medical.press('Enter');
+    assert.ok(await title.evaluate(visible),'keyboard selection also reveals the first result');
+    assert.ok(await page.locator(':focus').evaluate(visible),'keyboard focus stays in view');
   } finally {await page.close();}
 }
 
@@ -68,6 +79,22 @@ async function check(browser, base, mobile) {
   const focusOn = selector=>page.waitForFunction(s=>document.activeElement?.matches(s),selector);
   const title = id=>'[data-dataset-id="'+id+'"] h3 a';
   try {
+    if(mobile) {
+      await visit('#catalog');
+      await page.evaluate(()=>document.fonts.ready);
+      await page.locator('[data-dataset-category="4"]').tap();
+      assert.ok(await page.locator('#dataset-results h3 a').first().evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom && r.bottom<=innerHeight;
+      }),'the first result should be visible after tapping a category on mobile');
+      await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+      await page.keyboard.press('/');
+      await focusOn('#dataset-search');
+      assert.ok(await page.locator('#dataset-search').evaluate(input=>{
+        const rect=input.getBoundingClientRect();
+        return rect.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom && rect.bottom<=innerHeight;
+      }),'the search shortcut reveals the entire input below the navigation');
+    }
     // Names printed with hyphens should also work after typing them on a phone
     // or pasting Unicode punctuation. The same queries work in the site index.
     const aliases=[['DDL12','ddl-12'],['ＡＷＭＭ‑１００ｋ','awmm-100k'],['M4_SAR','m4-sar'],['MFNet','mfnet']];

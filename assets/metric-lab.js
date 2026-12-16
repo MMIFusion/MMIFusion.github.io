@@ -596,8 +596,12 @@
     item.open=true;
     if(scroll) requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
   }
-  for(const link of all('.measure-value a')) link.addEventListener('click',event=>{
-    if(!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && link.hash===location.hash) revealDefinition(link.hash,true);
+  // The same fragment won't fire hashchange a second time. This includes
+  // links created later in quick search, after it retains the lab's query.
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link=event.target.closest?.('a[href]');
+    if(link && !link.target && link.hash.startsWith('#definition-') && link.href===location.href) revealDefinition(link.hash,true);
   });
   function revealResult(hash){
     const card=document.getElementById(hash.slice(1));

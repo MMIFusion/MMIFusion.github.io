@@ -519,6 +519,7 @@
   // Preserve local references for the editor only. The visible warning and
   // clipboard contain neither a live image request nor the author's file path.
   const pendingLocalImages=new WeakMap();
+  const localImageRef=src=>src && !/^(?:[a-z][a-z\d+.-]*:|[\\/#?])|[\u0000-\u001f\u007f]/i.test(src);
   const https = (value) => {
     try { const url=new URL(value); return url.protocol==='https:'&&!url.username&&!url.password ? url.href : ''; }
     catch { return ''; }
@@ -1448,6 +1449,12 @@
           if(resolveImage){try{mapped=await resolveImage(src,from);}catch{}}
           const url=safeImage(typeof mapped==='string'?mapped:mapped?.src,true) || wechatImageUrl(src) || (rasterPrefix.test(src)?src:'');
           if(url)to.style.backgroundImage='url('+JSON.stringify(url)+')';
+          else if(localImageRef(src.trim())){
+            const name=src.split(/[?#]/,1)[0].split('/').pop().slice(0,80);
+            to.dataset.missingImage='排版背景'+(name?' · '+name:'');
+            pendingLocalImages.set(to,{background:src});
+            warnings.add('有本地背景图尚未加载，请在「图片与公式」中添加同名原图。');
+          }
         }));
       }else if(/^linear-gradient\([a-z\d.,%#() +/\-]+\)$/i.test(css.backgroundImage) &&
           !css.backgroundImage.replace(/(?:linear-gradient|rgba?|hsla?)\(/gi,'').includes('(')){
@@ -1461,7 +1468,6 @@
       const img=document.createElement('img');decorate(img,'img',t);
       const alt=from.getAttribute('alt')||'';img.alt=alt;img.referrerPolicy='no-referrer';
       const caption=from.getAttribute('title');if(caption)img.title=caption;
-      if(from.dataset?.assetId)img.dataset.assetId=from.dataset.assetId;
       const sources=Array.from(new Set(['data-src','data-original','src'].map(k=>from.getAttribute(k)).filter(Boolean)));
       const rawTex=from.getAttribute('data-tex')||from.getAttribute('data-latex');
       if(rawTex)return equation(rawTex,from.dataset.display==='block');
@@ -1509,7 +1515,7 @@
         }
         warnings.add('有图片缺少可读取的地址，请在素材区添加原图并替换引用。');
         const missing=placeholder('图片待补充'+(alt?' · '+alt:''));missing.dataset.missingImage=alt||'未命名插图';
-        const local=sources.map(src=>src.trim()).find(src=>src && !/^(?:[a-z][a-z\d+.-]*:|[\\/#?])|[\u0000-\u001f\u007f]/i.test(src));
+        const local=sources.map(src=>src.trim()).find(localImageRef);
         if(local)pendingLocalImages.set(missing,{img,src:local});
         replacePreservingRange(img,missing);
       }));
@@ -1749,9 +1755,16 @@
     const doc=document.createElement('template').content.ownerDocument;
     function editableClone(source){
       const clone=doc.importNode(source,true);
-      const placeholders=clone.querySelectorAll('[data-missing-image]');
-      source.querySelectorAll('[data-missing-image]').forEach((node,i)=>{
+      const placeholders=[clone,...clone.querySelectorAll('[data-missing-image]')];
+      [source,...source.querySelectorAll('[data-missing-image]')].forEach((node,i)=>{
         const ref=pendingLocalImages.get(node);if(!ref)return;
+        if(ref.background){
+          // Restore only on the inert copy so the live preview cannot request
+          // the author's relative image path from the website.
+          placeholders[i].style.backgroundImage='url('+JSON.stringify(ref.background)+')';
+          placeholders[i].removeAttribute('data-missing-image');
+          return;
+        }
         const image=doc.importNode(ref.img,false);image.setAttribute('src',ref.src);
         placeholders[i].replaceWith(image);
       });

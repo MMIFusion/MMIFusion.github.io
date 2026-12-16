@@ -3,11 +3,38 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkPreviewPosition(browser,base) {
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  try {
+    await page.goto(new URL('contribute.html',base).href);
+    await page.evaluate(()=>document.fonts.ready);
+    const form=page.locator('#contribution-form'),submit=form.locator('[type=submit]');
+    await form.locator('[name=title]').fill('TNO');
+    await form.locator('[name=source]').fill('https://example.org/paper');
+    for(const [width,height] of [[1280,720],[1024,540],[844,390],[390,844],[320,640]]) {
+      await page.setViewportSize({width,height});
+      await form.locator('[name=description]').fill('请核对资源名称。'.repeat(width===844?1:60));
+      await submit.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await submit.click();
+      const pos=await page.evaluate(()=>{
+        const field=document.getElementById('submission-text');
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        return {nav:rect('.navigation-surface').bottom,help:rect('#submission-help').top,
+          text:field.getBoundingClientRect().top,scroll:field.scrollTop,actions:rect('#submission-actions').bottom};
+      });
+      assert.ok(pos.help>=pos.nav-1 && pos.text<height-64,'readable preview start at '+width+'×'+height);
+      assert.equal(pos.scroll,0,'show the first line of the generated content');
+      assert.ok(pos.actions<=height+1,'copy and handoff buttons visible at '+width);
+    }
+  } finally {await page.close();}
+}
+
 (async()=>{
   const local = process.env.BASE_URL ? null : await serve();
   const base = process.env.BASE_URL || local.url;
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
   try {
+    await checkPreviewPosition(browser,base);
     for (const width of [390, 1440]) {
       const context = await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
       const page = await context.newPage();

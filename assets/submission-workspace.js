@@ -1463,16 +1463,17 @@
   function cleanPath(value){
     try{return decodeURIComponent(value).replaceAll('\\','/').replace(/^\.\//,'');}catch{return value;}
   }
-  function attachment(src,node){
-    const raw=cleanPath(src||''), id=node?.getAttribute('data-asset-id'),wx=SubmissionRender.wechatImageUrl(src);
-    const found=assets.find(a=>a.id===id||raw===cleanPath(a.path)||src===a.src||a.aliases?.includes(src)||(wx && a.aliases?.includes(wx)));
+  // An edited src in converted HTML takes precedence over any stale preview ID.
+  function attachment(src){
+    const raw=cleanPath(src||''),wx=SubmissionRender.wechatImageUrl(src);
+    const found=assets.find(a=>raw===cleanPath(a.path)||src===a.src||a.aliases?.includes(src)||(wx && a.aliases?.includes(wx)));
     if(found)return found;
     if(!raw||/^[a-z][a-z\d+.-]*:|^[/#]/i.test(raw))return null;
     const basename=cleanPath(src.split(/[?#]/,1)[0]).split('/').pop(),matches=assets.filter(a=>a.name===basename);
     return matches.length===1?matches[0]:null;
   }
-  function resolveImage(src,node) {
-    const file=attachment(src,node);
+  function resolveImage(src) {
+    const file=attachment(src);
     if(file)return {src:file.src,id:file.id};
     if(bundledImages.has(cleanPath(src)))return new URL(cleanPath(src),document.baseURI).href;
     return undefined;
@@ -1551,8 +1552,8 @@
       }
       const images=applyTemplate && current?templateImages(current):null;
       const refs=new Set();
-      const result=await SubmissionRender.render({...snapshot(),resolveImage(src,node){
-        const file=resolveImage(src,node);
+      const result=await SubmissionRender.render({...snapshot(),resolveImage(src){
+        const file=resolveImage(src);
         if(!file && !/^(?:[a-z][a-z\d+.-]*:|[\/#])/i.test(src))refs.add(src);
         return file;
       },retainImage:images?.retainImage});
@@ -1601,8 +1602,9 @@
   function stableBody(){
     const body=SubmissionRender.toEditableBody(current);
     for(const img of body.querySelectorAll('img')){
-      const a=attachment(img.getAttribute('src'),img);
+      const a=attachment(img.getAttribute('src'));
       if(a)img.setAttribute('src',a.path);
+      img.removeAttribute('data-asset-id');
     }
     for(const node of body.querySelectorAll('[style*="url("]')){
       const url=SubmissionRender.singleBackgroundUrl(node.style),file=assets.find(a=>a.src===url);

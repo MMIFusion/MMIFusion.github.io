@@ -99,11 +99,18 @@
     } else help.textContent = '草稿已生成。请检查来源与内容，再复制或继续提交。';
     github.href = target.href;
     actions.hidden = output.hidden = false;
-    if (matchMedia('(max-width: 900px)').matches) {
-      const reduce = document.documentElement.dataset.motion==='off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-      output.scrollIntoView({block:'center',behavior:reduce?'instant':'smooth'});
-    }
+    output.setSelectionRange(0,0);
+    output.scrollTop=0;
     output.focus({preventScroll:true});
+    // The form may be much taller than the preview beside it. Reveal the
+    // start of the draft even on a wide screen, without moving a visible one.
+    const top=document.querySelector('.navigation-surface').getBoundingClientRect().bottom;
+    const end=actions.getBoundingClientRect().bottom;
+    if (help.getBoundingClientRect().top < top || end > innerHeight) {
+      const panel=output.closest('.submission-preview');
+      const start=end-panel.getBoundingClientRect().top <= innerHeight-top-24 ? panel : help;
+      start.scrollIntoView({block:'start'});
+    }
   });
   get('submission-copy').addEventListener('click',async()=>{
     try {
