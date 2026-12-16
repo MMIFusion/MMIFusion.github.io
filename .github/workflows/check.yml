@@ -65,6 +65,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/submission-browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/submission-browser/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
+          # Show the failing test in the public check, without exposing the step log.
+          trap 'if [[ $BASH_COMMAND =~ ^node[[:space:]](scripts/test_[a-z_]+\.cjs)$ ]]; then echo "::error file=${BASH_REMATCH[1]}::Chrome regression test failed"; fi' ERR
           node scripts/test_site_policy.cjs
           node scripts/test_navigation_frames.cjs
           node scripts/test_home_scene.cjs

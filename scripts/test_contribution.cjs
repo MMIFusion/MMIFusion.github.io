@@ -11,9 +11,9 @@ async function checkPreviewPosition(browser,base) {
     const form=page.locator('#contribution-form'),submit=form.locator('[type=submit]');
     await form.locator('[name=title]').fill('TNO');
     await form.locator('[name=source]').fill('https://example.org/paper');
-    for(const [width,height] of [[1280,720],[1024,540],[844,390],[390,844],[320,640]]) {
+    for(const [width,height] of [[1280,720],[1024,540],[844,390],[768,390],[761,360],[390,844],[320,640]]) {
       await page.setViewportSize({width,height});
-      await form.locator('[name=description]').fill('请核对资源名称。'.repeat(width===844?1:60));
+      await form.locator('[name=description]').fill('请核对资源名称。'.repeat(height<500?1:60));
       await submit.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await submit.click();
       const pos=await page.evaluate(()=>{
