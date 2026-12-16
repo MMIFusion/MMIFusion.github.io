@@ -17,6 +17,9 @@
   .sub-studio[data-source-format="html"][data-scroll-mode="page"] #sub-preview { min-height: 12rem; }
 }
 @media screen and (min-width:761px) {
+  /* Rewrapping text can make the browser anchor to a temporary CodeMirror
+     spacer. During a mode switch the visible paragraph already anchors both panes. */
+  .sub-studio.sub-switching-scroll .sub-panes { overflow-anchor: none; }
   /* Sparse hints help on fast reversals. Promoting every nearby line plus
      the entire Markdown preview can leave both columns unpainted on a jump. */
   .sub-studio[data-scroll-mode="page"] #sub-code-editor .sub-near-row:nth-child(6n),

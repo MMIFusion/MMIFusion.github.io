@@ -161,13 +161,22 @@
       if(mobile.matches||expanded)return;
       cancelAnimationFrame(switchFrame);
       const position=readingPosition();
+      studio.classList.toggle('sub-switching-scroll',Boolean(position));
       preference=preference==='page'?'independent':'page';refresh();
       if(!position)return;
-      switchFrame=requestAnimationFrame(()=>{
-        restorePosition(position);
-        // CodeMirror measures the newly mounted, wrapped rows on the next frame.
-        switchFrame=requestAnimationFrame(()=>restorePosition(position));
-      });
+      // A non-overlay scrollbar changes line wrapping and can queue another
+      // alignment pass. Release native anchoring after that pass, not mid-layout.
+      let pass=0;
+      function finishSwitch(){
+        if(++pass<=2)restorePosition(position);
+        if(pass<3 || ((frame || verifyFrame) && pass<6)){
+          switchFrame=requestAnimationFrame(finishSwitch);
+          return;
+        }
+        studio.classList.remove('sub-switching-scroll');
+        switchFrame=0;
+      }
+      switchFrame=requestAnimationFrame(finishSwitch);
     });
     expand.addEventListener('click',()=>{
       if(mobile.matches||expanded)return;

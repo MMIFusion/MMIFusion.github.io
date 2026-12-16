@@ -133,12 +133,18 @@ async function testSubmissionView(browser,base){
       const y=await position();
       for(const mode of ['independent','page']){
         await button.click();await frames();
+        await p.waitForFunction(()=>!document.querySelector('#submission-studio').classList.contains('sub-switching-scroll'),null,{timeout:2500});
+        await frames();
         assert.equal(await studio.getAttribute('data-scroll-mode'),mode);
         const actual=await position();
         assert(Math.abs(actual-y)<65,'Keep the same visible paragraph in '+mode+' at '+actual+' vs '+y);
       }
     }
     await checkReadingPosition(preview.locator('h3').nth(16));
+    // Exercise the width loss from classic scrollbars on overlay-scrollbar systems too.
+    const gutter=await p.addStyleTag({content:'.sub-studio[data-scroll-mode="independent"] #sub-preview{padding-right:39px!important}'});
+    await checkReadingPosition(preview.locator('h3').nth(16));
+    await gutter.evaluate(el=>el.remove());
     await aligned(60);
     await button.press('Space');await frames();assert.equal(await studio.getAttribute('data-scroll-mode'),'independent');
     assert.equal(await p.locator('.CodeMirror-code > .sub-near-row').count(),0);
