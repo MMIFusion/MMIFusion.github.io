@@ -5,19 +5,38 @@ from metric_reading import BENCHMARK_NAMES
 from site_links import check_search_destination
 
 
+def article_venue_aliases(venues):
+    """Keep the archive filter and the search index on the same published labels."""
+    aliases = {}
+    for venue in venues:
+        name = venue.get('articleVenue')
+        if not name:
+            continue
+        names = dict.fromkeys([venue['name'], *venue.get('aliases', [])])
+        aliases[name] = [label for label in names if label != name]
+    return aliases
+
+
 def write_index(path, articles, datasets, portal, community, modules):
     rows = []
 
-    def add(category, title, link, *keywords):
+    def add(category, title, link, *keywords, names=()):
         check_search_destination(category, link)
-        rows.append([category, title, link, ' '.join(str(k) for k in keywords if k)])
+        # Keep the four-string index format. After the first line, each line
+        # is an exact lookup name rather than a word in the description.
+        text = ' '.join(str(k).replace('\n', ' ') for k in keywords if k)
+        rows.append([category, title, link, '\n'.join([text, *dict.fromkeys(names)])])
 
     for _, title, _, description, url, _ in modules:
         if url != 'advertising.html':
             add('站内服务', title, url, description)
+    by_label = {}
+    for name, aliases in article_venue_aliases(portal['venues']).items():
+        for label in [name, *aliases]:
+            by_label[label] = [name, *aliases]
     for entry in articles:
-        alias = 'Information Fusion INFFUS' if entry['venue'] in ('Information Fusion', 'INFFUS') else ''
-        add('论文阅读', entry['title'], entry['url'], entry['section'], entry['venue'], alias, *entry['topics'])
+        labels = by_label.get(entry['venue'], [entry['venue']])
+        add('论文阅读', entry['title'], entry['url'], entry['section'], *labels, *entry['topics'])
     for entry in datasets:
         add('数据资源', entry['name'], 'datasets.html#dataset='+entry['id'],
             entry['title'], entry['category'], entry['task'], entry['paper'], entry['team'])
@@ -36,9 +55,9 @@ def write_index(path, articles, datasets, portal, community, modules):
     for entry in portal['venues']:
         areas = dict.fromkeys(row['area'] for row in entry.get('ccfListings', []))
         grades = dict.fromkeys(row['rank'] for row in entry.get('ccfListings', [])) or [entry['ccf']]
-        add('期刊推荐', entry['name'], 'venues.html#venue-'+entry['id'], entry['fullName'],
+        add('期刊推荐', entry['name'], 'venues.html#venue-'+entry['id'],
             entry['type'], *('CCF:'+grade for grade in grades), *areas, entry.get('recommendation'),
-            *entry['tags'], *entry.get('aliases',[]))
+            *entry['tags'], names=[entry['fullName'], *entry.get('aliases',[])])
     profiles = {team['id']:team['name'] for team in portal['teams']}
     for entry in portal['opportunities']:
         name = profiles.get(entry.get('teamId'),entry['team'].split(' · ')[0])

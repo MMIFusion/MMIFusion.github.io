@@ -3,6 +3,7 @@
 const norm = s => s.normalize('NFKC').toLowerCase().trim();
 const nameKey = text => text.replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
 const kinds = new Set(['站内服务', ...Array.from(document.querySelectorAll('.resource-item'),node=>node.textContent.trim())]);
+const panel = document.querySelector('#resource-search');
 let pending, index;
 
 function readRecord(row) {
@@ -19,7 +20,8 @@ function readRecord(row) {
   const name=label.split(' · ')[0];
   const compact=['数据资源','会议日历','评估指标','期刊推荐'].includes(kind) ? nameKey(name) : '';
   const series=kind==='会议日历' && name===label ? compact.replace(/20\d{2}$/,'') : '';
-  return {kind,title,url,label,compact,series,text:norm([kind,title,keywords].join(' '))};
+  const aliases = kind==='期刊推荐' ? keywords.split('\n').slice(1).map(s=>nameKey(norm(s))) : [];
+  return {kind,title,url,label,compact,series,aliases,text:norm([kind,title,keywords].join(' '))};
 }
 
 
@@ -37,6 +39,8 @@ export function loadIndex() {
     const records=rows.map(readRecord).filter(Boolean);
     if (!records.length) throw Error();
     index=records;
+    // A successful retry from the quick dialog also repairs the directory.
+    panel?.dispatchEvent(new Event('resource-index-ready'));
     return records;
   }).finally(()=>{clearTimeout(timeout);pending=null;});
   return pending;
@@ -46,24 +50,24 @@ export function findResources(value,category='') {
   const query = norm(value);
   const terms = query.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
   const keys = terms.map(t=>[t,nameKey(t)]);
-  const hits = index.filter(r=>(!category || r.kind===category) &&
-    keys.every(([text,key])=>r.text.includes(text) || (key && r.compact.includes(key))));
-  if (query) {
-    const exactName=nameKey(query);
-    // A conference name should surface its schedule alongside the publication
-    // profile, ahead of the many reading notes that start with the same acronym.
-    const score = r => {
-      if (r.label===query) return 7;
-      if (exactName && r.compact===exactName && !r.label.includes(' · ')) return 6;
-      if (exactName && r.series===exactName) return 5;
-      if (exactName && r.compact===exactName) return 4;
-      if (r.label.startsWith(query)) return 3;
-      if (r.label.includes(query)) return 2;
-      return terms.every(t=>r.label.includes(t)) ? 1 : 0;
-    };
-    hits.sort((a,b)=>score(b)-score(a));
+  if (!query) return category ? index.filter(r=>r.kind===category) : index.slice();
+  const exactName=nameKey(query);
+  // Score once per record. Keep the original order within each group.
+  const groups=Array.from({length:8},()=>[]);
+  for(const r of index) {
+    if(category && r.kind!==category)continue;
+    const alias=exactName && r.aliases.includes(exactName);
+    if(!alias && !keys.every(([text,key])=>r.text.includes(text) || (key && r.compact.includes(key))))continue;
+    if(r.label===query)groups[0].push(r);
+    else if(alias || (exactName && r.compact===exactName && !r.label.includes(' · ')))groups[1].push(r);
+    else if(exactName && r.series===exactName)groups[2].push(r);
+    else if(exactName && r.compact===exactName)groups[3].push(r);
+    else if(r.label.startsWith(query))groups[4].push(r);
+    else if(r.label.includes(query))groups[5].push(r);
+    else if(terms.every(t=>r.label.includes(t)))groups[6].push(r);
+    else groups[7].push(r);
   }
-  return hits;
+  return groups.flat();
 }
 
 export function resultLink(record) {
@@ -77,7 +81,6 @@ export function resultLink(record) {
 }
 
 (() => {
-  const panel = document.querySelector('#resource-search');
   if (!panel) return;
   const input = panel.querySelector('input');
   const select = panel.querySelector('select');
@@ -88,16 +91,17 @@ export function resultLink(record) {
   let limit = 12, returnLink = '', waiting = false;
 
   function render() {
+    retry.hidden=true;
     if (!norm(input.value) && !select.value) {
       status.textContent = '';
-      list.replaceChildren(); more.hidden = true; retry.hidden = true;
+      list.replaceChildren(); more.hidden = true;
       return;
     }
     if (!index) {
-      status.textContent = '正在加载检索目录…'; retry.hidden = true;
+      status.textContent = '正在加载检索目录…';
       if (!waiting) {
         waiting = true;
-        loadIndex().then(render).catch(()=>{
+        loadIndex().catch(()=>{
           if (norm(input.value) || select.value) {
             status.textContent = '检索目录暂时无法加载，也可使用下方栏目入口。';
             retry.hidden = false;
@@ -117,7 +121,7 @@ export function resultLink(record) {
       const link = [...list.querySelectorAll('a')].find(a => a.getAttribute('href') === returnLink);
       returnLink = '';
       if (link) requestAnimationFrame(() => {
-        if (!link.isConnected) return;
+        if (!link.isConnected || document.querySelector('dialog[open]')) return;
         link.focus({preventScroll:true});
         link.scrollIntoView({block:'nearest',behavior:'instant'});
       });
@@ -152,6 +156,7 @@ export function resultLink(record) {
   }
   addEventListener('popstate',()=>requestAnimationFrame(()=>restoreSearch(true)));
   addEventListener('pageshow',event=>{if (event.persisted) restoreSearch(true);});
+  panel.addEventListener('resource-index-ready',render,{once:true});
   input.addEventListener('input',event=>{if(!event.isComposing)change();});
   input.addEventListener('compositionend',change);
   select.addEventListener('change',change);

@@ -160,7 +160,7 @@
       try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
     }
     const reset = () => {input.value = '';selects.forEach(s => {s.value = '';});page = 1;};
-    function remember(push = false) {
+    function remember(push = false, fragment = section.id) {
       const url = new URL(location.href);
       const set = (key,value) => {
         if (value) url.searchParams.set(prefix+key,value);
@@ -169,7 +169,7 @@
       set('q',input.value.trim());
       selects.forEach(select=>set(select.dataset.paletteFilter,select.value));
       set('page',page > 1 ? String(page) : '');
-      url.hash = section.id;
+      url.hash = fragment;
       if (url.href === location.href) return;
       if (push) history.pushState(null,'',url);
       else history.replaceState(history.state,'',url);
@@ -207,6 +207,9 @@
       page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
       const target = records[byId.get(currentCardId())];
       render(target);
+      // Direct links can override a stale filter or page. Keep the resolved
+      // position if the reader next edits the other library or the color dial.
+      if (target || [...params.keys()].some(key=>key.startsWith(prefix))) remember(false,location.hash);
       if (target) {
         target.card.focus({preventScroll:true});
         target.card.scrollIntoView({block:'start',behavior:'instant'});

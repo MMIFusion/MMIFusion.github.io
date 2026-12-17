@@ -172,6 +172,27 @@ async function checkEmptyReset(page,base) {
     assert.equal(await page.locator('#resource-query').inputValue(),'MFNet');
 
     // Exact CCF grades and keywords must agree with the individual directories.
+    await goto('resources.html?q=TPAMI');
+    const top=page.locator('#resource-search li a').first();
+    await top.waitFor();
+    assert.equal(await top.getAttribute('href'),'venues.html#venue-tpami');
+    await page.locator('#resource-search select').selectOption('论文阅读');
+    await page.locator('#resource-query').fill('ACMMM');
+    assert.equal(await top.getAttribute('target'),'_blank');
+    // Some imported titles use "MM 26"; match the curated venue, not the literal headline.
+    const acmPapers=require('../data/articles.json').articles.filter(a=>a.venue==='ACM MM');
+    const paperHits=page.locator('#resource-search li a');
+    const loadMore=page.locator('#resource-search [data-more]');
+    for(let offset=12;offset<acmPapers.length;offset+=12)await loadMore.click();
+    assert.ok(await loadMore.isHidden());
+    assert.deepEqual((await paperHits.evaluateAll(links=>links.map(a=>a.getAttribute('href')))).sort(),
+      acmPapers.map(a=>a.url).sort());
+    await goto('papers.html?venue=ACMMM');
+    assert.equal(await page.locator('#venue-filter').inputValue(),'ACM MM');
+    assert.ok(await page.locator('#article-list [data-article-id]').evaluateAll(rows=>
+      rows.length>0 && rows.every(row=>row.dataset.articleVenue==='ACM MM')));
+    await goto('papers.html?venue=INFFUS');
+    assert.equal(await page.locator('#venue-filter').inputValue(),'Information Fusion');
     await goto('resources.html?kind='+encodeURIComponent('期刊推荐')+'&q=CCFA');
     const searchResults = page.locator('#resource-search li a');
     const searchStatus = page.locator('#resource-search [role=status]');
@@ -351,6 +372,29 @@ async function checkEmptyReset(page,base) {
     await retry.click();
     await page.locator('#resource-search a[href="metrics.html#definition-VIF"]').waitFor();
     assert.ok(await retry.isHidden());
+
+    // A cold index failure in the directory may be followed by a successful
+    // lookup from the keyboard dialog. Recover both without a third request.
+    let attempts=0;
+    const recover=route=>++attempts===1?route.abort():route.continue();
+    await page.goto('about:blank');
+    await page.route('**/data/resource-index.json*',recover);
+    await goto('resources.html?q=VIF#resource-search');
+    await retry.waitFor();
+    await page.keyboard.press('Control+k');
+    const quick=page.locator('#quick-search input');
+    await quick.fill('SSIM');
+    await page.locator('.quick-results a[href="metrics.html#definition-SSIM"]').waitFor();
+    assert.equal(await quick.inputValue(),'SSIM');
+    await page.keyboard.press('Escape');
+    await vifLink.waitFor();
+    assert.ok(await retry.isHidden());
+    assert.equal(await page.locator('#resource-query').inputValue(),'VIF');
+    await page.locator('#resource-query').fill('TNO');
+    assert.equal(await top.getAttribute('href'),'datasets.html#dataset=tno');
+    assert.ok(await retry.isHidden());
+    assert.equal(attempts,2);
+    await page.unroute('**/data/resource-index.json*',recover);
 
     // A faulty import should not turn an external web address into a local
     // directory result or make unrelated, well-formed records disappear.

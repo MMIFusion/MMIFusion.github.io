@@ -84,6 +84,8 @@
 
 ## 检索、收藏与指标结果
 
+在 `data/portal.json` 的刊会记录中维护 `name`、`fullName` 和 `aliases`。已有解读的刊会通过 `articleVenue` 对应论文阅读的标签。构建时，论文筛选与全站检索共用这些名称，无需改写文章标题。检索索引仍为四列，刊会关键词首行保存一般检索词，后续每行是可精确匹配的全称或别名。
+
 输入框外按 `Ctrl + K` 或 `⌘ K` 可打开快捷检索。全站检索在首次输入关键词时才加载公开目录。站内服务和会议节点在 `scripts/resource_search.py` 生成，调整入口时同步检查锚点。快捷检索与学术资源页共享 `assets/resource-search.js`。跨页链接由 `scripts/test_quick_search.cjs` 检查，覆盖慢速加载、重试、输入法、同页跳转与嵌套的 404 地址。
 
 收藏备份仅包含格式名、版本与稳定文章 ID。合并时按当前站内目录查找标题和链接，未知 ID 不导入，不覆盖本地收藏。更新原文链接时保留旧 ID，避免收藏失联。回归测试见 `scripts/test_reading_list.cjs`。

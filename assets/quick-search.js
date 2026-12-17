@@ -8,6 +8,50 @@
   const script=new URL(dialog.dataset.searchSrc,document.baseURI);
   const directoryURL=all.href;
   let generation=0, composing=false, loading=false;
+  let moduleRequest, attempt=0, restorePanel;
+  function searchModule(){
+    if(!moduleRequest) moduleRequest=import(script.href).then(api=>{
+      restorePanel?.();
+      restorePanel=undefined;
+      return api;
+    }).catch(error=>{
+      moduleRequest=null;
+      script.searchParams.set('retry',String(++attempt));
+      throw error;
+    });
+    return moduleRequest;
+  }
+
+  // On the directory page the module normally reveals and initializes the
+  // panel before DOMContentLoaded. If its request failed, the existing retry
+  // button must still work, including on devices without a keyboard.
+  const panel=document.getElementById('resource-search');
+  if(panel)document.addEventListener('DOMContentLoaded',()=>{
+    if(!panel.hidden)return;
+    const controls=panel.querySelector('.resource-search-inputs');
+    const reload=panel.querySelector('[data-retry]');
+    const status=panel.querySelector('[role=status]');
+    const failed=()=>{
+      status.textContent='检索组件暂时无法加载。请重试，或使用下方栏目入口。';
+      reload.disabled=false;
+    };
+    const retryModule=()=>{
+      reload.disabled=true;
+      status.textContent='正在重新加载检索组件…';
+      searchModule().catch(failed);
+    };
+    restorePanel=()=>{
+      controls.hidden=false;
+      reload.disabled=false;
+      reload.removeEventListener('click',retryModule);
+    };
+    script.searchParams.set('retry',String(++attempt));
+    controls.hidden=true;
+    panel.hidden=reload.hidden=false;
+    failed();
+    reload.addEventListener('click',retryModule);
+    if(location.hash==='#resource-search')panel.scrollIntoView({block:'start',behavior:'instant'});
+  },{once:true});
 
   // Mobile keyboards can cover a dialog without changing CSS viewport units.
   // Keep the search field and the end of the list inside the visible area,
@@ -33,9 +77,7 @@
     const pending=setTimeout(()=>{if (key===generation) state.textContent='正在加载检索目录…';},160);
     try {
       // Only the public index is requested. A partial query is never sent to a search service.
-      const api=await import(script.href).catch(error=>{
-        script.searchParams.set('retry',String(key));throw error;
-      });
+      const api=await searchModule();
       if (key!==generation) return;
       await api.loadIndex();
       if (key!==generation || !dialog.open) return;

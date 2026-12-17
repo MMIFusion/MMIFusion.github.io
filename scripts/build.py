@@ -194,9 +194,8 @@ def reading_list_dialog():
 def collection(items, scope='all', filterable=True):
     sections=Counter(a['section'] for a in items)
     topic_counts=Counter(t for a in items for t in a['topics'])
-    # Both source labels occur in the archive. Keep the original title and metadata
-    # while offering one filter that also understands previously shared URLs.
-    venue_aliases={'Information Fusion':['INFFUS']}
+    # Use the same journal and conference labels as the resource index.
+    venue_aliases=resource_search.article_venue_aliases(portal.P['venues'])
     canonical={alias:name for name,aliases in venue_aliases.items() for alias in aliases}
     venues=sorted({canonical.get(a['venue'],a['venue']) for a in items if a['venue']})
     venue_options=''.join(f'<option value="{E(name)}" data-aliases="{E(",".join(venue_aliases.get(name, [])))}">{E(name)}</option>' for name in venues)

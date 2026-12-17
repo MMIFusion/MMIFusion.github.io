@@ -80,6 +80,11 @@ async function run(browser,base,mobile) {
     await results.first().waitFor({timeout:5000});
     await search('DDL12','datasets.html#dataset=ddl-12');
     await search('VIF','metrics.html#definition-VIF');
+    for(const [term,id] of [['TPAMI','tpami'],['ＴＩＰ','tip'],['PR','pr'],['INFFUS','information-fusion'],['ACMMM','acmmm']]){
+      await search(term,'venues.html#venue-'+id);
+    }
+    await search('IEEE Transactions on Image Processing','venues.html#venue-tip');
+    await search('ACM MM 2027','calendar.html#acmmm2027');
     await search('ICML 摘要','calendar.html#icml2027-abstract');
     await search('我的收藏','papers.html?saved=1');
     await search('投稿模板','submission.html#sub-open-gallery');
@@ -171,6 +176,32 @@ async function run(browser,base,mobile) {
     const loaded=requests.length;
     await open();await search('VIF','metrics.html#definition-VIF');
     assert.equal(requests.length,loaded,'the directory and quick search share a single request');
+    // A failed module (not just a failed JSON fetch) should not strand a
+    // touch reader. Retrying must not require reloading the whole document.
+    await page.goto('about:blank');
+    const attempts=[];
+    await page.route('**/assets/resource-search.js*',route=>{
+      attempts.push(route.request().url());
+      return attempts.length<=2 ? route.abort() : route.continue();
+    });
+    await page.goto(base+'resources.html?q=TPAMI&kind='+encodeURIComponent('期刊推荐')+'#resource-search');
+    const moduleRetry=page.locator('#resource-search [data-retry]');
+    await moduleRetry.waitFor();
+    await page.evaluate(()=>{window.sameDirectory=true;});
+    const reloadModule=()=>mobile ? moduleRetry.tap() : moduleRetry.click();
+    await reloadModule();
+    await page.waitForFunction(()=>!document.querySelector('#resource-search [data-retry]').disabled);
+    assert.ok(await moduleRetry.isVisible(),'an unsuccessful retry remains repeatable');
+    await reloadModule();
+    await page.locator('#resource-search a[href="venues.html#venue-tpami"]').waitFor();
+    assert.ok(await moduleRetry.isHidden());
+    assert.ok(await page.evaluate(()=>window.sameDirectory));
+    assert.equal(await page.locator('#resource-query').inputValue(),'TPAMI');
+    assert.equal(await page.locator('#resource-kind').inputValue(),'期刊推荐');
+    await open();await search('INFFUS','venues.html#venue-information-fusion');
+    assert.equal(new Set(attempts).size,3,'avoid reusing a failed module URL');
+    assert.equal(attempts.length,3,'the recovered directory and dialog reuse one module');
+    assert.equal(requests.length,loaded+1);
     const missing=base+'archived/not-here';
     await page.route(missing,r=>r.fulfill({status:404,contentType:'text/html; charset=utf-8',path:path.resolve(__dirname,'../404.html')}));
     await page.goto(missing);await open();await search('VIF','/metrics.html#definition-VIF');

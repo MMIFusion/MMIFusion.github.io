@@ -144,6 +144,19 @@ async function checkLibraryHistory(browser, base, width) {
     await page.goto(shared.split('#')[0]+'#palette-288');
     await page.locator('#palette-288').waitFor();
     assert.equal(await firstId(basic),second);
+    const resolved=new URL(page.url());
+    assert.equal(resolved.hash,'#palette-288');
+    assert.equal(resolved.searchParams.get('combined-q'),null,'incompatible search cannot survive in the URL');
+    assert.equal(resolved.searchParams.get('combined-page'),'24');
+    assert.equal(resolved.searchParams.get('ref'),'reading');
+    // Changing the other library must not reinstate the discarded search on refresh.
+    await basic.locator('[data-palette-search-input]').fill('蓝色');
+    await page.reload();
+    assert.equal(await combined.locator('[data-palette-search-input]').inputValue(),'');
+    await page.locator('#palette-288').waitFor();
+    await page.goto(file+'?combined-page=999&color=FF88CC#combined-palettes');
+    assert.equal(new URL(page.url()).searchParams.get('combined-page'),'24');
+    assert.equal(await page.locator('[data-studio-hex]').inputValue(),'#FF88CC');
     console.log('PASS '+width+'px palette filters, paging, shared links, studio match and legacy card anchors.');
   } finally {await context.close();}
 }
