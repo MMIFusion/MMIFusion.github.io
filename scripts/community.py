@@ -49,7 +49,7 @@ def advertising():
   <ul class="alliance-members" aria-label="联合发起公众号">
     <li><img src="assets/avatar.png" width="108" height="108" alt=""><strong><span>多模态</span>信息融合</strong></li>
     <li><img src="assets/alliance/xbotics.png" width="108" height="108" alt=""><strong><span lang="en">Xbotics</span><wbr>具身智能实验室</strong></li>
-    <li><img src="assets/alliance/vln.png" width="108" height="108" alt=""><strong><span>视觉语言</span>导航</strong></li>
+    <li><img src="assets/alliance/vln.jpg" width="108" height="108" alt=""><strong><span>视觉语言</span>导航</strong></li>
   </ul>
 </section>
 <div class="cooperation-grid"><article><span>01 / RESEARCH</span><h2>学术推广</h2><p>论文、开源项目与数据集介绍。请准备原始链接、研究亮点和可公开素材。</p><a href="contribute.html?type=论文推荐">先整理资源信息 →</a></article><article><span>02 / COMMUNITY</span><h2>活动宣传</h2><p>学术会议、研讨活动与公开招募。请提供主办方、时间、参与方式和官方来源。</p><a href="about.html#connect" data-qr-open>沟通宣传需求 →</a></article><article><span>03 / PARTNERSHIP</span><h2>品牌合作</h2><p>科研工具、学习资源与相关产品合作。请介绍产品、服务对象、合作形式与期望时间。</p><a href="about.html#connect" data-qr-open>联系合作咨询 →</a></article></div><section class="cooperation-contact"><div><h2>联系多模态信息融合</h2><p>添加微信 <strong>MMIFusion_</strong>，备注“合作咨询”。请附项目链接、合作目标和期望排期。品牌合作的具体形式与费用请单独咨询。</p><p class="small-note">合作内容将标注广告或合作属性；本站不承诺论文录用、阅读量或转化效果。</p></div><div><a class="button primary" href="about.html#connect" data-qr-open>扫码联系合作 ↗</a><button class="text-link" type="button" data-copy="MMIFusion_">复制微信号</button></div></section></div>'''
