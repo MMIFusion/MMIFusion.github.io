@@ -1,8 +1,8 @@
 {
-  "syncedAt": "2026-11-30T15:32:06+08:00",
+  "syncedAt": "2026-12-17T13:29:29+08:00",
   "sourceFile": "合并文章索引",
   "sourceSheet": "合并文章",
-  "snapshotDate": "2026-11-30",
+  "snapshotDate": "2026-12-17",
   "sources": [
     {
       "sourceFile": "261028-多模态信息融合.xlsx",
@@ -39,10 +39,342 @@
         "watching": "AB",
         "shares": "U"
       }
+    },
+    {
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "snapshotDate": "2026-12-17",
+      "sha256": "8faeeee19a3c57cd670d7767d293b57e01589acce01354fdae713c1d87c10132",
+      "sourceColumns": {
+        "reads": "I",
+        "likes": "AC",
+        "watching": "AB",
+        "shares": "U"
+      }
     }
   ],
-  "latestArticleDate": "2026-11-29",
+  "latestArticleDate": "2026-12-16",
   "articles": [
+    {
+      "id": "d5ae588a29a7",
+      "title": "武汉大学 AD-SRF｜图像融合也要“左右脑互搏”？进攻暴露语义弱点，防御补强语义信息",
+      "date": "2026-12-16",
+      "url": "https://mp.weixin.qq.com/s/VLboDZXTKsl54GQZViqPqw",
+      "section": "论文解读",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 4
+    },
+    {
+      "id": "c17c3fc57043",
+      "title": "CVPR 2026 | 多模态可控热红外生成",
+      "date": "2026-12-15",
+      "url": "https://mp.weixin.qq.com/s/p4XviBLqo65lxNejrJGubg",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光"
+      ],
+      "venue": "CVPR",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 3
+    },
+    {
+      "id": "4d6cef7b3d0b",
+      "title": "TPAMI 2027｜让扩散模型给点云补上颜色！几何–颜色融合提升室内与 LiDAR 配准",
+      "date": "2026-12-15",
+      "url": "https://mp.weixin.qq.com/s/wdHCdp1qWDJ6ZFv0UpaegQ",
+      "section": "论文解读",
+      "topics": [
+        "三维感知",
+        "图像配准"
+      ],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 5
+    },
+    {
+      "id": "4b4cd2f2f694",
+      "title": "NeurIPS 2026｜西电 ResFusion：隐式前向扩散，让医学图像边配准边融合",
+      "date": "2026-12-14",
+      "url": "https://mp.weixin.qq.com/s/a_qIe9GYJUPEwu5kbhdX9g",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "图像配准",
+        "医学影像"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 6
+    },
+    {
+      "id": "ce3b40e1efe4",
+      "title": "CAAI 2026｜清华大学何友院士领衔综述《生成式人工智能：基础、模型、应用与挑战》",
+      "date": "2026-12-13",
+      "url": "https://mp.weixin.qq.com/s/cTrVYZUt1Di7WJIIRlTrPw",
+      "section": "综述与入门",
+      "topics": [],
+      "venue": "CAAI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 7
+    },
+    {
+      "id": "73dfd20824b8",
+      "title": "TPAMI 2026 | 扩散模型 + 统一多模态跟踪",
+      "date": "2026-12-12",
+      "url": "https://mp.weixin.qq.com/s/qR84ig3tV3tvQzRyNd6V3Q",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 8
+    },
+    {
+      "id": "4aed1e9bc3f3",
+      "title": "AAAI 2027｜浙江大学 & OPPO：多模态记忆融合，让 AI 在多图多轮编辑中记得住、改得准",
+      "date": "2026-12-12",
+      "url": "https://mp.weixin.qq.com/s/RG4fp51Gn59X-Sl4cA_Yvw",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "AAAI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 9
+    },
+    {
+      "id": "44644a222060",
+      "title": "NeurIPS 2026｜MODULE：让图像恢复与融合形成双向互促的闭环优化新框架",
+      "date": "2026-12-11",
+      "url": "https://mp.weixin.qq.com/s/WyP2hf17FaNHXy_bqbCIlw",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "图像恢复"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 10
+    },
+    {
+      "id": "2540f34180d1",
+      "title": "视觉统一定律 + 世界快照模型",
+      "date": "2026-12-10",
+      "url": "https://mp.weixin.qq.com/s/piYOVKhoTDeYPLGYN8r-hw",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 11
+    },
+    {
+      "id": "4e4f4355e945",
+      "title": "「学术公众号联盟」成立｜从十万粉丝起步，邀更多学术号一起，把好研究讲给百万读者听",
+      "date": "2026-12-10",
+      "url": "https://mp.weixin.qq.com/s/15LLMynTU9hUUlNG-4Tnkg",
+      "section": "学术社区",
+      "topics": [],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 12
+    },
+    {
+      "id": "639f8a8138a4",
+      "title": "NeurIPS 2026 E&D 赛道最佳论文｜麻省理工 MoveBench：全球规模野生动物移动预测基准",
+      "date": "2026-12-09",
+      "url": "https://mp.weixin.qq.com/s/A3ACaXoiJqMZlNXkVHwaug",
+      "section": "论文解读",
+      "topics": [
+        "数据集与基准"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 13
+    },
+    {
+      "id": "647318c408aa",
+      "title": "TPAMI 2026 | 红外热成像 + 多模态三维重建",
+      "date": "2026-12-08",
+      "url": "https://mp.weixin.qq.com/s/De40WsRkdHUlgrCchV9N1Q",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "三维感知"
+      ],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 14
+    },
+    {
+      "id": "58e82a28d667",
+      "title": "NeurIPS 2026｜武汉大学 G2Fusion：DINOv3 与双流 DiT 联手应对错位与退化",
+      "date": "2026-12-08",
+      "url": "https://mp.weixin.qq.com/s/YiiziJJHY8IfVH5_EhHtgg",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "图像恢复"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 15
+    },
+    {
+      "id": "2c43da8bf7fd",
+      "title": "NeurIPS 2026｜东南大学 V2VFusion：文本引导扩散，视频融合不再逐帧做",
+      "date": "2026-12-07",
+      "url": "https://mp.weixin.qq.com/s/n3mJq8fDKTYPxBHgTcVzcQ",
+      "section": "论文解读",
+      "topics": [
+        "图像融合",
+        "视频融合"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 16
+    },
+    {
+      "id": "c8e7939e0d33",
+      "title": "TGRS｜国防科大 ADER：从 256 到 20 个波段，实现快速红外被动测距",
+      "date": "2026-12-06",
+      "url": "https://mp.weixin.qq.com/s/Woyy1m0rGDOE12m9YNiuFw",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "遥感与多光谱"
+      ],
+      "venue": "TGRS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 17
+    },
+    {
+      "id": "e3cd5c6318a7",
+      "title": "RA-L 2026 | RGB-T 双目 + 惯性里程计",
+      "date": "2026-12-05",
+      "url": "https://mp.weixin.qq.com/s/r4v83tqgZctPcC81E1DA1g",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "三维感知"
+      ],
+      "venue": "RA-L",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 18
+    },
+    {
+      "id": "cd5d415c908b",
+      "title": "AAAI 2027｜苏州大学 MambaCount：图文融合怎么帮 AI 数清图里的目标？推理速度约为 CountGD 的 19 倍，单张 16GB 显卡一天训完",
+      "date": "2026-12-05",
+      "url": "https://mp.weixin.qq.com/s/JiSWAhudD1gFT2C8gJ79Og",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "AAAI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 19
+    },
+    {
+      "id": "687c5972ba80",
+      "title": "NeurIPS 2026 Spotlight | 北科大 × 阿里 OneHRL ：混合强化学习实现退化红外可见光单步融合",
+      "date": "2026-12-04",
+      "url": "https://mp.weixin.qq.com/s/AYwsq6CnYQiKHYiFP6VCDg",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "图像融合",
+        "图像恢复"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 20
+    },
+    {
+      "id": "00a4a938d6f5",
+      "title": "NeurIPS 2026 | RGB-T 融合 + 低光三维重建",
+      "date": "2026-12-03",
+      "url": "https://mp.weixin.qq.com/s/r3YluOwrCSuXH-gb0Dk75w",
+      "section": "论文解读",
+      "topics": [
+        "红外与可见光",
+        "图像融合",
+        "三维感知",
+        "图像恢复"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 21
+    },
+    {
+      "id": "111cefd1845e",
+      "title": "腾讯微信视觉团队｜WeVisOne-VL 七合一：检测、定位、计数、定点、识字、分割与抠图",
+      "date": "2026-12-02",
+      "url": "https://mp.weixin.qq.com/s/xql8HKopMoc5G4XXRdbELg",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 23
+    },
+    {
+      "id": "dee4d86437ec",
+      "title": "ECCV 2026 | 事件相机 + 跨模态感知",
+      "date": "2026-12-01",
+      "url": "https://mp.weixin.qq.com/s/dozDNUmnPYW94tLM9GFqbw",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "ECCV",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 24
+    },
+    {
+      "id": "6e90284ebdaf",
+      "title": "TPAMI 2026｜一种基于扩散模型、具有理论收敛性的通用优化实例级多源图像融合框架",
+      "date": "2026-12-01",
+      "url": "https://mp.weixin.qq.com/s/4Ldt-DzYXIQ1H2fqbpw-vA",
+      "section": "论文解读",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "TPAMI",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 25
+    },
+    {
+      "id": "71b2b54132dc",
+      "title": "学术速递 | NeurIPS 2026 放榜！图像融合 11 篇 + 相关论文 13 篇，一文速览！",
+      "date": "2026-11-30",
+      "url": "https://mp.weixin.qq.com/s/9afNk6rYkBUbJtA-SH87HQ",
+      "section": "论文速递",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "NeurIPS",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 26
+    },
     {
       "id": "133edb45a35d",
       "title": "武汉大学 | GenRF：微调预训练生成式大模型，一个模型梭哈配准、复原与融合",
@@ -57,7 +389,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 3
+      "sourceRow": 27
     },
     {
       "id": "4b227afb9ef4",
@@ -71,7 +403,7 @@
       "venue": "CVPR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 4
+      "sourceRow": 28
     },
     {
       "id": "b8fff7da770b",
@@ -87,7 +419,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 5
+      "sourceRow": 29
     },
     {
       "id": "c0993b651443",
@@ -101,7 +433,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 6
+      "sourceRow": 30
     },
     {
       "id": "bed5c36209f5",
@@ -115,7 +447,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 7
+      "sourceRow": 31
     },
     {
       "id": "e78ac0f5a420",
@@ -129,7 +461,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 8
+      "sourceRow": 32
     },
     {
       "id": "8a1a9367de77",
@@ -144,7 +476,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 9
+      "sourceRow": 33
     },
     {
       "id": "f5653bce1fa5",
@@ -158,7 +490,7 @@
       "venue": "ICLR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 10
+      "sourceRow": 34
     },
     {
       "id": "051025d9c429",
@@ -172,7 +504,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 11
+      "sourceRow": 35
     },
     {
       "id": "fb7054415718",
@@ -187,7 +519,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 12
+      "sourceRow": 36
     },
     {
       "id": "07503f209f9f",
@@ -199,7 +531,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 13
+      "sourceRow": 37
     },
     {
       "id": "e3bc2b30a2ee",
@@ -211,7 +543,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 14
+      "sourceRow": 38
     },
     {
       "id": "a6df06577c6d",
@@ -223,7 +555,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 15
+      "sourceRow": 39
     },
     {
       "id": "06d79c4bfc77",
@@ -237,7 +569,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 16
+      "sourceRow": 40
     },
     {
       "id": "5b0a74e3afb4",
@@ -249,7 +581,7 @@
       "venue": "Nature",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 17
+      "sourceRow": 41
     },
     {
       "id": "c0627bfe9182",
@@ -265,7 +597,7 @@
       "venue": "TIP",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 18
+      "sourceRow": 42
     },
     {
       "id": "8e8668738778",
@@ -279,7 +611,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 19
+      "sourceRow": 43
     },
     {
       "id": "2242c864f531",
@@ -293,7 +625,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 20
+      "sourceRow": 44
     },
     {
       "id": "1e3147bf5757",
@@ -307,7 +639,7 @@
       "venue": "ECCV",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 21
+      "sourceRow": 45
     },
     {
       "id": "c8a3ecb24770",
@@ -322,7 +654,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 22
+      "sourceRow": 46
     },
     {
       "id": "08a25b70ba74",
@@ -338,7 +670,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 23
+      "sourceRow": 47
     },
     {
       "id": "cde31b949ea9",
@@ -352,7 +684,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 24
+      "sourceRow": 48
     },
     {
       "id": "0f059d435734",
@@ -367,7 +699,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 26
+      "sourceRow": 50
     },
     {
       "id": "75d8f0b8c1eb",
@@ -381,7 +713,7 @@
       "venue": "CVPR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 27
+      "sourceRow": 51
     },
     {
       "id": "bb15984a3a4b",
@@ -395,7 +727,7 @@
       "venue": "INFFUS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 28
+      "sourceRow": 52
     },
     {
       "id": "f91913e0bec1",
@@ -407,7 +739,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 29
+      "sourceRow": 53
     },
     {
       "id": "9047bd7761e6",
@@ -422,7 +754,7 @@
       "venue": "INFFUS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 30
+      "sourceRow": 54
     },
     {
       "id": "49a25a11adfb",
@@ -438,7 +770,7 @@
       "venue": "TIP",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 31
+      "sourceRow": 55
     },
     {
       "id": "a37f4a433d20",
@@ -454,7 +786,7 @@
       "venue": "TIP",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 32
+      "sourceRow": 56
     },
     {
       "id": "3ac8bfc2020f",
@@ -468,7 +800,7 @@
       "venue": "IJCV",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 33
+      "sourceRow": 57
     },
     {
       "id": "65326b8100ba",
@@ -484,7 +816,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 34
+      "sourceRow": 58
     },
     {
       "id": "f2da1bf49bab",
@@ -499,7 +831,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 35
+      "sourceRow": 59
     },
     {
       "id": "3e775c82ccd1",
@@ -511,7 +843,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 36
+      "sourceRow": 60
     },
     {
       "id": "538d8b3bb61f",
@@ -523,7 +855,7 @@
       "venue": "CVPR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 37
+      "sourceRow": 61
     },
     {
       "id": "a24b9a8c3601",
@@ -537,7 +869,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 38
+      "sourceRow": 62
     },
     {
       "id": "e1a369090a9b",
@@ -549,7 +881,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 39
+      "sourceRow": 63
     },
     {
       "id": "6d5340fef766",
@@ -561,7 +893,7 @@
       "venue": "ACM MM",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 40
+      "sourceRow": 64
     },
     {
       "id": "4812037ac800",
@@ -576,7 +908,7 @@
       "venue": "NeurIPS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 41
+      "sourceRow": 65
     },
     {
       "id": "21aba88427c7",
@@ -591,7 +923,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 42
+      "sourceRow": 66
     },
     {
       "id": "51d6b3622980",
@@ -605,7 +937,7 @@
       "venue": "CVPR",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 43
+      "sourceRow": 67
     },
     {
       "id": "892ff5d355df",
@@ -622,7 +954,7 @@
       "venue": "INFFUS",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 19
+      "sourceRow": 68
     },
     {
       "id": "e51ee6a0a6fb",
@@ -636,7 +968,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 20
+      "sourceRow": 69
     },
     {
       "id": "3f0517385784",
@@ -652,7 +984,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 21
+      "sourceRow": 70
     },
     {
       "id": "55ec7f5f1637",
@@ -664,7 +996,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 23
+      "sourceRow": 72
     },
     {
       "id": "1d2c7a686200",
@@ -676,7 +1008,7 @@
       "venue": "",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 24
+      "sourceRow": 73
     },
     {
       "id": "c0ba46bd407d",
@@ -688,7 +1020,7 @@
       "venue": "TPAMI",
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
-      "sourceRow": 25
+      "sourceRow": 74
     },
     {
       "id": "0db9ae90782b",
@@ -700,7 +1032,7 @@
         "图像融合"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 26,
+      "sourceRow": 75,
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
       "urlAliases": [
@@ -715,7 +1047,7 @@
       "section": "配色与绘图",
       "topics": [],
       "venue": "CVPR",
-      "sourceRow": 27,
+      "sourceRow": 76,
       "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
       "sourceSheet": "Sheet1",
       "urlAliases": [
@@ -732,9 +1064,12 @@
         "三维感知"
       ],
       "venue": "ECCV",
-      "sourceRow": 163,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 77,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/Hx7DRY7lB_BoBj8N5bYofw"
+      ]
     },
     {
       "id": "a682739b5877",
@@ -747,9 +1082,12 @@
         "图像恢复"
       ],
       "venue": "Information Fusion",
-      "sourceRow": 49,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 78,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/ZZy-N_Zmirdh-q2J01ze-A"
+      ]
     },
     {
       "id": "787b75bc198d",
@@ -759,9 +1097,12 @@
       "section": "学术社区",
       "topics": [],
       "venue": "",
-      "sourceRow": 240,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 80,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/_-MCoHX15phd4IFS0swNXQ"
+      ]
     },
     {
       "id": "93c7a20beeda",
@@ -773,9 +1114,12 @@
         "图像融合"
       ],
       "venue": "",
-      "sourceRow": 190,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 79,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/U_qx1PzPMMyE_mzUzAl1MA"
+      ]
     },
     {
       "id": "cd7dc0320b57",
@@ -788,9 +1132,12 @@
         "数据集与基准"
       ],
       "venue": "CVPR",
-      "sourceRow": 121,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 81,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/G3Y1YH1cWMKTV3C-4my2cQ"
+      ]
     },
     {
       "id": "5fbaa06c7abc",
@@ -802,9 +1149,12 @@
         "图像融合"
       ],
       "venue": "TIP",
-      "sourceRow": 108,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 82,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/y7MPLsorZIA1pacOlSlOxw"
+      ]
     },
     {
       "id": "1494b18566be",
@@ -817,9 +1167,12 @@
         "医学影像"
       ],
       "venue": "ACM MM",
-      "sourceRow": 119,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 83,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/SVr9DmtPyzORLYad-tNR-g"
+      ]
     },
     {
       "id": "069840f6c1b6",
@@ -829,9 +1182,12 @@
       "section": "配色与绘图",
       "topics": [],
       "venue": "ICML",
-      "sourceRow": 104,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 84,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/8GHglB5HfqDG4ANwWRjZQQ"
+      ]
     },
     {
       "id": "4b1537411c2a",
@@ -843,9 +1199,12 @@
         "图像融合"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 18,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 85,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/7IQhUb91RpUtrlNzuQksTQ"
+      ]
     },
     {
       "id": "62d692a29b52",
@@ -857,9 +1216,12 @@
         "红外与可见光"
       ],
       "venue": "ACM MM",
-      "sourceRow": 150,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 86,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/-He-TQ62-1eyHUj2Waq2pg"
+      ]
     },
     {
       "id": "389d69cf3caf",
@@ -873,9 +1235,12 @@
         "遥感与多光谱"
       ],
       "venue": "INFFUS",
-      "sourceRow": 129,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 87,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/HP_uh9KAqdgcNtn1Epfq8A"
+      ]
     },
     {
       "id": "5627bfc752eb",
@@ -887,9 +1252,12 @@
         "图像融合"
       ],
       "venue": "",
-      "sourceRow": 26,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 88,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/xbZXRPtLaKsm9MaU4-eC4w"
+      ]
     },
     {
       "id": "fc2d6f046255",
@@ -903,9 +1271,12 @@
         "医学影像"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 90,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 89,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/YlKAVlxTFa3rlQRhYv28Xg"
+      ]
     },
     {
       "id": "b8f3398c78b6",
@@ -918,9 +1289,12 @@
         "图像恢复"
       ],
       "venue": "ACM MM",
-      "sourceRow": 167,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 90,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/X3SPTbVUlwPIEWRWfBSb9Q"
+      ]
     },
     {
       "id": "30e05069d0a8",
@@ -932,9 +1306,12 @@
         "三维感知"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 216,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 91,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/a8hl3Q5knFYwITAYvlQ2xQ"
+      ]
     },
     {
       "id": "d661514b6791",
@@ -946,9 +1323,12 @@
         "三维感知"
       ],
       "venue": "",
-      "sourceRow": 212,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 92,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/aPaAK6nGjC_xheSJRhH-aA"
+      ]
     },
     {
       "id": "70f67073586f",
@@ -960,9 +1340,26 @@
         "图像融合"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 37,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 93,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/334H7CKNT4cJbMb5jdnebw"
+      ]
+    },
+    {
+      "id": "48b510fb07a0",
+      "title": "Fusion Anything Model：面向通用多模态融合的基座模型",
+      "date": "2026-10-08",
+      "url": "https://mp.weixin.qq.com/s/tf9WzO6ozr9QGpyYq7Zkcg",
+      "section": "论文解读",
+      "topics": [
+        "图像融合"
+      ],
+      "venue": "",
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "sourceRow": 94
     },
     {
       "id": "5a37997f28cd",
@@ -974,9 +1371,12 @@
         "红外与可见光"
       ],
       "venue": "CVPR",
-      "sourceRow": 122,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 95,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/r8zvr_8BZqOULGJOk2QGoQ"
+      ]
     },
     {
       "id": "4858e29dace9",
@@ -989,9 +1389,12 @@
         "多曝光与多聚焦"
       ],
       "venue": "TIP",
-      "sourceRow": 159,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 96,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/nbyanLXCWDwKJdJi-HS_gA"
+      ]
     },
     {
       "id": "dadad82e926f",
@@ -1003,9 +1406,12 @@
         "图像融合"
       ],
       "venue": "ACM MM",
-      "sourceRow": 19,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 97,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/_BBmHCa8DMXBF1TBuUneng"
+      ]
     },
     {
       "id": "382361103b5f",
@@ -1015,9 +1421,12 @@
       "section": "配色与绘图",
       "topics": [],
       "venue": "TPAMI",
-      "sourceRow": 120,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 102,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/QQI615oGYAjXmxsFA8jggw"
+      ]
     },
     {
       "id": "140abcdc243b",
@@ -1030,9 +1439,12 @@
         "三维感知"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 65,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 98,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/wiKox2VzDD5FQHq-TKA1pg"
+      ]
     },
     {
       "id": "2972668acf7d",
@@ -1044,9 +1456,12 @@
         "红外与可见光"
       ],
       "venue": "CVPR",
-      "sourceRow": 100,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 103,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/vmIouTz3pDJSaNamvDKVxw"
+      ]
     },
     {
       "id": "e1e1fe23a649",
@@ -1059,9 +1474,12 @@
         "图像配准"
       ],
       "venue": "TCSVT",
-      "sourceRow": 78,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 99,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/VhguR1W9z7tMp73knjE7Qg"
+      ]
     },
     {
       "id": "462185ad0d78",
@@ -1076,9 +1494,12 @@
         "研究团队"
       ],
       "venue": "GRSM",
-      "sourceRow": 107,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 100,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/chamYjHXDFErl4O8a3Byiw"
+      ]
     },
     {
       "id": "d483bafae13c",
@@ -1090,9 +1511,12 @@
         "数据集与基准"
       ],
       "venue": "NeurIPS",
-      "sourceRow": 153,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 101,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/dlhyFHddGrAIbKl0ygk99w"
+      ]
     },
     {
       "id": "f0c370a9d046",
@@ -1104,9 +1528,12 @@
         "三维感知"
       ],
       "venue": "CVPR",
-      "sourceRow": 178,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 104,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/kBilTPP_ohg5qROV7jZnUg"
+      ]
     },
     {
       "id": "a26fd1f1dbaf",
@@ -1116,9 +1543,12 @@
       "section": "配色与绘图",
       "topics": [],
       "venue": "TPAMI",
-      "sourceRow": 80,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 105,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/QpeaoTNsrUHIv2hQ3XKSfQ"
+      ]
     },
     {
       "id": "94d200893f1e",
@@ -1131,9 +1561,12 @@
         "图像配准"
       ],
       "venue": "IJCV",
-      "sourceRow": 113,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 106,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/6ozerOzBNs42nXAwOzql8w"
+      ]
     },
     {
       "id": "e9c0ce0f1991",
@@ -1147,9 +1580,12 @@
         "图像恢复"
       ],
       "venue": "TPAMI",
-      "sourceRow": 77,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 107,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/7heQffRMDTzZ8IC82AQWOA"
+      ]
     },
     {
       "id": "a114ed4ae07e",
@@ -1162,9 +1598,12 @@
         "医学影像"
       ],
       "venue": "",
-      "sourceRow": 24,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 108,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/64_27zig3EYf1TDKVzv7zg"
+      ]
     },
     {
       "id": "80ac7592bd32",
@@ -1176,9 +1615,27 @@
         "红外与可见光"
       ],
       "venue": "ECCV",
-      "sourceRow": 141,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 109,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/bdE3xVeb0ax1sVryQ7G1TQ"
+      ]
+    },
+    {
+      "id": "f3d048f182c5",
+      "title": "CVPR 2026 DSERT-RoLL：全天候多模态感知",
+      "date": "2026-09-21",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzYzMzIzOTk3MA%3D%3D&mid=2247492336&idx=1&sn=511c411e47314afa2c3520061ddce8d8",
+      "section": "论文解读",
+      "topics": [],
+      "venue": "CVPR",
+      "sourceRow": 111,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/aFzoat3su3SOuqXyTwYbtQ"
+      ]
     },
     {
       "id": "c81ae23679e4",
@@ -1191,21 +1648,12 @@
         "图像配准"
       ],
       "venue": "TPAMI",
-      "sourceRow": 4,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
-    },
-    {
-      "id": "f3d048f182c5",
-      "title": "CVPR 2026 DSERT-RoLL：全天候多模态感知",
-      "date": "2026-09-20",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzYzMzIzOTk3MA%3D%3D&mid=2247492336&idx=1&sn=511c411e47314afa2c3520061ddce8d8",
-      "section": "论文解读",
-      "topics": [],
-      "venue": "CVPR",
-      "sourceRow": 151,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 110,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/84cY9a3kQR6eSTS5Tz0yWQ"
+      ]
     },
     {
       "id": "bee6c908c93e",
@@ -1220,9 +1668,12 @@
         "遥感与多光谱"
       ],
       "venue": "TPAMI",
-      "sourceRow": 40,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 112,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/gqDFZQ60adV9VLoolp3CWA"
+      ]
     },
     {
       "id": "2a11cfee1ebc",
@@ -1232,9 +1683,12 @@
       "section": "论文解读",
       "topics": [],
       "venue": "CVPR",
-      "sourceRow": 192,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 113,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/xFHxNXa_y2gXvu6dX36trA"
+      ]
     },
     {
       "id": "c3a9519b2eab",
@@ -1246,9 +1700,12 @@
         "红外与可见光"
       ],
       "venue": "CVPR",
-      "sourceRow": 70,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 114,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/uwMGKeWPVk2t4-dFnF-L_w"
+      ]
     },
     {
       "id": "63b945b4dde4",
@@ -1261,9 +1718,12 @@
         "遥感与多光谱"
       ],
       "venue": "TPAMI",
-      "sourceRow": 45,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 115,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/zbDFaitnZ4pgr_p6T_ZUFA"
+      ]
     },
     {
       "id": "523140bbb606",
@@ -1277,9 +1737,12 @@
         "视频融合"
       ],
       "venue": "TMM",
-      "sourceRow": 58,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 116,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/kOSdHwtaHDYOohBFbiSFsw"
+      ]
     },
     {
       "id": "b491d73d80a9",
@@ -1291,9 +1754,12 @@
         "红外与可见光"
       ],
       "venue": "ECCV",
-      "sourceRow": 102,
-      "sourceFile": "261028-多模态信息融合.xlsx",
-      "sourceSheet": "微信文章导出"
+      "sourceRow": 117,
+      "sourceFile": "壹伴-图文分析导出-多模态信息融合.xlsx",
+      "sourceSheet": "Sheet1",
+      "urlAliases": [
+        "https://mp.weixin.qq.com/s/1fhR28T0VXiayZ1i8j_4IA"
+      ]
     },
     {
       "id": "8c454e5abfa0",

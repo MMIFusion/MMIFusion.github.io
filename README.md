@@ -73,12 +73,13 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 ```sh
 python3 scripts/merge_articles.py '/path/to/previous/merge-data.json' '/path/to/壹伴-图文分析导出-多模态信息融合.xlsx' \
-  --new-date 2026-11-30 --exclude-row 25 --workbook-data outputs/articles-20261130/merge-data.json
+  --new-date 2026-12-17 --exclude-row 22 --exclude-row 49 --exclude-row 71 \
+  --workbook-data outputs/articles-20261217/merge-data.json
 python3 scripts/build.py
 python3 scripts/check.py
 ```
 
-11 月 30 日更新后共 285 篇，新增 24 篇，16 篇沿用原文章 ID 并更新统计。示例命令中的第 25 行是本次导出中经确认跳过的无链接记录，每次导入时应单独核对。首轮合并可用原始微信工作簿和 `--old-date`，以后用上次保存的私有合并 JSON 接续。文章地址从壹伴首列超链接读取。网站展示阅读、点赞、在看、转发及有值的收藏数，保留各篇的统计日期。原始导出和合并工作簿仅保存在本机。
+12 月 17 日更新后共 309 篇，新增 24 篇，88 篇沿用原文章 ID 并更新统计。示例中的上一批合并数据已补记人工核对的 DSERT-RoLL 短链接别名，三个跳过的行号仅适用于本次缺链接记录。每次导入前应单独核对。首轮合并可用原始微信工作簿和 `--old-date`，以后用上次保存的私有合并 JSON 接续。文章地址从壹伴首列超链接读取。网站展示阅读、点赞、在看、转发及有值的收藏数，保留各篇的统计日期。原始导出和合并工作簿仅保存在本机。
 
 详细字段与维护流程见 [内容维护说明](docs/MAINTENANCE.md)；数据资源迁入记录、后续维护与链接约定见 [数据目录说明](docs/DATASETS.md)。融合团队收录 34 位研究者（每人独立建卡），支持机构/地区/方向筛选、展开资料和复制条目链接；来源与署名规则见 [团队目录维护说明](docs/TEAMS.md)。
 

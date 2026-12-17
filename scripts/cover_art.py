@@ -6,6 +6,14 @@ import re
 
 # Keep one visual identity for an article when it appears in several reading tabs.
 COVERS = {
+    'd5ae588a29a7': ('prism', 'iris', 'AD-SRF', 'SEMANTIC FUSION'),
+    'c17c3fc57043': ('light', 'rose', '热红外生成', 'CONTROLLABLE GENERATION'),
+    '4d6cef7b3d0b': ('points', 'blue', '点云配准', 'GEOMETRY / COLOR'),
+    '4b4cd2f2f694': ('layers', 'lilac', 'ResFusion', 'MEDICAL IMAGE FUSION'),
+    '44644a222060': ('ribbons', 'ochre', 'MODULE', 'RESTORATION / FUSION'),
+    '647318c408aa': ('frustum', 'blue', '热成像', '3D RECONSTRUCTION'),
+    'e3cd5c6318a7': ('roads', 'sky', 'RGB-T', 'STEREO INERTIAL ODOMETRY'),
+    '639f8a8138a4': ('connections', 'teal', 'MoveBench', 'WILDLIFE MOVEMENT'),
     'bb15984a3a4b': ('connections', 'teal', 'THCMC', 'CONTRASTIVE LEARNING'),
     '9047bd7761e6': ('layers', 'lilac', 'ME-PMA', 'MULTI-SCALE ALIGNMENT'),
     '49a25a11adfb': ('geometry', 'violet', 'Hy-CycleAlign', 'HYPERBOLIC GEOMETRY'),
