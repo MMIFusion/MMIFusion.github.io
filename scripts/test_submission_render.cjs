@@ -335,10 +335,33 @@ async function checkRichTextFidelity(page){
 }
 
 async function checkResearchTemplates(page){
+  const yellow=await page.evaluate(async()=>{
+    const source=['## 一句话总结','','**题目：**示例','**作者：**甲','**单位：**学校','',
+      '## 2. **实验**','','### 观察区域','','> 对比两幅图。'].join('\n');
+    const draft={mode:'markdown',theme:'ximengyellow',source};
+    const {element}=await SubmissionRender.render(draft);
+    await SubmissionExport.run('copy',{...draft,element});
+    const [item]=await navigator.clipboard.read();
+    const pasted=new DOMParser().parseFromString(await (await item.getType('text/html')).text(),'text/html');
+    const fields=[...pasted.querySelectorAll('p')].filter(p=>!p.closest('blockquote'));
+    const read=root=>{
+      const [first,second]=root.querySelectorAll('h2'),sub=root.querySelector('h3');
+      return [first.textContent.replace(/\s/g,' '),first.style.marginTop,first.style.fontSize,first.style.color,
+        first.style.textAlign,second.textContent,second.style.marginTop,second.querySelector('strong').style.color,
+        sub.style.fontSize,sub.style.paddingLeft,root.querySelector('p').style.lineHeight,
+        root.querySelector('blockquote p').style.lineHeight,root.querySelector('blockquote').style.backgroundColor];
+    };
+    return {values:[read(element),read(pasted)],padding:fields.map(p=>[p.style.paddingTop,p.style.paddingBottom])};
+  });
+  for(const value of yellow.values)assert.deepEqual(value,['1. 一句话总结','0px','18px','rgb(237, 184, 39)','center',
+    '2. 实验','30px','inherit','17px','20px','2.1','1.8','rgba(255, 245, 227, 0.27)']);
+  assert.deepEqual(yellow.padding,[['8px','0px'],['0px','0px'],['0px','8px']]);
+
   const rows=await page.evaluate(async()=>{
     const source=['## 章节','','~~原文~~ **订正**','','### 问题','','> 原文','','1. 步骤','','```python','run()','```','',
       '| 字段 | 记录 |','| --- | --- |','| 模态 | 红外 |'].join('\n');
     const features={
+      ximengyellow:['h3','borderLeftColor','rgba(255, 177, 27, 0.49)'],
       ablation:['h2','borderTopWidth','1px'],replica:['li','borderTopLeftRadius','4px'],
       walkthrough:['pre','borderLeftWidth','5px'],datasheet:['tbody td','fontWeight','700'],
       pipeline:['ol','listStyleType','decimal-leading-zero'],gallerynote:['h2','textAlign','center'],

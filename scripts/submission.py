@@ -12,13 +12,13 @@ def style_controls():
                  numbering='标题编号', pattern='纸面纹理', leading='行距', gap='段后间距', indent='首行缩进',
                  tracking='字间距')
     choices = {
-        'font': [('sans', '黑体'), ('serif', '宋体'), ('kai', '楷体'), ('mono', '等宽')],
+        'font': [('sans', '黑体'), ('serif', '宋体'), ('kai', '楷体'), ('mono', '等宽'), ('optima', 'Optima')],
         'align': [('left', '左对齐'), ('center', '居中'), ('right', '右对齐')],
         'style': [('plain', '素标题'), ('underline', '下划线'), ('sidebar', '侧边线'), ('band', '色带'), ('badge', '标签'),
                   ('frame', '描边框'), ('rules', '上下横线'), ('corner', '左下折线'), ('index', '索引横线'),
                   ('stamp', '双线印章'), ('marker', '短下划线'), ('rail', '侧栏色签'), ('capsule', '圆角题签'), ('cap', '顶边色带')],
         'numbering': [('none', '无编号'), ('decimal', '阿拉伯数字'), ('padded', '两位数字 01'), ('chinese', '中文序号')],
-        'leading': [(v, v+' 倍') for v in ('1.5','1.6','1.7','1.75','1.8','1.85','1.9','1.95','2','2.2')],
+        'leading': [(v, v+' 倍') for v in ('1.5','1.6','1.7','1.75','1.8','1.85','1.9','1.95','2','2.1','2.2')],
         'gap': [(str(v), f'{v} px') for v in (0,6,9,12,15,18,21,24)],
         'tracking': [('0','标准'),('0.025','0.025 em'),('0.05','0.05 em'),('0.1','0.1 em')],
         'indent': [('0','不缩进'),('1','1 字符'),('2','2 字符')],
@@ -204,7 +204,7 @@ def submission():
                 <option value="glossary">术语词典</option><option value="reference">文献索引</option><option value="lesson">专题讲义</option></optgroup>
                 <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
                 <option value="atlas">图版专辑</option><option value="letter">编者来信</option><option value="proceedings">会议论文集</option></optgroup>
-                <optgroup label="经典版式"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
+                <optgroup label="经典版式"><option value="ximengyellow">汐萌·黄</option><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
                 <option value="iris" selected>鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
                 <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
                 <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>

@@ -3,6 +3,7 @@
   'use strict';
   const vendor = new URL('submission-vendor/', document.currentScript.src);
   const typefaces={
+    optima:'Optima,"Microsoft YaHei",PingFangSC-regular,serif',
     sans:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',
     serif:'"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif',
     kai:'"Kaiti SC","STKaiti","KaiTi","Songti SC",serif',
@@ -14,6 +15,25 @@
     ink: {ink:'#292721', accent:'#735443', pale:'#f5f1ec', line:'#cfc2b5', heading:'"Songti SC","Noto Serif CJK SC",serif'},
     forest: {ink:'#243930', accent:'#246550', pale:'#edf5ef', line:'#a8c9b5', heading:'sans-serif'},
     iris: {ink:'#342f40', accent:'#6746a0', pale:'#f3eef9', line:'#c9bcdd', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'underline'},
+    ximengyellow:{
+      ink:'#3a3a3a',accent:'#edb827',pale:'#fff5e3',line:'#ffda92',
+      heading:typefaces.optima,bodyFace:'optima',paperInset:'0 4px',frameImageParagraphs:true,
+      headings:{
+        1:{style:'plain',align:'center'},
+        2:{style:'plain',align:'center',numbering:'decimal',size:18,leading:1.5,margin:'30px 0 15px'},
+        3:{style:'sidebar',size:17,leading:1.8,color:'#222222',margin:'30px 0 15px',
+          border:'3px solid rgba(255,177,27,.49)',inset:'20px'}
+      },
+      blocks:{
+        p:'margin:0;padding:8px 0;line-height:2.1;letter-spacing:0;text-indent:0;',
+        strong:'color:#000;',b:'color:#000;',a:'color:#d6a841;text-decoration:none;',
+        blockquote:'margin:20px 0;padding:10px 10px 10px 20px;border-left:3px solid rgba(255,177,27,.62);background:rgba(255,245,227,.27);line-height:1.5;text-align:left;',
+        ul:'margin:8px 0;padding-left:25px;line-height:1.5;',ol:'margin:8px 0;padding-left:25px;line-height:1.5;',
+        li:'margin:5px 0;line-height:1.8;font-weight:400;letter-spacing:0;',
+        figure:'margin:0;padding:0;text-align:center;',th:'color:#664711;',code:'color:#664711;'
+      },
+      quoteParagraph:'line-height:1.8;text-align:left;'
+    },
     vermilion: {ink:'#3c2e2c', accent:'#923e35', pale:'#fcf1ed', line:'#dcb8ab', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'double'},
     ocean: {ink:'#253841', accent:'#146676', pale:'#edf6f7', line:'#a5cbd1', heading:'sans-serif', motif:'band'},
     amber: {ink:'#3b3329', accent:'#815311', pale:'#fbf4df', line:'#d8c48d', heading:'sans-serif', motif:'rule'},
@@ -458,7 +478,7 @@
   };
   const paragraphChoices={
     align:['justify','left','center','right'],
-    leading:['1.5','1.6','1.7','1.75','1.8','1.85','1.9','1.95','2','2.2'],
+    leading:['1.5','1.6','1.7','1.75','1.8','1.85','1.9','1.95','2','2.1','2.2'],
     gap:['0','6','9','12','15','18','21','24'],
     tracking:['0','0.025','0.05','0.1'], indent:['0','1','2']
   };
@@ -920,6 +940,7 @@
   const baseFont='-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
   const headingSizes=[0,25,21,18,17,16,15];
   function headingPreset(theme,level){
+    if(theme.headings?.[level])return theme.headings[level];
     if(level===1)return {style:theme.titleStyle,align:theme.titleAlign};
     if(level===2)return {style:theme.sectionStyle,align:theme.sectionAlign,numbering:theme.sectionNumber};
     if(level===3)return {style:theme.subStyle};
@@ -929,7 +950,8 @@
     const t=Object.hasOwn(themes,themeId)?themes[themeId]:themes[defaultTheme];
     const heading=level=>{
       const preset=headingPreset(t,level);
-      return {font:t.heading.endsWith(',serif')?'serif':'sans',size:headingSizes[level],color:t.accent,
+      return {font:t.heading===typefaces.optima?'optima':t.heading.endsWith(',serif')?'serif':'sans',
+        size:preset.size||headingSizes[level],color:preset.color||t.accent,
         align:preset.align||'left',numbering:preset.numbering||'none',
         style:preset.style||(level===1?'underline':level===2?(t.motif||'sidebar'):'plain')};
     };
@@ -937,7 +959,7 @@
     return {h1:heading(1),h2:heading(2),h3:heading(3),body:{
       font:t.bodyFace||'sans',size:16,color:t.ink,align:'justify',tracking:'0',
       leading:para.match(/line-height:([\d.]+)/)?.[1]||'1.85',
-      gap:para.match(/margin:0 0 (\d+)px/)?.[1]||'15',indent:t.paragraphIndent?.replace('em','')||'0'
+      gap:para.match(/margin:0 0 (\d+)px/)?.[1]||(para.startsWith('margin:0;')?'0':'15'),indent:t.paragraphIndent?.replace('em','')||'0'
     },
       paper:{pattern:t.paperPattern||'plain',color:t.accent}};
   }
@@ -957,7 +979,7 @@
     for(const h of article.querySelectorAll('h1,h2,h3,h4')){
       const level=Number(h.tagName[1]), own=settings['h'+level], preset=headingPreset(theme,level);
       const style=own.style==='theme'?preset.style:own.style;
-      const accent=own.color==='theme'?theme.accent:own.color;
+      const accent=own.color==='theme'?(preset.color||theme.accent):own.color;
       const align=own.align==='theme'?preset.align:own.align;
       const numbers=own.numbering==='theme'?preset.numbering:own.numbering;
       const isTitle=Boolean(h.closest('[data-submission-meta]'));
@@ -965,7 +987,10 @@
       if(style){
         h.style.border='0';h.style.padding='0';h.style.backgroundColor='transparent';
         if(style==='underline'){h.style.borderBottom='2px solid '+accent;h.style.paddingBottom='6px';}
-        if(style==='sidebar'){h.style.borderLeft='4px solid '+accent;h.style.paddingLeft='12px';}
+        if(style==='sidebar'){
+          h.style.borderLeft=preset.border||'4px solid '+accent;
+          h.style.paddingLeft=preset.inset||'12px';
+        }
         if(style==='band'){h.style.backgroundColor=theme.pale;h.style.padding='6px 12px';}
         if(style==='frame'){h.style.border='1px solid '+accent;h.style.padding='7px 12px';}
         if(style==='rules'){h.style.borderTop='1px solid '+accent;h.style.borderBottom='1px solid '+accent;h.style.padding='7px 0';}
@@ -1038,11 +1063,11 @@
   function decorate(n,tag,t) {
     const heading=/^h([1-6])$/.exec(tag);
     if(heading){
-      const level=Number(heading[1]);
+      const level=Number(heading[1]),preset=headingPreset(t,level);
       // Keep the preset's heading face when preparing rich text for WeChat.
       n.dataset.submissionFont='';
-      n.style.cssText='font:700 '+headingSizes[level]+'px/1.48 '+t.heading+';color:'+t.accent+
-        ';margin:'+(level<=2?'28px':'20px')+' 0 12px;text-align:left;overflow-wrap:anywhere;'+
+      n.style.cssText='font:700 '+(preset.size||headingSizes[level])+'px/'+(preset.leading||1.48)+' '+t.heading+';color:'+(preset.color||t.accent)+
+        ';margin:'+(preset.margin||(level<=2?'28px':'20px')+' 0 12px')+';text-align:left;overflow-wrap:anywhere;'+
         (level===1?'padding-bottom:8px;border-bottom:2px solid '+t.accent:level===2?'padding-left:11px;border-left:4px solid '+t.accent:'');
       if(level===2 && t.motif){
         n.style.border='0';n.style.padding='0';
@@ -1356,7 +1381,10 @@
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:defaultTheme,headingStyles:settings});
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
-    if(t.paperInset)article.style.padding=t.paperInset;
+    // 粘贴的 mdnice 整篇 HTML 自带外层留白，避免重复加上模板边距。
+    const hasOwnInset=mode==='html' && input.firstElementChild?.matches('section[data-tool="mdnice编辑器"]') &&
+      input.firstElementChild.style.paddingLeft;
+    if(t.paperInset && !(t===themes.ximengyellow && hasOwnInset))article.style.padding=t.paperInset;
     const body=document.createElement('section');body.dataset.submissionBody='';
     body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
     if(t.bodyFace)applyType(body,{font:t.bodyFace,size:'theme',color:'theme'});
@@ -1588,6 +1616,8 @@
       const n=destTag?document.createElement(destTag):document.createDocumentFragment();
       if(destTag){
         decorate(n,destTag,t);
+        if(t===themes.ximengyellow && (tag==='strong'||tag==='b') && from.closest('h1,h2,h3'))n.style.color='inherit';
+        if(tag==='p' && t.quoteParagraph && from.parentElement?.localName==='blockquote')n.style.cssText+=t.quoteParagraph;
         if(html){
           const authored=wechatDraft||from.hasAttribute('style');
           if(authored && Object.hasOwn(importedBlocks,destTag))n.style.cssText=importedBlocks[destTag];
@@ -1742,6 +1772,9 @@
       }
     }
     if(mode==='html' && Object.values(settings.body).some(v=>v!=='theme'))inheritType(body,settings.body,true);
+    if(t.headings && body.firstElementChild?.matches('h2,h3') && !body.firstElementChild.dataset.headingLayout){
+      body.firstElementChild.style.marginTop='0';
+    }
     styleHeadings(article,t,settings);
     return {element:article,warnings:[...warnings],retryMath};
   }

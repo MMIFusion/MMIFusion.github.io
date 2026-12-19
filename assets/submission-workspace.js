@@ -411,6 +411,8 @@
 (() => {
   'use strict';
   const colorPattern = /^#[0-9a-f]{6}$/i;
+  // 模板名称在白底上使用深金色，正文预览保留原稿的亮黄色。
+  const labelInk=(id,color)=>id==='ximengyellow'?'#865b08':color;
   const samples = {
     h1: '# 多模态图像融合\n\n把来自不同传感器的信息呈现在一幅图中。',
     h2: '## 方法与实验\n\n将两幅源图配准，在同一区域比较亮度和纹理。',
@@ -430,6 +432,7 @@
     let memoryOnly=false;
     const sections = [];
     const notes = {
+      ximengyellow:'金黄色居中标题 · 淡黄侧线',
       spectrum:'双色对照表 · 章节号牌',lightbox:'深底图框 · 居中题签',benchmark:'数值表格 · 隔行着色',optics:'双线题头 · 留白引文',
       notebook:'网格纸 · 深底代码',annotation:'双线图版 · 数字批注',mechanics:'编号步骤 · 浅色底栏',fieldtest:'暖色提示 · 开放表格',
       opening:'双线印章 · 居中篇章',digest:'圆角题签 · 短评底纹',marginalia:'右侧批注 · 重点标记',literature:'文献分隔 · 罗马编号',
@@ -452,6 +455,7 @@
     const table = '| 模态 | 场景线索 |\n| --- | --- |\n| 红外 | 热目标 |\n| 可见光 | 表面纹理 |';
     const defaultText = '## 方法与观察\n\n同一场景中，红外突出目标，可见光保留纹理。\n\n> 从目标轮廓读到背景细节。';
     const specimens = {
+      ximengyellow:'## 方法详解\n\n### 观察互补信息\n\n> 红外突出目标，可见光保留纹理。',
       spectrum:'## 互补线索\n\n| 红外图像 | 可见光图像 |\n| --- | --- |\n| 行人轮廓 | 路面纹理 |',
       lightbox:'## 结构示意\n\n![两种输入与融合路径](https://mmifusion.github.io/downloads/fusion-diagram.svg)',
       benchmark:'## 融合基线\n\n| 策略 | 输入 | 结果 |\n| --- | --- | --- |\n| 均值 | 40, 160 | 100 |\n| 最大值 | 40, 160 | 160 |',
@@ -624,7 +628,7 @@
           if(preset.h2.font==='serif')tags.push('宋体');
           const item={id:option.value,name:option.text,card,star,choice,text:compact(tags.join(' '))};
           items.push(item);entries.push(item);starState(item);
-          card.style.setProperty('--sample-ink',accent);
+          card.style.setProperty('--sample-ink',labelInk(option.value,accent));
           card.append(thumb,choice,trial,star);
           if (notes[option.value]) {
             const note = document.createElement('small');
@@ -692,7 +696,7 @@
     function describe(data){
       const base=SubmissionRender.themeDefaults(data.theme),settings=data.headingStyles;
       const prop=(level,key)=>settings[level][key] && settings[level][key]!=='theme'?settings[level][key]:base[level][key];
-      const font={serif:'宋体',mono:'等宽',kai:'楷体',sans:'黑体'}[prop('body','font')];
+      const font={serif:'宋体',mono:'等宽',kai:'楷体',sans:'黑体',optima:'Optima'}[prop('body','font')];
       return templates.get(data.theme)+' · 正文'+font+' '+prop('body','size')+' px · '+prop('body','leading')+' 倍行距';
     }
     function all(){
@@ -953,7 +957,7 @@
       opener.dataset.custom = String(custom);
       opener.title = custom ? '编辑已自定义的样式' : '设置三级标题、正文和纸张';
       const defaults = window.SubmissionRender.themeDefaults(theme.value);
-      galleryOpener.style.setProperty('--sub-theme-ink',defaults.h2.color);
+      galleryOpener.style.setProperty('--sub-theme-ink',labelInk(theme.value,defaults.h2.color));
       for (const field of fields) {
         const {headingLevel: level, headingProperty: prop} = field.dataset;
         const inherited = String(defaults[level][prop]);

@@ -42,7 +42,7 @@ async function checkPhoneWidths(page,sample){
     return issues;
   },sample);
   assert.deepEqual(report,[]);
-  console.log('PASS: all 60 templates at 320, 375 and 430px with long titles, URLs, formulas and a four-column comparison.');
+  console.log('PASS: all templates at 320, 375 and 430px with long titles, URLs, formulas and a four-column comparison.');
 }
 
 async function studio(browser,base,width) {
@@ -135,7 +135,7 @@ async function studio(browser,base,width) {
     await preview();
     await click('#sub-open-gallery');
     await loc('#sub-gallery[open]').waitFor();
-    assert.equal(await loc('#sub-theme option').count(),60);
+    assert.equal(await loc('#sub-theme option').count(),61);
     const find=loc('#sub-gallery-search');
     await find.fill('蓝色 图表');assert.ok(await loc('.sub-gallery-card:visible').count()>=1);
     await find.fill('不存在的模板');assert.ok(await loc('#sub-gallery-empty').isVisible());

@@ -254,8 +254,9 @@
         }else{row.append(line);prose=row;}
       }
       for(const row of output.children){
-        if(row!==output.firstElementChild)row.style.marginTop='0';
-        if(row!==output.lastElementChild)row.style.marginBottom='0';
+        // 拆分同一段中的信息行时，只在整组首尾保留原有段落留白。
+        if(row!==output.firstElementChild){row.style.marginTop='0';row.style.paddingTop='0';}
+        if(row!==output.lastElementChild){row.style.marginBottom='0';row.style.paddingBottom='0';}
       }
       block.replaceWith(output);
     }
