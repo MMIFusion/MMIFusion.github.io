@@ -55,6 +55,12 @@
       "status": "active",
       "theme": "amber",
       "quote": "Day day up"
+    },
+    {
+      "name": "March",
+      "status": "active",
+      "theme": "orange",
+      "quote": "没有一个冬天不可逾越，那些看似毫无进展的日子，也在孕育着春天。"
     }
   ],
   "socialProfiles": [
