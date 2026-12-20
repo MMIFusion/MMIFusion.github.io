@@ -141,7 +141,7 @@ async function check(base) {
     });
     assert.deepEqual(information.slice(0,4).map(line=>line.split('：')[0]),['标题','发表','作者','单位']);
     assert.equal(await info.locator('strong').first().innerText(),'标题');
-    assert.ok(information.includes('作者：汐萌、囗〇、Warren@伟*（通讯作者）'));
+    assert.ok(information.includes('作者：汐萌、囗〇、Warren@伟*（通讯作者）、March'));
     const innovations=preview.getByRole('heading',{name:'核心创新',exact:true}).locator('xpath=following-sibling::*[1]/li');
     assert.equal(await innovations.count(),3);
     for(const [i,text] of (await innovations.allTextContents()).entries())assert.ok(text.startsWith('创新'+(i+1)+'：'));

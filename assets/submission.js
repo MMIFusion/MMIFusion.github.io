@@ -26,7 +26,7 @@
       [
         '**标题**：MMIFusion Research Resource Guide | 多模态信息融合学术资源使用指南',
         '**发表**：微信公众号「多模态信息融合」',
-        '**作者**：汐萌、囗〇、Warren@伟\\*（通讯作者）',
+        '**作者**：汐萌、囗〇、Warren@伟\\*（通讯作者）、March',
         '**单位**：多模态信息融合兴趣小组',
         '**代码链接**：','`https://github.com/MMIFusion`',
         '**下载链接**：','`https://mmifusion.github.io`'
