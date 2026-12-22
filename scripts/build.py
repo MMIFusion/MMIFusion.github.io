@@ -435,7 +435,7 @@ def main():
     page('palettes.html','配色模板',palettes(),extras=palette_assets())
     page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css"><script defer src="assets/update-log.js"></script>')
     page('submission.html','我要投稿',submission.submission(),'submission',
-         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、61 套模板、手机预览、交稿检查、图片公式及完整投稿包。',
+         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、62 套模板、手机预览、交稿检查、图片公式及完整投稿包。',
          extras=('<link rel="stylesheet" href="assets/submission-vendor/codemirror-5.65.21.css">'
                  '<link rel="stylesheet" href="assets/submission-workspace.css">'
                  '<script defer src="assets/submission-vendor/codemirror-5.65.21.min.js"></script>'

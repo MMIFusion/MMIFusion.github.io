@@ -23,6 +23,7 @@
     let memoryOnly=false;
     const sections = [];
     const notes = {
+      ximengblue:'蓝色渐变标题 · 右侧编号',
       ximengyellow:'金黄色居中标题 · 淡黄侧线',
       spectrum:'双色对照表 · 章节号牌',lightbox:'深底图框 · 居中题签',benchmark:'数值表格 · 隔行着色',optics:'双线题头 · 留白引文',
       notebook:'网格纸 · 深底代码',annotation:'双线图版 · 数字批注',mechanics:'编号步骤 · 浅色底栏',fieldtest:'暖色提示 · 开放表格',
@@ -46,6 +47,7 @@
     const table = '| 模态 | 场景线索 |\n| --- | --- |\n| 红外 | 热目标 |\n| 可见光 | 表面纹理 |';
     const defaultText = '## 方法与观察\n\n同一场景中，红外突出目标，可见光保留纹理。\n\n> 从目标轮廓读到背景细节。';
     const specimens = {
+      ximengblue:'## 方法详解\n\n### 两种模态如何互补？\n\n> 红外突出**目标**，可见光保留纹理。',
       ximengyellow:'## 方法详解\n\n### 观察互补信息\n\n> 红外突出目标，可见光保留纹理。',
       spectrum:'## 互补线索\n\n| 红外图像 | 可见光图像 |\n| --- | --- |\n| 行人轮廓 | 路面纹理 |',
       lightbox:'## 结构示意\n\n![两种输入与融合路径](https://mmifusion.github.io/downloads/fusion-diagram.svg)',
@@ -560,8 +562,8 @@
           name = picker.value.toUpperCase();
         } else {
           const option = Array.from(field.options).find(o => o.value === inherited);
-          // Two legacy heading decorations are available only through their preset.
-          name = option?.text ?? ({double:'双上边线',rule:'粗下划线'})[inherited] ??
+          // 部分装饰和编号仅随模板提供。
+          name = option?.text ?? ({double:'双上边线',rule:'粗下划线',fade:'渐变标题栏',outline:'分级编号'})[inherited] ??
             (prop==='leading'?inherited+' 倍':prop==='gap'?inherited+' px':inherited);
         }
         const caption = document.getElementById(field.getAttribute('aria-describedby'));

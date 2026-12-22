@@ -335,6 +335,26 @@ async function checkRichTextFidelity(page){
 }
 
 async function checkResearchTemplates(page){
+  const blue=await page.evaluate(async()=>{
+    const source='## 05 方法\n\n### 配准\n\n> 核对**轮廓**。\n\n### 5.2 细节\n\n## 实验\n\n### 对照';
+    const render=async(text,mode='markdown')=>(await SubmissionRender.render({theme:'ximengblue',mode,source:text})).element;
+    const article=await render(source);
+    const html=SubmissionRender.toEditableBody(article).innerHTML;
+    const markdown=SubmissionRender.toMarkdown(article,{includeHeadingNumbers:true});
+    const pasted=await render('<section data-mpa-md-root="t" style="padding:10px 8px 14px"><section style="font-weight:650">小节</section></section>','html');
+    return {
+      headings:[article,await render(html,'html'),await render(markdown)].map(el=>
+        [...el.querySelectorAll('h2,h3')].map(h=>h.textContent.trim())),
+      placement:article.querySelector('h2').style.flexDirection,
+      emphasis:article.querySelector('blockquote strong').style.color,
+      inset:pasted.style.paddingLeft,weight:pasted.querySelector('section section section').style.fontWeight
+    };
+  });
+  for(const headings of blue.headings)assert.deepEqual(headings,['05 方法','5.1 配准','5.2 细节','06 实验','6.1 对照']);
+  assert.equal(blue.placement,'row-reverse');
+  assert.equal(blue.emphasis,'rgb(36, 90, 161)');
+  assert.equal(blue.inset,'');assert.equal(blue.weight,'650');
+
   const yellow=await page.evaluate(async()=>{
     const source=['## 一句话总结','','**题目：**示例','**作者：**甲','**单位：**学校','',
       '## 2. **实验**','','### 观察区域','','> 对比两幅图。'].join('\n');
@@ -361,6 +381,7 @@ async function checkResearchTemplates(page){
     const source=['## 章节','','~~原文~~ **订正**','','### 问题','','> 原文','','1. 步骤','','```python','run()','```','',
       '| 字段 | 记录 |','| --- | --- |','| 模态 | 红外 |'].join('\n');
     const features={
+      ximengblue:['h2 > span:last-child','borderLeftWidth','5px'],
       ximengyellow:['h3','borderLeftColor','rgba(255, 177, 27, 0.49)'],
       ablation:['h2','borderTopWidth','1px'],replica:['li','borderTopLeftRadius','4px'],
       walkthrough:['pre','borderLeftWidth','5px'],datasheet:['tbody td','fontWeight','700'],

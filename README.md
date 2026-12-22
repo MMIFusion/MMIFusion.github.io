@@ -16,7 +16,7 @@
 
 ## 公众号投稿
 
-主导航「我要投稿」打开[投稿编辑台](https://mmifusion.github.io/submission.html)。可用当前稿件试排 61 套模板，保存常用版式并下载带图投稿包，按手机屏宽检查插图、公式和章节。支持 Markdown、公众号 HTML、图文复制、离线素材包和 PDF 打印。读者将完整投稿包交给编辑，编辑可重新打开继续校稿。使用与维护见[投稿台说明](docs/SUBMISSIONS.md)。
+主导航「我要投稿」打开[投稿编辑台](https://mmifusion.github.io/submission.html)。可用当前稿件试排 62 套模板，保存常用版式并下载带图投稿包，按手机屏宽检查插图、公式和章节。支持 Markdown、公众号 HTML、图文复制、离线素材包和 PDF 打印。读者将完整投稿包交给编辑，编辑可重新打开继续校稿。使用与维护见[投稿台说明](docs/SUBMISSIONS.md)。
 
 ## 已有功能
 

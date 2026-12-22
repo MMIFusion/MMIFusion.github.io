@@ -190,6 +190,7 @@ def submission():
       <button type="button" role="tab" id="sub-workspace-saved" aria-selected="false" aria-controls="sub-saved-styles" tabindex="-1">我的样式</button>
     </div>
     <select id="sub-theme" aria-label="基础模板" hidden>
+                <optgroup label="汐萌DIY"><option value="ximengblue">汐萌·蓝</option><option value="ximengyellow">汐萌·黄</option></optgroup>
                 <optgroup label="图像与测评"><option value="spectrum">光谱对照</option><option value="lightbox">影像灯箱</option><option value="benchmark">基准评测</option><option value="optics">镜头笔记</option>
                 <option value="notebook">算法手帐</option><option value="annotation">图版批注</option><option value="mechanics">模块拆解</option><option value="fieldtest">场景实测</option></optgroup>
                 <optgroup label="研究专栏"><option value="opening">卷首述评</option><option value="digest">本周精选</option><option value="marginalia">页边札记</option><option value="literature">文献脉络</option>
@@ -204,7 +205,7 @@ def submission():
                 <option value="glossary">术语词典</option><option value="reference">文献索引</option><option value="lesson">专题讲义</option></optgroup>
                 <optgroup label="专题版式"><option value="review">长文书评</option><option value="briefing">研究快报</option><option value="protocol">实验手册</option>
                 <option value="atlas">图版专辑</option><option value="letter">编者来信</option><option value="proceedings">会议论文集</option></optgroup>
-                <optgroup label="经典版式"><option value="ximengyellow">汐萌·黄</option><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
+                <optgroup label="经典版式"><option value="journal">学术蓝</option><option value="ink">墨色</option><option value="forest">松绿</option>
                 <option value="iris" selected>鸢尾手记</option><option value="vermilion">朱砂批注</option><option value="ocean">深海观测</option>
                 <option value="amber">琥珀简报</option><option value="cobalt">钴蓝索引</option><option value="plum">梅紫书笺</option><option value="graphite">石墨年鉴</option>
                 <option value="celadon">青瓷札记</option><option value="blueprint">经纬图纸</option><option value="terracotta">赭石图录</option><option value="berry">莓红述评</option></optgroup>

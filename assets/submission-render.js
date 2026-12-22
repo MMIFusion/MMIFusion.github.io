@@ -15,6 +15,27 @@
     ink: {ink:'#292721', accent:'#735443', pale:'#f5f1ec', line:'#cfc2b5', heading:'"Songti SC","Noto Serif CJK SC",serif'},
     forest: {ink:'#243930', accent:'#246550', pale:'#edf5ef', line:'#a8c9b5', heading:'sans-serif'},
     iris: {ink:'#342f40', accent:'#6746a0', pale:'#f3eef9', line:'#c9bcdd', heading:'"Songti SC","Noto Serif CJK SC",serif', motif:'underline'},
+    ximengblue:{
+      ink:'#252525',accent:'#245aa1',pale:'#f4f8fe',line:'#a9cafa',heading:typefaces.sans,bodyFace:'sans',
+      paperInset:'10px 8px 14px',frameImageParagraphs:true,
+      headings:{
+        1:{style:'plain',align:'center'},
+        2:{style:'fade',align:'left',numbering:'padded',size:17,leading:32/17,margin:'21px 0 12px'},
+        3:{style:'plain',numbering:'outline',size:17,leading:1.58,color:'#203e67',margin:'17px 0 9px'}
+      },
+      blocks:{
+        h2:'letter-spacing:.64px;',h3:'font-weight:650;letter-spacing:.15px;',
+        p:'margin:10px 0 12px;line-height:1.85;text-indent:0;letter-spacing:.15px;',
+        blockquote:'margin:12px 0;padding:11px 12px;border:0;background:#f4f8fe;color:#383838;line-height:1.85;',
+        ul:'margin:10px 0 12px;padding-left:1.18em;line-height:1.78;',
+        ol:'margin:10px 0 12px;padding-left:1.5em;line-height:1.78;',
+        li:'margin:0 0 8px;line-height:1.78;text-align:left;',
+        figure:'margin:14px auto 6px;text-align:center;line-height:0;',
+        figcaption:'margin:6px 0 15px;font-size:15px;line-height:1.65;letter-spacing:.1px;color:#383838;text-align:left;',
+        hr:'margin:14px auto 12px;border-top:1px solid #d1e2f7;'
+      },
+      quoteParagraph:'margin:0;line-height:1.85;text-align:justify;'
+    },
     ximengyellow:{
       ink:'#3a3a3a',accent:'#edb827',pale:'#fff5e3',line:'#ffda92',
       heading:typefaces.optima,bodyFace:'optima',paperInset:'0 4px',frameImageParagraphs:true,
@@ -957,9 +978,9 @@
     };
     const para=t.blocks?.p||'';
     return {h1:heading(1),h2:heading(2),h3:heading(3),body:{
-      font:t.bodyFace||'sans',size:16,color:t.ink,align:'justify',tracking:'0',
+      font:t.bodyFace||'sans',size:16,color:t.ink,align:'justify',tracking:para.match(/letter-spacing:([\d.]+px)/)?.[1]||'0',
       leading:para.match(/line-height:([\d.]+)/)?.[1]||'1.85',
-      gap:para.match(/margin:0 0 (\d+)px/)?.[1]||(para.startsWith('margin:0;')?'0':'15'),indent:t.paragraphIndent?.replace('em','')||'0'
+      gap:para.match(/margin:\d+(?:px)? 0 (\d+)px/)?.[1]||(para.startsWith('margin:0;')?'0':'15'),indent:t.paragraphIndent?.replace('em','')||'0'
     },
       paper:{pattern:t.paperPattern||'plain',color:t.accent}};
   }
@@ -1003,9 +1024,15 @@
       applyType(h,own);
       if(own.size!=='theme'||own.color!=='theme'||own.font!=='theme')inheritType(h,own,false);
       let label=h;
-      if(['badge','stamp','marker','capsule'].includes(style)){
+      if(['badge','stamp','marker','capsule','fade'].includes(style)){
         label=document.createElement('span');label.dataset.headingBadge='';
         label.style.cssText='display:inline-block;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;padding:3px 10px;color:'+accent+';';
+        if(style==='fade'){
+          // 编号在文档中仍位于标题前，视觉上靠右，目录和纯文本保持阅读顺序。
+          Object.assign(h.style,{display:'flex',flexDirection:'row-reverse',alignItems:'center',gap:'11px'});
+          Object.assign(label.style,{flex:'1 1 0%',minWidth:'0',padding:'1px 6px 1px 11px',
+            borderLeft:'5px solid '+accent,backgroundImage:'linear-gradient(90deg,#e1efff,rgba(225,239,255,0))'});
+        }
         if(style==='badge')Object.assign(label.style,{borderRadius:'5px',background:theme.pale,border:'1px solid '+theme.line});
         if(style==='stamp')Object.assign(label.style,{border:'3px double '+accent,padding:'2px 10px',letterSpacing:'.04em'});
         if(style==='marker')Object.assign(label.style,{borderBottom:'5px solid '+theme.line,padding:'0 2px'});
@@ -1013,17 +1040,41 @@
         while(h.firstChild)label.append(h.firstChild);
         h.append(label);
       }
-      if(!isTitle && ['decimal','chinese','padded'].includes(numbers) && !alreadyNumbered.test(label.textContent)){
-        const number=document.createElement('span');number.dataset.headingNumber='';
+      // 手写序号保留在源稿中。自动序号在切换格式时由模板重新计算。
+      const first=label.firstChild;
+      const manual=first?.nodeType===3 && (style==='fade' || numbers==='outline') &&
+        first.data.match(/^\s*(?:\d+\.\d+(?:\.\d+)*(?![\d.%％])|\d+[、．]|\d+\.(?!\d)|\d{2}(?=\s))\s*/)?.[0];
+      if(!isTitle && ['decimal','chinese','padded','outline'].includes(numbers) &&
+          (manual || !alreadyNumbered.test(label.textContent))){
+        const number=document.createElement('span');
         const count=counts[level-1];
-        number.textContent=numbers==='decimal'?count+'.\u00a0':numbers==='padded'?String(count).padStart(2,'0')+'\u00a0':chineseNumber(count)+'、';
+        if(manual){
+          number.dataset.headingBadge='';
+          number.textContent=manual;
+          first.deleteData(0,manual.length);
+          if(style==='fade')counts[1]=parseInt(manual,10);
+          if(numbers==='outline')counts[2]=Number(manual.match(/\d+/g).at(-1));
+        }else{
+          number.dataset.headingNumber='';
+          if(numbers==='outline')number.textContent=(counts[1]?counts[1]+'.'+count:count+'.')+' ';
+          else number.textContent=numbers==='decimal'?count+'.\u00a0':numbers==='padded'?String(count).padStart(2,'0')+'\u00a0':chineseNumber(count)+'、';
+        }
         if(style==='index'){
           const c=accent.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)
             .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
           const fg=c[0]*.2126+c[1]*.7152+c[2]*.0722 > .179?'#101020':'#fff';
           number.style.cssText='display:inline-block;font-size:0.83em;line-height:1.45;text-align:center;padding:2px 4px 2px 8px;margin-right:9px;border-radius:6px;background:'+accent+';color:'+fg+';';
         }
-        label.prepend(number);
+        if(style==='fade'){
+          if(!manual)number.textContent=number.textContent.trimEnd()+' ';
+          number.style.cssText='flex:none;max-width:48%;font-style:italic;font-weight:600;letter-spacing:1px;';
+          h.prepend(number);
+        }else{
+          if(numbers==='outline'){
+            number.style.cssText='display:inline-block;line-height:1.25;font-weight:700;margin-right:7px;border-bottom:3px solid '+theme.line+';';
+          }
+          label.prepend(number);
+        }
       }
       if(!h.hasAttribute('data-heading-layout'))h.dataset.headingLayout='';
     }
@@ -1076,6 +1127,7 @@
         if(t.motif==='band'){n.style.backgroundColor=t.pale;n.style.padding='6px 12px';n.style.borderLeft='3px solid '+t.accent;}
         if(t.motif==='rule'){n.style.borderBottom='2px solid '+t.line;n.style.paddingBottom='5px';n.style.letterSpacing='0.04em';}
       }
+      if(t.blocks?.[tag])n.style.cssText+=t.blocks[tag];
       return;
     }
     const styles={
@@ -1171,7 +1223,7 @@
       }
     }
     if(/^(?:left|right|center|justify|inherit)$/.test(css.textAlign))to.style.textAlign=css.textAlign;
-    if(/^(?:bold|normal|[1-9]00)$/.test(css.fontWeight))to.style.fontWeight=css.fontWeight;
+    if(/^(?:bold|normal|[1-9]00|650)$/.test(css.fontWeight))to.style.fontWeight=css.fontWeight;
     if(/^(?:italic|oblique|normal)$/.test(css.fontStyle))to.style.fontStyle=css.fontStyle;
     if(/^(?:none|underline|line-through|overline)(?: (?:underline|line-through|overline))*$/.test(css.textDecorationLine))to.style.textDecorationLine=css.textDecorationLine;
     if(layoutLength(css.fontSize,52) || /^\d+(?:\.\d+)?%$/.test(css.fontSize) && parseFloat(css.fontSize)<=300)
@@ -1381,10 +1433,10 @@
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:defaultTheme,headingStyles:settings});
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
-    // 粘贴的 mdnice 整篇 HTML 自带外层留白，避免重复加上模板边距。
-    const hasOwnInset=mode==='html' && input.firstElementChild?.matches('section[data-tool="mdnice编辑器"]') &&
+    // 来稿的编辑器容器已有留白时，避免叠加 DIY 模板的页边距。
+    const hasOwnInset=mode==='html' && input.firstElementChild?.matches('section[data-tool="mdnice编辑器"],section[data-mpa-md-root]') &&
       input.firstElementChild.style.paddingLeft;
-    if(t.paperInset && !(t===themes.ximengyellow && hasOwnInset))article.style.padding=t.paperInset;
+    if(t.paperInset && !((t===themes.ximengyellow||t===themes.ximengblue) && hasOwnInset))article.style.padding=t.paperInset;
     const body=document.createElement('section');body.dataset.submissionBody='';
     body.style.cssText='width:100%;max-width:100%;box-sizing:border-box;color:'+t.ink+';font-size:16px;line-height:1.85;text-align:justify;overflow-wrap:anywhere;';
     if(t.bodyFace)applyType(body,{font:t.bodyFace,size:'theme',color:'theme'});
@@ -1616,6 +1668,10 @@
       const n=destTag?document.createElement(destTag):document.createDocumentFragment();
       if(destTag){
         decorate(n,destTag,t);
+        if(t===themes.ximengblue && (tag==='strong'||tag==='b') && from.closest('li,blockquote')){
+          n.style.color=t.accent;
+          if(from.closest('blockquote'))n.style.fontWeight='650';
+        }
         if(t===themes.ximengyellow && (tag==='strong'||tag==='b') && from.closest('h1,h2,h3'))n.style.color='inherit';
         if(tag==='p' && t.quoteParagraph && from.parentElement?.localName==='blockquote')n.style.cssText+=t.quoteParagraph;
         if(html){
@@ -1718,6 +1774,10 @@
         else if(t.paragraphIndent && safe.textContent.trim())safe.style.textIndent=t.paragraphIndent;
         if(t.frameImageParagraphs && !safe.textContent.trim() && safe.querySelector('img')){
           decorate(safe,'figure',t);
+        }
+        if(t===themes.ximengblue && body.lastElementChild?.querySelector('img') &&
+            /^(?:图|表|Fig(?:ure)?\.?|Table)\s*\d/i.test(safe.textContent.trim())){
+          decorate(safe,'figcaption',t);
         }
       }
       if(range?.heading!==undefined)sourceHeadings.set(safe,range.heading);

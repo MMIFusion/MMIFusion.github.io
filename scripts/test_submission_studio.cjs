@@ -135,8 +135,12 @@ async function studio(browser,base,width) {
     await preview();
     await click('#sub-open-gallery');
     await loc('#sub-gallery[open]').waitFor();
-    assert.equal(await loc('#sub-theme option').count(),61);
+    assert.equal(await loc('#sub-theme option').count(),62);
+    assert.equal(await loc('#sub-gallery-body > h3').first().textContent(),'汐萌DIY');
+    assert.equal(await loc('#sub-gallery-category option').nth(1).textContent(),'汐萌DIY');
     const find=loc('#sub-gallery-search');
+    await find.fill('汐萌DIY');
+    assert.deepEqual(await loc('[data-theme-choice]:visible').allTextContents(),['汐萌·蓝','汐萌·黄']);
     await find.fill('蓝色 图表');assert.ok(await loc('.sub-gallery-card:visible').count()>=1);
     await find.fill('不存在的模板');assert.ok(await loc('#sub-gallery-empty').isVisible());
     await click('#sub-gallery-reset');
