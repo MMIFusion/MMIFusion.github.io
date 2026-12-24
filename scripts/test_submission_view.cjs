@@ -19,7 +19,7 @@ async function testSubmissionView(browser,base){
     const p=await ctx.newPage(),source=sourceField(p),preview=p.locator('#sub-preview');
     const button=p.locator('#sub-scroll-mode'),expand=p.locator('#sub-expand-editor'),restore=p.locator('#sub-restore-preview');
     const detector=p.locator('#sub-edit-pane a[href="https://matrix.tencent.com/ai-detect/"]');
-    const detectorNote=p.getByText('所提供的稿件，建议人工特征大于80%，以纯文字检测结果为准。',{exact:true});
+    const detectorNote=p.locator('#sub-ai-note');
     async function checkDetectorBeside(control){
       const [toggle,link]=await Promise.all([control.boundingBox(),detector.boundingBox()]);
       assert(toggle&&link,'AI detection and the preview toggle should both be visible');
@@ -77,6 +77,7 @@ async function testSubmissionView(browser,base){
     }),'the decorative AI detection icon should be visible to the left of its label');
     assert.equal(await detector.getAttribute('target'),'_blank');
     assert(await detectorNote.isVisible());
+    assert.equal(await detectorNote.textContent(),'请先降重，再用腾讯朱雀检测正文纯文本。人工特征大于 80% 方可投稿。');
     assert.equal(await detector.getAttribute('aria-describedby'),await detectorNote.getAttribute('id'));
     assert.equal(await p.locator('a[href="https://matrix.tencent.com/ai-detect/"]').count(),1);
     await checkDetectorBeside(expand);

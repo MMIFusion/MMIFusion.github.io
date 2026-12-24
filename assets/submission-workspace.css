@@ -758,9 +758,10 @@ html:has(#sub-deliver:target):has(#submission-studio[data-opening]) { scroll-beh
 .sub-check-ai strong {color:var(--sub-dark);font-size:16px}
 .sub-check-ai p {margin:6px 0 0}
 .sub-check-ai p:empty {display:none}
-.sub-check-ai code {color:var(--sub-dark);font-size:.94em}
+.sub-check-ai p strong {font-size:inherit;white-space:nowrap}
 .sub-check-ai .sub-button {width:100%;min-height:40px;margin-block:10px 2px;padding:7px;font-size:14px}
 .sub-check-ai a {display:inline-block;color:var(--sub-accent);padding-block:5px;text-decoration:underline;text-underline-offset:3px}
+.sub-check-ai p a {font-weight:650;padding-block:0}
 .sub-proof-issue {display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px;border:1px solid #f0dfce;border-radius:10px;color:#724327;background:#fffbf5;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .sub-proof-issue strong {display:block;font-size:15px}
 .sub-proof-issue span {color:#69533e}

@@ -80,6 +80,7 @@ def color_dock():
 
 def submission():
     root = Path(__file__).resolve().parents[1]
+    ai_notice = '请先降重，再用腾讯朱雀检测正文纯文本。<strong>人工特征大于 80%</strong> 方可投稿。'
     fragment = (root / 'assets/submission-fragment.js').read_text()
     formulas = (root / 'scripts/templates/submission-formulas.json').read_text().strip().replace('<', r'\u003c')
     return '''<div class="wrap sub-studio" id="submission-studio" data-opening data-pane="edit" data-scroll-mode="page">
@@ -113,7 +114,7 @@ def submission():
         <button class="sub-text-action" type="button" data-sub-action="example" title="查看排版及投稿步骤示例">载入示例</button>
         <button class="sub-text-action" type="button" data-sub-action="new">新建稿件</button>
       </div>
-      <p class="sub-ai-note" id="sub-ai-note">所提供的稿件，建议<strong>人工特征大于80%</strong>，以纯文字检测结果为准。</p>
+      <p class="sub-ai-note" id="sub-ai-note">''' + ai_notice + '''</p>
     </div>
     <div class="sub-mobile-switch" role="group" aria-label="切换工作区">
       <button type="button" data-editor-pane="edit" aria-controls="sub-edit-pane" aria-pressed="true">编辑原稿</button>
@@ -270,11 +271,12 @@ def submission():
           <h3>交稿检查</h3>
           <div class="sub-check-ai">
             <strong>AI 率检测</strong>
-            <p>建议人工特征大于 80%，以纯文本检测为准。请在腾讯朱雀粘贴正文，本站不会自动提交。</p>
+            <p>''' + ai_notice + '''</p>
+            <p>可用 <a href="https://github.com/blader/humanizer/blob/main/SKILL.md" target="_blank" rel="noopener noreferrer">Humanizer Skill <span aria-hidden="true">↗</span></a> 辅助降重。修改后请核对数据、原意和引用。</p>
             <button type="button" class="sub-button sub-primary" id="sub-proof-ai" disabled>复制纯文本并前往检测 <span aria-hidden="true">↗</span></button>
+            <p>请在朱雀页面粘贴正文，本站不会自动提交。</p>
             <p role="status" id="sub-proof-ai-status"></p>
             <a id="sub-proof-ai-link" target="_blank" rel="noopener noreferrer" hidden>打开腾讯朱雀 ↗</a>
-            <p>已安装 <code>humanizer-wechat</code> 技能的作者可用它辅助降重，改后请核对数据、原意与引用。</p>
           </div>
           <p class="sub-help" id="sub-proof-note"></p><div id="sub-proof-issues"></div>
         </section>

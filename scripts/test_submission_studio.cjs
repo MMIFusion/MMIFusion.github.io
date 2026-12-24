@@ -65,11 +65,12 @@ async function studio(browser,base,width) {
   p.setDefaultTimeout(8000);
   p.on('dialog',dlg=>dlg.dismiss());
   const detector='https://matrix.tencent.com/ai-detect/',external=[];
+  const skillUrl='https://github.com/blader/humanizer/blob/main/SKILL.md';
   // Intercept the popup's very first request, even with noopener. Never send
   // the test manuscript, browser metadata or a request to a real detector.
   await context.route('https://**/*',route=>{
     const req=route.request();
-    if(!req.url().startsWith('https://matrix.tencent.com/'))return route.abort();
+    if(req.url()!==skillUrl && !req.url().startsWith('https://matrix.tencent.com/'))return route.abort();
     external.push([req.url(),req.method(),req.postData(),req.headers().referer]);
     return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Local fixture</title>'});
   });
@@ -90,7 +91,8 @@ async function studio(browser,base,width) {
     assert.equal(await loc('#sub-proof-open').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(241, 236, 252)');
     await click('[data-sub-action=text]');
     const expected=await p.evaluate(()=>window.testPlainText);
-    assert.ok(expected.includes('核心创新')&&!expected.includes('humanizer-wechat'));
+    assert.ok(expected.includes('核心创新') && expected.includes('Humanizer Skill'));
+    assert.ok(expected.includes('人工特征大于 80% 方可投稿。') && !expected.includes(skillUrl));
     await p.evaluate(()=>{window.testPlainText='';});
     await click('#sub-proof-open');
     assert.equal(await loc('#sub-proof-issues button').count(),4,'example and three image placeholders');
@@ -101,8 +103,16 @@ async function studio(browser,base,width) {
     const check=loc('#sub-proof-ai');
     assert.ok(await check.isEnabled());
     assert.ok(await loc('.sub-check-ai').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    assert.match(await loc('.sub-check-ai').innerText(),/humanizer-wechat/);
+    assert.equal(await loc('.sub-check-ai p').first().textContent(),await loc('#sub-ai-note').textContent());
+    const skill=loc('.sub-check-ai').getByRole('link',{name:'Humanizer Skill',exact:true});
+    assert.equal(await skill.getAttribute('href'),skillUrl);
     assert.deepEqual(external,[]);
+    const [skillPage]=await Promise.all([context.waitForEvent('page'),skill.click()]);
+    await skillPage.waitForURL(skillUrl);
+    assert.equal(await skillPage.evaluate(()=>window.opener),null);
+    await skillPage.close();
+    assert.deepEqual(external.splice(0),[[skillUrl,'GET',null,undefined]]);
+    assert.equal(await p.evaluate(()=>window.testPlainText),'');
     const [popup]=await Promise.all([context.waitForEvent('page'),check.click()]);
     await popup.waitForURL(detector);
     assert.equal(await popup.evaluate(()=>window.opener),null);
