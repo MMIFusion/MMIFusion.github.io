@@ -341,16 +341,29 @@ async function checkResearchTemplates(page){
     const article=await render(source);
     const html=SubmissionRender.toEditableBody(article).innerHTML;
     const markdown=SubmissionRender.toMarkdown(article,{includeHeadingNumbers:true});
+    const variants=[];
+    for(const title of ['**05 方法**','**05** 方法','**05** **方法**','2.5D 医学图像','3.5倍加速','3.5 倍加速','50 个样本']){
+      const el=await render('## '+title+'\n\n### 实验\n\n## 总结');
+      const editable=SubmissionRender.toEditableBody(el).innerHTML;
+      for(const view of [el,await render(editable,'html')]){
+        const headings=[...view.querySelectorAll('h2,h3')].map(h=>h.textContent.trim());
+        variants.push({title,headings,emptyBold:!!view.querySelector('strong:empty')});
+      }
+    }
     const pasted=await render('<section data-mpa-md-root="t" style="padding:10px 8px 14px"><section style="font-weight:650">小节</section></section>','html');
     return {
       headings:[article,await render(html,'html'),await render(markdown)].map(el=>
         [...el.querySelectorAll('h2,h3')].map(h=>h.textContent.trim())),
-      placement:article.querySelector('h2').style.flexDirection,
+      variants,placement:article.querySelector('h2').style.flexDirection,
       emphasis:article.querySelector('blockquote strong').style.color,
       inset:pasted.style.paddingLeft,weight:pasted.querySelector('section section section').style.fontWeight
     };
   });
   for(const headings of blue.headings)assert.deepEqual(headings,['05 方法','5.1 配准','5.2 细节','06 实验','6.1 对照']);
+  for(const {title,headings,emptyBold} of blue.variants){
+    assert.deepEqual(headings,title.startsWith('**')?['05 方法','5.1 实验','06 总结']:['01 '+title,'1.1 实验','02 总结']);
+    assert.equal(emptyBold,false);
+  }
   assert.equal(blue.placement,'row-reverse');
   assert.equal(blue.emphasis,'rgb(36, 90, 161)');
   assert.equal(blue.inset,'');assert.equal(blue.weight,'650');
@@ -409,6 +422,10 @@ async function checkResearchTemplates(page){
       const bundle=await SubmissionExport.run('bridge',{...draft,element});
       const zip=await JSZip.loadAsync(bundle.blob);
       const standalone=read(await zip.file('article.html').async('string'));
+      const readerMarkdown=await zip.file('article.md').async('string');
+      const reimport=await SubmissionRender.render({theme,source:readerMarkdown});
+      const titles=el=>[...el.querySelectorAll('[data-submission-body] h2,h3')].map(h=>h.textContent.replace(/\s+/g,' ').trim());
+      if(JSON.stringify(titles(element))!==JSON.stringify(titles(reimport.element)))throw Error(theme+' changed chapter numbers on Markdown re-import');
       const restored=await SubmissionExport.importZip(bundle.blob);
       const reopened=(await SubmissionRender.render(restored)).element;
       await SubmissionExport.run('copy',{...draft,element});

@@ -164,7 +164,7 @@
       if (link.textContent !== text) link.textContent = text;
       if (link.hash !== '#'+item.event.id) link.href = '#'+item.event.id;
     }
-    const key = JSON.stringify([today,month.value,zone.value,type,visible.length,...slice.map(item=>item.event.id)]);
+    const key = JSON.stringify([today,month.value,zone.value,type,visible.length,!visible.length && terms.length>0,...slice.map(item=>item.event.id)]);
     if (key === lastView) return;
     lastView = key;
     count.textContent = visible.length ? '显示 '+slice.length+' / '+visible.length+' 个节点' :

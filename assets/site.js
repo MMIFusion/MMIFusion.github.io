@@ -832,15 +832,22 @@
       upcoming.addEventListener('change', () => {refreshEvents();render();});
       refreshDirectories.push(() => render(false));
     }
+    // 直达时，目标卡片可能已被筛掉，尚未生成检索文本。
+    function keepMatchingFilters(card) {
+      const record=recordFor(card);
+      if (!matchesText(card,record,termsFor(search.value))) search.value='';
+      for (const select of selects) {
+        if (select.value && !record.values[select.dataset.cardFilter].includes(select.value)) select.value='';
+      }
+      return record;
+    }
     if (!isCalendar) {
       const restoreCard = () => {
         readLocation();
         let target;
         try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Ignore malformed bookmarks. */ }
         if (!target || !cards.includes(target)) { render(false); return; }
-        const record = recordFor(target);
-        if (!matchesText(target,record,termsFor(search.value))) search.value = '';
-        selects.forEach(s => { if (s.value && !record.values[s.dataset.cardFilter].includes(s.value)) s.value = ''; });
+        const record = keepMatchingFilters(target);
         if (paginated) {
           const area = directory.querySelector('[data-card-filter="area"]').value;
           const ccf = directory.querySelector('[data-card-filter="ccf"]');
@@ -973,10 +980,7 @@
         if (preview && preview.card !== card) foldPreview();
         if (!card || !directory.contains(card)) return;
         // Keep applicable filters, even when some other event in this card has ended.
-        if (!termsFor(search.value).every(term => records.get(card).words.includes(term))) search.value = '';
-        selects.forEach(select => {
-          if (select.value && !JSON.parse(card.dataset[select.dataset.cardFilter]).includes(select.value)) select.value = '';
-        });
+        keepMatchingFilters(card);
         render(false);
         if (upcoming.checked && (target.hidden || card.hidden)) {
           upcoming.checked = false;

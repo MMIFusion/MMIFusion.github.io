@@ -183,6 +183,18 @@ async function exercise(browser, base, width) {
     assert.equal(new URL(page.url()).hash,'#jump-cvpr2027');
     await page.locator('#jump-eccv').click();
     assert.equal(await page.locator('#jump-eccv').getAttribute('aria-current'),'location');
+    // 先按领域排除目标会议，直达时仅清除冲突的筛选项。
+    for(const query of ['CVPR','ICML']){
+      await page.goto(base+'calendar.html?field=多媒体');
+      const search=page.locator('[data-card-search]');
+      await search.fill(query);
+      assert.ok(await page.locator('#cvpr2027').isHidden());
+      await page.locator('#jump-cvpr2027').click();
+      assert.ok(await page.locator('#cvpr2027').isVisible());
+      assert.ok(await page.locator('#cvpr2027 details').evaluate(el=>el.open));
+      assert.equal(await search.inputValue(),query==='CVPR'?query:'');
+      assert.equal(await page.locator('[data-card-filter=field]').inputValue(),'');
+    }
     // A reader can return to an item beyond the first page or reload the expanded list.
     await page.goto(base+'calendar.html?month=2027-01#agenda');
     const more=page.locator('.agenda-more');
@@ -224,6 +236,11 @@ async function exercise(browser, base, width) {
     assert.deepEqual(await savedCalendar(),[master.get('acl2027-commitment')]);
     await keyword.fill('not-a-calendar-item');
     assert.ok(await download.isDisabled());
+    await page.goto(base+'calendar.html?month=2027-01&kind=meeting&meet=cvpr2027&node=not-a-calendar-item#agenda');
+    const emptyMessage=page.locator('.agenda-count');
+    assert.match(await emptyMessage.innerText(),/未找到匹配节点/);
+    await keyword.fill('');
+    assert.match(await emptyMessage.innerText(),/当前范围没有已公布的节点/);
     await page.goto(base+'calendar.html?month=2027-11&meet=ieee-vis2027#agenda');
     assert.deepEqual(await savedCalendar(),[master.get('ieee-vis2027-main')]);
 

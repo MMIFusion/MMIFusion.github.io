@@ -995,6 +995,40 @@
     }
   }
   const alreadyNumbered=/^\s*(?:第[零〇一二三四五六七八九十百千万\d]+[章篇回节]|[（(][零〇一二三四五六七八九十百千万\d]+[)）]|[零〇一二三四五六七八九十百千万]+[、．.]|\d+(?:[、)）．]|\.\s)|\d+(?:\.\d+)+(?:\s|[、:：]))/;
+  function takeHeadingNumber(label,style,numbers,count) {
+    if(numbers!=='padded' && numbers!=='outline' && style!=='fade')return '';
+    // 按完整标题识别序号，避免把 2.5D、3.5倍等术语截成编号。
+    const text=label.textContent;
+    let prefix=text.match(/^\s*(?:\d+(?:\.\d+)+(?=\s|[、:：]|$)|\d+、|\d+[.．](?!\d))\s*/)?.[0];
+    if(!prefix && numbers==='padded'){
+      const pad=text.match(/^\s*(\d{2,})(\s+)/);
+      // 导出的两位序号带不换行空格。普通的“50 个样本”仍属于标题。
+      if(pad && (pad[1].startsWith('0') || Number(pad[1])===count || pad[2].includes('\u00a0')))prefix=pad[0];
+    }
+    if(!prefix)return '';
+    // 编号和分隔空格可能横跨加粗、字色等节点，只移除对应文字。
+    const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
+    const parts=[];
+    let left=prefix.length;
+    while(left>0){
+      const node=walker.nextNode();
+      if(!node || node.parentElement.closest('a,code,kbd,[data-formula],[data-mathml]'))return '';
+      parts.push(node);
+      left-=node.length;
+    }
+    left=prefix.length;
+    for(const node of parts){
+      const size=Math.min(node.length,left);
+      node.deleteData(0,size);
+      left-=size;
+      let empty=node;
+      while(empty!==label && !empty.textContent && !empty.firstChild){
+        const parent=empty.parentNode;
+        empty.remove();empty=parent;
+      }
+    }
+    return prefix;
+  }
   function styleHeadings(article,theme,settings) {
     const counts=[0,0,0,0];
     for(const h of article.querySelectorAll('h1,h2,h3,h4')){
@@ -1041,19 +1075,17 @@
         h.append(label);
       }
       // 手写序号保留在源稿中。自动序号在切换格式时由模板重新计算。
-      const first=label.firstChild;
-      const manual=first?.nodeType===3 && (style==='fade' || numbers==='outline') &&
-        first.data.match(/^\s*(?:\d+\.\d+(?:\.\d+)*(?![\d.%％])|\d+[、．]|\d+\.(?!\d)|\d{2}(?=\s))\s*/)?.[0];
-      if(!isTitle && ['decimal','chinese','padded','outline'].includes(numbers) &&
-          (manual || !alreadyNumbered.test(label.textContent))){
+      const useNumber=!isTitle && ['decimal','chinese','padded','outline'].includes(numbers);
+      const quantity=useNumber && /^\s*\d+[.．]\d+\s*(?:倍|[%％])/.test(label.textContent);
+      const manual=useNumber && !quantity && takeHeadingNumber(label,style,numbers,counts[level-1]);
+      if(useNumber && (quantity || manual || !alreadyNumbered.test(label.textContent))){
         const number=document.createElement('span');
         const count=counts[level-1];
         if(manual){
           number.dataset.headingBadge='';
           number.textContent=manual;
-          first.deleteData(0,manual.length);
-          if(style==='fade')counts[1]=parseInt(manual,10);
-          if(numbers==='outline')counts[2]=Number(manual.match(/\d+/g).at(-1));
+          const parts=manual.match(/\d+/g);
+          counts[level-1]=Number(numbers==='outline'?parts.at(-1):parts[0]);
         }else{
           number.dataset.headingNumber='';
           if(numbers==='outline')number.textContent=(counts[1]?counts[1]+'.'+count:count+'.')+' ';
