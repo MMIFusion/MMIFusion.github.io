@@ -39,6 +39,7 @@
 }
 
 /* Keep the archive timestamp beside the count, outside its live pagination status. */
+.result-summary:focus-visible {border-radius:5px;outline:2px solid #7858c6;outline-offset:3px}
 .archive-summary-meta {display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;min-width:0}
 .archive-sync {display:inline-flex;align-items:center;gap:5px;margin:0;color:#555375;font-size:14px;line-height:1.6}
 .archive-sync svg {width:15px;height:15px;flex:none;color:#73639d}

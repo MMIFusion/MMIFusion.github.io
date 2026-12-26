@@ -149,6 +149,25 @@ async function checkHomeReading(browser, base, mobile) {
   const context = await browser.newContext({viewport:mobile ? {width:390,height:844} : {width:1360,height:850}, isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   try {
     const page = await context.newPage();
+    await page.goto(base);
+    assert.ok(await page.locator('main a[href^="papers.html?"]').evaluateAll(links=>
+      links.length>0 && links.every(a=>a.hash==='#article-results')));
+    await page.locator('#home-search').fill('武汉大学 AD‑SRF');
+    await page.locator('#home-search').press('Enter');
+    await page.waitForURL(url=>url.pathname.endsWith('/papers.html') && url.hash==='#article-results');
+    const found=page.locator('#article-list .article-title-link').filter({hasText:'AD-SRF'}).first();
+    await found.waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await found.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1 && r.bottom<=innerHeight;
+    }),'a search from home puts the matching headline in view');
+    for(const q of ['AD_SRF','adsrf','ＡＤ－ＳＲＦ']){
+      await page.locator('#article-search').fill(q);
+      assert.ok(await found.isVisible(),q);
+    }
+    await page.locator('#article-search').fill('HyCycleAlign');
+    assert.match(await page.locator('#article-list').innerText(),/Hy-CycleAlign/i);
     await page.goto(new URL('index.html#reading',base).href);
     const tab = page.locator('[data-reading-tab="fusion"]');
     if (mobile) await tab.tap();

@@ -212,6 +212,8 @@ async function checkEmptyReset(page,base) {
     await top.waitFor();
     assert.equal(await top.getAttribute('href'),'venues.html#venue-tpami');
     await page.locator('#resource-search select').selectOption('论文阅读');
+    await page.locator('#resource-query').fill('武汉大学 AD—SRF');
+    assert.match(await top.innerText(),/AD-SRF/);
     await page.locator('#resource-query').fill('ACMMM');
     assert.equal(await top.getAttribute('target'),'_blank');
     // Some imported titles use "MM 26"; match the curated venue, not the literal headline.
@@ -243,7 +245,17 @@ async function checkEmptyReset(page,base) {
     // Returning from a later result or reloading keeps the reader's place.
     await page.locator('#resource-search select').selectOption('期刊推荐');
     await page.locator('#resource-query').fill('');
+    const original=await searchResults.first().elementHandle();
     await page.locator('#resource-search [data-more]').click();
+    assert.ok(await original.evaluate(el=>el.isConnected),'loading more keeps the first results in place');
+    await page.locator('#resource-query').evaluate(input=>{
+      input.dispatchEvent(new CompositionEvent('compositionstart'));
+      input.value='qi';
+      input.dispatchEvent(new InputEvent('input',{isComposing:true,bubbles:true}));
+      input.value='';
+      input.dispatchEvent(new CompositionEvent('compositionend'));
+    });
+    assert.equal(await searchResults.count(),24,'cancelled input keeps expanded results');
     const origin = searchResults.nth(18);
     const originHref = await origin.getAttribute('href');
     await origin.click();
@@ -251,8 +263,24 @@ async function checkEmptyReset(page,base) {
     await page.goBack();
     await page.waitForFunction(href=>document.activeElement.getAttribute('href')===href,originHref);
     assert.equal(await searchResults.count(),24);
-    await page.reload();
+    // 索引尚未返回时，长列表仍能保持阅读位置，加载提示应在可见区域内。
+    await page.evaluate(()=>document.fonts.ready);
+    await origin.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const position=await origin.evaluate(el=>el.getBoundingClientRect().top);
+    let resume;
+    const paused=new Promise(resolve=>{resume=resolve;});
+    await page.route('**/data/resource-index.json*',async route=>{await paused;await route.continue();},{times:1});
+    try{
+      await page.reload();
+      await page.waitForFunction(()=>{
+        const status=document.querySelector('#resource-search .restoring');
+        return status && status.getBoundingClientRect().top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom &&
+          status.getBoundingClientRect().bottom<=innerHeight;
+      });
+    }finally{resume();}
     await searchResults.nth(23).waitFor();
+    assert.ok(Math.abs(await origin.evaluate(el=>el.getBoundingClientRect().top)-position)<2);
+    assert.equal(await page.locator('#resource-search').evaluate(el=>el.style.minHeight),'');
     await page.locator('#resource-query').fill('CCFA');
     assert.equal(await searchResults.count(),12);
     await goto('calendar.html?q='+encodeURIComponent('CCF-B ECCV')+'#eccv');

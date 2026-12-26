@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const studio=document.querySelector('#submission-studio');
-  if(!studio) return;
+  if(!studio || !window.SubmissionRender) return;
   const $=s=>studio.querySelector(s), all=s=>Array.from(studio.querySelectorAll(s));
   const source=$('#sub-source'), title=$('#sub-title'), theme=$('#sub-theme');
   const author=$('#sub-author'), affiliation=$('#sub-affiliation');
@@ -68,6 +68,10 @@
     if(toast) window.MMIFusionUI?.notify(value);
   }
   function report(error){feedback(error.message||'操作未完成，请重试。',true);}
+  function exportTools() {
+    if(!window.SubmissionExport) throw Error('稿件导出组件未加载，请先保留原稿，再刷新页面重试。');
+    return window.SubmissionExport;
+  }
   function snapshot() {
     return {mode,source:source.value,title:title.value,author:author.value.trim(),affiliation:affiliation.value.trim(),
       theme:theme.value,headingStyles:styles.get(),
@@ -492,7 +496,7 @@
     info.append(tools);row.append(info);return row;
   }
   function directDownload(src,name) {const a=document.createElement('a');a.href=src;a.download=name;a.click();}
-  async function copyOne(value){await SubmissionExport.copyImage(value);feedback('已复制图片，可直接粘贴到微信正文。',true);}
+  async function copyOne(value){await exportTools().copyImage(value);feedback('已复制图片，可直接粘贴到微信正文。',true);}
   function showAssets(){
     const el=$('#sub-assets');el.replaceChildren();
     for(const a of assets)el.append(imageRow({name:a.name,src:a.src,copy:()=>copyOne(a.blob),download:()=>directDownload(a.src,a.name),
@@ -562,7 +566,7 @@
       const number=++n;
       const bitmap=()=>SubmissionRender.formulaBitmap(node);
       list.append(imageRow({name:'公式 '+number+' · '+tex,
-        copyTex:async()=>{await SubmissionExport.copyText(tex);feedback('已复制公式的 LaTeX 源码。',true);},
+        copyTex:async()=>{await exportTools().copyText(tex);feedback('已复制公式的 LaTeX 源码。',true);},
         copy:()=>copyOne(bitmap().then(image=>image.src)),
         download:async()=>directDownload((await bitmap()).src,'formula-'+number+'.png')}));
     }
@@ -597,7 +601,7 @@
   });
   async function readManuscript(file){
     if(/\.zip$/i.test(file.name)){
-      feedback('正在打开投稿包与原图…');return SubmissionExport.importZip(file);
+      feedback('正在打开投稿包与原图…');return exportTools().importZip(file);
     }
     if(file.size>MAX_SOURCE)throw Error('文本原稿超过 4 MB，请拆分或打开投稿 ZIP。');
     const content=(await file.text()).replace(/^\uFEFF/,'');
@@ -694,7 +698,7 @@
     }
     preparing=true;setButtons();
     try{
-      const result=await SubmissionExport.run(action,{...snapshot(),element:current});
+      const result=await exportTools().run(action,{...snapshot(),element:current});
       const msg={copy:'已复制完整图文，可粘贴到公众号正文区。',text:'已复制为纯文本，可粘贴到 AI 检测页。',pdf:'已打开打印预览，请在预览中选择「打印 / 保存为 PDF」。',zip:'已开始下载完整投稿包，下载后可将 ZIP 发给编辑。'};
       const notes=result.warnings||[];
       if(action==='zip' && notes.length)msg.zip='投稿包已下载，交稿前请按 README.txt 补齐图片或修正公式。';
@@ -709,7 +713,7 @@
   const view=SubmissionView.init(studio);
   const editor=window.SubmissionSource;
   const styles=SubmissionStyle.init(studio,()=>flagEdit(),(...args)=>proof?.trial(...args));
-  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,
+  const proof=window.SubmissionReview?.init(studio,{snapshot,resolveImage,report,exportTools,
     article:()=>rendered===version?current:null,
     visit(action,line,range){
       if(action==='materials'){$('#sub-open-materials').click();return;}

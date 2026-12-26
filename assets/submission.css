@@ -167,6 +167,7 @@
 .sub-preview-paper :is(pre,table) { max-width: 100%; }
 .sub-empty-preview { margin: 3em 0; font-size: 16px; color: var(--sub-muted); text-align: center; }
 .sub-warnings, .sub-notice { padding: 8px 12px; background: #fff6e2; color: #744a0c; font-size: 14px; overflow-wrap: anywhere; }
+.sub-notice {padding:14px 18px;border:1px solid #e4dcfa;border-radius:12px;background:#f4f1fe;color:#544180;font-size:16px}
 .sub-warnings { border-top: 1px solid #e9ddc9; }
 .sub-warnings:empty { display: none; }
 

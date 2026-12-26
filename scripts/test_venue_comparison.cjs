@@ -118,6 +118,10 @@ async function exercise(browser, base, width) {
       await page.locator(visibleCards).first().locator('.card-actions a').first().hover();
       assert.ok(await page.locator(visibleCards).evaluateAll(gradeColorsMatch),rank+' themed card links');
     }
+    for(const [q,id] of [['IEEE‑TIP','tip'],['T-PAMI','tpami'],['T_CSVT','tcsvt']]){
+      await search.fill(q);
+      assert.deepEqual(await visibleIds(),['venue-'+id],q);
+    }
     await search.fill('CCF A ECCV');
     assert.equal(await page.locator('.venue-card:visible').count(),0);
     await search.fill('CCF B ECCV');

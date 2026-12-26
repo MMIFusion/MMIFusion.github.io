@@ -122,7 +122,12 @@
       if(!event.isComposing && initial===undefined)apply();
     });
   }
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput};
+  // 只压紧方法名、出版机构缩写与年份之间的分隔符，避免把标题中无关的词拼成命中项。
+  const paperKey = text => text
+    .replace(/([a-z0-9])[_\p{Dash_Punctuation}−]+(?=[a-z0-9])/gu,'$1')
+    .replace(/\b(acm|ieee)\s+(?=[a-z]+\s*20\d{2}\b)/g,'$1')
+    .replace(/([a-z])\s+(?=20\d{2}\b)/g,'$1');
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -401,13 +406,13 @@
     }
   };
   const render = (historyAction = 'replace') => {
-    const terms = norm(state.query).split(' ').filter(Boolean);
-    filtered = records.filter(({article, searchable}) =>
+    const terms = norm(state.query).split(' ').filter(Boolean).map(term=>[term,paperKey(term)]);
+    filtered = records.filter(({article, searchable, identifiers}) =>
       (!state.saved || saved.has(article.id)) &&
       (!state.section || article.section === state.section) &&
       (!state.topic || article.topics.includes(state.topic)) &&
       (!state.venue || article.venue === state.venue) &&
-      terms.every(term => searchable.includes(term))
+      terms.every(([term,key]) => searchable.includes(term) || identifiers.includes(key))
     ).sort((a, b) => state.sort === 'oldest' ? a.article.date.localeCompare(b.article.date) : b.article.date.localeCompare(a.article.date));
     const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     state.page = Math.min(state.page, totalPages);
@@ -453,7 +458,8 @@
         topics:JSON.parse(node.dataset.articleTopics),date:node.querySelector('time').dateTime,
         section:node.querySelector('.article-date>span').textContent,
         title:node.querySelector('h3 a').firstChild.textContent};
-      return {node,article,searchable:norm([article.title,article.section,...(journal?.labels || [article.venue]),...article.topics].join(' '))};
+      const searchable=norm([article.title,article.section,...(journal?.labels || [article.venue]),...article.topics].join(' '));
+      return {node,article,searchable,identifiers:paperKey(searchable)};
     });
     state = loadState();
     render();

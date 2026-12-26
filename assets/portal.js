@@ -97,8 +97,8 @@
     const termsFor = value => {
       const text = norm(value);
       // A CCF grade is one catalog field, even when written with spaces or a hyphen.
-      return (paginated || isCalendar ? text.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ') : text)
-        .trim().split(/\s+/).filter(Boolean);
+      return (paginated || isCalendar ? text.replace(/\bccf[\s:_\p{Dash_Punctuation}−]*([abc])(?![a-z0-9])(?:\s*类)?/gu,' ccf:$1 ') : text)
+        .trim().split(/\s+/).filter(Boolean).map(term=>[term,term.replace(/[_\p{Dash_Punctuation}−]+/gu,'')]);
     };
     const pageSize = 30; // Match the pre-pagination rule in research.css.
     let page;
@@ -147,7 +147,8 @@
       record.words ??= norm(paginated ? [card.dataset.search, ...values.ccf.map(grade=>'CCF:'+grade), ...Object.values(values).flat(),
         ...Array.from(card.querySelectorAll('.venue-fullname,.venue-scope,.fit-note p,.venue-guide-note'), el=>el.textContent)
       ].join(' ') : card.dataset.search);
-      return terms.every(term => record.words.includes(term));
+      if (paginated || isCalendar) record.nameKey ??= norm(card.querySelector('h2').textContent).replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
+      return terms.every(([term,key]) => record.words.includes(term) || (key && record.nameKey?.includes(key)));
     }
     const matchesFilters = (card, record, terms, filters, activeFilters) =>
       activeFilters.every(([key,value]) => record.values[key].includes(value))

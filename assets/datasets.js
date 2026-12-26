@@ -25,7 +25,7 @@
     record.profile = record.node.querySelector('.dataset-profile');
     record.profile.remove();
   });
-  const pageSize = 12;
+  const pageSize = 12, results = $('#dataset-results');
   let nameOrder;
   const readState = () => {
     const params = new URLSearchParams(location.search), category = params.get('category') || '';
@@ -84,9 +84,13 @@
     if (targetIndex >= 0) state.page = Math.max(state.page,Math.floor(targetIndex/pageSize)+1);
     state.page = Math.min(state.page,Math.max(1,Math.ceil(matches.length/pageSize)));
     const visible = matches.slice(0,state.page*pageSize);
-    const displayed = [...$('#dataset-results').children];
-    if (displayed.length !== visible.length || displayed.some((node,index) => node !== visible[index].node)) $('#dataset-results').replaceChildren(...visible.map(r => r.node));
-    visible.forEach(({node}) => bindImageErrors(node));
+    // 只在原有卡片顺序未变时追加，避免中断旧卡片中正在加载的示例图。
+    const displayed = [...results.children];
+    const sameStart = displayed.length <= visible.length && displayed.every((node,i)=>node===visible[i].node);
+    const added = (sameStart ? visible.slice(displayed.length) : visible).map(r=>r.node);
+    if (!sameStart) results.replaceChildren(...added);
+    else if (added.length) results.append(...added);
+    added.forEach(bindImageErrors);
     $('#dataset-empty').hidden = matches.length > 0;
     $('#dataset-result-count').textContent = `找到 ${matches.length} 项资源 / ${records.length} 项收录`;
     $('#dataset-load-status').textContent = matches.length ? `已显示 ${visible.length} / ${matches.length} 项资源` : '';
@@ -117,9 +121,9 @@
     if (button.closest('#dataset-empty')) search.focus();
   }));
   $('#dataset-more').addEventListener('click', () => {
-    const previous = new Set($('#dataset-results').children);
+    const previous = results.childElementCount;
     state.page++; render();
-    const next = [...$('#dataset-results').children].find(node => !node.hidden && !previous.has(node));
+    const next = results.children[previous];
     if (next) {
       next.querySelector('h3 a').focus({preventScroll:true});
       next.scrollIntoView({block:'start',behavior:root.dataset.motion === 'off'?'instant':'smooth'});

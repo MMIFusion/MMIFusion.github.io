@@ -16,12 +16,13 @@ function readRecord(row) {
     if (!/^https:\/\//i.test(url) || dest.origin!=='https://mp.weixin.qq.com' ||
         dest.username || dest.password || !(dest.pathname==='/s' || dest.pathname.startsWith('/s/'))) return null;
   } else if (!/^[a-z][a-z0-9-]*\.html(?:[?#]|$)/.test(url)) return null;
-  const label=norm(title);
+  const label=norm(title),text=norm([kind,title,keywords].join(' '));
   const name=label.split(' · ')[0];
-  const compact=['数据资源','会议日历','评估指标','期刊推荐'].includes(kind) ? nameKey(name) : '';
+  const compact=kind==='论文阅读' ? window.MMIFusionUI?.paperKey(text) || '' :
+    ['数据资源','会议日历','评估指标','期刊推荐'].includes(kind) ? nameKey(name) : '';
   const series=kind==='会议日历' && name===label ? compact.replace(/20\d{2}$/,'') : '';
   const aliases = kind==='期刊推荐' ? keywords.split('\n').slice(1).map(s=>nameKey(norm(s))) : [];
-  return {kind,title,url,label,compact,series,aliases,text:norm([kind,title,keywords].join(' '))};
+  return {kind,title,url,label,compact,series,aliases,text};
 }
 
 
@@ -48,7 +49,7 @@ export function loadIndex() {
 
 export function findResources(value,category='') {
   const query = norm(value);
-  const terms = query.replace(/\bccf[\s:-]*([abc])(?![a-z0-9])(?:\s*类)?/g,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
+  const terms = query.replace(/\bccf[\s:_\p{Dash_Punctuation}−]*([abc])(?![a-z0-9])(?:\s*类)?/gu,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
   const keys = terms.map(t=>[t,nameKey(t)]);
   if (!query) return category ? index.filter(r=>r.kind===category) : index.slice();
   const exactName=nameKey(query);
@@ -88,11 +89,26 @@ export function resultLink(record) {
   const status = panel.querySelector('[role=status]');
   const more = panel.querySelector('[data-more]');
   const retry = panel.querySelector('[data-retry]');
-  let limit = 12, returnLink = '', waiting = false;
+  let limit = 12, returnLink = '', waiting = false, hits = [];
 
+  function reserveResults(height=0) {
+    panel.style.minHeight=height ? height+'px' : '';
+    status.classList.toggle('restoring',height>0);
+  }
+  function appendResults() {
+    list.append(...hits.slice(list.children.length,limit).map(r=>{
+      const li=document.createElement('li');
+      li.append(resultLink(r));return li;
+    }));
+    status.textContent=hits.length ? '共 '+hits.length+' 项，已显示 '+list.children.length+' 项' : '未找到匹配资源，可缩短关键词或切换栏目。';
+    more.hidden=limit>=hits.length;
+  }
   function render() {
     retry.hidden=true;
-    if (!norm(input.value) && !select.value) {
+    const active=norm(input.value) || select.value;
+    if (index || !active) reserveResults();
+    if (!active) {
+      hits=[];
       status.textContent = '';
       list.replaceChildren(); more.hidden = true;
       return;
@@ -102,21 +118,22 @@ export function resultLink(record) {
       if (!waiting) {
         waiting = true;
         loadIndex().catch(()=>{
+          // 只在读者仍停留在加载提示附近时带回重试入口。
+          const rect=status.getBoundingClientRect();
+          const reading=panel.style.minHeight && rect.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom && rect.bottom<=innerHeight;
+          reserveResults();
           if (norm(input.value) || select.value) {
             status.textContent = '检索目录暂时无法加载，也可使用下方栏目入口。';
             retry.hidden = false;
+            if (reading) retry.scrollIntoView({block:'center',behavior:'instant'});
           }
         }).finally(()=>{waiting=false;});
       }
       return;
     }
-    const hits = findResources(input.value,select.value);
-    list.replaceChildren(...hits.slice(0,limit).map(r=>{
-      const li=document.createElement('li');
-      li.append(resultLink(r));return li;
-    }));
-    status.textContent=hits.length ? '共 '+hits.length+' 项，已显示 '+list.children.length+' 项' : '未找到匹配资源，可缩短关键词或切换栏目。';
-    more.hidden=limit>=hits.length;
+    hits=findResources(input.value,select.value);
+    list.replaceChildren();
+    appendResults();
     if (returnLink) {
       const link = [...list.querySelectorAll('a')].find(a => a.getAttribute('href') === returnLink);
       returnLink = '';
@@ -129,6 +146,7 @@ export function resultLink(record) {
   }
   function change() {
     limit=12;
+    if (!index) reserveResults();
     const url=new URL(location.href);
     for(const [key,value] of [['q',input.value.trim()],['kind',select.value]]) {
       if(value) url.searchParams.set(key,value); else url.searchParams.delete(key);
@@ -138,7 +156,8 @@ export function resultLink(record) {
     render();
   }
   function remember(origin = '') {
-    const resourceSearch = {query:input.value.trim(),kind:select.value,limit,origin};
+    const resourceSearch = {query:input.value.trim(),kind:select.value,limit,origin,
+      width:innerWidth,height:panel.offsetHeight};
     history.replaceState({...history.state,resourceSearch},'');
   }
   function restoreSearch(returning = false) {
@@ -150,6 +169,8 @@ export function resultLink(record) {
     const same = saved?.query === query && saved.kind === category && Number.isSafeInteger(saved.limit);
     limit = same ? Math.max(12,saved.limit) : 12;
     returnLink = returning && same ? saved.origin : '';
+    // 恢复长列表时先预留原来的高度，让浏览器在索引到达前就能恢复阅读位置。
+    if (!index) reserveResults(same && saved.width===innerWidth ? saved.height : 0);
     input.value = query;
     select.value = category;
     render();
@@ -157,11 +178,20 @@ export function resultLink(record) {
   addEventListener('popstate',()=>requestAnimationFrame(()=>restoreSearch(true)));
   addEventListener('pageshow',event=>{if (event.persisted) restoreSearch(true);});
   panel.addEventListener('resource-index-ready',render,{once:true});
-  input.addEventListener('input',event=>{if(!event.isComposing)change();});
-  input.addEventListener('compositionend',change);
+  if (window.MMIFusionUI?.bindSearchInput) window.MMIFusionUI.bindSearchInput(input,change);
+  else {
+    input.addEventListener('input',event=>{if(!event.isComposing)change();});
+    input.addEventListener('compositionend',change);
+  }
   select.addEventListener('change',change);
   retry.addEventListener('click',render);
-  more.addEventListener('click',()=>{const prev=list.children.length;limit+=12;remember();render();list.children[prev]?.querySelector('a').focus();});
+  more.addEventListener('click',()=>{
+    const prev=list.children.length;
+    limit+=12;
+    appendResults();
+    remember();
+    list.children[prev]?.querySelector('a').focus();
+  });
   list.addEventListener('click',event=>{
     const link = event.target.closest('a');
     if (link && !link.target && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) remember(link.getAttribute('href'));

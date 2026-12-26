@@ -1,7 +1,7 @@
 /* A chronological view of the same verified records shown in the conference cards. */
 (() => {
   const panel = document.querySelector('#agenda');
-  if (!panel) return;
+  if (!panel || !window.MMIFusionCalendar) return;
   const directory = panel.closest('[data-directory]');
   const month = panel.querySelector('#agenda-month');
   const zone = document.querySelector('#calendar-timezone');
@@ -35,7 +35,7 @@
       type = 'meeting';
     }
     const name=card.querySelector('h2').textContent;
-    const text=normalize(name+' '+event.label).replace(/[\s_-]+/g,'');
+    const text=normalize(name+' '+event.label).replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
     return {event,type,row,card,name,text};
   });
   const byId = new Map(records.map(item=>[item.event.id,item.event]));
@@ -125,7 +125,7 @@
     const days = month.value === 'week' ? 7 : month.value === 'next30' ? 30 : 0;
     const lastDay = days && window.MMIFusionCalendar.lastRangeDay(today,days);
     const nearest = new Map();
-    const terms=normalize(keyword.value).split(/\s+/).map(t=>t.replace(/[_-]/g,'')).filter(Boolean);
+    const terms=normalize(keyword.value).split(/\s+/).map(t=>t.replace(/[_\p{Dash_Punctuation}−]+/gu,'')).filter(Boolean);
     const chosenBoxes=chosen(), selectedIds=new Set(chosenBoxes.map(box=>box.value));
     const names=chosenBoxes.map(box=>box.nextElementSibling.textContent);
     const label=names.length ? names.slice(0,3).join('、')+(names.length>3?' 等 '+names.length+' 场':'') : '全部会议';
@@ -144,7 +144,8 @@
       return item.start.slice(0,7) <= month.value && item.end.slice(0,7) >= month.value;
     });
     const ids = visible.map(item=>item.event.id);
-    if (ids.join() !== matchingIds.join()) downloadNote.textContent = '';
+    const sameEvents = ids.join() === matchingIds.join();
+    if (!sameEvents) downloadNote.textContent = '';
     matchingIds = ids;
     showAlarmHint(+now);
     download.disabled = downloading || !ids.length;
@@ -164,12 +165,16 @@
       if (link.textContent !== text) link.textContent = text;
       if (link.hash !== '#'+item.event.id) link.href = '#'+item.event.id;
     }
-    const key = JSON.stringify([today,month.value,zone.value,type,visible.length,!visible.length && terms.length>0,...slice.map(item=>item.event.id)]);
-    if (key === lastView) return;
+    const key = JSON.stringify([today,month.value,zone.value,type,!visible.length && terms.length>0]);
+    const displayed = list.childElementCount;
+    // 日历跨天、切换时区或节点顺序改变时，仍需重新生成日期与状态。
+    const same = sameEvents && key === lastView;
+    if (same && displayed === slice.length) return;
     lastView = key;
     count.textContent = visible.length ? '显示 '+slice.length+' / '+visible.length+' 个节点' :
       terms.length ? '未找到匹配节点，试试缩短关键词或放宽筛选。' : '当前范围没有已公布的节点。可切换月份、节点类型或调整会议筛选。';
-    list.replaceChildren(...slice.map(item=>rowLink(item,today)));
+    if (same && displayed < slice.length) list.append(...slice.slice(displayed).map(item=>rowLink(item,today)));
+    else list.replaceChildren(...slice.map(item=>rowLink(item,today)));
     more.hidden = limit >= visible.length;
   }
   function matchesPublishedTime(block,event){
@@ -310,8 +315,7 @@
     }
   }
   month.addEventListener('change',updateView);
-  keyword.addEventListener('input',event=>{if(!event.isComposing)updateView();});
-  keyword.addEventListener('compositionend',updateView);
+  window.MMIFusionUI.bindSearchInput(keyword,updateView);
   panel.querySelector('.agenda-choices').addEventListener('change',updateView);
   function focusVisible(element) {
     if (!element) return;

@@ -92,7 +92,8 @@ def submission():
     </div>
     <a class="sub-jump" href="#sub-deliver">联系编辑 <span aria-hidden="true">↘</span></a>
   </header>
-  <noscript><p class="sub-notice">在线编辑与预览需要启用 JavaScript。也可以直接通过下方的微信联系方式向编辑投稿。</p></noscript>
+  <noscript><style>.sub-workbench,.sub-delivery .sub-package-step{display:none!important}</style>
+    <p class="sub-notice">在线编辑与预览需要启用 JavaScript。也可以直接通过下方的微信联系方式向编辑投稿。</p></noscript>
   <div class="sub-workbench">
     <section class="sub-actions" aria-labelledby="sub-export-heading">
       <div class="sub-export-copy"><h2 id="sub-export-heading">导出稿件</h2><p>投稿包内含 Markdown、HTML 和配套素材。</p></div>
@@ -332,8 +333,8 @@ def submission():
   </dialog>
   <section class="sub-delivery" id="sub-deliver" aria-labelledby="sub-deliver-heading">
     <div class="sub-delivery-copy"><h2 id="sub-deliver-heading">把稿件交给编辑</h2>
-      <p>填好署名和单位后下载完整投稿包，添加编辑微信 <strong>MMIFusion_</strong>，将 ZIP 文件发给编辑。可以在消息中注明投稿方向。</p>
-      <div class="sub-delivery-links"><button type="button" class="sub-button sub-primary" data-sub-action="zip" title="下载完整投稿包后发送给编辑" disabled>分享投稿包</button><button type="button" class="sub-button" data-copy="MMIFusion_">复制微信号</button>
+      <p><span class="sub-package-step">填好署名和单位后下载完整投稿包，</span>添加编辑微信 <strong>MMIFusion_</strong>，将 ZIP 文件发给编辑。可以在消息中注明投稿方向。</p>
+      <div class="sub-delivery-links"><button type="button" class="sub-button sub-primary sub-package-step" data-sub-action="zip" title="下载完整投稿包后发送给编辑" disabled>分享投稿包</button><button type="button" class="sub-button" data-copy="MMIFusion_">复制微信号</button>
         <a class="sub-text-action" data-qr-open href="about.html#connect">打开二维码原图</a></div></div>
     <a class="sub-qr-box" data-qr-open href="about.html#connect" aria-label="打开编辑微信二维码">
       <span class="sub-qr-viewport"><img src="assets/qr/wechat-contact.png" alt="编辑微信 MMIFusion_ 二维码" width="820" height="1219" loading="lazy"></span>

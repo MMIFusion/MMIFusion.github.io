@@ -1,10 +1,20 @@
 // Install while parsing so an interaction during a slow draft load also wins.
 (() => {
   'use strict';
+  const studio=document.currentScript.parentElement;
+  // 所有 defer 脚本在此时已经执行或加载失败。草稿可能仍在读取，不能按耗时判断。
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(window.SubmissionSource && window.SubmissionRender)return;
+    const notice=document.createElement('p');
+    notice.className='sub-notice';
+    notice.textContent='投稿编辑器未能加载，请刷新页面重试。也可以通过下方微信联系编辑。';
+    studio.querySelector('.sub-workbench').replaceWith(notice);
+    studio.querySelectorAll('.sub-delivery .sub-package-step').forEach(el=>el.hidden=true);
+    studio.removeAttribute('data-opening');
+  },{once:true});
   if(location.hash!=='#sub-deliver' ||
       performance.getEntriesByType('navigation')[0]?.type==='back_forward')return;
 
-  const studio=document.currentScript.parentElement;
   const scope=new AbortController(), signal=scope.signal;
   const cancel=()=>scope.abort();
   for(const type of ['wheel','touchstart','pointerdown','keydown','input','hashchange','pagehide']){

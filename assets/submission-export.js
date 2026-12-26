@@ -1,6 +1,7 @@
 /* Local exports for the MMIFusion manuscript editor. ZIP support loads on first use. */
 (() => {
   'use strict';
+  if (!window.SubmissionRender) return;
   const vendor = new URL('submission-export-vendor/jszip-3.10.1.min.js', document.currentScript.src);
   const MiB = 1024 * 1024;
   const limits = { zip: 64*MiB, expanded: 128*MiB, file: 16*MiB, source: 4*MiB, count: 512 };

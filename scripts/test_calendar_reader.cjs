@@ -195,11 +195,17 @@ async function exercise(browser, base, width) {
       assert.equal(await search.inputValue(),query==='CVPR'?query:'');
       assert.equal(await page.locator('[data-card-filter=field]').inputValue(),'');
     }
+    for(const [q,id] of [['ＣＶＰＲ２０２７ CCF‑A','cvpr2027'],['ACM-MM2027','acmmm2027'],['ICCV2027 香港','iccv2027']]){
+      await page.locator('[data-card-search]').fill(q);
+      assert.deepEqual(await page.locator('.conference-card:visible').evaluateAll(cards=>cards.map(c=>c.id)),[id],q);
+    }
     // A reader can return to an item beyond the first page or reload the expanded list.
     await page.goto(base+'calendar.html?month=2027-01#agenda');
     const more=page.locator('.agenda-more');
     await more.evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+    const firstEvent=await page.locator('.agenda-list a').first().elementHandle();
     await more.click();
+    assert.ok(await firstEvent.evaluate(el=>el.isConnected),'loading later dates keeps earlier rows');
     const expanded = page.locator('.agenda-list a');
     const shown = await expanded.count();
     assert.ok(shown>6);
@@ -207,6 +213,14 @@ async function exercise(browser, base, width) {
       const r=el.getBoundingClientRect();
       return document.activeElement===el && r.bottom<=innerHeight+1 && r.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1;
     }),'the first new meeting should be visible and focused');
+    await page.locator('#agenda-keyword').evaluate(input=>{
+      input.dispatchEvent(new CompositionEvent('compositionstart'));
+      input.value='lun';
+      input.dispatchEvent(new InputEvent('input',{isComposing:true,bubbles:true}));
+      input.value='';
+      input.dispatchEvent(new CompositionEvent('compositionend'));
+    });
+    assert.equal(await expanded.count(),shown,'cancelled input keeps the expanded timeline');
     await page.reload();
     assert.equal(await expanded.count(),shown);
     const origin = expanded.nth(shown-1);

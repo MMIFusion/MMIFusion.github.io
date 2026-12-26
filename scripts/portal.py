@@ -16,7 +16,7 @@ def tags(values): return '<div class="tag-list">'+''.join(f'<span>{E(t)}</span>'
 def feedback(url, title='资源信息勘误'):
     return 'contribute.html?'+urlencode({'type':'内容勘误','title':title,'source':url})
 def source(url, verified_at=None): return f'<div class="source-line">{link(url,"官方来源")}<span>核对于 {verified_at or P["verifiedAt"]}</span><a class="source-feedback" href="{E(feedback(url))}">反馈勘误 →</a></div>'
-def related(query): return 'papers.html?'+urlencode({'q':query})
+def related(query): return 'papers.html?'+urlencode({'q':query})+'#article-results'
 
 def filterbar(kind,placeholder,filters):
     selects=''.join(f'<label>{label}<select data-card-filter="{key}"><option value="">全部{label}</option>'+''.join(f'<option value="{E(v)}">{E(v)}</option>' for v in values)+'</select></label>' for key,label,values in filters)
@@ -241,7 +241,7 @@ def venues(articles):
         guide_note = f'<p class="venue-guide-note">{E(v["guideNote"])}</p>' if v.get('guideNote') else ''
         candidates = [v.get('articleVenue'), *aliases, v['fullName'], v.get('relatedQuery')]
         venue = next((indexed_venues[name.casefold()] for name in candidates if name and name.casefold() in indexed_venues), None)
-        reading = f'<a href="papers.html?{E(urlencode({"venue":venue}))}">相关解读</a>' if venue else ''
+        reading = f'<a href="papers.html?{E(urlencode({"venue":venue}))}#article-results">相关解读</a>' if venue else ''
         fullname = f'<p class="venue-fullname">{E(v["fullName"])}</p>' if v['fullName']!=v['name'] else ''
         scope = f'<p class="venue-scope">{E(v["scope"])}</p>' if v.get('scope') else ''
         fit = f'<div class="fit-note"><strong>投稿建议</strong><p>{E(v["fit"])}</p></div>' if v.get('fit') else ''

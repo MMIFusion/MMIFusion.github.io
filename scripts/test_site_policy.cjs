@@ -51,6 +51,29 @@ async function test(){
       }
       assert.deepEqual(loadErrors,[],name+' should load without script errors or missing local assets');
     }
+    // 中断投稿台的单个脚本，确认失败提示、联系方式和已保存的原稿。
+    await page.goto(local.url+'submission.html');
+    await page.locator('#sub-title').fill('加载中断前的测试稿');
+    await page.waitForFunction(()=>document.getElementById('sub-draft-state').textContent==='已保存到本机');
+    const draft=await page.locator('#sub-source').inputValue();
+    assert.ok(draft.length);
+    for(const part of ['render','workspace','export']){
+      await page.route('**/assets/submission-'+part+'.js*',route=>route.abort(),{times:1});
+      await page.reload();
+      if(part==='export'){
+        await page.locator('[data-sub-action="zip"]').first().click();
+        assert.match(await page.locator('#sub-status').innerText(),/导出组件未加载/);
+        assert.equal(await page.locator('#sub-source').inputValue(),draft);
+      }else{
+        assert.match(await page.locator('.sub-notice').innerText(),/未能加载/);
+        assert.ok(await page.locator('.sub-workbench').isHidden());
+        assert.ok(await page.locator('#sub-deliver a[data-qr-open]').first().isVisible());
+      }
+    }
+    await page.reload();
+    await page.waitForFunction(()=>!document.querySelector('[data-sub-action="copy"]').disabled);
+    assert.equal(await page.locator('#sub-title').inputValue(),'加载中断前的测试稿');
+    assert.equal(await page.locator('#sub-source').inputValue(),draft);
     // 慢网时先显示首批条目，目录脚本加载失败时恢复全部静态档案。
     let failCatalog;
     const gate=new Promise(resolve=>{failCatalog=resolve;});
@@ -68,6 +91,15 @@ async function test(){
     await page.goto(local.url+'index.html');
     assert.equal(await page.locator('.reading-group:visible').count(),await page.locator('.reading-group').count());
     assert.equal(await page.locator('.rank-group:visible').count(),await page.locator('.rank-group').count());
+    await page.setViewportSize({width:390,height:844});
+    for(const name of ['teams','venues','calendar']){
+      await page.goto(local.url+name+'.html');
+      assert.ok(await page.locator('.directory-toolbar').isHidden());
+      assert.equal(await page.locator('.calendar-tools label:visible,#calendar-upcoming:visible').count(),0);
+      const firstCard=page.locator('[data-directory-card]').first();
+      assert.ok(await firstCard.isVisible(),name);
+      assert.ok(await firstCard.locator('a[href^="https:"]:visible').count()>0,name+' first card has a public source');
+    }
     await page.route('**/assets/palette-gallery.js*',r=>r.abort());
     await page.route('**/assets/palettes.js*',r=>r.abort());
     await page.goto(local.url+'palettes.html');
@@ -75,6 +107,7 @@ async function test(){
     assert.ok(await page.locator('#palette-studio').isHidden());
     assert.ok(await page.locator('.palette-gallery-stage img').count()>0);
     assert.ok(await page.locator('[data-palette-library] [data-palette-card]').count()>=500);
+    assert.deepEqual(loadErrors,[]);
     assert.deepEqual(await page.evaluate(()=>window.policyNotices),[]);
     console.log('PASS: 16 pages, trusted scripts, math and search, static fallbacks, and no policy violations in tested flows.');
   }finally{await browser?.close();await new Promise(r=>local.server.close(r));}

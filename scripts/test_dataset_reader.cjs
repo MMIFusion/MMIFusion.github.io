@@ -148,7 +148,16 @@ async function check(browser, base, mobile) {
 
     // Open from a later batch in a sorted list, then refresh inside the dialog.
     // Escape/Back should resume at the original link, including an image trigger.
-    await visit('?sort=name#catalog');await page.locator('#dataset-more').click();
+    await visit('?sort=name#catalog');
+    const removals=await page.locator('#dataset-results').evaluateHandle(list=>{
+      let removed=0;
+      const observer=new MutationObserver(rows=>rows.forEach(row=>{removed+=row.removedNodes.length;}));
+      observer.observe(list,{childList:true});
+      return ()=>{observer.disconnect();return removed;};
+    });
+    await page.locator('#dataset-more').click();
+    assert.equal(await removals.evaluate(stop=>stop()),0,'loading more datasets must not detach the existing images');
+    await removals.dispose();
     const later=page.locator('#dataset-results > article').nth(17);
     const laterId=await later.getAttribute('data-dataset-id');
     const imageTrigger='[data-dataset-id="'+laterId+'"] .catalog-card-image';

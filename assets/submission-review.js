@@ -88,7 +88,7 @@
       try{
         // Use exactly the same plaintext conversion as the editor. Only open
         // the fixed public URL after a successful write, never the manuscript.
-        const result=await SubmissionExport.run('text',{...api.snapshot(),element:article});
+        const result=await api.exportTools().run('text',{...api.snapshot(),element:article});
         if(serial!==ticket||!dialog.open)return;
         detector.href=$('.sub-ai-link').href;detector.hidden=false;
         if(result.manual){
