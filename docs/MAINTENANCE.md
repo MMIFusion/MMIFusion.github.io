@@ -17,7 +17,7 @@
 | 关于我们 | 站点与团队介绍、`data/updates.json` 内容更新日志、收录与统计说明 |
 | 学术资源 | `data/resource-index.json` 全站搜索目录，和快捷键检索共用 |
 | 推荐资源 | 本地生成草稿，由访客确认后前往 GitHub 提交 |
-| 广告合作 | 合作类型与已有微信联系入口，不填写虚构客户、价格或承诺 |
+| 广告合作 | 联盟成员、优质公众号推荐、合作类型与微信联系入口。推荐卡片按 `data/community.json` 的 `recommendedAccounts` 顺序展示，头像放在 `assets/recommended-accounts/`，未提供官网时省略 `website`。不填写虚构客户、价格或承诺。 |
 | 投稿日历 | 科研趣味日签，与官方会议截止日期独立 |
 
 ## 内容更新日志

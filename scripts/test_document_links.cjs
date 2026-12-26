@@ -8,6 +8,7 @@ const targets = [
   ['teams', 'yu-liu'], ['opportunities', 'mifp-admissions'], ['datasets', 'catalog'],
   ['calendar', 'iccv2027'], ['calendar', 'conference-directory'], ['metrics', 'definition-VIF'], ['resources', 'resource-search'],
   ['index', 'popular'], ['about', 'updates'], ['palettes', 'basic-palettes'], ['advertising','alliance'],
+  ['advertising','recommended-accounts'],
 ];
 
 async function checkAnchors(browser, base) {
@@ -46,6 +47,10 @@ async function checkDirectory(browser, base) {
       ['VIF','metrics.html#definition-VIF'], ['MI','metrics.html#definition-MI'],
       ['我要投稿','submission.html'], ['自定义色盘','palettes.html#palette-studio'],
       ['组会配色','palettes.html#combined-palettes'], ['保存的文章','papers.html?saved=1'],
+      ['优质公众号推荐','advertising.html#recommended-accounts'],
+      ['arXiv每日学术速递','advertising.html#account-arxivdaily'], ['空天视觉智能','advertising.html#account-aerial'],
+      ['遥感与深度学习','advertising.html#account-rsdl'], ['底层视觉社区','advertising.html#account-lowlevelcv'],
+      ['小白学视觉','advertising.html#account-xiaobai'],
     ]) {
       await input.fill(query);
       await page.waitForFunction(href=>document.querySelector('#resource-search li a')?.getAttribute('href')===href,target);
@@ -63,8 +68,28 @@ async function checkDirectory(browser, base) {
     await page.evaluate(()=>document.fonts.ready);
     assert.ok(await page.locator('#alliance img').evaluateAll(images=>
       images.length===3 && images.every(i=>i.complete && i.naturalWidth>0 && i.naturalWidth===i.naturalHeight)));
-    for(const width of [320,390,620,768,980,1440]){
+    const cards=page.locator('#alliance + #recommended-accounts .account-card');
+    const accounts=require('../data/community.json').recommendedAccounts;
+    assert.deepEqual(await cards.locator('h3').allTextContents(),
+      ['arXiv 每日学术速递','空天视觉智能','遥感与深度学习','底层视觉社区','小白学视觉']);
+    assert.equal(await page.locator('#recommended-accounts + .cooperation-grid').count(),1);
+    await cards.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    for(const [i,account] of accounts.entries()){
+      const card=cards.nth(i);
+      assert.equal(await card.locator('img').getAttribute('src'),'assets/recommended-accounts/'+account.avatar);
+      assert.equal(await card.locator('p').textContent(),account.description);
+      assert.equal(await card.locator('button').getAttribute('data-copy'),account.name);
+      assert.deepEqual(await card.locator('a').evaluateAll(links=>links.map(a=>a.href)),account.website?[account.website]:[]);
+    }
+    for(const width of [320,370,371,390,620,621,768,820,821,980,1160,1161,1440]){
       await page.setViewportSize({width,height:840});
+      assert.ok(await cards.evaluateAll(items=>items.every(card=>{
+        const rect=card.getBoundingClientRect(),image=card.querySelector('img');
+        const link=card.querySelector('a')?.getBoundingClientRect(),copy=card.querySelector('button').getBoundingClientRect();
+        return image.naturalWidth>0 && image.naturalWidth===image.naturalHeight &&
+          rect.left>=0 && rect.right<=innerWidth && card.scrollWidth<=card.clientWidth+1 &&
+          (!link || copy.left>=link.right-1 || copy.top>=link.bottom-1);
+      })),'推荐卡片的头像、官网和复制入口可完整显示 '+width);
       assert.ok(await names.evaluateAll(items=>{
         const rects=items.map(i=>i.getBoundingClientRect());
         return rects.every((r,i)=>r.width>0 && r.left>=0 && r.right<=innerWidth &&

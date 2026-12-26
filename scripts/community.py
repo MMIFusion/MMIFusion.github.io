@@ -110,7 +110,30 @@ def fortune_teaser():
 def fortune_page():
     return '''<div class="wrap fortune-page section compact-top"><div class="fortune-intro"><span>科研版黄历</span><p>好日子是个好心情，认真准备才是底气。这里是趣味日签，不是传统黄历或录用预测；实际提交以<a href="calendar.html">会议截止时间</a>为准。</p></div><div class="fortune-layout"><section class="fortune-calendar" aria-label="趣味投稿日历"><div class="fortune-calendar-top"><div><p class="eyebrow">PICK YOUR DAY</p><h2 data-fortune-month>投稿日历</h2></div><div class="month-controls"><button type="button" data-month-step="-1" aria-label="上个月">←</button><button type="button" data-month-today>今天</button><button type="button" data-month-step="1" aria-label="下个月">→</button></div></div><div class="fortune-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="fortune-days" data-fortune-days role="group" aria-label="选择日期"></div><p class="calendar-key"><span class="key-lucky"></span>大吉 / 宜投 · 点击日期或用方向键查看日签</p><noscript><p>启用 JavaScript 可翻阅趣味日历；真实会议日期可在会议日历中直接查看。</p></noscript></section><aside class="fortune-detail" aria-labelledby="fortune-detail-title"><div class="fortune-detail-top"><time data-fortune-date>选个好日子</time><span>科研日签</span></div><div class="fortune-verdict" data-fortune-verdict>宜投</div><h2 id="fortune-detail-title" data-fortune-title>认真准备的今天，就是好日子。</h2><p data-fortune-note>整理好文件，再按下提交键。</p><dl class="fortune-advice"><div><dt>宜</dt><dd data-fortune-do>检查格式 · 核对附件 · 从容提交</dd></div><div><dt>忌</dt><dd data-fortune-avoid>压哨赶稿 · 忘记匿名</dd></div></dl><button type="button" class="button luck-claim" data-luck-open>接住这份好运 ✦</button><p class="fortune-detail-note">同一天的日签保持一致 · 仅作趣味祝福</p></aside></div><section class="submission-checklist"><div><p class="eyebrow">GOOD PREPARATION, GOOD BEGINNING</p><h2>把好运，交给充分准备。</h2><p>提交前的小检查，勾选状态仅保存在当前浏览器。</p></div><div class="submission-checks"><label><input type="checkbox" data-submission-check="format">核对模板、页数与匿名要求</label><label><input type="checkbox" data-submission-check="files">检查主文、补充材料与附件</label><label><input type="checkbox" data-submission-check="authors">确认作者信息与投稿信息</label><label><input type="checkbox" data-submission-check="deadline">确认截止时区，预留上传时间</label></div></section><a class="text-link" href="calendar.html">查看真实会议截止日期 →</a></div>'''
 
-def advertising():
+def account_recommendations(accounts):
+    cards = []
+    for account in accounts:
+        key, name = E(account['id']), E(account['name'])
+        website = ''
+        if url := account.get('website'):
+            domain = url.removeprefix('https://').rstrip('/')
+            website = f'<a class="account-website" href="{E(url)}" target="_blank" rel="noopener noreferrer" aria-label="{name}官网，{E(domain)}">{E(domain)} <span aria-hidden="true">↗</span></a>'
+        cards.append(f'''<article class="account-card" id="account-{key}" aria-labelledby="account-{key}-name">
+  <div class="account-art"><div class="account-avatar"><img src="assets/recommended-accounts/{E(account['avatar'])}" width="96" height="96" loading="lazy" alt=""></div></div>
+  <h3 id="account-{key}-name">{name}</h3>
+  <p>{E(account['description'])}</p>
+  <div class="account-actions">{website}
+  <button type="button" class="account-copy" data-copy="{name}" data-copy-feedback="已复制「{name}」，可在微信中搜索" aria-label="复制公众号名：{name}">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg>复制公众号名
+  </button></div>
+</article>''')
+    return f'''<section class="account-recommendations" id="recommended-accounts" aria-labelledby="recommended-title">
+  <div class="account-heading"><h2 id="recommended-title">优质公众号推荐</h2><p>复制公众号名，在微信中搜索并关注。</p></div>
+  <div class="account-grid">{''.join(cards)}</div>
+</section>'''
+
+
+def advertising(accounts):
     return '''<div class="wrap section compact-top">
 <section class="alliance" id="alliance" aria-labelledby="alliance-title">
   <div class="alliance-intro">
@@ -125,4 +148,5 @@ def advertising():
     <li><img src="assets/alliance/vln.jpg" width="108" height="108" alt=""><strong><span>视觉语言</span>导航</strong></li>
   </ul>
 </section>
+''' + account_recommendations(accounts) + '''
 <div class="cooperation-grid"><article><span>01 / RESEARCH</span><h2>学术推广</h2><p>论文、开源项目与数据集介绍。请准备原始链接、研究亮点和可公开素材。</p><a href="contribute.html?type=论文推荐">先整理资源信息 →</a></article><article><span>02 / COMMUNITY</span><h2>活动宣传</h2><p>学术会议、研讨活动与公开招募。请提供主办方、时间、参与方式和官方来源。</p><a href="about.html#connect" data-qr-open>沟通宣传需求 →</a></article><article><span>03 / PARTNERSHIP</span><h2>品牌合作</h2><p>科研工具、学习资源与相关产品合作。请介绍产品、服务对象、合作形式与期望时间。</p><a href="about.html#connect" data-qr-open>联系合作咨询 →</a></article></div><section class="cooperation-contact"><div><h2>联系多模态信息融合</h2><p>添加微信 <strong>MMIFusion_</strong>，备注“合作咨询”。请附项目链接、合作目标和期望排期。品牌合作的具体形式与费用请单独咨询。</p><p class="small-note">合作内容将标注广告或合作属性；本站不承诺论文录用、阅读量或转化效果。</p></div><div><a class="button primary" href="about.html#connect" data-qr-open>扫码联系合作 ↗</a><button class="text-link" type="button" data-copy="MMIFusion_">复制微信号</button></div></section></div>'''

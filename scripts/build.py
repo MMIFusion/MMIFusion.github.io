@@ -440,7 +440,7 @@ def main():
     page('venues.html','期刊推荐',title_block('JOURNALS & CONFERENCES','期刊推荐','查找 CCF 第七版收录的期刊和会议，按研究方向比较投稿去处。')+portal.venues(ARTICLES),extras='<link rel="stylesheet" href="assets/research.css"><script defer src="assets/venue-compare.js"></script>')
     page('opportunities.html','导师招生',title_block('RESEARCH OPPORTUNITIES','导师招生','连接研究兴趣、团队方向与公开招募信息。')+portal.opportunities())
     page('contribute.html','推荐资源',title_block('BUILD THE COMMONS TOGETHER','一起完善这份资源。','推荐值得分享的研究资源，也欢迎指出已有内容中的错误。','推荐资源')+portal.contribute()+'<noscript><div class="wrap note-box"><p>启用 JavaScript 可生成投稿草稿，也可直接前往 <a href="https://github.com/MMIFusion/MMIFusion.github.io/issues/new">GitHub 提交资源</a>。</p></div></noscript>')
-    page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','欢迎分享研究成果、发起学术交流，或联系本站洽谈品牌合作。')+community.advertising(),
+    page('advertising.html','广告合作',title_block('PARTNERSHIPS & COLLABORATION','广告合作','欢迎分享研究成果、发起学术交流，或联系本站洽谈品牌合作。')+community.advertising(COMMUNITY['recommendedAccounts']),
          extras='<link rel="stylesheet" href="assets/alliance.css">')
     page('fortune.html','投稿日历',title_block('A LITTLE LUCK, A LOT OF PREPARATION','投稿日历','挑个好日子，带着底气出发。')+community.fortune_page())
     page('palettes.html','配色模板',palettes(),extras=palette_assets())

@@ -96,5 +96,10 @@ def write_index(path, articles, datasets, portal, community, modules):
     add('评估指标', '图像融合指标计算', 'metrics.html#metric-lab', '指标计算器 在线计算 单图统计 IR VIS 红外 可见光 查找结果 公式 CSV')
     add('评估指标', '指标公式与计算说明', 'metrics.html#metric-guide', '指标定义 计算公式 参考来源')
     add('广告合作', '学术公众号联盟', 'advertising.html#alliance', '多模态信息融合 Xbotics具身智能实验室 视觉语言导航 学术交流 投稿 Talk')
+    add('广告合作', '优质公众号推荐', 'advertising.html#recommended-accounts', '学术公众号 微信')
+    for account in community['recommendedAccounts']:
+        name = account['name']
+        add('广告合作', name, 'advertising.html#account-' + account['id'],
+            '优质公众号推荐', account['description'], account.get('website'), name.replace(' ', '') if ' ' in name else '')
     add('广告合作', '广告合作与联系方式', 'advertising.html', '公众号 合作 推广')
     path.write_text(json.dumps(rows, ensure_ascii=False, separators=(',',':'))+'\n')

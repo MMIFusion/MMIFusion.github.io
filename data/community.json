@@ -1,4 +1,39 @@
 {
+  "recommendedAccounts": [
+    {
+      "id": "arxivdaily",
+      "name": "arXiv 每日学术速递",
+      "avatar": "arxivdaily.png",
+      "description": "工作日更新学术速递！",
+      "website": "https://www.arxivdaily.com/"
+    },
+    {
+      "id": "aerial",
+      "name": "空天视觉智能",
+      "avatar": "aerial.jpg",
+      "description": "欢迎关注公众号！我们专注于深入探讨遥感和无人机视角下的前沿视觉任务，分享最新技术动态、算法解析与行业应用案例。"
+    },
+    {
+      "id": "rsdl",
+      "name": "遥感与深度学习",
+      "avatar": "rsdl.jpg",
+      "description": "聚焦遥感与深度学习，分享相关技术、论文、书籍和资讯。团队成员是国内外知名期刊的作者及审稿人。",
+      "website": "https://rsdl.info/"
+    },
+    {
+      "id": "lowlevelcv",
+      "name": "底层视觉社区",
+      "avatar": "lowlevelcv.jpg",
+      "description": "专注底层视觉领域的社区服务平台。",
+      "website": "https://www.lowlevelcv.com/"
+    },
+    {
+      "id": "xiaobai",
+      "name": "小白学视觉",
+      "avatar": "xiaobai.jpg",
+      "description": "由哈工大在读博士、《OpenCV 4快速入门》作者运营，面向初学者介绍计算机视觉基础知识、OpenCV 使用、SLAM 技术和深度学习等内容。"
+    }
+  ],
   "palettes": [
     {
       "name": "岩蓝与朱砂",
