@@ -21,13 +21,13 @@ def asset_version(path):
 class Page(HTMLParser):
     def handle_starttag(self,tag,attributes):
         attrs = dict(attributes)
-        for key in ('src','href','data-search-src','data-worker-src','data-index'):
+        for key in ('src','href','data-search-src','data-worker-src','data-index','data-type-catalog'):
             if key not in attrs:
                 continue
             url = urlsplit(attrs[key])
             path = url.path.lstrip('/')
             if url.scheme or url.netloc or not (
-                path == 'data/resource-index.json' or
+                path in ('data/resource-index.json','assets/typefaces/catalog.json') or
                 path.startswith('assets/') and path.endswith(('.css','.js','.woff2'))
             ):
                 continue
@@ -65,6 +65,21 @@ for original,preview in json.loads((ROOT/'data/image-previews.json').read_text()
         assert preview['height'] == int.from_bytes(png[20:24],'big')
     else:
         assert 0 < preview['width'] <= 960 and 0 < preview['height'] <= 640
+
+# 试排字体独立于全站字体，只有在配色页看到对应字卡才会请求。
+samples=ROOT/'assets/typefaces'
+catalog=json.loads((samples/'catalog.json').read_text())
+assert set(catalog['fonts'])==set(json.loads((samples/'sources.json').read_text()))
+parts=set()
+for name, face in catalog['fonts'].items():
+    assert 'SIL OPEN FONT LICENSE' in (samples/(name+'-OFL.txt')).read_text().upper()
+    if len(face['versions'])>1:
+        assert (len(face['versions'])-1)*catalog['step']>=len(catalog['other'])
+    for i,version in enumerate(face['versions']):
+        file=samples/f'{name}-{i}.woff2'
+        assert file.read_bytes().startswith(b'wOF2') and asset_version(file.relative_to(ROOT))==version,file
+        parts.add(file)
+assert parts==set(samples.glob('*.woff2'))
 
 # 字体由 CSS 按字形请求，不抢占首屏样式与编辑器的下载带宽。
 font_css = '\n'.join((ROOT/'assets'/name).read_text() for name in ('font-faces.css','submission-fonts.css'))

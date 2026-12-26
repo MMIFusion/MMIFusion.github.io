@@ -170,6 +170,10 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 所有文章列表共用 `scripts/build.py` 的统计面板和 `assets/article-stats.css`：仅悬停标题文字或键盘聚焦标题时显示“阅读量 → 点赞量 → 推荐 → 收藏”，其中推荐对应原表在看数。鼠标移出文字立即隐藏，标题周围空白、标签和统计面板均不触发悬停；鼠标点击留下的焦点不保持面板展开。仅展示有数据的项目，真实 0 正常显示；日期按每篇来源，星标收藏仍是本机标记。桌面浮层不改变列表行高，Escape 可关闭，手机通过“查看数据”按钮展开。标题始终直接跳转公众号。
 
+配色模板的「论文字体试排」使用 `scripts/type_studio.py`、`assets/font-studio.js` 和 `assets/font-studio.css`，直接入口为 `palettes.html#font-studio`。输入仅用于浏览器内的字卡和白底校样。字卡共用自适应比例，校样使用选定的 CSS 磅值，B、I 为浏览器模拟效果。常见系统字面通过 `local()` 逐项验证，未检测到的选项不可选，绝不将系统字体打包到网站。
+
+试排区另有 23 款 OFL 字体的常规字重子集，来自 [Google Fonts](https://github.com/google/fonts) 和 [霞鹜文楷](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530)。`assets/typefaces/sources.json` 记录每个原始文件的地址和 SHA-256，许可文本在同目录。站内子集使用独立内部名称，保留版权信息。需要重制时，按 `sources.json` 的键名建立缓存子目录，各放入对应原始 TTF 和 OFL.txt，在安装 fonttools[woff] 的环境运行 `python scripts/build_typefaces.py 缓存目录` 再构建网站。中文首包之外的常用字按需分包。日常构建直接使用已入库的 WOFF2。修改试排区域后运行 `scripts/test_palette_studio.cjs` 和 `scripts/test_palette_showcase.cjs`，核对固定、换组、白底校样、复制以及上方图廊。
+
 首页四个精选阅读栏目共用 `scripts/cover_art.py` 与 `assets/reading-covers.css`。封面按文章 ID 保持固定的图形、配色与方法名称；已精选文章使用独立设计，其余条目按稳定 ID 选择主题图形。同一文章在不同栏目使用同一封面。阅读、点赞、转发数据直接取 `article-stats.json`，不计算或模拟新计数，并标明各篇统计日期。电脑悬停或键盘聚焦卡片时展示统计，触屏设备在封面进入可见区域后展示；离屏图形暂停动画，遵循系统减少动态效果设置。仅增加原创装饰图，不修改公众号标题、链接、数据或分类。
 
 ## 人气榜、访问统计与趣味互动

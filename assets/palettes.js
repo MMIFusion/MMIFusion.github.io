@@ -1,6 +1,11 @@
 /* Palette search, on-demand details, and an interactive color harmony studio. */
 (() => {
   'use strict';
+  // 试排脚本独立加载。若它未到达，隐藏不可操作的占位，保留原有色盘和配色库。
+  window.addEventListener('load',()=>{
+    const typeStudio=document.querySelector('#font-studio:not([data-type-mounted])');
+    if(typeStudio)typeStudio.hidden=true;
+  },{once:true});
   const norm = value => value.normalize('NFKC').toLowerCase().trim();
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const hex = channels => '#' + channels.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();

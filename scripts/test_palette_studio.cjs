@@ -234,6 +234,7 @@ async function checkLibraryHistory(browser, base, width) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     if(local)await checkStudioSpace(browser,local.url);
+    if(local)await require('./test_type_studio.cjs')(browser,local.url);
     await checkLibraryReset(browser,process.env.BASE_URL || local.url);
     for (const width of [390,1280]) {
       await checkStudio(browser,process.env.BASE_URL || local.url,width);

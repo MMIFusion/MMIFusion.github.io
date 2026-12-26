@@ -6,6 +6,7 @@ import re
 import portal
 import design
 import palette_showcase
+import type_studio
 import community
 import performance
 import site_policy
@@ -278,8 +279,9 @@ def palette_cards(records, basic=False):
     return ''.join(blocks)
 
 def palette_assets():
-    return ('<link rel="stylesheet" href="assets/palettes.css">'
-            '<script src="assets/palettes.js" defer data-fallback="palettes"></script>' + palette_showcase.ASSETS)
+    return ('<link rel="stylesheet" href="assets/palette-workspace.css">'
+            '<script src="assets/palettes.js" defer data-fallback="palettes"></script>' + palette_showcase.ASSETS
+            + '<script src="assets/font-studio.js" defer></script>')
 
 def palette_studio():
     # 首屏直接排好三行色卡，脚本只填入颜色，避免图廊整块下移。
@@ -336,7 +338,7 @@ def palettes():
     family_count=len(COMMUNITY['paletteLibrary']['families'])
     overview=f'''<section class="wrap palette-library-intro"><div><p class="eyebrow">A COLOR LIBRARY FOR YOUR RESEARCH</p><h2>从一个色阶，到整场组会。</h2><p>基础色系负责层级，组会配色负责区分。先选色系，再选用途，找到适合你的那一组。</p></div><div class="palette-library-totals"><div><strong>{len(COMMUNITY['basicPalettes'])}</strong><span>基础色系</span></div><div><strong>{len(COMMUNITY['palettes'])}</strong><span>组会配色</span></div><div><strong>{family_count}</strong><span>色系分组</span></div></div></section>'''
     downloads=f'''<aside class="wrap palette-library-download"><div><strong>整套配色，一次带走。</strong><p>包含全部 SVG、HEX / RGB、使用建议与建议字色，便于直接用于图表和幻灯片。</p></div><div><a href="downloads/palettes-all.zip" download class="button primary">下载全部 {basic_count+meeting_count} 组 ↓</a><a class="text-link" href="downloads/palettes-all.csv" download>CSV 色值表 ↓</a><a class="text-link" href="downloads/palettes-all.json" download>整库 JSON ↓</a></div></aside>'''
-    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+palette_studio()+palette_showcase.showcase(link_to_library=False)+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
+    return title_block('COLOR & SCIENTIFIC DESIGN','配色模板','好的图表，让方法和结果更容易被理解。')+palette_studio()+palette_showcase.showcase(link_to_library=False)+type_studio.studio()+overview+f'''<nav class="wrap palette-section-links" aria-label="配色系列"><a class="text-link" href="#basic-palettes">基础色系 · {basic_count} ↓</a><a class="text-link" href="#combined-palettes">组会配色 · {meeting_count} ↓</a><a class="text-link" href="#palette-reading">论文配色阅读 ↓</a></nav>'''+downloads+palette_section(True)+palette_section()+'''<div class="wrap palette-library-note"><p>浅色更适合填充；细线与小字优先使用深色。曲线图同时搭配线型、标记和图例，投影前检查实际显示效果。</p><p>配色由本站原创搭配与扩展，覆盖常用色相及中性色；论文中的实际配色案例见下方文章。</p></div>'''+portal.downloads()+f'''<section class="wrap section compact-top" id="palette-reading"><div class="section-heading"><div><p class="eyebrow">LEARN FROM THE PAPERS</p><h2>论文模型图与配色阅读</h2></div></div>{collection(items,'palettes')}</section>'''
 
 def community_members():
     cards=[]

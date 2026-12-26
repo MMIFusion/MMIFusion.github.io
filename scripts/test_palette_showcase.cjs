@@ -10,10 +10,11 @@ async function checkStructure(page, library) {
   const section = page.locator(showcase);
   await section.scrollIntoViewIfNeeded();
   await section.locator(cardSelector).first().locator('img').waitFor();
-  const following = library ? '.palette-library-intro' : '#reading';
+  const following = library ? '#font-studio' : '#reading';
   assert(await section.evaluate((el, selector) => el.nextElementSibling?.matches(selector), following),
     'Gallery should directly precede ' + following);
   if (library) {
+    assert.equal(await page.locator('#font-studio + .palette-library-intro').count(),1);
     assert.equal(await section.locator('a').count(), 0, 'The library gallery should not link back to itself');
   }
   const art = [];
