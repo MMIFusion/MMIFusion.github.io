@@ -1,0 +1,86 @@
+{
+  "id": "denim-4",
+  "name": "牛仔蓝 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#426BA3",
+    "#9149B6",
+    "#863B48",
+    "#B6BD5B",
+    "#3DAE58"
+  ],
+  "family": "牛仔蓝",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#426BA3",
+      "rgb": [
+        66,
+        107,
+        163
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.44
+    },
+    {
+      "hex": "#9149B6",
+      "rgb": [
+        145,
+        73,
+        182
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.48
+    },
+    {
+      "hex": "#863B48",
+      "rgb": [
+        134,
+        59,
+        72
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.68
+    },
+    {
+      "hex": "#B6BD5B",
+      "rgb": [
+        182,
+        189,
+        91
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 10.42
+    },
+    {
+      "hex": "#3DAE58",
+      "rgb": [
+        61,
+        174,
+        88
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 7.39
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

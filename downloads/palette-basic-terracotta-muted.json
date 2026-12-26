@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-muted",
+  "name": "陶土红 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F2EFEE",
+    "#D7CECB",
+    "#B8A8A3",
+    "#927A72",
+    "#5F4F4A"
+  ],
+  "family": "陶土红",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2EFEE",
+      "rgb": [
+        242,
+        239,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.36
+    },
+    {
+      "hex": "#D7CECB",
+      "rgb": [
+        215,
+        206,
+        203
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.58
+    },
+    {
+      "hex": "#B8A8A3",
+      "rgb": [
+        184,
+        168,
+        163
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.17
+    },
+    {
+      "hex": "#927A72",
+      "rgb": [
+        146,
+        122,
+        114
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.25
+    },
+    {
+      "hex": "#5F4F4A",
+      "rgb": [
+        95,
+        79,
+        74
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

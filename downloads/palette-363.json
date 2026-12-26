@@ -1,0 +1,86 @@
+{
+  "id": "ice-3",
+  "name": "冰川蓝 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#434A4C",
+    "#768589",
+    "#C2CACC",
+    "#5FB6DD",
+    "#A5DCE9"
+  ],
+  "family": "冰川蓝",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#434A4C",
+      "rgb": [
+        67,
+        74,
+        76
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.04
+    },
+    {
+      "hex": "#768589",
+      "rgb": [
+        118,
+        133,
+        137
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.49
+    },
+    {
+      "hex": "#C2CACC",
+      "rgb": [
+        194,
+        202,
+        204
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.61
+    },
+    {
+      "hex": "#5FB6DD",
+      "rgb": [
+        95,
+        182,
+        221
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 9.22
+    },
+    {
+      "hex": "#A5DCE9",
+      "rgb": [
+        165,
+        220,
+        233
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 14.01
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

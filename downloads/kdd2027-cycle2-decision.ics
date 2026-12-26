@@ -5,13 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:kdd2027-cycle2-decision@mmifusion.github.io
-DTSTAMP:20261209T000000Z
-SUMMARY:KDD 2027 · 研究赛道第二轮录用通知
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 第二轮（研究、数据集与基准、应用）录
+ 用通知
 DTSTART;VALUE=DATE:20270503
 DTEND;VALUE=DATE:20270504
 DESCRIPTION:2027-05-03 · 官方日期，具体时刻未列明\n官方来
  源：https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycl
- e\n核对日期：2026-12-09
+ e\n核对日期：2026-12-26
 URL:https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycle
 END:VEVENT
 END:VCALENDAR

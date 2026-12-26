@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:iclr2027-cancel@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICLR 2027 · 参会取消政策的日期界限
+DTSTART;VALUE=DATE:20270405
+DTEND;VALUE=DATE:20270406
+DESCRIPTION:2027-04-05 · 官网要求在此日期前取消以获全额退
+ 款，请提前办理并阅读取消政策。\n官方来源：https://iclr
+ .cc/Conferences/2027/Pricing\n核对日期：2026-12-26
+URL:https://iclr.cc/Conferences/2027/Pricing
+END:VEVENT
+END:VCALENDAR

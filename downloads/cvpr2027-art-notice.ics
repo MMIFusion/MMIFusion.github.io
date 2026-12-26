@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:cvpr2027-art-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CVPR 2027 · 艺术展入选通知
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+DESCRIPTION:2027-04-12 · 官方仅列日期\n官方来源：https://cvpr.t
+ hecvf.com/Conferences/2027/CallForArt\n核对日期：2026-12-26
+URL:https://cvpr.thecvf.com/Conferences/2027/CallForArt
+END:VEVENT
+END:VCALENDAR

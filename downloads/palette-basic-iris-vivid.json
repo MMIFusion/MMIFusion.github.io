@@ -1,0 +1,86 @@
+{
+  "id": "iris-vivid",
+  "name": "鸢尾紫 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#EFECF9",
+    "#C9BDEA",
+    "#9178D4",
+    "#5B3AB5",
+    "#3A2574"
+  ],
+  "family": "鸢尾紫",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFECF9",
+      "rgb": [
+        239,
+        236,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.04
+    },
+    {
+      "hex": "#C9BDEA",
+      "rgb": [
+        201,
+        189,
+        234
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.95
+    },
+    {
+      "hex": "#9178D4",
+      "rgb": [
+        145,
+        120,
+        212
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.84
+    },
+    {
+      "hex": "#5B3AB5",
+      "rgb": [
+        91,
+        58,
+        181
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.73
+    },
+    {
+      "hex": "#3A2574",
+      "rgb": [
+        58,
+        37,
+        116
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.38
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

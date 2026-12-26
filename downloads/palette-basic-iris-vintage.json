@@ -1,0 +1,86 @@
+{
+  "id": "iris-vintage",
+  "name": "鸢尾紫 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#E7E6F1",
+    "#B8B7D7",
+    "#827FB8",
+    "#514E8D",
+    "#302E54"
+  ],
+  "family": "鸢尾紫",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E7E6F1",
+      "rgb": [
+        231,
+        230,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.99
+    },
+    {
+      "hex": "#B8B7D7",
+      "rgb": [
+        184,
+        183,
+        215
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.79
+    },
+    {
+      "hex": "#827FB8",
+      "rgb": [
+        130,
+        127,
+        184
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.68
+    },
+    {
+      "hex": "#514E8D",
+      "rgb": [
+        81,
+        78,
+        141
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.44
+    },
+    {
+      "hex": "#302E54",
+      "rgb": [
+        48,
+        46,
+        84
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "apricot",
+  "name": "杏黄 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FDF6EB",
+    "#F8DCB3",
+    "#F1BB6D",
+    "#E9961A",
+    "#99610F"
+  ],
+  "family": "杏黄",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FDF6EB",
+      "rgb": [
+        253,
+        246,
+        235
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.56
+    },
+    {
+      "hex": "#F8DCB3",
+      "rgb": [
+        248,
+        220,
+        179
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.88
+    },
+    {
+      "hex": "#F1BB6D",
+      "rgb": [
+        241,
+        187,
+        109
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.07
+    },
+    {
+      "hex": "#E9961A",
+      "rgb": [
+        233,
+        150,
+        26
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.84
+    },
+    {
+      "hex": "#99610F",
+      "rgb": [
+        153,
+        97,
+        15
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.16
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:www2027-demo-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:WWW 2027 · 演示论文通知
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+DESCRIPTION:2027-01-04 · 官方仅列日期\n官方来源：https://www202
+ 7.thewebconf.org/important-dates/\n核对日期：2026-12-26
+URL:https://www2027.thewebconf.org/important-dates/
+END:VEVENT
+END:VCALENDAR

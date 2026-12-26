@@ -1,0 +1,86 @@
+{
+  "id": "sakura-muted",
+  "name": "樱花粉 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F7F2F4",
+    "#E6D9DC",
+    "#D1B9BF",
+    "#B58F99",
+    "#92606D"
+  ],
+  "family": "樱花粉",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7F2F4",
+      "rgb": [
+        247,
+        242,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.96
+    },
+    {
+      "hex": "#E6D9DC",
+      "rgb": [
+        230,
+        217,
+        220
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.32
+    },
+    {
+      "hex": "#D1B9BF",
+      "rgb": [
+        209,
+        185,
+        191
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.4
+    },
+    {
+      "hex": "#B58F99",
+      "rgb": [
+        181,
+        143,
+        153
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.35
+    },
+    {
+      "hex": "#92606D",
+      "rgb": [
+        146,
+        96,
+        109
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.1
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

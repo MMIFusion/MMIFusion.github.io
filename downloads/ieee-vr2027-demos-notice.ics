@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vr2027-demos-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 演示结果通知
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+DESCRIPTION:2027-01-07 · 官方仅列日期\n官方来源：https://ieeevr
+ .org/2027/contribute/demos/\n核对日期：2026-12-26
+URL:https://ieeevr.org/2027/contribute/demos/
+END:VEVENT
+END:VCALENDAR

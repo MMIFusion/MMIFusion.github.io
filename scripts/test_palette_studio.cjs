@@ -187,7 +187,9 @@ async function checkLibraryHistory(browser, base, width) {
     assert.equal(await combined.locator('[data-palette-search-input]').inputValue(),'');
     await page.locator('#palette-288').waitFor();
     await page.goto(file+'?combined-page=999&color=FF88CC#combined-palettes');
-    assert.equal(new URL(page.url()).searchParams.get('combined-page'),'24');
+    const last=require('../data/community.json').palettes.length;
+    assert.equal(new URL(page.url()).searchParams.get('combined-page'),String(Math.ceil(last/12)));
+    assert.ok(await page.locator('#palette-'+last).isVisible());
     assert.equal(await page.locator('[data-studio-hex]').inputValue(),'#FF88CC');
     console.log('PASS '+width+'px palette filters, paging, shared links, studio match and legacy card anchors.');
   } finally {await context.close();}

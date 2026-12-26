@@ -1,0 +1,86 @@
+{
+  "id": "bamboo-5",
+  "name": "竹青 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#589F50",
+    "#71AF6A",
+    "#ACD0D2",
+    "#A08AC2",
+    "#8B4173"
+  ],
+  "family": "竹青",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#589F50",
+      "rgb": [
+        88,
+        159,
+        80
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 6.49
+    },
+    {
+      "hex": "#71AF6A",
+      "rgb": [
+        113,
+        175,
+        106
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 8.04
+    },
+    {
+      "hex": "#ACD0D2",
+      "rgb": [
+        172,
+        208,
+        210
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 12.71
+    },
+    {
+      "hex": "#A08AC2",
+      "rgb": [
+        160,
+        138,
+        194
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 6.91
+    },
+    {
+      "hex": "#8B4173",
+      "rgb": [
+        139,
+        65,
+        115
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

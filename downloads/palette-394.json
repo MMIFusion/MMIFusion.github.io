@@ -1,0 +1,86 @@
+{
+  "id": "wisteria-4",
+  "name": "藤紫 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#987EB3",
+    "#AA5579",
+    "#7E6F44",
+    "#67B266",
+    "#4A93A1"
+  ],
+  "family": "藤紫",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#987EB3",
+      "rgb": [
+        152,
+        126,
+        179
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 5.97
+    },
+    {
+      "hex": "#AA5579",
+      "rgb": [
+        170,
+        85,
+        121
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.9
+    },
+    {
+      "hex": "#7E6F44",
+      "rgb": [
+        126,
+        111,
+        68
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.95
+    },
+    {
+      "hex": "#67B266",
+      "rgb": [
+        103,
+        178,
+        102
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.14
+    },
+    {
+      "hex": "#4A93A1",
+      "rgb": [
+        74,
+        147,
+        161
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 5.98
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

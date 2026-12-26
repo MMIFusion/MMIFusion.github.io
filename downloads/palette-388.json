@@ -1,0 +1,86 @@
+{
+  "id": "iris-4",
+  "name": "鸢尾紫 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#6854B6",
+    "#B54A96",
+    "#855E3D",
+    "#79BC5D",
+    "#3FAC9E"
+  ],
+  "family": "鸢尾紫",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#6854B6",
+      "rgb": [
+        104,
+        84,
+        182
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.95
+    },
+    {
+      "hex": "#B54A96",
+      "rgb": [
+        181,
+        74,
+        150
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.79
+    },
+    {
+      "hex": "#855E3D",
+      "rgb": [
+        133,
+        94,
+        61
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.73
+    },
+    {
+      "hex": "#79BC5D",
+      "rgb": [
+        121,
+        188,
+        93
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 9.16
+    },
+    {
+      "hex": "#3FAC9E",
+      "rgb": [
+        63,
+        172,
+        158
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 7.61
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

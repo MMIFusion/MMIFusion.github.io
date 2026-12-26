@@ -1,0 +1,86 @@
+{
+  "id": "sakura-vivid",
+  "name": "樱花粉 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#FEEFF2",
+    "#FCC6D2",
+    "#F9859E",
+    "#F53E65",
+    "#D80B37"
+  ],
+  "family": "樱花粉",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FEEFF2",
+      "rgb": [
+        254,
+        239,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.84
+    },
+    {
+      "hex": "#FCC6D2",
+      "rgb": [
+        252,
+        198,
+        210
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.15
+    },
+    {
+      "hex": "#F9859E",
+      "rgb": [
+        249,
+        133,
+        158
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.88
+    },
+    {
+      "hex": "#F53E65",
+      "rgb": [
+        245,
+        62,
+        101
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.76
+    },
+    {
+      "hex": "#D80B37",
+      "rgb": [
+        216,
+        11,
+        55
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.22
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

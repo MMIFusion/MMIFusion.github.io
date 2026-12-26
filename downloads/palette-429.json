@@ -1,0 +1,86 @@
+{
+  "id": "graphite-3",
+  "name": "石墨灰 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#464549",
+    "#7D7C83",
+    "#C6C5C9",
+    "#9992AA",
+    "#42404B"
+  ],
+  "family": "石墨灰",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#464549",
+      "rgb": [
+        70,
+        69,
+        73
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.51
+    },
+    {
+      "hex": "#7D7C83",
+      "rgb": [
+        125,
+        124,
+        131
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.08
+    },
+    {
+      "hex": "#C6C5C9",
+      "rgb": [
+        198,
+        197,
+        201
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.23
+    },
+    {
+      "hex": "#9992AA",
+      "rgb": [
+        153,
+        146,
+        170
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 7.05
+    },
+    {
+      "hex": "#42404B",
+      "rgb": [
+        66,
+        64,
+        75
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.16
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

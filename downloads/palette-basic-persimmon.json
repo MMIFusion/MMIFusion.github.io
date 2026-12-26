@@ -1,0 +1,86 @@
+{
+  "id": "persimmon",
+  "name": "柿子橙 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FCEEE9",
+    "#F4C0AC",
+    "#EA8761",
+    "#D04E1C",
+    "#7F2F11"
+  ],
+  "family": "柿子橙",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FCEEE9",
+      "rgb": [
+        252,
+        238,
+        233
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.55
+    },
+    {
+      "hex": "#F4C0AC",
+      "rgb": [
+        244,
+        192,
+        172
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.98
+    },
+    {
+      "hex": "#EA8761",
+      "rgb": [
+        234,
+        135,
+        97
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.14
+    },
+    {
+      "hex": "#D04E1C",
+      "rgb": [
+        208,
+        78,
+        28
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.79
+    },
+    {
+      "hex": "#7F2F11",
+      "rgb": [
+        127,
+        47,
+        17
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

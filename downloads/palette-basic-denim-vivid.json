@@ -1,0 +1,86 @@
+{
+  "id": "denim-vivid",
+  "name": "牛仔蓝 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#EAEFF9",
+    "#B7C9EA",
+    "#6D91D4",
+    "#345FAE",
+    "#203B6B"
+  ],
+  "family": "牛仔蓝",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EAEFF9",
+      "rgb": [
+        234,
+        239,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.21
+    },
+    {
+      "hex": "#B7C9EA",
+      "rgb": [
+        183,
+        201,
+        234
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.56
+    },
+    {
+      "hex": "#6D91D4",
+      "rgb": [
+        109,
+        145,
+        212
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.65
+    },
+    {
+      "hex": "#345FAE",
+      "rgb": [
+        52,
+        95,
+        174
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.19
+    },
+    {
+      "hex": "#203B6B",
+      "rgb": [
+        32,
+        59,
+        107
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.06
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

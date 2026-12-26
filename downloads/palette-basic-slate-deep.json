@@ -1,0 +1,86 @@
+{
+  "id": "slate-deep",
+  "name": "石板灰 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#DEE1E7",
+    "#ABB3C1",
+    "#728097",
+    "#464F5F",
+    "#21262D"
+  ],
+  "family": "石板灰",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#DEE1E7",
+      "rgb": [
+        222,
+        225,
+        231
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.03
+    },
+    {
+      "hex": "#ABB3C1",
+      "rgb": [
+        171,
+        179,
+        193
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.95
+    },
+    {
+      "hex": "#728097",
+      "rgb": [
+        114,
+        128,
+        151
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.25
+    },
+    {
+      "hex": "#464F5F",
+      "rgb": [
+        70,
+        79,
+        95
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.25
+    },
+    {
+      "hex": "#21262D",
+      "rgb": [
+        33,
+        38,
+        45
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.22
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

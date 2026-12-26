@@ -65,7 +65,7 @@
   const render = (save = true, target = null) => {
     syncControls();
     const query = norm(state.q), exactName = nameKey(query);
-    const terms = query.split(' ').filter(Boolean).map(text=>[text,nameKey(text)]);
+    const terms = (window.MMIFusionUI?.modalityQuery(query) ?? query).split(/\s+/).filter(Boolean).map(text=>[text,nameKey(text)]);
     let ordered = records;
     if (state.sort === 'name') {
       if (!nameOrder) {

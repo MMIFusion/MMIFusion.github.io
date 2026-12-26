@@ -23,6 +23,7 @@ async function exercise(browser, base, width) {
       assert.ok((await official.textContent()).includes(expected));
     }
     await expectTime('19:59:59');
+    assert.match(await page.locator('#iccv2027-paper time').innerText(),/2027.03.12.*19:59:59/);
     await zone.selectOption('UTC');
     await expectTime('11:59:59');
     await zone.selectOption('local');
@@ -40,7 +41,7 @@ async function exercise(browser, base, width) {
       return blocks(text);
     }
 
-    // A failed first request leaves the button usable for the same two selected items.
+    // A failed first request leaves the button usable for the same selected items.
     await page.route(fullPath,route=>route.abort(),{times:1});
     await download.click();
     await page.waitForFunction(()=>document.querySelector('#agenda-export-note').textContent.includes('请重试'));
@@ -55,14 +56,17 @@ async function exercise(browser, base, width) {
     assert.ok(await download.isEnabled());
     let requests = 0;
     await page.route(fullPath,route=>{requests++;return route.continue();});
-    assert.deepEqual(await savedCalendar(),[master.get('ieee-vr2027-revision'),master.get('ieee-vr2027-camera')]);
+    assert.deepEqual(await savedCalendar(),['revision','camera','posters-camera','demos-camera'].map(id=>master.get('ieee-vr2027-'+id)));
     assert.equal(requests,1);
 
     const query = page.locator('[data-card-search]');
     const month = page.locator('#agenda-month');
     await query.fill('UIST');
     await month.selectOption('2027-04');
-    assert.deepEqual(await page.locator('.agenda-list a > small').allTextContents(),['仅日期','仅日期']);
+    assert.deepEqual(await page.locator('.agenda-list a > small').allTextContents(),['08:00','08:00']);
+    await zone.selectOption('Asia/Shanghai');
+    assert.deepEqual(await page.locator('.agenda-list a > small').allTextContents(),['23:00','23:00']);
+    await zone.selectOption('local');
     assert.deepEqual(await savedCalendar(),[master.get('uist2027-paper'),master.get('uist2027-supp')]);
     // A conference crossing February and March appears in the March download with its original boundaries.
     await query.fill('IEEE VR');await month.selectOption('2027-03');
@@ -262,7 +266,7 @@ async function exercise(browser, base, width) {
     await page.clock.setFixedTime(new Date('2027-04-07T17:00:00Z'));
     await page.goto(base+'index.html');
     const home = await page.locator('.deadline-teaser:visible').evaluateAll(links=>links.map(link=>link.hash));
-    assert.equal(home[0],'#uist2027-supp');
+    assert.equal(home[0],'#ieee-vis2027-supp');
     await page.goto(base+'calendar.html#agenda');
     assert.deepEqual(await expanded.evaluateAll(links=>links.slice(0,3).map(link=>link.hash)),home);
     await page.goto(base+'calendar.html?q=UIST#agenda');
@@ -274,23 +278,24 @@ async function exercise(browser, base, width) {
     const uistRows = uist.locator('[data-calendar-event]');
     const totalRows = await uistRows.count();
     await page.locator('#calendar-upcoming').check();
-    assert.ok(await page.locator('#uist2027-paper').evaluate(row=>!row.hidden));
+    assert.ok(await page.locator('#uist2027-paper').evaluate(row=>row.hidden));
     const keptRows = await uist.locator('[data-calendar-event]:not([hidden])').count();
     assert.ok(keptRows > 0 && keptRows < totalRows);
     assert.equal(await uist.locator('summary').innerText(),'查看 '+keptRows+' 个日程节点');
     await query.fill('AAAI');
     const aaai = page.locator('#aaai2027 .conference-schedule');
     assert.equal(await aaai.locator('[data-calendar-event]:not([hidden])').count(),0);
-    assert.equal(await aaai.locator('summary').innerText(),'查看待更新说明');
-    await aaai.locator('summary').click();
-    assert.ok(await aaai.locator('.conference-pending').isVisible());
+    assert.ok(await page.locator('#aaai2027').isHidden(),'all AAAI events have ended');
+    assert.ok(master.get('aaai2027-camera').includes('DTSTART;VALUE=DATE:20261214'));
+    await query.fill('NeurIPS');
+    assert.ok(await page.locator('#neurips2027 .conference-pending').isVisible());
     await query.fill('UIST');
     await page.locator('#calendar-upcoming').uncheck();
     assert.equal(await uist.locator('summary').innerText(),'查看 '+totalRows+' 个日程节点');
     await zone.selectOption('local');  // Still April 7 in Los Angeles.
-    assert.equal(await nextLink.getAttribute('href'),'#uist2027-paper');
-    assert.equal(await nextNode.locator('dt').textContent(),'今日');
-    assert.match(await expanded.first().innerText(), /全文提交截止 · 今日/);
+    assert.equal(await nextLink.getAttribute('href'),'#uist2027-supp');
+    assert.match(await expanded.first().innerText(), /补充材料截止/);
+    assert.equal(await expanded.first().locator(':scope > small').innerText(),'08:00');
     await zone.selectOption('Asia/Shanghai');
     await month.selectOption('2027-04');
     assert.deepEqual(await savedCalendar(),[master.get('uist2027-paper'),master.get('uist2027-supp')]);

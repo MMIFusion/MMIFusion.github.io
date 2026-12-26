@@ -1,0 +1,86 @@
+{
+  "id": "graphite-deep",
+  "name": "石墨灰 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#DEDDE1",
+    "#ACA9B4",
+    "#777283",
+    "#45424C",
+    "#1E1D21"
+  ],
+  "family": "石墨灰",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#DEDDE1",
+      "rgb": [
+        222,
+        221,
+        225
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.54
+    },
+    {
+      "hex": "#ACA9B4",
+      "rgb": [
+        172,
+        169,
+        180
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.09
+    },
+    {
+      "hex": "#777283",
+      "rgb": [
+        119,
+        114,
+        131
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.65
+    },
+    {
+      "hex": "#45424C",
+      "rgb": [
+        69,
+        66,
+        76
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.83
+    },
+    {
+      "hex": "#1E1D21",
+      "rgb": [
+        30,
+        29,
+        33
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.76
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

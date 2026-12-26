@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-5",
+  "name": "陶土红 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#BC654F",
+    "#B57463",
+    "#C5D6A9",
+    "#84C7B3",
+    "#3B5C91"
+  ],
+  "family": "陶土红",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BC654F",
+      "rgb": [
+        188,
+        101,
+        79
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 5.11
+    },
+    {
+      "hex": "#B57463",
+      "rgb": [
+        181,
+        116,
+        99
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 5.64
+    },
+    {
+      "hex": "#C5D6A9",
+      "rgb": [
+        197,
+        214,
+        169
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 13.57
+    },
+    {
+      "hex": "#84C7B3",
+      "rgb": [
+        132,
+        199,
+        179
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 10.8
+    },
+    {
+      "hex": "#3B5C91",
+      "rgb": [
+        59,
+        92,
+        145
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.72
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

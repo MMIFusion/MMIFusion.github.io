@@ -1,0 +1,86 @@
+{
+  "id": "orchid-4",
+  "name": "兰花紫 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#B863B2",
+    "#B25C4D",
+    "#6D843E",
+    "#5EBA93",
+    "#415CAA"
+  ],
+  "family": "兰花紫",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#B863B2",
+      "rgb": [
+        184,
+        99,
+        178
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 5.47
+    },
+    {
+      "hex": "#B25C4D",
+      "rgb": [
+        178,
+        92,
+        77
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.63
+    },
+    {
+      "hex": "#6D843E",
+      "rgb": [
+        109,
+        132,
+        62
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.02
+    },
+    {
+      "hex": "#5EBA93",
+      "rgb": [
+        94,
+        186,
+        147
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.92
+    },
+    {
+      "hex": "#415CAA",
+      "rgb": [
+        65,
+        92,
+        170
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.29
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -5,7 +5,7 @@
       "id": "cvpr2027",
       "name": "CVPR 2027",
       "field": "计算机视觉",
-      "description": "面向视觉、底层成像与多模态感知。研讨会收录论文的作者信息与终稿日期仅适用于研讨会，向具体研讨会投稿请查各自的征稿页。",
+      "description": "主会在西雅图举行。研讨会论文的作者信息与终稿日期仅适用于研讨会，具体投稿时间以各场征稿页为准。",
       "source": "https://cvpr.thecvf.com/Conferences/2027/CallForPapers",
       "location": "美国 · 西雅图",
       "ccf": "A",
@@ -13,32 +13,38 @@
         {
           "id": "cvpr2027-workshop-proposal",
           "label": "研讨会提案提交截止",
-          "kind": "date",
-          "start": "2026-11-04",
-          "endExclusive": "2026-11-05",
-          "original": "2026-11-04 AoE（UTC−12）· 具体时刻未列明",
-          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+          "kind": "deadline",
+          "at": "2026-11-04T23:59:59-12:00",
+          "original": "2026-11-04 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "cvpr2027-register",
           "label": "论文注册截止",
           "kind": "deadline",
-          "at": "2026-11-10T23:59:00-12:00",
-          "original": "2026-11-10 23:59 AoE (UTC−12)"
+          "at": "2026-11-10T23:59:59-12:00",
+          "original": "2026-11-10 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "cvpr2027-paper",
           "label": "论文提交截止",
           "kind": "deadline",
-          "at": "2026-11-16T23:59:00-12:00",
-          "original": "2026-11-16 23:59 AoE (UTC−12)"
+          "at": "2026-11-16T23:59:59-12:00",
+          "original": "2026-11-16 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "cvpr2027-supp",
           "label": "补充材料截止",
           "kind": "deadline",
-          "at": "2026-11-23T23:59:00-12:00",
-          "original": "2026-11-23 23:59 AoE (UTC−12)"
+          "at": "2026-11-23T23:59:59-12:00",
+          "original": "2026-11-23 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "cvpr2027-workshop-notice",
@@ -63,7 +69,7 @@
           "kind": "date",
           "start": "2027-01-25",
           "endExclusive": "2027-01-26",
-          "original": "2027-01-25 · 官方日期，具体时刻未列明"
+          "original": "2027-01-25 AoE（UTC−12）· 官网未列具体时刻"
         },
         {
           "id": "cvpr2027-rebuttal",
@@ -71,7 +77,15 @@
           "kind": "date",
           "start": "2027-01-25",
           "endExclusive": "2027-02-02",
-          "original": "2027-01-25 至 2027-02-01 · 官方日期，具体时刻未列明"
+          "original": "2027-01-25 至 2027-02-01 AoE（UTC−12）· 官网未列具体时刻 · 阶段日期，提交时刻另见作者回复截止节点。"
+        },
+        {
+          "id": "cvpr2027-rebuttal-end",
+          "label": "作者回复提交截止",
+          "kind": "deadline",
+          "at": "2027-02-01T20:00:00+00:00",
+          "original": "2027-02-01 20:00 UTC · 采用官方 Dates 页 Author rebuttals due 倒计时，请提前在 OpenReview 核对。",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
         },
         {
           "id": "cvpr2027-tutorial-notice",
@@ -88,25 +102,42 @@
           "kind": "date",
           "start": "2027-02-25",
           "endExclusive": "2027-02-26",
-          "original": "2027-02-25 · 官方日期，具体时刻未列明"
+          "original": "2027-02-25 AoE（UTC−12）· 官网未列具体时刻"
         },
         {
           "id": "cvpr2027-workshop-metadata",
           "label": "研讨会收录论文作者信息提交截止",
+          "kind": "deadline",
+          "at": "2027-03-29T23:59:59-12:00",
+          "original": "2027-03-29 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "sequence": 1
+        },
+        {
+          "id": "cvpr2027-art",
+          "label": "艺术展作品提交截止",
+          "kind": "deadline",
+          "at": "2027-03-31T23:59:59-12:00",
+          "original": "2027-03-31 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
+        },
+        {
+          "id": "cvpr2027-art-notice",
+          "label": "艺术展入选通知",
           "kind": "date",
-          "start": "2027-03-29",
-          "endExclusive": "2027-03-30",
-          "original": "2027-03-29 AoE（UTC−12）· 具体时刻未列明",
-          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+          "start": "2027-04-12",
+          "endExclusive": "2027-04-13",
+          "original": "2027-04-12 · 官方仅列日期",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForArt"
         },
         {
           "id": "cvpr2027-workshop-camera",
           "label": "研讨会收录论文终稿截止",
-          "kind": "date",
-          "start": "2027-04-23",
-          "endExclusive": "2027-04-24",
-          "original": "2027-04-23 AoE（UTC−12）· 具体时刻未列明",
-          "source": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+          "kind": "deadline",
+          "at": "2027-04-23T23:59:59-12:00",
+          "original": "2027-04-23 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "cvpr2027-early-registration",
@@ -114,6 +145,22 @@
           "kind": "deadline",
           "at": "2027-05-08T06:59:00+00:00",
           "original": "2027-05-08 06:59 UTC",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
+        },
+        {
+          "id": "cvpr2027-workshop-guide",
+          "label": "研讨会手册摘要提交截止",
+          "kind": "deadline",
+          "at": "2027-05-07T23:59:59-12:00",
+          "original": "2027-05-07 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
+        },
+        {
+          "id": "cvpr2027-workshop-room",
+          "label": "研讨会展板与特殊场地申请截止",
+          "kind": "deadline",
+          "at": "2027-05-20T23:59:59-12:00",
+          "original": "2027-05-20 23:59:59 AoE（UTC−12）· 官网倒计时",
           "source": "https://cvpr.thecvf.com/Conferences/2027/Dates"
         },
         {
@@ -136,13 +183,20 @@
         }
       ],
       "pending": null,
-      "verifiedAt": "2026-12-13"
+      "verifiedAt": "2026-12-26",
+      "locationSource": "https://cvpr.thecvf.com/Conferences/2027",
+      "relatedSources": [
+        {
+          "label": "研讨会征集",
+          "url": "https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops"
+        }
+      ]
     },
     {
       "id": "iccv2027",
       "name": "ICCV 2027",
       "field": "计算机视觉",
-      "description": "计算机视觉与多模态感知。官网首页的总会期与 Dates 页表述不同，这里采用 Dates 页明确列出的教程和主会日期。",
+      "description": "会场为香港会议展览中心。大会首页正文和页首标注的总日期不同，研讨会和主会分别采用官方 Dates 页的分段安排。",
       "source": "https://iccv.thecvf.com/Conferences/2027/Dates",
       "location": "中国 · 香港",
       "ccf": "A",
@@ -150,11 +204,24 @@
         {
           "id": "iccv2027-workshop-proposal",
           "label": "研讨会提案提交截止",
-          "kind": "date",
-          "start": "2027-02-17",
-          "endExclusive": "2027-02-18",
-          "original": "2027-02-17 AoE（UTC−12）· 官方征集页未列具体时刻",
-          "source": "https://iccv.thecvf.com/Conferences/2027/CallForWorkshops"
+          "kind": "deadline",
+          "at": "2027-02-17T23:59:59-12:00",
+          "original": "2027-02-17 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "sequence": 1
+        },
+        {
+          "id": "iccv2027-register",
+          "label": "主会论文注册截止",
+          "kind": "deadline",
+          "at": "2027-03-04T23:59:59-12:00",
+          "original": "2027-03-04 23:59:59 AoE（UTC−12）· 官网倒计时"
+        },
+        {
+          "id": "iccv2027-paper",
+          "label": "主会论文提交截止",
+          "kind": "deadline",
+          "at": "2027-03-11T23:59:59-12:00",
+          "original": "2027-03-11 23:59:59 AoE（UTC−12）· 官网倒计时"
         },
         {
           "id": "iccv2027-workshop-notice",
@@ -166,13 +233,50 @@
           "source": "https://iccv.thecvf.com/Conferences/2027/CallForWorkshops"
         },
         {
+          "id": "iccv2027-reviews",
+          "label": "评审意见公布",
+          "kind": "date",
+          "start": "2027-05-05",
+          "endExclusive": "2027-05-06",
+          "original": "2027-05-05 AoE（UTC−12） · 官方仅列日期"
+        },
+        {
+          "id": "iccv2027-rebuttal",
+          "label": "作者回复阶段",
+          "kind": "date",
+          "start": "2027-05-05",
+          "endExclusive": "2027-05-13",
+          "original": "2027-05-05 至 2027-05-12 AoE（UTC−12） · 阶段日期，提交时刻另见作者回复截止节点。"
+        },
+        {
+          "id": "iccv2027-rebuttal-end",
+          "label": "作者回复提交截止",
+          "kind": "deadline",
+          "at": "2027-05-12T23:59:59-12:00",
+          "original": "2027-05-12 23:59:59 AoE（UTC−12）· 官网倒计时"
+        },
+        {
+          "id": "iccv2027-decision",
+          "label": "最终结果通知",
+          "kind": "date",
+          "start": "2027-06-09",
+          "endExclusive": "2027-06-10",
+          "original": "2027-06-09 AoE（UTC−12） · 官方仅列日期"
+        },
+        {
+          "id": "iccv2027-camera",
+          "label": "主会论文终稿截止",
+          "kind": "deadline",
+          "at": "2027-07-09T23:59:59-12:00",
+          "original": "2027-07-09 23:59:59 AoE（UTC−12）· 官网倒计时"
+        },
+        {
           "id": "iccv2027-demo-submission",
           "label": "演示申请截止",
-          "kind": "date",
-          "start": "2027-07-15",
-          "endExclusive": "2027-07-16",
-          "original": "2027-07-15 · 官方日期，具体时刻未列明",
-          "source": "https://iccv.thecvf.com/Conferences/2027/CallForDemos"
+          "kind": "deadline",
+          "at": "2027-07-15T12:00:00+08:00",
+          "original": "2027-07-15 12:00 香港时间（UTC+8）· 以当届 Dates 页倒计时为准",
+          "sequence": 1
         },
         {
           "id": "iccv2027-demo-notice",
@@ -200,14 +304,15 @@
           "original": "2027-10-05 至 2027-10-07 · 官方日期，具体时刻未列明"
         }
       ],
-      "pending": "主会论文的注册、提交、评审与录用时间待官方公布。",
-      "verifiedAt": "2026-12-09"
+      "pending": null,
+      "verifiedAt": "2026-12-26",
+      "locationSource": "https://iccv.thecvf.com/Conferences/2027"
     },
     {
       "id": "acmmm2027",
       "name": "ACM MM 2027",
       "field": "多媒体",
-      "description": "面向多模态融合、多媒体表示、检索与生成。2027 年大会定于香港举行。",
+      "description": "会场为香港亚洲国际博览馆。关注多媒体、多模态表示、检索与生成方向。",
       "source": "https://2027.acmmm.org/",
       "location": "中国 · 香港",
       "ccf": "A",
@@ -222,40 +327,43 @@
         }
       ],
       "pending": "主会论文摘要、全文截止及评审安排待当届征稿公布。",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "iclr2027",
       "name": "ICLR 2027",
       "field": "机器学习",
-      "description": "适合具有学习机制与表示贡献的融合研究。征稿页只列日期的节点保留为全天，不推测具体截止时刻。",
+      "description": "主会与研讨会在旧金山 Moscone Center 举办。研讨会论文的建议提交日与博客赛道单独列出，正式截稿以各场通知为准。",
       "source": "https://iclr.cc/Conferences/2027/CallForPapers",
-      "location": "美国 · 加利福尼亚州（具体城市待公布）",
+      "location": "美国 · 旧金山",
       "ccf": "A",
       "events": [
         {
           "id": "iclr2027-abstract",
           "label": "摘要提交截止",
-          "kind": "date",
-          "start": "2026-09-18",
-          "endExclusive": "2026-09-19",
-          "original": "2026-09-18 · AoE 日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2026-09-18T23:59:59-12:00",
+          "original": "2026-09-18 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://iclr.cc/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "iclr2027-paper",
           "label": "论文提交截止",
-          "kind": "date",
-          "start": "2026-09-25",
-          "endExclusive": "2026-09-26",
-          "original": "2026-09-25 · AoE 日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2026-09-25T23:59:59-12:00",
+          "original": "2026-09-25 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://iclr.cc/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "iclr2027-workshop-proposal",
           "label": "研讨会提案提交截止",
           "kind": "deadline",
-          "at": "2026-10-09T23:59:00-12:00",
-          "original": "2026-10-09 23:59 AoE（UTC−12）",
-          "source": "https://iclr.cc/Conferences/2027/CallForWorkshops"
+          "at": "2026-10-09T23:59:59-12:00",
+          "original": "2026-10-09 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://iclr.cc/Conferences/2027/Dates",
+          "sequence": 1
         },
         {
           "id": "iclr2027-reviews",
@@ -291,12 +399,29 @@
           "source": "https://iclr.cc/Conferences/2027/CallForWorkshops"
         },
         {
+          "id": "iclr2027-blog",
+          "label": "博客赛道摘要与正文截止",
+          "kind": "deadline",
+          "at": "2026-12-07T23:59:00-12:00",
+          "original": "2026-12-07 23:59 AoE（UTC−12）",
+          "source": "https://iclr.cc/Conferences/2027/CallForBlogPosts"
+        },
+        {
           "id": "iclr2027-decision",
           "label": "最终结果通知",
           "kind": "date",
           "start": "2026-12-16",
           "endExclusive": "2026-12-17",
           "original": "2026-12-16 · 官方日期，时区 AoE，具体时刻未列明"
+        },
+        {
+          "id": "iclr2027-registration-open",
+          "label": "大会注册开放",
+          "kind": "date",
+          "start": "2026-12-23",
+          "endExclusive": "2026-12-24",
+          "original": "2026-12-23 · 官网列出 10:00 PST（北京时间 12 月 24 日 02:00）",
+          "source": "https://iclr.cc/Conferences/2027/Dates"
         },
         {
           "id": "iclr2027-workshop-contributions",
@@ -309,11 +434,56 @@
         },
         {
           "id": "iclr2027-workshop-decisions",
-          "label": "研讨会须完成录用通知与论文公开",
+          "label": "研讨会录用通知与论文公开最晚日期",
+          "kind": "date",
+          "start": "2027-02-26",
+          "endExclusive": "2027-02-27",
+          "original": "2027-02-26 AoE（UTC−12）· 组织者须完成通知、公开和登记，官网未列具体时刻。",
+          "source": "https://iclr.cc/Conferences/2027/CallForWorkshops",
+          "sequence": 1
+        },
+        {
+          "id": "iclr2027-blog-notice",
+          "label": "博客赛道录用通知",
+          "kind": "date",
+          "start": "2027-03-01",
+          "endExclusive": "2027-03-02",
+          "original": "2027-03-01 · 官方仅列日期",
+          "source": "https://iclr.cc/Conferences/2027/CallForBlogPosts"
+        },
+        {
+          "id": "iclr2027-blog-final",
+          "label": "博客赛道终稿合并",
+          "kind": "date",
+          "start": "2027-03-15",
+          "endExclusive": "2027-03-16",
+          "original": "2027-03-15 · 官方仅列日期",
+          "source": "https://iclr.cc/Conferences/2027/CallForBlogPosts"
+        },
+        {
+          "id": "iclr2027-workshop-hours",
+          "label": "研讨会组织者更新起止时间",
           "kind": "deadline",
-          "at": "2027-02-26T23:59:00-12:00",
-          "original": "2027-02-26 23:59 AoE（UTC−12）· 各研讨会须在此之前通知作者、公开并登记录用论文。",
-          "source": "https://iclr.cc/Conferences/2027/CallForWorkshops"
+          "at": "2027-03-26T23:59:59-12:00",
+          "original": "2027-03-26 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://iclr.cc/Conferences/2027/Dates"
+        },
+        {
+          "id": "iclr2027-cancel",
+          "label": "参会取消政策的日期界限",
+          "kind": "date",
+          "start": "2027-04-05",
+          "endExclusive": "2027-04-06",
+          "original": "2027-04-05 · 官网要求在此日期前取消以获全额退款，请提前办理并阅读取消政策。",
+          "source": "https://iclr.cc/Conferences/2027/Pricing"
+        },
+        {
+          "id": "iclr2027-workshop-program",
+          "label": "研讨会组织者确认最终日程",
+          "kind": "deadline",
+          "at": "2027-04-14T23:59:59-12:00",
+          "original": "2027-04-14 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "source": "https://iclr.cc/Conferences/2027/Dates"
         },
         {
           "id": "iclr2027-main",
@@ -336,13 +506,13 @@
       ],
       "pending": null,
       "locationSource": "https://iclr.cc/Conferences/2027",
-      "verifiedAt": "2026-12-09"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "icml2027",
       "name": "ICML 2027",
       "field": "机器学习",
-      "description": "面向通用学习方法、表示学习与多模态学习。2027 年采用两阶段评审。",
+      "description": "主会在里约热内卢 Riocentro 举办。全文提交后另有缴费或豁免要求，请核对当届征稿说明。主会与研讨会分别截稿。",
       "source": "https://icml.cc/Conferences/2027/Dates",
       "location": "巴西 · 里约热内卢",
       "ccf": "A",
@@ -357,6 +527,15 @@
           "source": "https://icml.cc/Conferences/2027/CallForPapers"
         },
         {
+          "id": "icml2027-workshop-open",
+          "label": "研讨会提案开放",
+          "kind": "date",
+          "start": "2027-01-04",
+          "endExclusive": "2027-01-05",
+          "original": "2027-01-04 · 官方仅列日期",
+          "source": "https://icml.cc/Conferences/2027/CallForWorkshops"
+        },
+        {
           "id": "icml2027-open",
           "label": "主会投稿开放",
           "kind": "date",
@@ -368,17 +547,33 @@
           "id": "icml2027-abstract",
           "label": "摘要提交截止",
           "kind": "deadline",
-          "at": "2027-01-14T23:59:00-12:00",
-          "original": "2027-01-14 23:59 AoE (UTC−12)",
-          "source": "https://icml.cc/Conferences/2027/CallForPapers"
+          "at": "2027-01-14T23:59:59-12:00",
+          "original": "2027-01-14 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "sequence": 1
         },
         {
           "id": "icml2027-paper",
           "label": "全文提交截止",
           "kind": "deadline",
-          "at": "2027-01-22T23:59:00-12:00",
-          "original": "2027-01-22 23:59 AoE (UTC−12)",
+          "at": "2027-01-22T23:59:59-12:00",
+          "original": "2027-01-22 23:59:59 AoE（UTC−12）· 官网倒计时",
+          "sequence": 1
+        },
+        {
+          "id": "icml2027-fee",
+          "label": "主会投稿费缴纳或获批豁免期限",
+          "kind": "date",
+          "start": "2027-01-28",
+          "endExclusive": "2027-01-29",
+          "original": "2027-01-28 AoE（UTC−12）· 全文提交后请核对 OpenReview 中的缴费或豁免状态，具体条件见征稿说明。",
           "source": "https://icml.cc/Conferences/2027/CallForPapers"
+        },
+        {
+          "id": "icml2027-workshop-proposal",
+          "label": "研讨会提案截止",
+          "kind": "deadline",
+          "at": "2027-01-29T23:59:59-12:00",
+          "original": "2027-01-29 23:59:59 AoE（UTC−12）· 官网倒计时"
         },
         {
           "id": "icml2027-phase1",
@@ -389,12 +584,39 @@
           "original": "2027-02-23 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "icml2027-workshop-notice",
+          "label": "研讨会提案通知",
+          "kind": "date",
+          "start": "2027-02-26",
+          "endExclusive": "2027-02-27",
+          "original": "2027-02-26 · 官方仅列日期",
+          "source": "https://icml.cc/Conferences/2027/CallForWorkshops"
+        },
+        {
+          "id": "icml2027-workshop-paper",
+          "label": "研讨会论文建议提交日",
+          "kind": "date",
+          "start": "2027-04-30",
+          "endExclusive": "2027-05-01",
+          "original": "2027-04-30 AoE（UTC−12） · 各研讨会自行发布实际提交要求。",
+          "source": "https://icml.cc/Conferences/2027/CallForWorkshops"
+        },
+        {
           "id": "icml2027-decision",
           "label": "最终结果通知",
           "kind": "date",
           "start": "2027-05-03",
           "endExclusive": "2027-05-04",
           "original": "2027-05-03 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "icml2027-workshop-decision",
+          "label": "各研讨会录用通知最晚日期",
+          "kind": "date",
+          "start": "2027-06-01",
+          "endExclusive": "2027-06-02",
+          "original": "2027-06-01 AoE（UTC−12） · 官方仅列日期",
+          "source": "https://icml.cc/Conferences/2027/CallForWorkshops"
         },
         {
           "id": "icml2027-expo",
@@ -431,7 +653,7 @@
       ],
       "pending": "作者回复和终稿安排尚待进一步确认。",
       "locationSource": "https://icml.cc/Conferences/2027",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "neurips2027",
@@ -443,13 +665,13 @@
       "ccf": "A",
       "events": [],
       "pending": "具体会期、摘要和论文提交节点待官方公布。",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "aaai2027",
       "name": "AAAI 2027",
       "field": "人工智能",
-      "description": "以下仅为主技术赛道。其他专项赛道时间可能不同；官网终稿条目存在修订标记，暂不生成该节点。",
+      "description": "大会在蒙特利尔会议中心举行。投稿节点采用主技术赛道的时间，教程、技术报告与研讨会按官方日程分别列出。",
       "source": "https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/",
       "location": "加拿大 · 蒙特利尔",
       "ccf": "A",
@@ -500,16 +722,62 @@
           "original": "2026-11-30 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "aaai2027-camera",
+          "label": "主技术赛道终稿提交截止",
+          "kind": "date",
+          "start": "2026-12-14",
+          "endExclusive": "2026-12-15",
+          "original": "2026-12-14 · 采用主技术赛道出版说明列出的日期。",
+          "source": "https://aaai.org/conference/aaai/aaai-27/paper-publication-and-conference-attendance/"
+        },
+        {
+          "id": "aaai2027-registration",
+          "label": "参会注册第一档费率截止日",
+          "kind": "date",
+          "start": "2027-01-10",
+          "endExclusive": "2027-01-11",
+          "original": "2027-01-10 · 费率表区分 1 月 10 日及以前、1 月 10 日以后，具体切换时刻未列明。",
+          "source": "https://aaai.org/conference/aaai/aaai-27/aaai-27-registration/"
+        },
+        {
           "id": "aaai2027-main",
           "label": "大会举办",
           "kind": "date",
           "start": "2027-02-16",
           "endExclusive": "2027-02-24",
           "original": "2027-02-16 至 2027-02-23 · 官方日期，具体时刻未列明"
+        },
+        {
+          "id": "aaai2027-tutorials",
+          "label": "教程、实验课程与桥接活动",
+          "kind": "date",
+          "start": "2027-02-16",
+          "endExclusive": "2027-02-18",
+          "original": "2027-02-16 至 2027-02-17 · 官方仅列日期",
+          "source": "https://aaai.org/conference/aaai/aaai-27/aaai-27-registration/"
+        },
+        {
+          "id": "aaai2027-technical",
+          "label": "主技术会议举办",
+          "kind": "date",
+          "start": "2027-02-18",
+          "endExclusive": "2027-02-22",
+          "original": "2027-02-18 至 2027-02-21 · 官方仅列日期",
+          "source": "https://aaai.org/conference/aaai/aaai-27/aaai-27-program-overview/"
+        },
+        {
+          "id": "aaai2027-workshops",
+          "label": "研讨会举办",
+          "kind": "date",
+          "start": "2027-02-22",
+          "endExclusive": "2027-02-24",
+          "original": "2027-02-22 至 2027-02-23 · 官方仅列日期",
+          "source": "https://aaai.org/conference/aaai/aaai-27/aaai-27-registration/"
         }
       ],
-      "pending": "主技术赛道终稿条目存在修订标记，日期待进一步确认；其他赛道以各自征稿页为准。",
-      "verifiedAt": "2026-11-28"
+      "pending": null,
+      "verifiedAt": "2026-12-26",
+      "locationSource": "https://aaai.org/conference/aaai/aaai-27/"
     },
     {
       "id": "acl2027",
@@ -605,14 +873,14 @@
         }
       ],
       "pending": null,
-      "verifiedAt": "2026-12-13",
+      "verifiedAt": "2026-12-26",
       "locationSource": "https://2027.aclweb.org/"
     },
     {
       "id": "kdd2027",
       "name": "KDD 2027",
       "field": "数据挖掘与机器学习",
-      "description": "适合多模态基础模型、知识发现与数据挖掘研究。研究赛道分两轮投稿，节点名称注明轮次。录用通知、作者回复按官方日期展示。",
+      "description": "第二轮研究论文、数据集与基准、应用数据科学赛道的摘要、全文、回复、录用和终稿日期相同，合并展示。各赛道投稿要求不同。",
       "source": "https://kdd2027.kdd.org/research-track-call-for-papers/",
       "location": "美国 · 圣何塞",
       "locationSource": "https://kdd2027.kdd.org/",
@@ -659,7 +927,7 @@
         },
         {
           "id": "kdd2027-cycle2-abstract",
-          "label": "研究赛道第二轮摘要截止",
+          "label": "第二轮（研究、数据集与基准、应用）摘要截止",
           "kind": "deadline",
           "at": "2027-01-19T00:00:00-12:00",
           "original": "官网为 1 月 18 日 AoE 当日结束，OpenReview 登记的关闭时刻为 1 月 19 日 12:00 UTC。",
@@ -667,7 +935,7 @@
         },
         {
           "id": "kdd2027-cycle2-paper",
-          "label": "研究赛道第二轮论文截止",
+          "label": "第二轮（研究、数据集与基准、应用）论文截止",
           "kind": "deadline",
           "at": "2027-01-26T00:00:00-12:00",
           "original": "2027-01-25 AoE（UTC−12）当日结束，日历以次日 00:00 为结束边界。",
@@ -675,7 +943,7 @@
         },
         {
           "id": "kdd2027-cycle2-rebuttal",
-          "label": "研究赛道第二轮作者回复",
+          "label": "第二轮（研究、数据集与基准、应用）作者回复",
           "kind": "date",
           "start": "2027-03-22",
           "endExclusive": "2027-04-05",
@@ -684,7 +952,7 @@
         },
         {
           "id": "kdd2027-cycle2-decision",
-          "label": "研究赛道第二轮录用通知",
+          "label": "第二轮（研究、数据集与基准、应用）录用通知",
           "kind": "date",
           "start": "2027-05-03",
           "endExclusive": "2027-05-04",
@@ -693,7 +961,7 @@
         },
         {
           "id": "kdd2027-cycle2-camera",
-          "label": "研究赛道第二轮终稿截止",
+          "label": "第二轮（研究、数据集与基准、应用）终稿截止",
           "kind": "deadline",
           "at": "2027-05-18T00:00:00-12:00",
           "original": "2027-05-17 AoE（UTC−12）当日结束，日历以次日 00:00 为结束边界。",
@@ -712,7 +980,17 @@
       "pending": null,
       "ccfPage": 35,
       "ccfArea": "数据库/数据挖掘/内容检索",
-      "verifiedAt": "2026-12-09"
+      "verifiedAt": "2026-12-26",
+      "relatedSources": [
+        {
+          "url": "https://kdd2027.kdd.org/datasets-and-benchmarks-track-call-for-papers/",
+          "label": "数据集与基准征稿"
+        },
+        {
+          "url": "https://kdd2027.kdd.org/applied-data-science-ads-track-call-for-papers/",
+          "label": "应用数据科学征稿"
+        }
+      ]
     },
     {
       "id": "sigir2027",
@@ -744,6 +1022,14 @@
           "source": "https://sigir2027.org/pages/submit-industry.html"
         },
         {
+          "id": "sigir2027-workshop-proposal",
+          "label": "研讨会提案截止",
+          "kind": "deadline",
+          "at": "2027-01-15T23:59:00-12:00",
+          "original": "2027-01-15 23:59 AoE（UTC−12）",
+          "source": "https://sigir2027.org/pages/submit-workshops.html"
+        },
+        {
           "id": "sigir2027-paper",
           "label": "长文全文提交截止",
           "kind": "deadline",
@@ -757,6 +1043,13 @@
           "at": "2027-01-21T23:59:00-12:00",
           "original": "2027-01-21 23:59 AoE (UTC−12)",
           "source": "https://sigir2027.org/pages/submit-industry.html"
+        },
+        {
+          "id": "sigir2027-perspective-abstract",
+          "label": "观点论文摘要截止",
+          "kind": "deadline",
+          "at": "2027-01-28T23:59:00-12:00",
+          "original": "2027-01-28 23:59 AoE（UTC−12）"
         },
         {
           "id": "sigir2027-short-abstract",
@@ -782,11 +1075,43 @@
           "original": "2027-02-04 23:59 AoE (UTC−12)"
         },
         {
+          "id": "sigir2027-demo-abstract",
+          "label": "演示摘要截止",
+          "kind": "deadline",
+          "at": "2027-02-04T23:59:00-12:00",
+          "original": "2027-02-04 23:59 AoE（UTC−12）",
+          "source": "https://sigir2027.org/pages/submit-demo.html"
+        },
+        {
+          "id": "sigir2027-perspective-paper",
+          "label": "观点论文全文截止",
+          "kind": "deadline",
+          "at": "2027-02-04T23:59:00-12:00",
+          "original": "2027-02-04 23:59 AoE（UTC−12）"
+        },
+        {
           "id": "sigir2027-resource-repro-paper",
           "label": "资源与复现赛道全文提交截止",
           "kind": "deadline",
           "at": "2027-02-11T23:59:00-12:00",
           "original": "2027-02-11 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "sigir2027-demo-paper",
+          "label": "演示全文截止",
+          "kind": "deadline",
+          "at": "2027-02-11T23:59:00-12:00",
+          "original": "2027-02-11 23:59 AoE（UTC−12）",
+          "source": "https://sigir2027.org/pages/submit-demo.html"
+        },
+        {
+          "id": "sigir2027-workshop-notice",
+          "label": "研讨会提案录用通知",
+          "kind": "date",
+          "start": "2027-02-15",
+          "endExclusive": "2027-02-16",
+          "original": "2027-02-15 · 官方仅列日期",
+          "source": "https://sigir2027.org/pages/submit-workshops.html"
         },
         {
           "id": "sigir2027-dc-paper",
@@ -848,6 +1173,32 @@
           "source": "https://sigir2027.org/pages/submit-tutorials.html"
         },
         {
+          "id": "sigir2027-demo-notice",
+          "label": "演示通知",
+          "kind": "date",
+          "start": "2027-04-05",
+          "endExclusive": "2027-04-06",
+          "original": "2027-04-05 · 官方仅列日期",
+          "source": "https://sigir2027.org/pages/submit-demo.html"
+        },
+        {
+          "id": "sigir2027-perspective-notice",
+          "label": "观点论文通知",
+          "kind": "date",
+          "start": "2027-04-12",
+          "endExclusive": "2027-04-13",
+          "original": "2027-04-12 · 官方仅列日期"
+        },
+        {
+          "id": "sigir2027-workshop-paper",
+          "label": "研讨会论文建议提交日",
+          "kind": "date",
+          "start": "2027-04-17",
+          "endExclusive": "2027-04-18",
+          "original": "2027-04-17 · 建议日期，各研讨会实际截止日可能不同。",
+          "source": "https://sigir2027.org/pages/submit-workshops.html"
+        },
+        {
           "id": "sigir2027-short-notice",
           "label": "短文录用通知",
           "kind": "date",
@@ -855,6 +1206,14 @@
           "endExclusive": "2027-04-20",
           "original": "2027-04-19 · 官方日期，具体时刻未列明",
           "source": "https://sigir2027.org/pages/submit-short.html"
+        },
+        {
+          "id": "sigir2027-workshop-camera",
+          "label": "研讨会组织者终稿截止",
+          "kind": "deadline",
+          "at": "2027-04-29T23:59:00-12:00",
+          "original": "2027-04-29 23:59 AoE（UTC−12）",
+          "source": "https://sigir2027.org/pages/submit-workshops.html"
         },
         {
           "id": "sigir2027-camera",
@@ -941,12 +1300,35 @@
           "source": "https://sigir2027.org/pages/submit-tutorials.html"
         },
         {
+          "id": "sigir2027-demo-camera",
+          "label": "演示终稿与作者注册截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE（UTC−12）"
+        },
+        {
+          "id": "sigir2027-perspective-camera",
+          "label": "观点论文终稿与作者注册截止",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE（UTC−12）"
+        },
+        {
           "id": "sigir2027-short-camera",
           "label": "短文终稿提交截止",
           "kind": "deadline",
           "at": "2027-05-14T23:59:00-12:00",
           "original": "2027-05-14 23:59 AoE (UTC−12)",
           "source": "https://sigir2027.org/pages/submit-short.html"
+        },
+        {
+          "id": "sigir2027-workshop-verdict",
+          "label": "研讨会论文建议通知日",
+          "kind": "date",
+          "start": "2027-05-17",
+          "endExclusive": "2027-05-18",
+          "original": "2027-05-17 · 建议日期，并非所有研讨会统一通知日。",
+          "source": "https://sigir2027.org/pages/submit-workshops.html"
         },
         {
           "id": "sigir2027-industry-day",
@@ -988,14 +1370,14 @@
       "pending": "教程征集页将举办日列为待定，详细主会分段日程也待正式发布。大会总会期已确认，为 7 月 19–24 日。",
       "ccfPage": 35,
       "ccfArea": "数据库/数据挖掘/内容检索",
-      "verifiedAt": "2026-12-13",
+      "verifiedAt": "2026-12-26",
       "pendingAnchor": "sigir2027-tutorials"
     },
     {
       "id": "www2027",
       "name": "WWW 2027",
       "field": "Web 与多模态智能",
-      "description": "适合 Web 场景中的多模态检索、推荐、图学习与智能体研究。除研究长文和短文外，单列资源赛道、教程提案和博士生论坛。",
+      "description": "面向 Web 场景中的多模态检索、推荐、图学习与智能体。主会、资源、研讨会和产业活动分别列出，注意延长期限的适用赛道。",
       "source": "https://www2027.thewebconf.org/important-dates/",
       "location": "爱尔兰 · 都柏林",
       "locationSource": "https://www2027.thewebconf.org/",
@@ -1035,6 +1417,13 @@
           "original": "2026-11-16 23:59 AoE (UTC−12)"
         },
         {
+          "id": "www2027-demo-paper",
+          "label": "演示论文提交截止",
+          "kind": "deadline",
+          "at": "2026-11-16T23:59:00-12:00",
+          "original": "2026-11-16 23:59 AoE（UTC−12）"
+        },
+        {
           "id": "www2027-reviews",
           "label": "研究长文评审结果发布",
           "kind": "date",
@@ -1067,6 +1456,14 @@
           "original": "2027-01-04 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "www2027-demo-notice",
+          "label": "演示论文通知",
+          "kind": "date",
+          "start": "2027-01-04",
+          "endExclusive": "2027-01-05",
+          "original": "2027-01-04 · 官方仅列日期"
+        },
+        {
           "id": "www2027-tutorial-proposal",
           "label": "教程提案提交截止（延期后）",
           "kind": "deadline",
@@ -1075,12 +1472,26 @@
           "source": "https://www2027.thewebconf.org/tutorials/"
         },
         {
+          "id": "www2027-workshop-paper",
+          "label": "已录用研讨会论文提交截止",
+          "kind": "deadline",
+          "at": "2027-01-04T23:59:00-12:00",
+          "original": "2027-01-04 23:59 AoE（UTC−12）"
+        },
+        {
           "id": "www2027-phd-paper",
           "label": "博士生论坛论文提交截止",
           "kind": "deadline",
           "at": "2027-01-06T23:59:00-12:00",
           "original": "2027-01-06 23:59 AoE (UTC−12)",
           "source": "https://www2027.thewebconf.org/phd-symposium/"
+        },
+        {
+          "id": "www2027-industry-paper",
+          "label": "产业展示与创新论坛（延期后）提交截止",
+          "kind": "deadline",
+          "at": "2027-01-07T23:59:00-12:00",
+          "original": "2027-01-07 23:59 AoE（UTC−12）"
         },
         {
           "id": "www2027-resource-decision",
@@ -1101,11 +1512,12 @@
           "source": "https://www2027.thewebconf.org/tutorials/"
         },
         {
-          "id": "www2027-camera",
-          "label": "研究长文 / 短文终稿截止",
-          "kind": "deadline",
-          "at": "2027-01-31T23:59:00-12:00",
-          "original": "2027-01-31 23:59 AoE (UTC−12)"
+          "id": "www2027-industry-notice",
+          "label": "产业展示与创新论坛（延期后）通知",
+          "kind": "date",
+          "start": "2027-01-31",
+          "endExclusive": "2027-02-01",
+          "original": "2027-01-31 · 官方仅列日期"
         },
         {
           "id": "www2027-phd-decision",
@@ -1115,6 +1527,28 @@
           "endExclusive": "2027-02-02",
           "original": "2027-02-01 · 官方日期，具体时刻未列明",
           "source": "https://www2027.thewebconf.org/phd-symposium/"
+        },
+        {
+          "id": "www2027-workshop-notice",
+          "label": "已录用研讨会论文通知",
+          "kind": "date",
+          "start": "2027-02-01",
+          "endExclusive": "2027-02-02",
+          "original": "2027-02-01 · 官方仅列日期"
+        },
+        {
+          "id": "www2027-camera",
+          "label": "研究长文 / 短文终稿截止",
+          "kind": "deadline",
+          "at": "2027-01-31T23:59:00-12:00",
+          "original": "2027-01-31 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "www2027-demo-camera",
+          "label": "演示论文终稿截止",
+          "kind": "deadline",
+          "at": "2027-01-31T23:59:00-12:00",
+          "original": "2027-01-31 23:59 AoE（UTC−12）"
         },
         {
           "id": "www2027-phd-camera",
@@ -1131,6 +1565,13 @@
           "at": "2027-02-16T23:59:00-12:00",
           "original": "2027-02-16 23:59 AoE (UTC−12)",
           "source": "https://www2027.thewebconf.org/tutorials/"
+        },
+        {
+          "id": "www2027-workshop-camera",
+          "label": "已录用研讨会论文终稿截止",
+          "kind": "deadline",
+          "at": "2027-02-16T23:59:00-12:00",
+          "original": "2027-02-16 23:59 AoE（UTC−12）"
         },
         {
           "id": "www2027-resource-camera",
@@ -1162,7 +1603,7 @@
       "pending": null,
       "ccfPage": 70,
       "ccfArea": "交叉/综合/新兴",
-      "verifiedAt": "2026-12-13"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "siggraph2027",
@@ -1250,7 +1691,8 @@
         "三维重建"
       ],
       "pending": null,
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-26",
+      "locationSource": "https://s2027.siggraph.org/"
     },
     {
       "id": "ieee-vr2027",
@@ -1293,6 +1735,15 @@
           "original": "2026-12-31 23:59:59 AoE (UTC−12)"
         },
         {
+          "id": "ieee-vr2027-posters-notice",
+          "label": "海报结果通知",
+          "kind": "date",
+          "start": "2027-01-06",
+          "endExclusive": "2027-01-07",
+          "original": "2027-01-06 · 官方仅列日期",
+          "source": "https://ieeevr.org/2027/contribute/posters/"
+        },
+        {
           "id": "ieee-vr2027-decision",
           "label": "最终结果通知",
           "kind": "date",
@@ -1301,11 +1752,36 @@
           "original": "2027-01-07 · 官方日期，具体时刻未列明"
         },
         {
+          "id": "ieee-vr2027-demos-notice",
+          "label": "演示结果通知",
+          "kind": "date",
+          "start": "2027-01-07",
+          "endExclusive": "2027-01-08",
+          "original": "2027-01-07 · 官方仅列日期",
+          "source": "https://ieeevr.org/2027/contribute/demos/"
+        },
+        {
           "id": "ieee-vr2027-camera",
           "label": "终稿材料截止",
           "kind": "deadline",
           "at": "2027-01-12T23:59:59-12:00",
           "original": "2027-01-12 23:59:59 AoE (UTC−12)"
+        },
+        {
+          "id": "ieee-vr2027-posters-camera",
+          "label": "海报终稿与配套材料截止",
+          "kind": "deadline",
+          "at": "2027-01-12T23:59:59-12:00",
+          "original": "2027-01-12 23:59:59 AoE（UTC−12）",
+          "source": "https://ieeevr.org/2027/contribute/posters/"
+        },
+        {
+          "id": "ieee-vr2027-demos-camera",
+          "label": "演示终稿与配套材料截止",
+          "kind": "deadline",
+          "at": "2027-01-12T23:59:59-12:00",
+          "original": "2027-01-12 23:59:59 AoE（UTC−12）",
+          "source": "https://ieeevr.org/2027/contribute/demos/"
         },
         {
           "id": "ieee-vr2027-main",
@@ -1326,7 +1802,7 @@
       ],
       "pending": null,
       "locationSource": "https://ieeevr.org/2027/",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "ieee-vis2027",
@@ -1337,8 +1813,91 @@
       "ccfPage": 47,
       "location": "美国 · 芝加哥",
       "source": "https://ieeevis.org/year/2027/welcome/",
-      "description": "适合通过交互可视化研究多源数据、科学图像和模型行为。会期采用 IEEE VIS 2027 当届官网公布的日期。",
+      "description": "可视化、视觉分析与多源数据呈现。长文须先提交摘要，短文没有独立的摘要截止。两类稿件的终稿期限不同。",
       "events": [
+        {
+          "id": "ieee-vis2027-abstract",
+          "label": "长文摘要截止（必填）",
+          "kind": "deadline",
+          "at": "2027-03-21T23:59:00-12:00",
+          "original": "2027-03-21 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "id": "ieee-vis2027-paper",
+          "label": "长文全文截止",
+          "kind": "deadline",
+          "at": "2027-03-31T23:59:00-12:00",
+          "original": "2027-03-31 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "id": "ieee-vis2027-supp",
+          "label": "长文补充材料截止",
+          "kind": "deadline",
+          "at": "2027-04-07T23:59:00-12:00",
+          "original": "2027-04-07 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "id": "ieee-vis2027-short",
+          "label": "短文提交截止（无单独摘要）",
+          "kind": "deadline",
+          "at": "2027-04-30T23:59:00-12:00",
+          "original": "2027-04-30 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/shortpapers/"
+        },
+        {
+          "id": "ieee-vis2027-reviews",
+          "label": "长文首轮评审结果",
+          "kind": "date",
+          "start": "2027-06-06",
+          "endExclusive": "2027-06-07",
+          "original": "2027-06-06 · 官方仅列日期",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "id": "ieee-vis2027-short-notice",
+          "label": "短文录用通知",
+          "kind": "date",
+          "start": "2027-06-17",
+          "endExclusive": "2027-06-18",
+          "original": "2027-06-17 · 官方仅列日期",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/shortpapers/"
+        },
+        {
+          "id": "ieee-vis2027-revision",
+          "label": "长文第二轮提交截止",
+          "kind": "deadline",
+          "at": "2027-07-01T23:59:00-12:00",
+          "original": "2027-07-01 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "id": "ieee-vis2027-short-camera",
+          "label": "短文终稿截止",
+          "kind": "deadline",
+          "at": "2027-07-01T23:59:00-12:00",
+          "original": "2027-07-01 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/shortpapers/"
+        },
+        {
+          "id": "ieee-vis2027-decision",
+          "label": "长文最终通知",
+          "kind": "date",
+          "start": "2027-07-15",
+          "endExclusive": "2027-07-16",
+          "original": "2027-07-15 · 官方仅列日期",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "id": "ieee-vis2027-camera",
+          "label": "长文终稿截止",
+          "kind": "deadline",
+          "at": "2027-08-08T23:59:00-12:00",
+          "original": "2027-08-08 23:59 AoE（UTC−12）",
+          "source": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
         {
           "id": "ieee-vis2027-main",
           "label": "大会举办",
@@ -1354,8 +1913,18 @@
         "多源数据",
         "Visual Analytics"
       ],
-      "pending": "主会论文投稿和评审安排待当届征稿公布。",
-      "verifiedAt": "2026-12-13"
+      "pending": null,
+      "verifiedAt": "2026-12-26",
+      "relatedSources": [
+        {
+          "label": "长文征稿",
+          "url": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation/"
+        },
+        {
+          "label": "短文征稿",
+          "url": "https://ieeevis.org/year/2027/info/call-participation/shortpapers/"
+        }
+      ]
     },
     {
       "id": "chi2027",
@@ -1366,7 +1935,7 @@
       "ccfPage": 64,
       "location": "美国 · 匹兹堡",
       "source": "https://chi2027.acm.org/authors/papers/",
-      "description": "适合围绕视觉界面、无障碍感知或 XR 体验提出研究问题，并通过用户研究验证的工作。以下为 Papers 赛道。",
+      "description": "视觉界面、无障碍感知和 XR 研究。Papers、Posters 与 Journals 三个入口分别标注日期。Papers 的应急修改窗口不计入正式截止时间。",
       "events": [
         {
           "id": "chi2027-paper",
@@ -1406,6 +1975,15 @@
           "original": "2027-01-07 23:59 AoE (UTC−12)"
         },
         {
+          "id": "chi2027-journals",
+          "label": "期刊成果展示申请截止",
+          "kind": "date",
+          "start": "2027-01-14",
+          "endExclusive": "2027-01-15",
+          "original": "2027-01-14 AoE（UTC−12） · 官方仅列日期",
+          "source": "https://chi2027.acm.org/authors/journals/"
+        },
+        {
           "id": "chi2027-taps",
           "label": "TAPS 源文件提交截止",
           "kind": "deadline",
@@ -1413,11 +1991,56 @@
           "original": "2027-01-14 23:59 AoE (UTC−12)"
         },
         {
+          "id": "chi2027-poster-submission",
+          "label": "海报论文提交截止",
+          "kind": "date",
+          "start": "2027-01-21",
+          "endExclusive": "2027-01-22",
+          "original": "2027-01-21 AoE（UTC−12） · 官网按 AoE 当日结束计算。",
+          "source": "https://chi2027.acm.org/authors/posters/"
+        },
+        {
+          "id": "chi2027-journals-notice",
+          "label": "期刊成果展示通知",
+          "kind": "date",
+          "start": "2027-01-28",
+          "endExclusive": "2027-01-29",
+          "original": "2027-01-28 · 官方仅列日期",
+          "source": "https://chi2027.acm.org/authors/journals/"
+        },
+        {
+          "id": "chi2027-poster-notice",
+          "label": "海报录用通知",
+          "kind": "date",
+          "start": "2027-02-18",
+          "endExclusive": "2027-02-19",
+          "original": "2027-02-18 · 官方仅列日期",
+          "source": "https://chi2027.acm.org/authors/posters/"
+        },
+        {
           "id": "chi2027-camera",
           "label": "可出版版本提交截止",
           "kind": "deadline",
           "at": "2027-02-18T23:59:00-12:00",
           "original": "2027-02-18 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-poster-rights",
+          "label": "海报版权手续截止",
+          "kind": "date",
+          "start": "2027-02-25",
+          "endExclusive": "2027-02-26",
+          "original": "2027-02-25 AoE（UTC−12） · 官网按 AoE 当日结束计算。",
+          "source": "https://chi2027.acm.org/authors/posters/"
+        },
+        {
+          "id": "chi2027-poster-taps",
+          "label": "海报 TAPS 源文件上传截止",
+          "kind": "date",
+          "start": "2027-03-04",
+          "endExclusive": "2027-03-05",
+          "original": "2027-03-04 AoE（UTC−12） · 官网按 AoE 当日结束计算。",
+          "source": "https://chi2027.acm.org/authors/posters/"
         },
         {
           "id": "chi2027-registration",
@@ -1432,6 +2055,15 @@
           "kind": "deadline",
           "at": "2027-03-04T23:59:00-12:00",
           "original": "2027-03-04 23:59 AoE (UTC−12)"
+        },
+        {
+          "id": "chi2027-poster-camera",
+          "label": "海报出版终版与视频截止",
+          "kind": "date",
+          "start": "2027-03-18",
+          "endExclusive": "2027-03-19",
+          "original": "2027-03-18 AoE（UTC−12） · 官网按 AoE 当日结束计算。",
+          "source": "https://chi2027.acm.org/authors/posters/"
         },
         {
           "id": "chi2027-main",
@@ -1451,7 +2083,7 @@
       ],
       "pending": null,
       "locationSource": "https://chi2027.acm.org/",
-      "verifiedAt": "2026-12-13"
+      "verifiedAt": "2026-12-26"
     },
     {
       "id": "uist2027",
@@ -1462,31 +2094,31 @@
       "ccfPage": 64,
       "location": "奥地利 · 维也纳",
       "source": "https://uist.acm.org/2027/",
-      "description": "适合基于视觉跟踪、感知融合或增强现实的交互原型，重点是可验证的界面技术贡献。",
+      "description": "会场为 VIECON 维也纳会展中心。摘要、全文和补充材料均于维也纳当地 17:00 截止，对应北京时间当日 23:00。",
       "events": [
         {
           "id": "uist2027-abstract",
           "label": "摘要提交截止",
-          "kind": "date",
-          "start": "2027-03-31",
-          "endExclusive": "2027-04-01",
-          "original": "2027-03-31 · 官方日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2027-03-31T17:00:00+02:00",
+          "original": "2027-03-31 17:00 维也纳夏令时 CEST（UTC+2）",
+          "sequence": 1
         },
         {
           "id": "uist2027-paper",
           "label": "全文提交截止",
-          "kind": "date",
-          "start": "2027-04-07",
-          "endExclusive": "2027-04-08",
-          "original": "2027-04-07 · 官方日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2027-04-07T17:00:00+02:00",
+          "original": "2027-04-07 17:00 维也纳夏令时 CEST（UTC+2）",
+          "sequence": 1
         },
         {
           "id": "uist2027-supp",
           "label": "补充材料截止",
-          "kind": "date",
-          "start": "2027-04-09",
-          "endExclusive": "2027-04-10",
-          "original": "2027-04-09 · 官方日期，具体时刻未列明"
+          "kind": "deadline",
+          "at": "2027-04-09T17:00:00+02:00",
+          "original": "2027-04-09 17:00 维也纳夏令时 CEST（UTC+2）",
+          "sequence": 1
         },
         {
           "id": "uist2027-workshops",
@@ -1511,8 +2143,8 @@
         "交互原型",
         "视觉交互"
       ],
-      "pending": "官网已公布论文节点日期，具体截止时刻、时区和评审日期待确认。",
-      "verifiedAt": "2026-11-28"
+      "pending": "主会论文评审与录用通知日期尚待公布。",
+      "verifiedAt": "2026-12-26"
     }
   ],
   "teams": [
@@ -2708,6 +3340,405 @@
       "verifiedAt": "2026-12-02"
     },
     {
+      "id": "xiaodan-zhang-admissions",
+      "listing": "招募说明",
+      "institution": "西北大学",
+      "team": "张晓丹",
+      "city": "西安",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多模态图像融合",
+        "工业检测",
+        "信息融合"
+      ],
+      "title": "红外与可见光图像融合及工业感知",
+      "status": "硕士 · 学硕与专硕",
+      "description": "课题覆盖弱光、烟雾场景的可见光与红外图像融合，以及气体检测、设备故障诊断。主页列有信息与通信工程学硕、新一代电子信息和软件工程专硕。",
+      "requirements": "先核对招生专业，再查看研究方向页。联系时可说明希望研究融合重建还是下游检测。",
+      "source": "https://faculty.nwu.edu.cn/zhangxiaodan/zh_CN/more/62389/jsjjgd/index.htm",
+      "sourceLabel": "查看招募说明",
+      "links": [
+        {
+          "label": "融合研究方向",
+          "url": "https://faculty.nwu.edu.cn/zhangxiaodan/zh_CN/yjfx/62389/content/2154.htm"
+        }
+      ],
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "xueling-chen-admissions",
+      "listing": "招募说明",
+      "institution": "西安邮电大学",
+      "team": "陈雪凌",
+      "city": "西安",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多模态图像融合",
+        "检测",
+        "图像复原"
+      ],
+      "title": "不完备红外与可见光图像融合",
+      "status": "计算机技术 · 硕士",
+      "description": "研究生院导师页列出多模态图像融合与检测、图像复原等方向。导师主持过无标签、不完备数据条件下的红外与可见光图像融合项目。",
+      "requirements": "在研究生院的计算机技术导师页查看研究内容。联系时可附上图像处理或深度学习实践。",
+      "source": "https://gr.xiyou.edu.cn/info/1215/8174.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "changhui-jiang-admissions",
+      "listing": "招募说明",
+      "institution": "南京航空航天大学",
+      "team": "蒋长辉",
+      "city": "南京",
+      "types": [
+        "硕士",
+        "博士",
+        "博士后"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多传感器融合",
+        "激光探测",
+        "信息融合"
+      ],
+      "title": "红外与可见光融合、主被动成像",
+      "status": "硕博 · 博士后",
+      "description": "自动化学院导师主页明确欢迎有红外与可见光融合、激光探测或成像传感器研究背景的同学。招生专业包括控制科学与工程、电子信息。",
+      "requirements": "按硕士、博士或博士后区分申请类别。阅读导师页对感知技术和实验能力的要求。",
+      "source": "https://faculty.nuaa.edu.cn/jiangchanghui/zh_CN/index.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "haixia-bi-admissions",
+      "listing": "招募说明",
+      "institution": "西安交通大学",
+      "team": "毕海霞",
+      "city": "西安",
+      "types": [
+        "硕士",
+        "博士",
+        "博士后"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多模态融合",
+        "遥感",
+        "信息融合"
+      ],
+      "title": "红外可见光与多源遥感图像融合",
+      "status": "硕博 · 博士后",
+      "description": "导师的招生页将多模态学习、光学与雷达图像处理、多源遥感融合列为方向。团队页还列有红外与可见光图像融合研究课题。",
+      "requirements": "导师欢迎邮件发送简历。可在团队页对照既有课题，说明申请层次及拟研究的传感器组合。",
+      "source": "https://gr.xjtu.edu.cn/haixia.bi/zh_CN/zdylm/983297/list/index.htm",
+      "sourceLabel": "查看招募说明",
+      "links": [
+        {
+          "label": "团队研究课题",
+          "url": "https://gr.xjtu.edu.cn/haixia.bi/zh_CN/zhym/983275/list/index.htm"
+        }
+      ],
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "dongxue-li-admissions",
+      "listing": "招募说明",
+      "institution": "哈尔滨工程大学",
+      "team": "李冬雪",
+      "city": "烟台",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "信息融合",
+        "多传感器信息融合",
+        "雷达",
+        "多模态融合",
+        "遥感"
+      ],
+      "title": "雷达、可见光和红外跨模态感知",
+      "status": "烟台研究院 · 硕博",
+      "description": "烟台研究院教师主页列出雷达、可见光和红外的协同探测与识别，以及多光谱与 SAR 遥感数据融合。导师欢迎相关专业学生报考。",
+      "requirements": "关注信号处理、图像处理或计算机方向。联系前确认烟台研究院当年招生专业、培养地点与申请流程。",
+      "source": "https://faculty.hrbeu.edu.cn/lidongxue/en/index.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "kaijiang-li-admissions",
+      "listing": "招募说明",
+      "institution": "郑州大学",
+      "team": "李凯江",
+      "city": "郑州",
+      "types": [
+        "本科科研"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多模态感知",
+        "目标检测",
+        "无人机"
+      ],
+      "title": "可见光与红外多模态融合及目标检测",
+      "status": "本科科研 · 研究生交流",
+      "description": "研究覆盖复杂场景增强、红外与可见光融合、低空无人机识别与边缘部署。学院主页欢迎本科生和研究生联系，也提到竞赛和保研意向。",
+      "requirements": "按页面末尾的招生说明联系，区分科研参与和正式报考。研究生培养层次与招生资格请向学院确认。",
+      "source": "https://www7.zzu.edu.cn/csai/info/1207/4365.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "dong-pan-admissions",
+      "listing": "招募说明",
+      "institution": "中南大学",
+      "team": "潘冬",
+      "city": "长沙",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "红外热成像",
+        "图像融合",
+        "多源信息融合",
+        "多模态图像融合",
+        "具身感知"
+      ],
+      "title": "红外热成像与多模态图像融合",
+      "status": "自动化学院 · 硕博",
+      "description": "研究涵盖热成像、多模态图像融合、多源信息融合与智能检测。导师主页分别列出学术博士、学术硕士和工程硕士等招生路径。",
+      "requirements": "查阅个人简介的博士和硕士招生段落，说明希望从事热成像实验、图像融合算法还是检测应用。",
+      "source": "https://faculty.csu.edu.cn/pandong/zh_CN/index/196377/list/index.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "xuesen-ma-admissions",
+      "listing": "招募说明",
+      "institution": "合肥工业大学",
+      "team": "马学森",
+      "city": "合肥",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多模态学习",
+        "交通感知"
+      ],
+      "title": "跨模态图像重建与交通感知",
+      "status": "硕士 · 学硕与专硕",
+      "description": "研究方向包括多模态学习和交通场景感知，主页列有红外可见光图像融合与跨模态重建相关工作。可招收计算机科学与技术、信息与通信工程、电子信息研究生。",
+      "requirements": "按导师公布的专业核对当年目录，联系时确认图像融合相关课题的开放情况。",
+      "source": "https://faculty.hfut.edu.cn/mxs/zh_CN/index/154417/list/index.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "lijun-zhao-admissions",
+      "listing": "招募说明",
+      "institution": "太原科技大学",
+      "team": "赵利军",
+      "city": "太原",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "图像融合",
+        "多模态图像融合",
+        "深度图",
+        "超分辨率"
+      ],
+      "title": "多模态图像融合与深度图重建",
+      "status": "硕士 · 学硕与专硕",
+      "description": "研究包括多模态图像融合、图像增强、深度图超分辨率和三维重建。学校导师简介列明信号与信息处理学硕与电子信息专硕。",
+      "requirements": "查看学院导师介绍的招生专业与研究方向，提前确认报考类别。",
+      "source": "https://dz.tyust.edu.cn/info/1198/2822.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "wenbo-yu-admissions",
+      "listing": "招募说明",
+      "institution": "苏州大学",
+      "team": "于文博",
+      "city": "苏州",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "图像融合",
+        "信息融合",
+        "遥感",
+        "高光谱",
+        "激光雷达",
+        "SAR"
+      ],
+      "title": "多源遥感影像协同解译",
+      "status": "电子信息学院 · 硕士",
+      "description": "导师主页招收对多模态遥感解译等方向感兴趣的硕士生。公开成果涉及高光谱与激光雷达、光学与 SAR 图像融合分类。",
+      "requirements": "参考主页的招生说明与代表成果，联系时注明熟悉的数据模态和遥感任务。",
+      "source": "https://web.suda.edu.cn/ywb/index.html",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "jun-liu-whu-admissions",
+      "listing": "招募说明",
+      "institution": "武汉大学",
+      "team": "刘军",
+      "city": "武汉",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "多传感器融合",
+        "信息融合",
+        "遥感",
+        "目标检测",
+        "SLAM"
+      ],
+      "title": "多模态遥感匹配与多传感器感知",
+      "status": "2027 级 · 硕博计划",
+      "description": "导师主页列有 2027 年硕博招生计划。方向包括多模态影像匹配、跨域目标检测以及自主导航中的多传感器融合。",
+      "requirements": "按导师页列出的测绘遥感、人工智能、计算机等专业背景要求准备材料。年度计划不代表当前剩余名额。",
+      "source": "https://jszy.whu.edu.cn/liujun15/zh_CN/index.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "tao-yan-admissions",
+      "listing": "招募说明",
+      "institution": "西安交通大学",
+      "team": "闫涛",
+      "city": "西安",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "多源信息融合",
+        "目标跟踪",
+        "传感器管理",
+        "态势感知"
+      ],
+      "title": "多源信息融合、目标跟踪与传感器管理",
+      "status": "2027 级 · 硕博计划",
+      "description": "自动化学院 2027 年招生信息分别列出学术型、专业型硕士和博士计划。课题涉及多源信息融合、目标跟踪、传感器管理与态势感知。",
+      "requirements": "从招生列表进入相应学位条目，核实当年要求及当前可申请情况。",
+      "source": "https://gr.xjtu.edu.cn/yantao.xjtu/zh_CN/zsxx/477335/list/index.htm",
+      "sourceLabel": "查看招生计划",
+      "links": [
+        {
+          "label": "研究方向",
+          "url": "https://gr.xjtu.edu.cn/yantao.xjtu/zh_CN/zsxx/477335/content/2540.htm"
+        }
+      ],
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "le-zhang-xjtu-admissions",
+      "listing": "招募说明",
+      "institution": "西安交通大学",
+      "team": "张乐",
+      "city": "西安",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "多源信息融合",
+        "目标信息处理",
+        "传感资源管理"
+      ],
+      "title": "多域信息融合与目标态势分析",
+      "status": "2027 考研 · 硕博方向",
+      "description": "信息融合与目标监管团队研究复杂干扰条件下的多源融合、态势分析和传感资源管理。导师页明确提及 2027 年考研及硕博培养。",
+      "requirements": "查看研究方向页的招生说明，按拟报考的学位类型与导师联系。",
+      "source": "https://gr.xjtu.edu.cn/zhangle1991/zh_CN/zdylm/1005588/list/index.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "zhiyi-xiang-admissions",
+      "listing": "招募说明",
+      "institution": "湘潭大学",
+      "team": "向志毅",
+      "city": "湘潭",
+      "types": [
+        "本科科研",
+        "硕士"
+      ],
+      "tags": [
+        "多传感器信息融合",
+        "组合导航",
+        "容错导航"
+      ],
+      "title": "多传感器信息融合与容错导航",
+      "status": "硕士 · 本科科研",
+      "description": "方向涵盖组合导航、多传感器信息融合与导航容错。招生学位点为信息与通信工程学硕、电子信息专硕，也欢迎本科生参与科研。",
+      "requirements": "按学院页说明，研究生申请者可附简历邮件联系。本科生可说明课程基础与实践兴趣。",
+      "source": "https://aei.xtu.edu.cn/info/1115/5734.htm",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "kao-zhang-admissions",
+      "listing": "招募说明",
+      "institution": "南京信息工程大学",
+      "team": "张考",
+      "city": "南京",
+      "types": [
+        "硕士",
+        "本科科研"
+      ],
+      "tags": [
+        "红外与可见光",
+        "目标检测",
+        "多模态",
+        "视频跟踪",
+        "基准"
+      ],
+      "title": "红外与可见光目标检测、视频跟踪",
+      "status": "硕士 · 本科科研",
+      "description": "课题组有海岸场景红外及可见光检测数据基础，招生方向包括卫星与无人机视频目标检测、跟踪和数据集评测。",
+      "requirements": "适合关注下游感知或数据集构建的同学。请先看主页的招生方向，再确认是否开展融合检测课题。",
+      "source": "https://faculty.nuist.edu.cn/zhangkao/zh_CN/index/145139/list/",
+      "sourceLabel": "查看招募说明",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
       "id": "wenda-zhao-admissions",
       "listing": "方向咨询",
       "institution": "大连理工大学",
@@ -3440,6 +4471,174 @@
           "url": "https://cic.ynnu.edu.cn/info/1067/1344.htm"
         }
       ]
+    },
+    {
+      "id": "depeng-zhu-enquiry",
+      "listing": "方向咨询",
+      "institution": "长春理工大学",
+      "team": "朱德鹏",
+      "city": "长春",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外图像",
+        "多源信息融合",
+        "图像增强",
+        "小目标检测"
+      ],
+      "title": "红外图像增强与多源信息融合",
+      "status": "硕士方向咨询",
+      "description": "电子信息工程学院硕士生导师，研究红外图像增强与重建、多源信息融合以及小目标检测，关注复杂环境下的光电感知。",
+      "requirements": "从导师页核对信息与通信工程方向及联系渠道，具体招生计划以学院公告为准。",
+      "source": "https://gr.cust.edu.cn/publish/dpzhu/",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "fei-zhou-haut-enquiry",
+      "listing": "方向咨询",
+      "institution": "河南工业大学",
+      "team": "周飞",
+      "city": "郑州",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外",
+        "图像融合",
+        "多模态图像融合",
+        "超分辨率"
+      ],
+      "title": "红外弱小目标与多模态图像融合",
+      "status": "硕士方向咨询",
+      "description": "学院在硕士导师介绍中列出多模态图像融合、红外弱小目标检测与图像超分辨率。可从图像融合与下游任务的关系切入咨询。",
+      "requirements": "先核对学院当年硕士专业目录，再咨询导师目前接收的研究方向。",
+      "source": "https://computer.haut.edu.cn/info/1041/26662.htm",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "jing-geng-enquiry",
+      "listing": "方向咨询",
+      "institution": "北京理工大学",
+      "team": "耿晶",
+      "city": "北京",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "遥感",
+        "道路场景"
+      ],
+      "title": "道路场景融合与多源遥感解译",
+      "status": "硕博方向咨询",
+      "description": "计算机学院导师页列有全天候道路场景红外与可见光图像融合的合作论文，主要研究方向包括遥感影像智能解译和时空数据挖掘。",
+      "requirements": "按拟报考层次核实学院目录，先确认道路场景融合是否为本年度课题。",
+      "source": "https://cs.bit.edu.cn/szdw/jsml/sssds/26c6139b6e2b46cba134c0345002f208.htm",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "yanfeng-li-enquiry",
+      "listing": "方向咨询",
+      "institution": "长春理工大学",
+      "team": "李延风",
+      "city": "长春",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "自编码器",
+        "机器视觉"
+      ],
+      "title": "梯度转移与红外可见光图像融合",
+      "status": "硕士方向咨询",
+      "description": "导师研究机器视觉与三维建模，个人主页列有利用梯度转移和自编码器融合红外与可见光图像的论文。",
+      "requirements": "先读相关论文，再向导师咨询计算机科学与技术专业的培养方向与名额。",
+      "source": "https://gr.cust.edu.cn/publish/liyanfeng1548/",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "wei-li-nchu-enquiry",
+      "listing": "方向咨询",
+      "institution": "南昌航空大学",
+      "team": "李威",
+      "city": "南昌",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "自动驾驶",
+        "语义分割"
+      ],
+      "title": "红外可见光感知融合与场景理解",
+      "status": "硕士方向咨询",
+      "description": "学院硕士导师页列有红外与可见光图像融合方法和滑动窗口融合相关成果，同时开展语义分割、自动驾驶与视觉测量研究。",
+      "requirements": "联系时可以说明倾向像素级融合还是语义分割，当前课题需向导师咨询。",
+      "source": "https://sie.nchu.edu.cn/rcpy/dsjj/sssds/content_195092",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "zhongmin-li-enquiry",
+      "listing": "方向咨询",
+      "institution": "南昌航空大学",
+      "team": "李忠民",
+      "city": "南昌",
+      "types": [
+        "硕士"
+      ],
+      "tags": [
+        "红外与可见光",
+        "图像融合",
+        "多尺度分析",
+        "目标检测"
+      ],
+      "title": "多尺度红外可见光图像融合",
+      "status": "硕士方向咨询",
+      "description": "学院公布的研究方向包括目标检测、跟踪和图像处理。代表成果涉及视觉保真度以及 NSST 域红外与可见光图像融合。",
+      "requirements": "阅读学院导师简介与相关成果，核实当年方向及硕士报考条件。",
+      "source": "https://sie.nchu.edu.cn/rcpy/dsjj/sssds/content_195093",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "zhansheng-duan-enquiry",
+      "listing": "方向咨询",
+      "institution": "西安交通大学",
+      "team": "段战胜",
+      "city": "西安",
+      "types": [
+        "硕士",
+        "博士"
+      ],
+      "tags": [
+        "多传感器信息融合",
+        "信息融合"
+      ],
+      "title": "多传感器信息融合",
+      "status": "硕博方向咨询",
+      "description": "导师主页列出多传感器信息融合等研究方向。主页中往年推免说明仅作历史参考。",
+      "requirements": "请对照当届硕博招生简章与导师最新通知，确认招生安排。",
+      "source": "https://faculty.xjtu.edu.cn/zsduan/zh_CN/index.htm",
+      "sourceLabel": "查看导师主页",
+      "expires": null,
+      "verifiedAt": "2026-12-26"
     }
   ],
   "venues": [
@@ -26788,7 +27987,7 @@
     "updatedAt": "2026-11-11",
     "note": "一人一卡。前四位按主编指定顺序展示，后续综合图像融合代表方法、公开基准与持续研究贡献编排。新增个人卡片由主编逐一核对。"
   },
-  "calendarVerifiedAt": "2026-12-13",
+  "calendarVerifiedAt": "2026-12-26",
   "calendarNotes": [
     {
       "id": "eccv",
@@ -26801,7 +28000,7 @@
       "events": [],
       "referenceOnly": true,
       "notice": "ECCV 按本站采用的 CCF 第七版目录为 B 类。本卡为补充说明，不计入 2027 年 A 类会议或日历下载。",
-      "verifiedAt": "2026-11-28"
+      "verifiedAt": "2026-12-26"
     }
   ],
   "venueFocusOrder": [

@@ -1,0 +1,86 @@
+{
+  "id": "sapphire-muted",
+  "name": "宝石蓝 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#EAECF0",
+    "#C2C7D4",
+    "#939DB3",
+    "#616D8A",
+    "#3A4253"
+  ],
+  "family": "宝石蓝",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EAECF0",
+      "rgb": [
+        234,
+        236,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.75
+    },
+    {
+      "hex": "#C2C7D4",
+      "rgb": [
+        194,
+        199,
+        212
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.41
+    },
+    {
+      "hex": "#939DB3",
+      "rgb": [
+        147,
+        157,
+        179
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.71
+    },
+    {
+      "hex": "#616D8A",
+      "rgb": [
+        97,
+        109,
+        138
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    },
+    {
+      "hex": "#3A4253",
+      "rgb": [
+        58,
+        66,
+        83
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.08
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

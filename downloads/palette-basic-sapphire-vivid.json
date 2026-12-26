@@ -1,0 +1,86 @@
+{
+  "id": "sapphire-vivid",
+  "name": "宝石蓝 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E5EBFC",
+    "#A6BCF5",
+    "#4B77EB",
+    "#1544C0",
+    "#0D2972"
+  ],
+  "family": "宝石蓝",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E5EBFC",
+      "rgb": [
+        229,
+        235,
+        252
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.62
+    },
+    {
+      "hex": "#A6BCF5",
+      "rgb": [
+        166,
+        188,
+        245
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.13
+    },
+    {
+      "hex": "#4B77EB",
+      "rgb": [
+        75,
+        119,
+        235
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.14
+    },
+    {
+      "hex": "#1544C0",
+      "rgb": [
+        21,
+        68,
+        192
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.02
+    },
+    {
+      "hex": "#0D2972",
+      "rgb": [
+        13,
+        41,
+        114
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.31
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

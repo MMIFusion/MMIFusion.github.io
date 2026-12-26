@@ -1,0 +1,86 @@
+{
+  "id": "iris-5",
+  "name": "鸢尾紫 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#6854B6",
+    "#7666B2",
+    "#D4AAC5",
+    "#C5B287",
+    "#5C8F3D"
+  ],
+  "family": "鸢尾紫",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#6854B6",
+      "rgb": [
+        104,
+        84,
+        182
+      ],
+      "role": "输入分支",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.95
+    },
+    {
+      "hex": "#7666B2",
+      "rgb": [
+        118,
+        102,
+        178
+      ],
+      "role": "特征提取",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.87
+    },
+    {
+      "hex": "#D4AAC5",
+      "rgb": [
+        212,
+        170,
+        197
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 10.36
+    },
+    {
+      "hex": "#C5B287",
+      "rgb": [
+        197,
+        178,
+        135
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 10.09
+    },
+    {
+      "hex": "#5C8F3D",
+      "rgb": [
+        92,
+        143,
+        61
+      ],
+      "role": "输出结果",
+      "textColor": "#000000",
+      "textContrast": 5.45
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

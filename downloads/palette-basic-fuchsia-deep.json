@@ -1,0 +1,86 @@
+{
+  "id": "fuchsia-deep",
+  "name": "绛紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#ECD7E0",
+    "#CF99B0",
+    "#B0557B",
+    "#6D334B",
+    "#331823"
+  ],
+  "family": "绛紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#ECD7E0",
+      "rgb": [
+        236,
+        215,
+        224
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.36
+    },
+    {
+      "hex": "#CF99B0",
+      "rgb": [
+        207,
+        153,
+        176
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 8.84
+    },
+    {
+      "hex": "#B0557B",
+      "rgb": [
+        176,
+        85,
+        123
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.74
+    },
+    {
+      "hex": "#6D334B",
+      "rgb": [
+        109,
+        51,
+        75
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.44
+    },
+    {
+      "hex": "#331823",
+      "rgb": [
+        51,
+        24,
+        35
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.21
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

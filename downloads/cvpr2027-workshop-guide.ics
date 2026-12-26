@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:cvpr2027-workshop-guide@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CVPR 2027 · 研讨会手册摘要提交截止
+DTSTART:20270508T115959Z
+DTEND:20270508T120059Z
+DESCRIPTION:2027-05-07 23:59:59 AoE（UTC−12）· 官网倒计时\n官方
+ 来源：https://cvpr.thecvf.com/Conferences/2027/Dates\n核对日期：20
+ 26-12-26
+URL:https://cvpr.thecvf.com/Conferences/2027/Dates
+END:VEVENT
+END:VCALENDAR

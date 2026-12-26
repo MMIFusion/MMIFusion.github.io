@@ -1,0 +1,86 @@
+{
+  "id": "iris-mist",
+  "name": "鸢尾紫 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F4F4F8",
+    "#D8D6E6",
+    "#B4B0CE",
+    "#8781B1",
+    "#585284"
+  ],
+  "family": "鸢尾紫",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F4F4F8",
+      "rgb": [
+        244,
+        244,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.14
+    },
+    {
+      "hex": "#D8D6E6",
+      "rgb": [
+        216,
+        214,
+        230
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.68
+    },
+    {
+      "hex": "#B4B0CE",
+      "rgb": [
+        180,
+        176,
+        206
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.04
+    },
+    {
+      "hex": "#8781B1",
+      "rgb": [
+        135,
+        129,
+        177
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.81
+    },
+    {
+      "hex": "#585284",
+      "rgb": [
+        88,
+        82,
+        132
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.11
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

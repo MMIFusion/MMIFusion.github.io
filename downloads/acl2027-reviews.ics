@@ -5,12 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:acl2027-reviews@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:ACL 2027 · ARR 评审与元评审开放查看
 DTSTART;VALUE=DATE:20270309
 DTEND;VALUE=DATE:20270310
 DESCRIPTION:2027-03-09 · 官方日期，具体时刻未列明\n官方来
- 源：https://2027.aclweb.org/calls/main/\n核对日期：2026-12-13
+ 源：https://2027.aclweb.org/calls/main/\n核对日期：2026-12-26
 URL:https://2027.aclweb.org/calls/main/
 END:VEVENT
 END:VCALENDAR

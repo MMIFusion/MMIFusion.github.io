@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-5",
+  "name": "潟湖青 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#159EA8",
+    "#57BAC1",
+    "#B0A2DD",
+    "#D17BA0",
+    "#9E642E"
+  ],
+  "family": "潟湖青",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#159EA8",
+      "rgb": [
+        21,
+        158,
+        168
+      ],
+      "role": "输入分支",
+      "textColor": "#000000",
+      "textContrast": 6.49
+    },
+    {
+      "hex": "#57BAC1",
+      "rgb": [
+        87,
+        186,
+        193
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 9.2
+    },
+    {
+      "hex": "#B0A2DD",
+      "rgb": [
+        176,
+        162,
+        221
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 9.06
+    },
+    {
+      "hex": "#D17BA0",
+      "rgb": [
+        209,
+        123,
+        160
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 7.05
+    },
+    {
+      "hex": "#9E642E",
+      "rgb": [
+        158,
+        100,
+        46
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.87
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

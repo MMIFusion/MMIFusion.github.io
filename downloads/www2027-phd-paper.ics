@@ -5,12 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:www2027-phd-paper@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:WWW 2027 · 博士生论坛论文提交截止
 DTSTART:20270107T115900Z
 DTEND:20270107T120000Z
 DESCRIPTION:2027-01-06 23:59 AoE (UTC−12)\n官方来源：https://www2027
- .thewebconf.org/phd-symposium/\n核对日期：2026-12-13
+ .thewebconf.org/phd-symposium/\n核对日期：2026-12-26
 URL:https://www2027.thewebconf.org/phd-symposium/
 END:VEVENT
 END:VCALENDAR

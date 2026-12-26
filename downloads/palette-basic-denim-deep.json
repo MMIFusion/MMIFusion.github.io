@@ -1,0 +1,86 @@
+{
+  "id": "denim-deep",
+  "name": "牛仔蓝 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#D9E0EE",
+    "#9DAED3",
+    "#5B77B6",
+    "#354977",
+    "#1A243B"
+  ],
+  "family": "牛仔蓝",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#D9E0EE",
+      "rgb": [
+        217,
+        224,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.85
+    },
+    {
+      "hex": "#9DAED3",
+      "rgb": [
+        157,
+        174,
+        211
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.43
+    },
+    {
+      "hex": "#5B77B6",
+      "rgb": [
+        91,
+        119,
+        182
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 4.76
+    },
+    {
+      "hex": "#354977",
+      "rgb": [
+        53,
+        73,
+        119
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.86
+    },
+    {
+      "hex": "#1A243B",
+      "rgb": [
+        26,
+        36,
+        59
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.45
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

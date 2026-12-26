@@ -1,0 +1,86 @@
+{
+  "id": "pine-deep",
+  "name": "松石绿 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#CBF4F3",
+    "#7BE2DF",
+    "#2CC9C5",
+    "#1A7573",
+    "#0B3332"
+  ],
+  "family": "松石绿",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#CBF4F3",
+      "rgb": [
+        203,
+        244,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.77
+    },
+    {
+      "hex": "#7BE2DF",
+      "rgb": [
+        123,
+        226,
+        223
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.79
+    },
+    {
+      "hex": "#2CC9C5",
+      "rgb": [
+        44,
+        201,
+        197
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.27
+    },
+    {
+      "hex": "#1A7573",
+      "rgb": [
+        26,
+        117,
+        115
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.47
+    },
+    {
+      "hex": "#0B3332",
+      "rgb": [
+        11,
+        51,
+        50
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.69
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

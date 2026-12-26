@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aaai2027-tutorials@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:AAAI 2027 · 教程、实验课程与桥接活动
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270218
+DESCRIPTION:2027-02-16 至 2027-02-17 · 官方仅列日期\n官方来源
+ ：https://aaai.org/conference/aaai/aaai-27/aaai-27-registration/\n核对
+ 日期：2026-12-26
+URL:https://aaai.org/conference/aaai/aaai-27/aaai-27-registration/
+END:VEVENT
+END:VCALENDAR

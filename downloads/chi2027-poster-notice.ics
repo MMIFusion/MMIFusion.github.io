@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-poster-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 海报录用通知
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+DESCRIPTION:2027-02-18 · 官方仅列日期\n官方来源：https://chi202
+ 7.acm.org/authors/posters/\n核对日期：2026-12-26
+URL:https://chi2027.acm.org/authors/posters/
+END:VEVENT
+END:VCALENDAR

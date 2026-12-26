@@ -1,0 +1,86 @@
+{
+  "id": "wheat",
+  "name": "麦穗黄 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FAF7F0",
+    "#EAE0C3",
+    "#D7C38C",
+    "#C0A14A",
+    "#826C2D"
+  ],
+  "family": "麦穗黄",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FAF7F0",
+      "rgb": [
+        250,
+        247,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.63
+    },
+    {
+      "hex": "#EAE0C3",
+      "rgb": [
+        234,
+        224,
+        195
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.95
+    },
+    {
+      "hex": "#D7C38C",
+      "rgb": [
+        215,
+        195,
+        140
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.07
+    },
+    {
+      "hex": "#C0A14A",
+      "rgb": [
+        192,
+        161,
+        74
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.44
+    },
+    {
+      "hex": "#826C2D",
+      "rgb": [
+        130,
+        108,
+        45
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.08
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

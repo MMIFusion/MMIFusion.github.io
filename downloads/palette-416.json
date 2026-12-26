@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-2",
+  "name": "豆沙粉 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#BD8587",
+    "#B38E8F",
+    "#DBCFC7",
+    "#B5D3C1",
+    "#65A49C"
+  ],
+  "family": "豆沙粉",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BD8587",
+      "rgb": [
+        189,
+        133,
+        135
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 6.87
+    },
+    {
+      "hex": "#B38E8F",
+      "rgb": [
+        179,
+        142,
+        143
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.18
+    },
+    {
+      "hex": "#DBCFC7",
+      "rgb": [
+        219,
+        207,
+        199
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.76
+    },
+    {
+      "hex": "#B5D3C1",
+      "rgb": [
+        181,
+        211,
+        193
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.05
+    },
+    {
+      "hex": "#65A49C",
+      "rgb": [
+        101,
+        164,
+        156
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 7.34
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

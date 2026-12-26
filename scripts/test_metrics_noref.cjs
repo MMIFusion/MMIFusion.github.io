@@ -9,6 +9,10 @@ function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) < tolerance,
     'expected ' + expected + ', got ' + actual);
 }
+for(const [w,h] of [[1,19],[29,1],[5,10],[41,43],[255,257]]){
+  for(const gray of [1,127,254])assert.equal(fixture(w,h,()=>gray).gcf,0);
+  assert.ok(fixture(w,h,(x,y)=>x+y?254:253).gcf>0);
+}
 for (const gray of [0, 80, 255]) {
   const flat = fixture(32, 32, () => gray);
   near(flat.gcf, 0);

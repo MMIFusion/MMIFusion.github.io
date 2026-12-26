@@ -1,0 +1,86 @@
+{
+  "id": "eucalyptus-3",
+  "name": "桉叶绿 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#454A48",
+    "#7A8582",
+    "#C4CAC8",
+    "#8EAEA9",
+    "#619586"
+  ],
+  "family": "桉叶绿",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#454A48",
+      "rgb": [
+        69,
+        74,
+        72
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.03
+    },
+    {
+      "hex": "#7A8582",
+      "rgb": [
+        122,
+        133,
+        130
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.5
+    },
+    {
+      "hex": "#C4CAC8",
+      "rgb": [
+        196,
+        202,
+        200
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.63
+    },
+    {
+      "hex": "#8EAEA9",
+      "rgb": [
+        142,
+        174,
+        169
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 8.78
+    },
+    {
+      "hex": "#619586",
+      "rgb": [
+        97,
+        149,
+        134
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 6.15
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

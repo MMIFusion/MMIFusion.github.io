@@ -1,0 +1,86 @@
+{
+  "id": "pear-3",
+  "name": "梨绿 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4A4C43",
+    "#858877",
+    "#CACBC3",
+    "#B2CE6E",
+    "#B5C957"
+  ],
+  "family": "梨绿",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4A4C43",
+      "rgb": [
+        74,
+        76,
+        67
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.73
+    },
+    {
+      "hex": "#858877",
+      "rgb": [
+        133,
+        136,
+        119
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.79
+    },
+    {
+      "hex": "#CACBC3",
+      "rgb": [
+        202,
+        203,
+        195
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.84
+    },
+    {
+      "hex": "#B2CE6E",
+      "rgb": [
+        178,
+        206,
+        110
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 11.95
+    },
+    {
+      "hex": "#B5C957",
+      "rgb": [
+        181,
+        201,
+        87
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 11.46
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

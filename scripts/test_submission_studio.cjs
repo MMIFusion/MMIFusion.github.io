@@ -145,7 +145,7 @@ async function studio(browser,base,width) {
     await preview();
     await click('#sub-open-gallery');
     await loc('#sub-gallery[open]').waitFor();
-    assert.equal(await loc('#sub-theme option').count(),62);
+    assert.equal(await loc('#sub-theme option').count(),78);
     assert.equal(await loc('#sub-gallery-body > h3').first().textContent(),'汐萌DIY');
     assert.equal(await loc('#sub-gallery-category option').nth(1).textContent(),'汐萌DIY');
     const find=loc('#sub-gallery-search');
@@ -165,9 +165,34 @@ async function studio(browser,base,width) {
     assert.equal(await loc('#sub-theme').inputValue(),'iris','canceling a trial leaves the preset alone');
     await click('[data-try-theme=spectrum]');await click('#sub-proof-apply');await ready();
     assert.equal(await loc('#sub-theme').inputValue(),'spectrum');assert.equal(await field.inputValue(),sample);
-    await click('#sub-open-heading-styles');await click('#sub-tab-body');
+    await click('#sub-open-heading-styles');
+    assert.deepEqual(await loc('.sub-style-tabs button').allTextContents(),['标题','正文','图文','引导','分割','背景','问答']);
+    for(const [key,choice] of [['image','album'],['quote','ticket'],['divider','points'],['paper','wash'],['qa','bubble'],['h2','bookend'],['body','lecture']]){
+      if(key==='h2')await click('#sub-tab-title');
+      await click('#sub-tab-'+key);
+      const piece='#sub-settings-'+key+' [data-piece="'+choice+'"]';
+      await click(piece);
+      assert.equal(await loc(piece).getAttribute('aria-pressed'),'true',key);
+      if(key==='image')await p.waitForFunction(()=>document.querySelector('#sub-style-sample svg')?.getBoundingClientRect().width>120);
+    }
+    await ready();
+    const mixed=await loc('#sub-preview article').evaluate(el=>JSON.parse(el.dataset.submissionLayout).headingStyles);
+    assert.equal(mixed.h2.style,'bookend');assert.equal(mixed.body.leading,'2.1');
+    assert.equal(mixed.paper.pattern,'wash');assert.equal(mixed.image.look,'album');
+    assert.equal(mixed.qa.look,'bubble');assert.equal(mixed.divider.look,'points');assert.equal(mixed.quote.look,'ticket');
+    await click('#sub-reset-heading-styles');await ready();
+    assert.equal(await field.inputValue(),sample);
     const color=loc('#sub-color-code'),swatches=loc('#sub-color-rack button');
     const before=await loc('[data-color-for=body]').inputValue();
+    const families=loc('#sub-color-family');
+    const {paletteLibrary,palettes}=require('../data/community.json');
+    assert.equal(await families.locator('option').count(),paletteLibrary.families.length+1);
+    await families.selectOption('鸢尾紫');
+    await loc('#sub-color-set').selectOption({label:'组会 · 多组对比'});
+    const iris=palettes.find(s=>s.family==='鸢尾紫'&&s.style==='多组对比');
+    assert.deepEqual(await swatches.evaluateAll(ns=>ns.map(n=>n.value)),iris.colors);
+    assert.equal(await loc('[data-color-for=body]').inputValue(),before,'browsing another family never changes manuscript ink');
+    await families.selectOption('');
     assert.equal(await swatches.count(),5);
     await loc('#sub-color-set').selectOption('green-1');
     assert.equal(await loc('[data-color-for=body]').inputValue(),before);
@@ -188,7 +213,7 @@ async function studio(browser,base,width) {
     assert.notEqual(await loc('[data-color-for=body]').inputValue(),'#ffffff');
     await color.fill('rgb(32, 55, 71)');await color.press('Enter');
     assert.equal(await loc('[data-color-for=body]').inputValue(),'#203747');
-    await click('#sub-tab-h2');
+    await click('#sub-tab-title');await click('#sub-tab-h2');
     assert.equal(await swatches.count(),15);
     await swatches.nth(3).click();assert.equal(await loc('[data-color-for=h2]').inputValue(),'#6d2544');
     await click('#sub-tab-body');

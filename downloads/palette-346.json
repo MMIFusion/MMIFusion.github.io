@@ -1,0 +1,86 @@
+{
+  "id": "eucalyptus-4",
+  "name": "桉叶绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#619586",
+    "#5969A6",
+    "#79477B",
+    "#AF786A",
+    "#7F9D4E"
+  ],
+  "family": "桉叶绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#619586",
+      "rgb": [
+        97,
+        149,
+        134
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 6.15
+    },
+    {
+      "hex": "#5969A6",
+      "rgb": [
+        89,
+        105,
+        166
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.26
+    },
+    {
+      "hex": "#79477B",
+      "rgb": [
+        121,
+        71,
+        123
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.0
+    },
+    {
+      "hex": "#AF786A",
+      "rgb": [
+        175,
+        120,
+        106
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 5.72
+    },
+    {
+      "hex": "#7F9D4E",
+      "rgb": [
+        127,
+        157,
+        78
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 6.84
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

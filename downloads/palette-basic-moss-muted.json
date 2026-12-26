@@ -1,0 +1,86 @@
+{
+  "id": "moss-muted",
+  "name": "苔藓绿 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#EEEFED",
+    "#CCCFC9",
+    "#A5ABA1",
+    "#777F71",
+    "#494E46"
+  ],
+  "family": "苔藓绿",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EEEFED",
+      "rgb": [
+        238,
+        239,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.2
+    },
+    {
+      "hex": "#CCCFC9",
+      "rgb": [
+        204,
+        207,
+        201
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.34
+    },
+    {
+      "hex": "#A5ABA1",
+      "rgb": [
+        165,
+        171,
+        161
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.94
+    },
+    {
+      "hex": "#777F71",
+      "rgb": [
+        119,
+        127,
+        113
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#494E46",
+      "rgb": [
+        73,
+        78,
+        70
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.53
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

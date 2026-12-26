@@ -5,13 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:cvpr2027-decision@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:CVPR 2027 · 最终结果通知
 DTSTART;VALUE=DATE:20270225
 DTEND;VALUE=DATE:20270226
-DESCRIPTION:2027-02-25 · 官方日期，具体时刻未列明\n官方来
- 源：https://cvpr.thecvf.com/Conferences/2027/CallForPapers\n核对日期
- ：2026-12-13
+DESCRIPTION:2027-02-25 AoE（UTC−12）· 官网未列具体时刻\n官方
+ 来源：https://cvpr.thecvf.com/Conferences/2027/CallForPapers\n核对日
+ 期：2026-12-26
 URL:https://cvpr.thecvf.com/Conferences/2027/CallForPapers
 END:VEVENT
 END:VCALENDAR

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-journals@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 期刊成果展示申请截止
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+DESCRIPTION:2027-01-14 AoE（UTC−12） · 官方仅列日期\n官方来
+ 源：https://chi2027.acm.org/authors/journals/\n核对日期：2026-12-26
+URL:https://chi2027.acm.org/authors/journals/
+END:VEVENT
+END:VCALENDAR

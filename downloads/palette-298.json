@@ -1,0 +1,86 @@
+{
+  "id": "persimmon-4",
+  "name": "柿子橙 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#E46737",
+    "#94C936",
+    "#2F9364",
+    "#4A68CE",
+    "#B82AC1"
+  ],
+  "family": "柿子橙",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#E46737",
+      "rgb": [
+        228,
+        103,
+        55
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 6.29
+    },
+    {
+      "hex": "#94C936",
+      "rgb": [
+        148,
+        201,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 10.67
+    },
+    {
+      "hex": "#2F9364",
+      "rgb": [
+        47,
+        147,
+        100
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.48
+    },
+    {
+      "hex": "#4A68CE",
+      "rgb": [
+        74,
+        104,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.04
+    },
+    {
+      "hex": "#B82AC1",
+      "rgb": [
+        184,
+        42,
+        193
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.07
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -329,8 +329,10 @@
     const A=entropy(ha,n),B=entropy(hb,n),F=entropy(hf,n);
     const pairA=pairInformation(jaf,ha,hf,n), pairB=pairInformation(jbf,hb,hf,n);
     const ia=pairA.mi, ib=pairB.mi, iab=pairInformation(jab,ha,hb,n,false).mi;
+    // 两个方向的条件熵都为零时，非恒定图的灰度一一对应，归一化比值精确为 1。
+    const fraction=(pair,denominator)=>pair.vi===0 ? 1 : Math.min(1,pair.mi/denominator);
     const base=includeBase ? {mi:ia+ib,nmi:pairA.jointEntropy && pairB.jointEntropy
-      ? 1+(ia/pairA.jointEntropy+ib/pairB.jointEntropy)/2 : null} : {};
+      ? 1+(fraction(pairA,pairA.jointEntropy)+fraction(pairB,pairB.jointEntropy))/2 : null} : {};
     const distances=distribution(ha,hf,n), second=distribution(hb,hf,n);
     for(const k of Object.keys(distances)) distances[k]=(distances[k]+second[k])/2;
     const fusedVariance=centeredProduct(sf,sf,ff,n);
@@ -340,7 +342,7 @@
       return den ? clamp(2*cov/den,-1,1) : null;
     }
     const ca=concordance(sa,aa,af), cb=concordance(sb,bb,bf);
-    return {...base,qmi:A+F && B+F ? 2*(ia/(A+F)+ib/(B+F)) : null,
+    return {...base,qmi:A+F && B+F ? fraction(pairA,(A+F)/2)+fraction(pairB,(B+F)/2) : null,
       qte:pairA.qte+pairB.qte,qncie:nonlinearEntropy(iab/8,ia/8,ib/8),
       vi:(pairA.vi+pairB.vi)/2,fs:ia+ib>0 ? 2-Math.abs(ia/(ia+ib)-.5) : null,
       ccc:ca===null||cb===null ? null : (ca+cb)/2,
@@ -1231,6 +1233,8 @@
           previous[x]=light;left=light;
         }
       }
+      // 首层相邻像素差全为零时，整图恒定。边界块像素数不同，继续求均值会带入舍入误差。
+      if(idx===0 && sum===0) return 0;
       const k=(idx+1)/9;
       total+=((-.406385*k+.334573)*k+.0877526)*sum/(rows*cols);
     }

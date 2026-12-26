@@ -1,0 +1,86 @@
+{
+  "id": "sunflower-6",
+  "name": "葵黄 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#EECE5E",
+    "#B1E495",
+    "#83D8CC",
+    "#A09EEB",
+    "#EB85C5"
+  ],
+  "family": "葵黄",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#EECE5E",
+      "rgb": [
+        238,
+        206,
+        94
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 13.63
+    },
+    {
+      "hex": "#B1E495",
+      "rgb": [
+        177,
+        228,
+        149
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 14.4
+    },
+    {
+      "hex": "#83D8CC",
+      "rgb": [
+        131,
+        216,
+        204
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 12.66
+    },
+    {
+      "hex": "#A09EEB",
+      "rgb": [
+        160,
+        158,
+        235
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 8.59
+    },
+    {
+      "hex": "#EB85C5",
+      "rgb": [
+        235,
+        133,
+        197
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 8.69
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

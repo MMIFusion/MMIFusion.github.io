@@ -1,0 +1,86 @@
+{
+  "id": "eucalyptus",
+  "name": "桉叶绿 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#EFF5F3",
+    "#C2D7D1",
+    "#8CB4A9",
+    "#578679",
+    "#334F47"
+  ],
+  "family": "桉叶绿",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFF5F3",
+      "rgb": [
+        239,
+        245,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.03
+    },
+    {
+      "hex": "#C2D7D1",
+      "rgb": [
+        194,
+        215,
+        209
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.93
+    },
+    {
+      "hex": "#8CB4A9",
+      "rgb": [
+        140,
+        180,
+        169
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.22
+    },
+    {
+      "hex": "#578679",
+      "rgb": [
+        87,
+        134,
+        121
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.09
+    },
+    {
+      "hex": "#334F47",
+      "rgb": [
+        51,
+        79,
+        71
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.94
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

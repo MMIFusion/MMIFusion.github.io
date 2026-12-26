@@ -1,0 +1,86 @@
+{
+  "id": "pine-vivid",
+  "name": "松石绿 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E1FDFB",
+    "#99FAF2",
+    "#34F4E6",
+    "#0ABBAD",
+    "#066A62"
+  ],
+  "family": "松石绿",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E1FDFB",
+      "rgb": [
+        225,
+        253,
+        251
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.64
+    },
+    {
+      "hex": "#99FAF2",
+      "rgb": [
+        153,
+        250,
+        242
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 17.31
+    },
+    {
+      "hex": "#34F4E6",
+      "rgb": [
+        52,
+        244,
+        230
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 15.23
+    },
+    {
+      "hex": "#0ABBAD",
+      "rgb": [
+        10,
+        187,
+        173
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.72
+    },
+    {
+      "hex": "#066A62",
+      "rgb": [
+        6,
+        106,
+        98
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.47
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

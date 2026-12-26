@@ -1,0 +1,86 @@
+{
+  "id": "ice-4",
+  "name": "冰川蓝 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#A5DCE9",
+    "#603BC4",
+    "#903266",
+    "#CAA44E",
+    "#43BC2E"
+  ],
+  "family": "冰川蓝",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#A5DCE9",
+      "rgb": [
+        165,
+        220,
+        233
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 14.01
+    },
+    {
+      "hex": "#603BC4",
+      "rgb": [
+        96,
+        59,
+        196
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.19
+    },
+    {
+      "hex": "#903266",
+      "rgb": [
+        144,
+        50,
+        102
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.41
+    },
+    {
+      "hex": "#CAA44E",
+      "rgb": [
+        202,
+        164,
+        78
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.93
+    },
+    {
+      "hex": "#43BC2E",
+      "rgb": [
+        67,
+        188,
+        46
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 8.47
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

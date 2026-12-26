@@ -1,0 +1,86 @@
+{
+  "id": "sunflower-deep",
+  "name": "葵黄 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F8F4D3",
+    "#EDE38E",
+    "#E0D03F",
+    "#A2941A",
+    "#554E0D"
+  ],
+  "family": "葵黄",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F4D3",
+      "rgb": [
+        248,
+        244,
+        211
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.87
+    },
+    {
+      "hex": "#EDE38E",
+      "rgb": [
+        237,
+        227,
+        142
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.98
+    },
+    {
+      "hex": "#E0D03F",
+      "rgb": [
+        224,
+        208,
+        63
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 13.26
+    },
+    {
+      "hex": "#A2941A",
+      "rgb": [
+        162,
+        148,
+        26
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.79
+    },
+    {
+      "hex": "#554E0D",
+      "rgb": [
+        85,
+        78,
+        13
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.46
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

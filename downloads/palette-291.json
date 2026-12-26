@@ -1,0 +1,86 @@
+{
+  "id": "carmine-3",
+  "name": "胭脂红 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4C4245",
+    "#8A757B",
+    "#CCC2C5",
+    "#E15B70",
+    "#B51D46"
+  ],
+  "family": "胭脂红",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4C4245",
+      "rgb": [
+        76,
+        66,
+        69
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.67
+    },
+    {
+      "hex": "#8A757B",
+      "rgb": [
+        138,
+        117,
+        123
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 4.91
+    },
+    {
+      "hex": "#CCC2C5",
+      "rgb": [
+        204,
+        194,
+        197
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.09
+    },
+    {
+      "hex": "#E15B70",
+      "rgb": [
+        225,
+        91,
+        112
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 5.93
+    },
+    {
+      "hex": "#B51D46",
+      "rgb": [
+        181,
+        29,
+        70
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.5
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

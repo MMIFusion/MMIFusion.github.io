@@ -1,0 +1,86 @@
+{
+  "id": "moss-mist",
+  "name": "苔藓绿 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F5F6F4",
+    "#DBDFD6",
+    "#BAC1B1",
+    "#919D83",
+    "#626C55"
+  ],
+  "family": "苔藓绿",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5F6F4",
+      "rgb": [
+        245,
+        246,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.37
+    },
+    {
+      "hex": "#DBDFD6",
+      "rgb": [
+        219,
+        223,
+        214
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.54
+    },
+    {
+      "hex": "#BAC1B1",
+      "rgb": [
+        186,
+        193,
+        177
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.35
+    },
+    {
+      "hex": "#919D83",
+      "rgb": [
+        145,
+        157,
+        131
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.35
+    },
+    {
+      "hex": "#626C55",
+      "rgb": [
+        98,
+        108,
+        85
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.53
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

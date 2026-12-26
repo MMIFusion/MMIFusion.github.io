@@ -127,7 +127,11 @@
     .replace(/([a-z0-9])[_\p{Dash_Punctuation}−]+(?=[a-z0-9])/gu,'$1')
     .replace(/\b(acm|ieee)\s+(?=[a-z]+\s*20\d{2}\b)/g,'$1')
     .replace(/([a-z])\s+(?=20\d{2}\b)/g,'$1');
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey};
+  // 同一模态对有多种连写、顺序和连接词，两个关键词都要出现在结果中。
+  const modalityQuery = text => text.replace(
+    /(?:红外光?(?:图像)?[\s与和及、/+_\p{Dash_Punctuation}]*可见光|可见光(?:图像)?[\s与和及、/+_\p{Dash_Punctuation}]*红外光?)(?:图像(?=融合))?/gu,
+    ' 红外 可见光 ').trim();
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey, modalityQuery};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -406,7 +410,7 @@
     }
   };
   const render = (historyAction = 'replace') => {
-    const terms = norm(state.query).split(' ').filter(Boolean).map(term=>[term,paperKey(term)]);
+    const terms = modalityQuery(norm(state.query)).split(/\s+/).filter(Boolean).map(term=>[term,paperKey(term)]);
     filtered = records.filter(({article, searchable, identifiers}) =>
       (!state.saved || saved.has(article.id)) &&
       (!state.section || article.section === state.section) &&

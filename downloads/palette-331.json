@@ -1,0 +1,86 @@
+{
+  "id": "bamboo-1",
+  "name": "竹青 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#304E2D",
+    "#589F50",
+    "#BDD3BA",
+    "#CCABD3",
+    "#9A49AC"
+  ],
+  "family": "竹青",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#304E2D",
+      "rgb": [
+        48,
+        78,
+        45
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.32
+    },
+    {
+      "hex": "#589F50",
+      "rgb": [
+        88,
+        159,
+        80
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 6.49
+    },
+    {
+      "hex": "#BDD3BA",
+      "rgb": [
+        189,
+        211,
+        186
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.19
+    },
+    {
+      "hex": "#CCABD3",
+      "rgb": [
+        204,
+        171,
+        211
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 10.33
+    },
+    {
+      "hex": "#9A49AC",
+      "rgb": [
+        154,
+        73,
+        172
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.35
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

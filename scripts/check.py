@@ -219,9 +219,11 @@ assert len(event_ids)==len(set(event_ids))
 assert set(event_ids).issubset(pages['calendar.html'].ids), 'Calendar deep links incomplete'
 combined=(OUT/'downloads/mmifusion-calendar.ics').read_text()
 assert combined.count('BEGIN:VEVENT')==len(event_ids)
-assert 'DTSTART:20261117T115900Z' in (OUT/'downloads/cvpr2027-paper.ics').read_text()
+assert 'DTSTART:20261117T115959Z' in (OUT/'downloads/cvpr2027-paper.ics').read_text()
 assert 'DTSTART:20270508T065900Z' in (OUT/'downloads/cvpr2027-early-registration.ics').read_text()
-assert 'DTSTART;VALUE=DATE:20270423' in (OUT/'downloads/cvpr2027-workshop-camera.ics').read_text()
+assert 'DTSTART:20270424T115959Z' in (OUT/'downloads/cvpr2027-workshop-camera.ics').read_text()
+assert 'DTSTART:20270201T200000Z' in (OUT/'downloads/cvpr2027-rebuttal-end.ics').read_text()
+assert 'DTSTART;VALUE=DATE:20261214' in (OUT/'downloads/aaai2027-camera.ics').read_text()
 for category in ('teams','opportunities','venues','datasets'):
     records=portal[category]
     assert len({r['id'] for r in records})==len(records)
@@ -290,10 +292,16 @@ for note in portal.get('calendarNotes',[]):
     assert note['id'] in pages['calendar.html'].ids and '#'+note['id'] in pages['calendar.html'].links
     assert note['ccf']==venue_by_id[note['id']]['ccf']
     assert note['id']+'2027@mmifusion.github.io' not in combined
-assert 'DTSTART:20270123T115900Z' in (OUT/'downloads/icml2027-paper.ics').read_text()
+assert 'DTSTART:20270123T115959Z' in (OUT/'downloads/icml2027-paper.ics').read_text()
 assert 'DTSTART:20270128T220000Z' in (OUT/'downloads/siggraph2027-paper.ics').read_text()
 assert 'DTSTART:20270101T115959Z' in (OUT/'downloads/ieee-vr2027-revision.ics').read_text()
-assert 'DTSTART;VALUE=DATE:20270407' in (OUT/'downloads/uist2027-paper.ics').read_text()
+assert 'DTSTART:20270407T150000Z' in (OUT/'downloads/uist2027-paper.ics').read_text()
+assert 'DTSTART:20270331T150000Z' in (OUT/'downloads/uist2027-abstract.ics').read_text()
+assert 'DTSTART:20270409T150000Z' in (OUT/'downloads/uist2027-supp.ics').read_text()
+assert 'DTSTART:20270312T115959Z' in (OUT/'downloads/iccv2027-paper.ics').read_text()
+assert 'DTSTART:20270513T115959Z' in (OUT/'downloads/iccv2027-rebuttal-end.ics').read_text()
+assert 'DTEND;VALUE=DATE:20270513' in (OUT/'downloads/iccv2027-rebuttal.ics').read_text()
+assert 'DTSTART:20270401T115900Z' in (OUT/'downloads/ieee-vis2027-paper.ics').read_text()
 assert 'DTSTART:20270122T115900Z' in (OUT/'downloads/sigir2027-paper.ics').read_text()
 assert 'DTSTART:20270105T115900Z' in (OUT/'downloads/acl2027-arr.ics').read_text()
 assert 'DTSTART:20270316T115900Z' in (OUT/'downloads/acl2027-commitment.ics').read_text()

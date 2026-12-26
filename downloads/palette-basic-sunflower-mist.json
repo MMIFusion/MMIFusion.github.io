@@ -1,0 +1,86 @@
+{
+  "id": "sunflower-mist",
+  "name": "葵黄 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#FAF8F2",
+    "#EEE4CF",
+    "#DDCCA2",
+    "#C9AD6A",
+    "#9F8039"
+  ],
+  "family": "葵黄",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FAF8F2",
+      "rgb": [
+        250,
+        248,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.77
+    },
+    {
+      "hex": "#EEE4CF",
+      "rgb": [
+        238,
+        228,
+        207
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.63
+    },
+    {
+      "hex": "#DDCCA2",
+      "rgb": [
+        221,
+        204,
+        162
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 13.23
+    },
+    {
+      "hex": "#C9AD6A",
+      "rgb": [
+        201,
+        173,
+        106
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 9.67
+    },
+    {
+      "hex": "#9F8039",
+      "rgb": [
+        159,
+        128,
+        57
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.62
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

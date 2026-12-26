@@ -1,0 +1,86 @@
+{
+  "id": "moss-2",
+  "name": "苔藓绿 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#687F54",
+    "#A0B091",
+    "#CAD9C9",
+    "#B8B9D1",
+    "#826A9F"
+  ],
+  "family": "苔藓绿",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#687F54",
+      "rgb": [
+        104,
+        127,
+        84
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 4.75
+    },
+    {
+      "hex": "#A0B091",
+      "rgb": [
+        160,
+        176,
+        145
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 9.11
+    },
+    {
+      "hex": "#CAD9C9",
+      "rgb": [
+        202,
+        217,
+        201
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.28
+    },
+    {
+      "hex": "#B8B9D1",
+      "rgb": [
+        184,
+        185,
+        209
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 10.9
+    },
+    {
+      "hex": "#826A9F",
+      "rgb": [
+        130,
+        106,
+        159
+      ],
+      "role": "强调模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.65
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

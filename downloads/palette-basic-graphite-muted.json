@@ -1,0 +1,86 @@
+{
+  "id": "graphite-muted",
+  "name": "石墨灰 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#ECEBEC",
+    "#C6C5C8",
+    "#9B9A9F",
+    "#6C6A6F",
+    "#3E3D40"
+  ],
+  "family": "石墨灰",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#ECEBEC",
+      "rgb": [
+        236,
+        235,
+        236
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.66
+    },
+    {
+      "hex": "#C6C5C8",
+      "rgb": [
+        198,
+        197,
+        200
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.22
+    },
+    {
+      "hex": "#9B9A9F",
+      "rgb": [
+        155,
+        154,
+        159
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.52
+    },
+    {
+      "hex": "#6C6A6F",
+      "rgb": [
+        108,
+        106,
+        111
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.35
+    },
+    {
+      "hex": "#3E3D40",
+      "rgb": [
+        62,
+        61,
+        64
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.79
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "iris-deep",
+  "name": "鸢尾紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E2DCEF",
+    "#B4A5D5",
+    "#8066B7",
+    "#513B7E",
+    "#2A1F42"
+  ],
+  "family": "鸢尾紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E2DCEF",
+      "rgb": [
+        226,
+        220,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.72
+    },
+    {
+      "hex": "#B4A5D5",
+      "rgb": [
+        180,
+        165,
+        213
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.28
+    },
+    {
+      "hex": "#8066B7",
+      "rgb": [
+        128,
+        102,
+        183
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.66
+    },
+    {
+      "hex": "#513B7E",
+      "rgb": [
+        81,
+        59,
+        126
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.22
+    },
+    {
+      "hex": "#2A1F42",
+      "rgb": [
+        42,
+        31,
+        66
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.29
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

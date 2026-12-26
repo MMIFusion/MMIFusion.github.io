@@ -1,0 +1,86 @@
+{
+  "id": "sakura",
+  "name": "樱花粉 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#FDF0F4",
+    "#F6C5D2",
+    "#EE8DA8",
+    "#E34873",
+    "#B81C47"
+  ],
+  "family": "樱花粉",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FDF0F4",
+      "rgb": [
+        253,
+        240,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.95
+    },
+    {
+      "hex": "#F6C5D2",
+      "rgb": [
+        246,
+        197,
+        210
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.84
+    },
+    {
+      "hex": "#EE8DA8",
+      "rgb": [
+        238,
+        141,
+        168
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.01
+    },
+    {
+      "hex": "#E34873",
+      "rgb": [
+        227,
+        72,
+        115
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.44
+    },
+    {
+      "hex": "#B81C47",
+      "rgb": [
+        184,
+        28,
+        71
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.37
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

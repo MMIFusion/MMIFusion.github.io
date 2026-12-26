@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-vivid",
+  "name": "潟湖青 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E3FAFE",
+    "#A1EEFA",
+    "#40DDF5",
+    "#0BB0CA",
+    "#066878"
+  ],
+  "family": "潟湖青",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E3FAFE",
+      "rgb": [
+        227,
+        250,
+        254
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.37
+    },
+    {
+      "hex": "#A1EEFA",
+      "rgb": [
+        161,
+        238,
+        250
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.13
+    },
+    {
+      "hex": "#40DDF5",
+      "rgb": [
+        64,
+        221,
+        245
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.88
+    },
+    {
+      "hex": "#0BB0CA",
+      "rgb": [
+        11,
+        176,
+        202
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.08
+    },
+    {
+      "hex": "#066878",
+      "rgb": [
+        6,
+        104,
+        120
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.44
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

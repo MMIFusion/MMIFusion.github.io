@@ -38,7 +38,7 @@
 }
 .page-calendar .conference-card:target,.page-calendar .conference-card.conference-current{border-color:var(--meeting-ink);box-shadow:0 0 0 2px var(--meeting-tint),var(--shadow)}
 .page-calendar .conference-card:focus-visible{outline:2px solid var(--meeting-ink);outline-offset:4px}
-.conference-location-source{font-size:13px;margin-top:18px}
+.conference-location-source{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:18px}
 .conference-reference{background:#f6f3fc}
 @media(max-width:1050px){.conference-nav-primary{grid-template-columns:repeat(4,minmax(0,1fr))}.conference-nav-more{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px){

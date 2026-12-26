@@ -1,0 +1,86 @@
+{
+  "id": "graphite-1",
+  "name": "石墨灰 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#373347",
+    "#42404B",
+    "#C2BFCE",
+    "#C9CBB3",
+    "#92985D"
+  ],
+  "family": "石墨灰",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#373347",
+      "rgb": [
+        55,
+        51,
+        71
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.16
+    },
+    {
+      "hex": "#42404B",
+      "rgb": [
+        66,
+        64,
+        75
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.16
+    },
+    {
+      "hex": "#C2BFCE",
+      "rgb": [
+        194,
+        191,
+        206
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.64
+    },
+    {
+      "hex": "#C9CBB3",
+      "rgb": [
+        201,
+        203,
+        179
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 12.68
+    },
+    {
+      "hex": "#92985D",
+      "rgb": [
+        146,
+        152,
+        93
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 6.87
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "denim-1",
+  "name": "牛仔蓝 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#2A3A50",
+    "#426BA3",
+    "#B8C5D5",
+    "#D6BFA8",
+    "#B37A42"
+  ],
+  "family": "牛仔蓝",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#2A3A50",
+      "rgb": [
+        42,
+        58,
+        80
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.54
+    },
+    {
+      "hex": "#426BA3",
+      "rgb": [
+        66,
+        107,
+        163
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.44
+    },
+    {
+      "hex": "#B8C5D5",
+      "rgb": [
+        184,
+        197,
+        213
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.99
+    },
+    {
+      "hex": "#D6BFA8",
+      "rgb": [
+        214,
+        191,
+        168
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 11.88
+    },
+    {
+      "hex": "#B37A42",
+      "rgb": [
+        179,
+        122,
+        66
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 5.78
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

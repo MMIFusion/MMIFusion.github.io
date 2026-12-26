@@ -1,0 +1,86 @@
+{
+  "id": "slate-vivid",
+  "name": "石板灰 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#EEF0F4",
+    "#C4CDD9",
+    "#889AB2",
+    "#566985",
+    "#344050"
+  ],
+  "family": "石板灰",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EEF0F4",
+      "rgb": [
+        238,
+        240,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.41
+    },
+    {
+      "hex": "#C4CDD9",
+      "rgb": [
+        196,
+        205,
+        217
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.08
+    },
+    {
+      "hex": "#889AB2",
+      "rgb": [
+        136,
+        154,
+        178
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.31
+    },
+    {
+      "hex": "#566985",
+      "rgb": [
+        86,
+        105,
+        133
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.59
+    },
+    {
+      "hex": "#344050",
+      "rgb": [
+        52,
+        64,
+        80
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.53
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

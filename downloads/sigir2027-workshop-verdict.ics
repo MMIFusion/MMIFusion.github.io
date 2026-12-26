@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sigir2027-workshop-verdict@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGIR 2027 · 研讨会论文建议通知日
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270518
+DESCRIPTION:2027-05-17 · 建议日期，并非所有研讨会统一通知
+ 日。\n官方来源：https://sigir2027.org/pages/submit-workshops.html\n
+ 核对日期：2026-12-26
+URL:https://sigir2027.org/pages/submit-workshops.html
+END:VEVENT
+END:VCALENDAR

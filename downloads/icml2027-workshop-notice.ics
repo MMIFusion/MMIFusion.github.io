@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:icml2027-workshop-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICML 2027 · 研讨会提案通知
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+DESCRIPTION:2027-02-26 · 官方仅列日期\n官方来源：https://icml.c
+ c/Conferences/2027/CallForWorkshops\n核对日期：2026-12-26
+URL:https://icml.cc/Conferences/2027/CallForWorkshops
+END:VEVENT
+END:VCALENDAR

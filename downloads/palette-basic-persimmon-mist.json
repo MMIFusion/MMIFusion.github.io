@@ -1,0 +1,86 @@
+{
+  "id": "persimmon-mist",
+  "name": "柿子橙 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#FAF4F3",
+    "#EDD6D1",
+    "#DCB0A6",
+    "#C88170",
+    "#9F503D"
+  ],
+  "family": "柿子橙",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FAF4F3",
+      "rgb": [
+        250,
+        244,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.3
+    },
+    {
+      "hex": "#EDD6D1",
+      "rgb": [
+        237,
+        214,
+        209
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.14
+    },
+    {
+      "hex": "#DCB0A6",
+      "rgb": [
+        220,
+        176,
+        166
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.8
+    },
+    {
+      "hex": "#C88170",
+      "rgb": [
+        200,
+        129,
+        112
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.83
+    },
+    {
+      "hex": "#9F503D",
+      "rgb": [
+        159,
+        80,
+        61
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.69
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

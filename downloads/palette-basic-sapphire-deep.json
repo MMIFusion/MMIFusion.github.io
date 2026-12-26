@@ -1,0 +1,86 @@
+{
+  "id": "sapphire-deep",
+  "name": "宝石蓝 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#D1D9F2",
+    "#8A9DDE",
+    "#3D5CC9",
+    "#23377C",
+    "#101A3B"
+  ],
+  "family": "宝石蓝",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#D1D9F2",
+      "rgb": [
+        209,
+        217,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 14.92
+    },
+    {
+      "hex": "#8A9DDE",
+      "rgb": [
+        138,
+        157,
+        222
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 7.96
+    },
+    {
+      "hex": "#3D5CC9",
+      "rgb": [
+        61,
+        92,
+        201
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.88
+    },
+    {
+      "hex": "#23377C",
+      "rgb": [
+        35,
+        55,
+        124
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.0
+    },
+    {
+      "hex": "#101A3B",
+      "rgb": [
+        16,
+        26,
+        59
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 17.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

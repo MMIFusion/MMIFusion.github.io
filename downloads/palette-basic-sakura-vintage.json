@@ -1,0 +1,86 @@
+{
+  "id": "sakura-vintage",
+  "name": "樱花粉 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F9EBF1",
+    "#EDC3D5",
+    "#DD91B2",
+    "#CB5688",
+    "#9C305E"
+  ],
+  "family": "樱花粉",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F9EBF1",
+      "rgb": [
+        249,
+        235,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.18
+    },
+    {
+      "hex": "#EDC3D5",
+      "rgb": [
+        237,
+        195,
+        213
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.37
+    },
+    {
+      "hex": "#DD91B2",
+      "rgb": [
+        221,
+        145,
+        178
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.77
+    },
+    {
+      "hex": "#CB5688",
+      "rgb": [
+        203,
+        86,
+        136
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.23
+    },
+    {
+      "hex": "#9C305E",
+      "rgb": [
+        156,
+        48,
+        94
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.0
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

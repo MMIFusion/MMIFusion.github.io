@@ -1,0 +1,86 @@
+{
+  "id": "apricot-4",
+  "name": "杏黄 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#F0B865",
+    "#65C936",
+    "#2F9384",
+    "#574ACE",
+    "#C12A99"
+  ],
+  "family": "杏黄",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F0B865",
+      "rgb": [
+        240,
+        184,
+        101
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 11.75
+    },
+    {
+      "hex": "#65C936",
+      "rgb": [
+        101,
+        201,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.96
+    },
+    {
+      "hex": "#2F9384",
+      "rgb": [
+        47,
+        147,
+        132
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.63
+    },
+    {
+      "hex": "#574ACE",
+      "rgb": [
+        87,
+        74,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.41
+    },
+    {
+      "hex": "#C12A99",
+      "rgb": [
+        193,
+        42,
+        153
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

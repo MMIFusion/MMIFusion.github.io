@@ -1,0 +1,86 @@
+{
+  "id": "ice-2",
+  "name": "冰川蓝 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#A5DCE9",
+    "#84B2BD",
+    "#C2CEE0",
+    "#DBAEBF",
+    "#B45F55"
+  ],
+  "family": "冰川蓝",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#A5DCE9",
+      "rgb": [
+        165,
+        220,
+        233
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 14.01
+    },
+    {
+      "hex": "#84B2BD",
+      "rgb": [
+        132,
+        178,
+        189
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 9.08
+    },
+    {
+      "hex": "#C2CEE0",
+      "rgb": [
+        194,
+        206,
+        224
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.2
+    },
+    {
+      "hex": "#DBAEBF",
+      "rgb": [
+        219,
+        174,
+        191
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 10.82
+    },
+    {
+      "hex": "#B45F55",
+      "rgb": [
+        180,
+        95,
+        85
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 4.71
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

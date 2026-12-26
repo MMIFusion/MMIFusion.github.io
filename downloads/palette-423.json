@@ -1,0 +1,86 @@
+{
+  "id": "slate-3",
+  "name": "石板灰 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#45474A",
+    "#7B7F84",
+    "#C4C7C9",
+    "#8F9AAD",
+    "#566779"
+  ],
+  "family": "石板灰",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#45474A",
+      "rgb": [
+        69,
+        71,
+        74
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.32
+    },
+    {
+      "hex": "#7B7F84",
+      "rgb": [
+        123,
+        127,
+        132
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.21
+    },
+    {
+      "hex": "#C4C7C9",
+      "rgb": [
+        196,
+        199,
+        201
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.36
+    },
+    {
+      "hex": "#8F9AAD",
+      "rgb": [
+        143,
+        154,
+        173
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 7.39
+    },
+    {
+      "hex": "#566779",
+      "rgb": [
+        86,
+        103,
+        121
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.81
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

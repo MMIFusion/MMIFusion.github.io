@@ -1,0 +1,86 @@
+{
+  "id": "carmine-vivid",
+  "name": "胭脂红 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#FEE4E9",
+    "#FAA4B5",
+    "#F54669",
+    "#D00B33",
+    "#7E071F"
+  ],
+  "family": "胭脂红",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FEE4E9",
+      "rgb": [
+        254,
+        228,
+        233
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.49
+    },
+    {
+      "hex": "#FAA4B5",
+      "rgb": [
+        250,
+        164,
+        181
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.04
+    },
+    {
+      "hex": "#F54669",
+      "rgb": [
+        245,
+        70,
+        105
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.96
+    },
+    {
+      "hex": "#D00B33",
+      "rgb": [
+        208,
+        11,
+        51
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.56
+    },
+    {
+      "hex": "#7E071F",
+      "rgb": [
+        126,
+        7,
+        31
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.84
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

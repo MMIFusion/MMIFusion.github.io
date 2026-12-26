@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:icml2027-fee@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICML 2027 · 主会投稿费缴纳或获批豁免期限
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+DESCRIPTION:2027-01-28 AoE（UTC−12）· 全文提交后请核对 OpenRev
+ iew 中的缴费或豁免状态，具体条件见征稿说明。\n官方
+ 来源：https://icml.cc/Conferences/2027/CallForPapers\n核对日期：20
+ 26-12-26
+URL:https://icml.cc/Conferences/2027/CallForPapers
+END:VEVENT
+END:VCALENDAR

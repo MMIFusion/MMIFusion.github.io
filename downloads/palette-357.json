@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-3",
+  "name": "潟湖青 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#424C4C",
+    "#75888A",
+    "#C2CBCC",
+    "#5BC8E1",
+    "#159EA8"
+  ],
+  "family": "潟湖青",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#424C4C",
+      "rgb": [
+        66,
+        76,
+        76
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.86
+    },
+    {
+      "hex": "#75888A",
+      "rgb": [
+        117,
+        136,
+        138
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.65
+    },
+    {
+      "hex": "#C2CBCC",
+      "rgb": [
+        194,
+        203,
+        204
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.71
+    },
+    {
+      "hex": "#5BC8E1",
+      "rgb": [
+        91,
+        200,
+        225
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 10.79
+    },
+    {
+      "hex": "#159EA8",
+      "rgb": [
+        21,
+        158,
+        168
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 6.49
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

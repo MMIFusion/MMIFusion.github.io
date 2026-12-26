@@ -34,7 +34,8 @@ async function sample(overrides={}) {
   assert.deepEqual(asJSON(draft.headingStyles),defaults,'an older package follows its theme');
   const headingStyles={h1:{style:'underline',align:'center',numbering:'none',font:'serif',size:37,color:'#342c62'},
     h2:{...defaultType,style:'sidebar',align:'left',numbering:'chinese'},h3:{...defaultType,style:'band',align:'right',numbering:'decimal'},
-    h4:{...defaultType,style:'badge',align:'theme',numbering:'none'},body:{font:'sans',size:19,color:'#115522'},paper:{pattern:'dots',color:'#227799'}};
+    h4:{...defaultType,style:'badge',align:'theme',numbering:'none'},body:{font:'sans',size:19,color:'#115522'},paper:{pattern:'diagonal',color:'#227799'},
+    qa:{look:'bubble',color:'#294590'},image:{look:'film',color:'theme'},quote:{look:'ticket',color:'#158a83'},divider:{look:'points',color:'theme'}};
   const malformed=await importZip(await sample({headingStyles:{h2:{style:'url(fake)',align:'right',numbering:[],size:'200',color:'url(unsafe)'},
     h4:null,h5:{style:'plain'},paper:{color:'red',pattern:'url(fake)'},body:{font:'constructor',size:false}}}));
   assert.deepEqual(asJSON(malformed.headingStyles),{...defaults,h2:{...defaultHeading,align:'right'}});

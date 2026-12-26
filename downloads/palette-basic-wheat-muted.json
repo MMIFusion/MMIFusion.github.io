@@ -1,0 +1,86 @@
+{
+  "id": "wheat-muted",
+  "name": "麦穗黄 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F4F3F1",
+    "#DEDCD4",
+    "#C3BFB1",
+    "#A29B85",
+    "#756F59"
+  ],
+  "family": "麦穗黄",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F4F3F1",
+      "rgb": [
+        244,
+        243,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.94
+    },
+    {
+      "hex": "#DEDCD4",
+      "rgb": [
+        222,
+        220,
+        212
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.29
+    },
+    {
+      "hex": "#C3BFB1",
+      "rgb": [
+        195,
+        191,
+        177
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.41
+    },
+    {
+      "hex": "#A29B85",
+      "rgb": [
+        162,
+        155,
+        133
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.56
+    },
+    {
+      "hex": "#756F59",
+      "rgb": [
+        117,
+        111,
+        89
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

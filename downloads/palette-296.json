@@ -1,0 +1,86 @@
+{
+  "id": "persimmon-2",
+  "name": "柿子橙 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#E46737",
+    "#BF9382",
+    "#E1D7C1",
+    "#ACDDCE",
+    "#52A4B7"
+  ],
+  "family": "柿子橙",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#E46737",
+      "rgb": [
+        228,
+        103,
+        55
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 6.29
+    },
+    {
+      "hex": "#BF9382",
+      "rgb": [
+        191,
+        147,
+        130
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.71
+    },
+    {
+      "hex": "#E1D7C1",
+      "rgb": [
+        225,
+        215,
+        193
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.69
+    },
+    {
+      "hex": "#ACDDCE",
+      "rgb": [
+        172,
+        221,
+        206
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.99
+    },
+    {
+      "hex": "#52A4B7",
+      "rgb": [
+        82,
+        164,
+        183
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 7.35
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

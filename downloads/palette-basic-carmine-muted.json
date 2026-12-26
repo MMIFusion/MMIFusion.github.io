@@ -1,0 +1,86 @@
+{
+  "id": "carmine-muted",
+  "name": "胭脂红 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F1EBEC",
+    "#D7C2C7",
+    "#B8949C",
+    "#90606B",
+    "#593B42"
+  ],
+  "family": "胭脂红",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F1EBEC",
+      "rgb": [
+        241,
+        235,
+        236
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.83
+    },
+    {
+      "hex": "#D7C2C7",
+      "rgb": [
+        215,
+        194,
+        199
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.43
+    },
+    {
+      "hex": "#B8949C",
+      "rgb": [
+        184,
+        148,
+        156
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.75
+    },
+    {
+      "hex": "#90606B",
+      "rgb": [
+        144,
+        96,
+        107
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.16
+    },
+    {
+      "hex": "#593B42",
+      "rgb": [
+        89,
+        59,
+        66
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.86
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

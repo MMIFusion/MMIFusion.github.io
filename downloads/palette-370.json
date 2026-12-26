@@ -1,0 +1,86 @@
+{
+  "id": "azure-4",
+  "name": "蔚蓝 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#037ECE",
+    "#7C36C9",
+    "#932F52",
+    "#CEC04A",
+    "#2AC133"
+  ],
+  "family": "蔚蓝",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#037ECE",
+      "rgb": [
+        3,
+        126,
+        206
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 4.88
+    },
+    {
+      "hex": "#7C36C9",
+      "rgb": [
+        124,
+        54,
+        201
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.51
+    },
+    {
+      "hex": "#932F52",
+      "rgb": [
+        147,
+        47,
+        82
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.58
+    },
+    {
+      "hex": "#CEC04A",
+      "rgb": [
+        206,
+        192,
+        74
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 11.26
+    },
+    {
+      "hex": "#2AC133",
+      "rgb": [
+        42,
+        193,
+        51
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 8.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

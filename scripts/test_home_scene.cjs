@@ -200,7 +200,19 @@ async function checkWorkbench(browser,base,width) {
       await chart.evaluate(el=>el.getAnimations({subtree:true}).forEach(a=>a.finish()));
       await stopped();await card.hover();await pulse();
     }
+    const fan=page.locator('.palette-fan');
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    await page.waitForFunction(()=>!document.querySelector('.palette-fan').getAnimations({subtree:true}).length);
+    await fan.evaluate(n=>n.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForFunction(()=>document.querySelector('.palette-fan').getAnimations({subtree:true}).length===5,null,{timeout:3000});
+    const timing=await fan.evaluate(el=>[...el.children].map(n=>{
+      const animation=n.getAnimations()[0],t=animation.effect.getTiming();
+      return [t.duration,t.delay,animation.effect.getKeyframes().some(k=>k.translate==='0px -9px'||k.translate==='0 -9px')];
+    }));
+    assert.deepEqual(timing,Array.from({length:5},(_,i)=>[600,i*80,true]));
     await page.emulateMedia({reducedMotion:'reduce'});await stopped();
+    assert.equal(await fan.evaluate(n=>n.getAnimations({subtree:true}).length),0);
     await page.locator('.workbench-colors').focus();await page.keyboard.press('Shift+Tab');
     assert.ok(await card.evaluate(el=>el===document.activeElement),'keyboard access');
     await stopped();

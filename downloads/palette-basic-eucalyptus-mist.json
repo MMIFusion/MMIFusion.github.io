@@ -1,0 +1,86 @@
+{
+  "id": "eucalyptus-mist",
+  "name": "桉叶绿 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F5F7F6",
+    "#D8E1DE",
+    "#B5C5BF",
+    "#89A399",
+    "#5A746A"
+  ],
+  "family": "桉叶绿",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5F7F6",
+      "rgb": [
+        245,
+        247,
+        246
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.52
+    },
+    {
+      "hex": "#D8E1DE",
+      "rgb": [
+        216,
+        225,
+        222
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.74
+    },
+    {
+      "hex": "#B5C5BF",
+      "rgb": [
+        181,
+        197,
+        191
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.7
+    },
+    {
+      "hex": "#89A399",
+      "rgb": [
+        137,
+        163,
+        153
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.76
+    },
+    {
+      "hex": "#5A746A",
+      "rgb": [
+        90,
+        116,
+        106
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.07
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

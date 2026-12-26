@@ -1,0 +1,86 @@
+{
+  "id": "carmine-2",
+  "name": "胭脂红 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#B51D46",
+    "#BF8293",
+    "#E1C6C1",
+    "#ACDDB3",
+    "#52B793"
+  ],
+  "family": "胭脂红",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#B51D46",
+      "rgb": [
+        181,
+        29,
+        70
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.5
+    },
+    {
+      "hex": "#BF8293",
+      "rgb": [
+        191,
+        130,
+        147
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 6.83
+    },
+    {
+      "hex": "#E1C6C1",
+      "rgb": [
+        225,
+        198,
+        193
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.05
+    },
+    {
+      "hex": "#ACDDB3",
+      "rgb": [
+        172,
+        221,
+        179
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.75
+    },
+    {
+      "hex": "#52B793",
+      "rgb": [
+        82,
+        183,
+        147
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 8.55
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

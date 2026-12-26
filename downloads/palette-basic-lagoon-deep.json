@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-deep",
+  "name": "潟湖青 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#CDEFF6",
+    "#7FD5E8",
+    "#2BB9DA",
+    "#187287",
+    "#0B353F"
+  ],
+  "family": "潟湖青",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#CDEFF6",
+      "rgb": [
+        205,
+        239,
+        246
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.27
+    },
+    {
+      "hex": "#7FD5E8",
+      "rgb": [
+        127,
+        213,
+        232
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.59
+    },
+    {
+      "hex": "#2BB9DA",
+      "rgb": [
+        43,
+        185,
+        218
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.05
+    },
+    {
+      "hex": "#187287",
+      "rgb": [
+        24,
+        114,
+        135
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.53
+    },
+    {
+      "hex": "#0B353F",
+      "rgb": [
+        11,
+        53,
+        63
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.16
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

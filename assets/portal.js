@@ -95,7 +95,7 @@
     const paginated = directory.dataset.directory === 'venues';
     const isCalendar = directory.dataset.directory === 'calendar';
     const termsFor = value => {
-      const text = norm(value);
+      const text = window.MMIFusionUI.modalityQuery(norm(value));
       // A CCF grade is one catalog field, even when written with spaces or a hyphen.
       return (paginated || isCalendar ? text.replace(/\bccf[\s:_\p{Dash_Punctuation}−]*([abc])(?![a-z0-9])(?:\s*类)?/gu,' ccf:$1 ') : text)
         .trim().split(/\s+/).filter(Boolean).map(term=>[term,term.replace(/[_\p{Dash_Punctuation}−]+/gu,'')]);

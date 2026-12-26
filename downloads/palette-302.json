@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-2",
+  "name": "陶土红 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#BC654F",
+    "#B89389",
+    "#DDD4C5",
+    "#B2D7C9",
+    "#5DA2AC"
+  ],
+  "family": "陶土红",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BC654F",
+      "rgb": [
+        188,
+        101,
+        79
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 5.11
+    },
+    {
+      "hex": "#B89389",
+      "rgb": [
+        184,
+        147,
+        137
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.57
+    },
+    {
+      "hex": "#DDD4C5",
+      "rgb": [
+        221,
+        212,
+        197
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.3
+    },
+    {
+      "hex": "#B2D7C9",
+      "rgb": [
+        178,
+        215,
+        201
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.46
+    },
+    {
+      "hex": "#5DA2AC",
+      "rgb": [
+        93,
+        162,
+        172
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 7.23
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-1",
+  "name": "陶土红 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#51322A",
+    "#BC654F",
+    "#D6BEB8",
+    "#A7D1D7",
+    "#40A7B5"
+  ],
+  "family": "陶土红",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#51322A",
+      "rgb": [
+        81,
+        50,
+        42
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.42
+    },
+    {
+      "hex": "#BC654F",
+      "rgb": [
+        188,
+        101,
+        79
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 5.11
+    },
+    {
+      "hex": "#D6BEB8",
+      "rgb": [
+        214,
+        190,
+        184
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.92
+    },
+    {
+      "hex": "#A7D1D7",
+      "rgb": [
+        167,
+        209,
+        215
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 12.74
+    },
+    {
+      "hex": "#40A7B5",
+      "rgb": [
+        64,
+        167,
+        181
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 7.41
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

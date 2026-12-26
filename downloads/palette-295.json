@@ -1,0 +1,86 @@
+{
+  "id": "persimmon-1",
+  "name": "柿子橙 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#573224",
+    "#E46737",
+    "#DABEB4",
+    "#A0D2DE",
+    "#2EA9C6"
+  ],
+  "family": "柿子橙",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#573224",
+      "rgb": [
+        87,
+        50,
+        36
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.13
+    },
+    {
+      "hex": "#E46737",
+      "rgb": [
+        228,
+        103,
+        55
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 6.29
+    },
+    {
+      "hex": "#DABEB4",
+      "rgb": [
+        218,
+        190,
+        180
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 12.01
+    },
+    {
+      "hex": "#A0D2DE",
+      "rgb": [
+        160,
+        210,
+        222
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 12.77
+    },
+    {
+      "hex": "#2EA9C6",
+      "rgb": [
+        46,
+        169,
+        198
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 7.61
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

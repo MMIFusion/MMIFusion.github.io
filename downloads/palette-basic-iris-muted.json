@@ -1,0 +1,86 @@
+{
+  "id": "iris-muted",
+  "name": "鸢尾紫 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#EFEEF1",
+    "#CECCD6",
+    "#A8A4B6",
+    "#7A7490",
+    "#4F4A5D"
+  ],
+  "family": "鸢尾紫",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFEEF1",
+      "rgb": [
+        239,
+        238,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.17
+    },
+    {
+      "hex": "#CECCD6",
+      "rgb": [
+        206,
+        204,
+        214
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.23
+    },
+    {
+      "hex": "#A8A4B6",
+      "rgb": [
+        168,
+        164,
+        182
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.65
+    },
+    {
+      "hex": "#7A7490",
+      "rgb": [
+        122,
+        116,
+        144
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.73
+    },
+    {
+      "hex": "#4F4A5D",
+      "rgb": [
+        79,
+        74,
+        93
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.5
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "graphite-mist",
+  "name": "石墨灰 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F3F3F4",
+    "#D4D4D8",
+    "#AEAEB5",
+    "#81808B",
+    "#525159"
+  ],
+  "family": "石墨灰",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F3F3F4",
+      "rgb": [
+        243,
+        243,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.94
+    },
+    {
+      "hex": "#D4D4D8",
+      "rgb": [
+        212,
+        212,
+        216
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.21
+    },
+    {
+      "hex": "#AEAEB5",
+      "rgb": [
+        174,
+        174,
+        181
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.52
+    },
+    {
+      "hex": "#81808B",
+      "rgb": [
+        129,
+        128,
+        139
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.39
+    },
+    {
+      "hex": "#525159",
+      "rgb": [
+        82,
+        81,
+        89
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.84
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

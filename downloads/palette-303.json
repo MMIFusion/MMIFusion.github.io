@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-3",
+  "name": "陶土红 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4B4544",
+    "#877B78",
+    "#CBC5C3",
+    "#C59077",
+    "#BC654F"
+  ],
+  "family": "陶土红",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4B4544",
+      "rgb": [
+        75,
+        69,
+        68
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.4
+    },
+    {
+      "hex": "#877B78",
+      "rgb": [
+        135,
+        123,
+        120
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.13
+    },
+    {
+      "hex": "#CBC5C3",
+      "rgb": [
+        203,
+        197,
+        195
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.31
+    },
+    {
+      "hex": "#C59077",
+      "rgb": [
+        197,
+        144,
+        119
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 7.63
+    },
+    {
+      "hex": "#BC654F",
+      "rgb": [
+        188,
+        101,
+        79
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 5.11
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

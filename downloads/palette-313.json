@@ -1,0 +1,86 @@
+{
+  "id": "sunflower-1",
+  "name": "葵黄 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#574B24",
+    "#E8BE28",
+    "#DAD2B4",
+    "#A0B3DE",
+    "#2E5CC6"
+  ],
+  "family": "葵黄",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#574B24",
+      "rgb": [
+        87,
+        75,
+        36
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.62
+    },
+    {
+      "hex": "#E8BE28",
+      "rgb": [
+        232,
+        190,
+        40
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 11.83
+    },
+    {
+      "hex": "#DAD2B4",
+      "rgb": [
+        218,
+        210,
+        180
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.86
+    },
+    {
+      "hex": "#A0B3DE",
+      "rgb": [
+        160,
+        179,
+        222
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 10.0
+    },
+    {
+      "hex": "#2E5CC6",
+      "rgb": [
+        46,
+        92,
+        198
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.07
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

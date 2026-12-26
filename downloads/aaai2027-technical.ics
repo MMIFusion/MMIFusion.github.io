@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aaai2027-technical@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:AAAI 2027 · 主技术会议举办
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270222
+DESCRIPTION:2027-02-18 至 2027-02-21 · 官方仅列日期\n官方来源
+ ：https://aaai.org/conference/aaai/aaai-27/aaai-27-program-overview/\n核
+ 对日期：2026-12-26
+URL:https://aaai.org/conference/aaai/aaai-27/aaai-27-program-overview/
+END:VEVENT
+END:VCALENDAR

@@ -145,23 +145,31 @@
   enableHomeTabs('reading','reading',280,10);
   enableHomeTabs('popular','rank',350,12);
 
-  // Replay only after the bars have left the viewport or a reader returns to the card.
-  const metricCard = $('.workbench-metrics');
-  const chart = metricCard?.querySelector('.chart-sticks');
-  if (chart?.animate) {
-    const bars = [...chart.children];
+  // 两张卡片共用 600 ms 的单项时长和 320 ms 的错峰，首尾同时起落。
+  for (const chart of $$('.chart-sticks, .palette-fan')) {
+    if (!chart.animate) continue;
+    const card=chart.closest('.workbench-card'), fan=chart.classList.contains('palette-fan');
+    const parts=[...chart.children];
     let inView = !('IntersectionObserver' in window);
     const pulse = () => {
       if (!motion || !inView || document.hidden || chart.getAnimations({subtree:true}).length) return;
-      bars.forEach((bar,index) => {
-        const animation = bar.animate([
+      parts.forEach((part,index) => {
+        const tilt=(index-2)*5;
+        const animation = part.animate(fan ? [
+          {rotate:'0deg',translate:'0 0',easing:'ease-in-out'},
+          {rotate:-tilt*.3+'deg',translate:'0 2px',offset:.14,easing:'cubic-bezier(.18,.72,.32,1)'},
+          {rotate:tilt+'deg',translate:'0 -9px',offset:.42,easing:'ease-in-out'},
+          {rotate:-tilt*.12+'deg',translate:'0 1px',offset:.69,easing:'ease-out'},
+          {rotate:tilt*.09+'deg',translate:'0 -2px',offset:.84,easing:'ease-in-out'},
+          {rotate:'0deg',translate:'0 0'}
+        ] : [
           {scale:'1 1', opacity:.78, easing:'ease-in-out'},
           {scale:'1 .91', offset:.14, easing:'cubic-bezier(.18,.72,.32,1)'},
           {scale:'1 1.22', opacity:1, offset:.42, easing:'ease-in-out'},
           {scale:'1 .96', offset:.69, easing:'ease-out'},
           {scale:'1 1.04', offset:.84, easing:'ease-in-out'},
           {scale:'1 1', opacity:.78}
-        ], {duration:600,delay:index*40});
+        ], {duration:600,delay:320*index/(parts.length-1)});
         running.add(animation);
         animation.onfinish = animation.oncancel = () => running.delete(animation);
       });
@@ -180,10 +188,10 @@
         }
       }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'}).observe(chart);
     }
-    metricCard.addEventListener('pointerenter', event => {
+    card.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') pulse();
     });
-    metricCard.addEventListener('focus', () => { if (metricCard.matches(':focus-visible')) pulse(); });
+    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) pulse(); });
   }
 
   // Native content is never hidden waiting for an animation library or observer.

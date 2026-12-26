@@ -1,0 +1,86 @@
+{
+  "id": "wheat-vivid",
+  "name": "麦穗黄 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#FBF9EE",
+    "#F1E9C5",
+    "#E2D085",
+    "#D2B641",
+    "#9A8425"
+  ],
+  "family": "麦穗黄",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FBF9EE",
+      "rgb": [
+        251,
+        249,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.89
+    },
+    {
+      "hex": "#F1E9C5",
+      "rgb": [
+        241,
+        233,
+        197
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 17.2
+    },
+    {
+      "hex": "#E2D085",
+      "rgb": [
+        226,
+        208,
+        133
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 13.59
+    },
+    {
+      "hex": "#D2B641",
+      "rgb": [
+        210,
+        182,
+        65
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 10.51
+    },
+    {
+      "hex": "#9A8425",
+      "rgb": [
+        154,
+        132,
+        37
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.7
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

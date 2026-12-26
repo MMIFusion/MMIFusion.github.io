@@ -83,7 +83,9 @@ def calendar():
         pending_id = f' id="{E(c["pendingAnchor"])}"' if c.get('pendingAnchor') else ''
         pending=f'<div class="conference-pending"{pending_id}><strong>待官方更新</strong><p>{E(c["pending"])}</p></div>' if c.get('pending') else ''
         notice=f'<div class="conference-pending conference-reference"><strong>届次与分类</strong><p>{E(c["notice"])}</p></div>' if reference else ''
-        location_source=f'<div class="conference-location-source">{link(c["locationSource"],"举办地来源")}</div>' if c.get('locationSource') else ''
+        sources=[link(c["locationSource"],"举办地来源")] if c.get('locationSource') else []
+        sources.extend(link(item['url'],item['label']) for item in c.get('relatedSources',[]))
+        location_source=f'<div class="conference-location-source">{"".join(sources)}</div>' if sources else ''
         title = E(c['name'])
         if c['name'].endswith(' 2027'):
             title = E(c['name'][:-5])+' <span>2027</span>'
@@ -420,7 +422,9 @@ def build_downloads(palettes, basic_palettes=()):
         parts=[]; current=''
         for char in line:
             if len((current+char).encode())>75:
-                parts.append(current); current=' '+char
+                # 保留原文空格，并把它放在续行标记后，避免行尾空白被客户端裁掉。
+                text=current.rstrip(' ')
+                parts.append(text);current=' '+current[len(text):]+char
             else: current+=char
         return '\r\n'.join(parts+[current])
     def calendar_text(events):
@@ -428,6 +432,8 @@ def build_downloads(palettes, basic_palettes=()):
         for c,e in events:
             verified=c.get('verifiedAt') or P.get('calendarVerifiedAt',P['verifiedAt'])
             lines+=['BEGIN:VEVENT','UID:'+e['id']+'@mmifusion.github.io','DTSTAMP:'+date.fromisoformat(verified).strftime('%Y%m%d')+'T000000Z','SUMMARY:'+escape(c['name']+' · '+e['label'])]
+            if e.get('sequence'):
+                lines.append('SEQUENCE:'+str(e['sequence']))
             if e['kind']=='deadline':
                 dt=datetime.fromisoformat(e['at']).astimezone(timezone.utc)
                 lines+=['DTSTART:'+dt.strftime('%Y%m%dT%H%M%SZ'),'DTEND:'+(dt+timedelta(minutes=1)).strftime('%Y%m%dT%H%M%SZ')]

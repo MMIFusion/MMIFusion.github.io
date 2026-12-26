@@ -1,0 +1,86 @@
+{
+  "id": "terracotta",
+  "name": "陶土红 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#F8EFED",
+    "#E4C2B9",
+    "#CC8B7A",
+    "#A6543F",
+    "#643226"
+  ],
+  "family": "陶土红",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8EFED",
+      "rgb": [
+        248,
+        239,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.56
+    },
+    {
+      "hex": "#E4C2B9",
+      "rgb": [
+        228,
+        194,
+        185
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.72
+    },
+    {
+      "hex": "#CC8B7A",
+      "rgb": [
+        204,
+        139,
+        122
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.54
+    },
+    {
+      "hex": "#A6543F",
+      "rgb": [
+        166,
+        84,
+        63
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.3
+    },
+    {
+      "hex": "#643226",
+      "rgb": [
+        100,
+        50,
+        38
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.36
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

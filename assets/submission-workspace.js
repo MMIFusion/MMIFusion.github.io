@@ -414,12 +414,33 @@
   // 模板名称在白底上使用深金色，正文预览保留原稿的亮黄色。
   const labelInk=(id,color)=>id==='ximengyellow'?'#865b08':color;
   const samples = {
+    image:'![两路输入和融合结果](https://mmifusion.github.io/downloads/fusion-diagram.svg)\n\n图 1　融合模型结构',
+    quote:'> 两种传感器看到的细节有何不同？先对照行人的轮廓，再看远处的路牌。',
+    divider:'先看全图中的目标和背景。\n\n---\n\n再放大局部，比较边缘和纹理。',
+    qa:'问：为什么要先配准？\n\n答：同一处边缘如果错开，融合后就可能出现重影。',
     h1: '# 多模态图像融合\n\n把来自不同传感器的信息呈现在一幅图中。',
     h2: '## 方法与实验\n\n将两幅源图配准，在同一区域比较亮度和纹理。',
     h3: '### 观察局部细节\n\n从目标轮廓到背景纹理，逐项记录观察结果。',
     body: '同一处路口，红外图像更容易分辨行人，可见光图像则保留了路牌上的文字。\n\n放大目标边缘，比较融合前后的细节。',
     paper: '## 研究笔记\n\n将同一场景的源图放在一起，看看目标与背景在不同模态中的差异。'
   };
+
+  const bodyPresets={
+    standard:['sans',16,'1.85','15','0','justify','0'],
+    compact:['sans',15,'1.6','9','0','left','0'],
+    book:['serif',17,'2','12','0.025','justify','2'],
+    letter:['kai',18,'1.9','18','0.05','justify','2'],
+    lecture:['sans',17,'2.1','21','0.025','justify','0'],
+    mono:['mono',15,'1.75','12','0','left','0']
+  };
+  const bodyProps=['font','size','leading','gap','tracking','align','indent'];
+  function modelDiagram(studio,id){
+    const diagram=studio.querySelector('#sub-gallery-diagram').content.cloneNode(true);
+    const arrow=diagram.querySelector('marker');
+    arrow.id='sub-diagram-arrow-'+id;
+    for(const path of diagram.querySelectorAll('[marker-end]'))path.setAttribute('marker-end','url(#'+arrow.id+')');
+    return diagram;
+  }
 
   function initGallery(studio, theme) {
     const body = studio.querySelector('#sub-gallery-body');
@@ -621,8 +642,10 @@
           trial.setAttribute('aria-label','试排 '+option.text);trial.textContent='试排';
           trial.setAttribute('aria-haspopup','dialog');trial.setAttribute('aria-controls','sub-proof');
           const preset=window.SubmissionRender.themeDefaults(option.value);
-          const accent=preset.h2.color,note=notes[option.value]||'';
-          const tags=[group.label,option.text,note,specimens[option.value]||defaultText,colorTerms(accent),accent];
+          const accent=preset.h2.color,note=option.dataset.note||notes[option.value]||'';
+          const example=option.dataset.example;
+          const source=example?'## '+(example==='image'?'方法图解':'研究问答')+'\n\n'+samples[example]:specimens[option.value]||defaultText;
+          const tags=[group.label,option.text,note,source,colorTerms(accent),accent];
           if(note.includes('表')||note.includes('图'))tags.push('图表');
           if(note.includes('图'))tags.push('图片 插图 图文');
           if(preset.h2.numbering!=='none')tags.push('编号');
@@ -632,21 +655,18 @@
           items.push(item);entries.push(item);starState(item);
           card.style.setProperty('--sample-ink',labelInk(option.value,accent));
           card.append(thumb,choice,trial,star);
-          if (notes[option.value]) {
-            const note = document.createElement('small');
-            note.textContent = notes[option.value];
-            card.append(note);
+          if (note) {
+            const label = document.createElement('small');
+            label.textContent = note;
+            card.append(label);
           }
           grid.append(card);
           try {
-            const figureSpecimen = ['gallerynote','lightbox'].includes(option.value);
-            const {element} = await window.SubmissionRender.render({source:specimens[option.value] || defaultText,
+            const figureSpecimen = example==='image'||['gallerynote','lightbox'].includes(option.value);
+            const {element} = await window.SubmissionRender.render({source,
               theme:option.value,retainImage:figureSpecimen?() => true:undefined});
             if (option.value === 'atlas' || figureSpecimen) {
-              const diagram = studio.querySelector('#sub-gallery-diagram').content.cloneNode(true);
-              const arrow = diagram.querySelector('marker');
-              arrow.id = 'sub-diagram-arrow-'+option.value;
-              for (const path of diagram.querySelectorAll('[marker-end]')) path.setAttribute('marker-end','url(#'+arrow.id+')');
+              const diagram = modelDiagram(studio,option.value);
               if (figureSpecimen) element.querySelector('img').replaceWith(diagram);
               else element.querySelector('[data-submission-body]').append(diagram);
             }
@@ -780,7 +800,9 @@
     const form=$('form'),input=$('code'),menu=$('set'),rack=$('rack'),hint=$('message');
     const ratio=$('ratio'),fix=$('fix'),submit=form.querySelector('button');
     const pasted=menu.querySelector('[value=pasted]');
-    const names={body:'正文',paper:'纸张',h1:'一级标题',h2:'二级标题',h3:'三级标题'};
+    const family=$('family'), labels=family.dataset.labels.split('|');
+    const favorites=Array.from(menu.options).filter(o=>o!==pasted);
+    const names={body:'正文',paper:'背景',image:'图文',quote:'引导',divider:'分割',qa:'问答',h1:'一级标题',h2:'二级标题',h3:'三级标题'};
     let level='h1',adjustment=null;
     function hex(rgb){
       return '#'+rgb.map(c=>Math.round(c).toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -841,6 +863,16 @@
       submit.textContent=read(input.value).length>1?'载入色卡':'使用色值';
     });
     form.addEventListener('submit',e=>{e.preventDefault();use(read(input.value));});
+    family.addEventListener('change',()=>{
+      const rows=family.selectedOptions[0].dataset.rows;
+      const options=rows ? rows.split(' ').map((colors,i)=>{
+        const opt=new Option(labels[i],String(i));
+        opt.dataset.colors=colors;return opt;
+      }) : favorites;
+      menu.replaceChildren(...options,pasted);
+      menu.selectedIndex=0;
+      hint.textContent='';showColors();
+    });
     menu.addEventListener('change',()=>{hint.textContent='';showColors();});
     rack.addEventListener('click',e=>{if(e.target.matches('button'))choose(e.target.value);});
     fix.addEventListener('click',()=>{if(adjustment)choose(adjustment,level==='paper'?'body':level);});
@@ -919,8 +951,10 @@
     const dock=initColorDock(dialog,colors,sample);
     const tabs = Array.from(dialog.querySelectorAll('[data-style-tab]'));
     const panels = Array.from(dialog.querySelectorAll('[data-style-panel]'));
+    const pieces=Array.from(dialog.querySelectorAll('[data-piece]'));
+    const pieceField=level=>level==='paper'?'pattern':level.startsWith('h')?'style':'look';
     const resetCurrent = dialog.querySelector('#sub-reset-current-style');
-    let selected = 'h1', sampleVersion = 0, legacyH4;
+    let selected = 'h1', headingLevel = 'h1', sampleVersion = 0, legacyH4;
 
     // Both rows share one sticky box. Its size also follows zoom and mobile layout.
     const navigation = document.querySelector('.site-navigation');
@@ -957,8 +991,9 @@
       currentName.textContent = themeName.textContent = theme.selectedOptions[0].text;
       const custom = fields.some(field => field.value !== 'theme') || Boolean(legacyH4 && Object.values(legacyH4).some(v=>v!=='theme'));
       opener.dataset.custom = String(custom);
-      opener.title = custom ? '编辑已自定义的样式' : '设置三级标题、正文和纸张';
+      opener.title = custom ? '编辑已自定义的样式' : '分模块设置标题、正文、图文与背景等样式';
       const defaults = window.SubmissionRender.themeDefaults(theme.value);
+      dialog.style.setProperty('--piece-ink',labelInk(theme.value,defaults.h2.color));
       galleryOpener.style.setProperty('--sub-theme-ink',labelInk(theme.value,defaults.h2.color));
       for (const field of fields) {
         const {headingLevel: level, headingProperty: prop} = field.dataset;
@@ -982,6 +1017,27 @@
         const themeLabel = followsTheme ? '跟随主题' : '跟随主题 · ' + (prop === 'color' ? inherited.toUpperCase() : name);
         markOptions(field,{theme:themeLabel});
         field.closest('.sub-style-field').classList.toggle('is-custom',!followsTheme);
+      }
+      const values=get();
+      for(const chip of dialog.querySelectorAll('[data-style-panel="paper"] [data-piece]')){
+        const paper={pattern:chip.dataset.piece,color:values.paper.color};
+        Object.assign(chip.firstElementChild.style,SubmissionRender.paperPaint({paper},theme.value));
+      }
+      const customized=key=>Object.values(values[key]).some(v=>v!=='theme');
+      for(const tab of tabs){
+        const key=tab.dataset.styleTab;
+        tab.classList.toggle('customized',key==='title'?['h1','h2','h3'].some(customized):customized(key));
+      }
+      for(const panel of panels){
+        const key=panel.dataset.stylePanel;
+        if(key!=='title')panel.style.setProperty('--piece-ink',labelInk(theme.value,colors.get(key).value));
+      }
+      for(const piece of pieces){
+        const key=piece.closest('[data-style-panel]').dataset.stylePanel, prop=pieceField(key);
+        const effective=values[key][prop]==='theme'?defaults[key][prop]:values[key][prop];
+        const active=key==='body'?bodyProps.every((prop,i)=>values.body[prop]===bodyPresets[piece.dataset.piece][i]):
+          effective===piece.dataset.piece;
+        piece.setAttribute('aria-pressed',String(active));
       }
     }
     function set(values) {
@@ -1013,16 +1069,24 @@
         const headingStyles = get();
         Object.assign(sample.style,window.SubmissionRender.paperPaint(headingStyles,theme.value));
         const result = await window.SubmissionRender.render({
-          mode:'markdown', source:samples[selected], theme:theme.value, headingStyles
+          mode:'markdown', source:samples[selected], theme:theme.value, headingStyles,
+          retainImage:selected==='image'?()=>true:undefined
         });
         if (version === sampleVersion && dialog.open) {
-          sample.replaceChildren(result.element);dock.contrast();
+          if(selected==='image')result.element.querySelector('img')?.replaceWith(modelDiagram(studio,'preview'));
+          sample.replaceChildren(result.element);sample.scrollTop=0;dock.contrast();
         }
       } catch {
         if (version === sampleVersion && dialog.open) sample.textContent = '请在图文预览中查看当前排版。';
       }
     }
-    function applyPaperColor() {
+    function applyDecorationColor(level) {
+      const look=dialog.querySelector('#sub-setting-'+level+'-look');
+      if(look){
+        const current=look.value==='theme'?SubmissionRender.themeDefaults(theme.value)[level].look:look.value;
+        if(current==='plain')look.value=look.options[2].value;
+      }
+      if(level!=='paper')return;
       const pattern = dialog.querySelector('[data-heading-level="paper"][data-heading-property="pattern"]');
       const current = pattern.value === 'theme' ? window.SubmissionRender.themeDefaults(theme.value).paper.pattern : pattern.value;
       if (current === 'plain') pattern.value = 'tint';
@@ -1033,27 +1097,42 @@
       paintSample();
     }
     function showTab(level, focus = false) {
-      selected = level;
+      if(level.startsWith('h'))headingLevel=level;
+      selected = level==='title'?headingLevel:level;
+      const group=selected.startsWith('h')?'title':selected;
+      for(const panel of panels)panel.hidden=![group,selected].includes(panel.dataset.stylePanel);
       for (const tab of tabs) {
-        const active = tab.dataset.styleTab === level;
+        const key=tab.dataset.styleTab;
+        const active = key.startsWith('h')?key===headingLevel:key===group;
         tab.tabIndex = active ? 0 : -1;
         tab.setAttribute('aria-selected',String(active));
-        if (active) {
-          resetCurrent.textContent = '重置' + tab.getAttribute('aria-label');
-          if (focus) tab.focus();
-        }
+        if(key===selected)resetCurrent.textContent = '重置' + tab.getAttribute('aria-label');
+        if(focus && key===level)tab.focus({preventScroll:true});
       }
-      for (const panel of panels) panel.hidden = panel.dataset.stylePanel !== level;
+      settingsScroller.scrollTop=0;
       paintSample();
     }
-    for (const [index,tab] of tabs.entries()) {
+    for(const piece of pieces)piece.addEventListener('click',()=>{
+      const id=piece.dataset.piece;
+      if(selected==='body'){
+        const values=get();
+        bodyProps.forEach((prop,i)=>{values.body[prop]=bodyPresets[id][i];});
+        set(values);onChange?.();
+      }else{
+        const field=dialog.querySelector('#sub-setting-'+selected+'-'+pieceField(selected));
+        field.value=id;
+        changed();
+      }
+    });
+    for (const tab of tabs) {
       tab.addEventListener('click', () => showTab(tab.dataset.styleTab));
       tab.addEventListener('keydown', event => {
-        const destination = {ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,
-          Home:0,End:tabs.length-1}[event.key];
+        const row=Array.from(tab.parentElement.children),index=row.indexOf(tab);
+        const destination = {ArrowRight:(index+1)%row.length,ArrowLeft:(index+row.length-1)%row.length,
+          Home:0,End:row.length-1}[event.key];
         if (destination === undefined) return;
         event.preventDefault();
-        showTab(tabs[destination].dataset.styleTab,true);
+        showTab(row[destination].dataset.styleTab,true);
       });
     }
     for (const field of fields) field.addEventListener('change', () => {
@@ -1062,7 +1141,7 @@
         const picker = colors.get(level);
         if (field.value === 'custom') {
           picker.value = lastColors.get(level) ?? picker.value;
-          if (level === 'paper') applyPaperColor();
+          applyDecorationColor(level);
         } else lastColors.set(level,picker.value);
       }
       changed();
@@ -1070,7 +1149,7 @@
     for (const [level,picker] of colors) {
       picker.addEventListener('input', () => {
         dialog.querySelector('[data-heading-level="'+level+'"][data-heading-property="color"]').value = 'custom';
-        if (level === 'paper') applyPaperColor();
+        applyDecorationColor(level);
         changed();
       });
     }

@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-6",
+  "name": "豆沙粉 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#C08B8D",
+    "#D5CDA4",
+    "#93C796",
+    "#ADD2DC",
+    "#BB98D7"
+  ],
+  "family": "豆沙粉",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#C08B8D",
+      "rgb": [
+        192,
+        139,
+        141
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 7.32
+    },
+    {
+      "hex": "#D5CDA4",
+      "rgb": [
+        213,
+        205,
+        164
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 13.1
+    },
+    {
+      "hex": "#93C796",
+      "rgb": [
+        147,
+        199,
+        150
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 10.85
+    },
+    {
+      "hex": "#ADD2DC",
+      "rgb": [
+        173,
+        210,
+        220
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 13.03
+    },
+    {
+      "hex": "#BB98D7",
+      "rgb": [
+        187,
+        152,
+        215
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 8.59
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "denim-vintage",
+  "name": "牛仔蓝 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#E4EBF1",
+    "#B1C6D5",
+    "#759AB6",
+    "#476B86",
+    "#293D4C"
+  ],
+  "family": "牛仔蓝",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E4EBF1",
+      "rgb": [
+        228,
+        235,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.45
+    },
+    {
+      "hex": "#B1C6D5",
+      "rgb": [
+        177,
+        198,
+        213
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.91
+    },
+    {
+      "hex": "#759AB6",
+      "rgb": [
+        117,
+        154,
+        182
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.05
+    },
+    {
+      "hex": "#476B86",
+      "rgb": [
+        71,
+        107,
+        134
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.65
+    },
+    {
+      "hex": "#293D4C",
+      "rgb": [
+        41,
+        61,
+        76
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.25
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

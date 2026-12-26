@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-vintage",
+  "name": "豆沙粉 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F2EAEC",
+    "#D7C2C6",
+    "#B89198",
+    "#925F68",
+    "#5C3C42"
+  ],
+  "family": "豆沙粉",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2EAEC",
+      "rgb": [
+        242,
+        234,
+        236
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.76
+    },
+    {
+      "hex": "#D7C2C6",
+      "rgb": [
+        215,
+        194,
+        198
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.42
+    },
+    {
+      "hex": "#B89198",
+      "rgb": [
+        184,
+        145,
+        152
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.54
+    },
+    {
+      "hex": "#925F68",
+      "rgb": [
+        146,
+        95,
+        104
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    },
+    {
+      "hex": "#5C3C42",
+      "rgb": [
+        92,
+        60,
+        66
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.63
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

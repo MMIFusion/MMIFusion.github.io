@@ -1,0 +1,86 @@
+{
+  "id": "azure-deep",
+  "name": "蔚蓝 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#CAE2FB",
+    "#76B5F6",
+    "#1B83F0",
+    "#0A519B",
+    "#05274A"
+  ],
+  "family": "蔚蓝",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#CAE2FB",
+      "rgb": [
+        202,
+        226,
+        251
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.78
+    },
+    {
+      "hex": "#76B5F6",
+      "rgb": [
+        118,
+        181,
+        246
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.71
+    },
+    {
+      "hex": "#1B83F0",
+      "rgb": [
+        27,
+        131,
+        240
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.55
+    },
+    {
+      "hex": "#0A519B",
+      "rgb": [
+        10,
+        81,
+        155
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.89
+    },
+    {
+      "hex": "#05274A",
+      "rgb": [
+        5,
+        39,
+        74
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.05
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

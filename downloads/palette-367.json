@@ -1,0 +1,86 @@
+{
+  "id": "azure-1",
+  "name": "蔚蓝 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#244357",
+    "#037ECE",
+    "#B4CBDA",
+    "#DEB4A0",
+    "#C65E2E"
+  ],
+  "family": "蔚蓝",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#244357",
+      "rgb": [
+        36,
+        67,
+        87
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.42
+    },
+    {
+      "hex": "#037ECE",
+      "rgb": [
+        3,
+        126,
+        206
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 4.88
+    },
+    {
+      "hex": "#B4CBDA",
+      "rgb": [
+        180,
+        203,
+        218
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 12.5
+    },
+    {
+      "hex": "#DEB4A0",
+      "rgb": [
+        222,
+        180,
+        160
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 11.14
+    },
+    {
+      "hex": "#C65E2E",
+      "rgb": [
+        198,
+        94,
+        46
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 5.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

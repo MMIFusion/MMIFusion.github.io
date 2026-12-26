@@ -1,0 +1,86 @@
+{
+  "id": "carmine-deep",
+  "name": "胭脂红 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F5D0D6",
+    "#E68795",
+    "#D5364E",
+    "#891D2D",
+    "#420E16"
+  ],
+  "family": "胭脂红",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5D0D6",
+      "rgb": [
+        245,
+        208,
+        214
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 14.88
+    },
+    {
+      "hex": "#E68795",
+      "rgb": [
+        230,
+        135,
+        149
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 8.26
+    },
+    {
+      "hex": "#D5364E",
+      "rgb": [
+        213,
+        54,
+        78
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.7
+    },
+    {
+      "hex": "#891D2D",
+      "rgb": [
+        137,
+        29,
+        45
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.22
+    },
+    {
+      "hex": "#420E16",
+      "rgb": [
+        66,
+        14,
+        22
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.08
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

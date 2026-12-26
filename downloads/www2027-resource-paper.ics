@@ -5,12 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:www2027-resource-paper@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:WWW 2027 · 资源赛道论文提交截止
 DTSTART:20261218T115900Z
 DTEND:20261218T120000Z
 DESCRIPTION:2026-12-17 23:59 AoE (UTC−12)\n官方来源：https://www2027
- .thewebconf.org/resource-submissions/\n核对日期：2026-12-13
+ .thewebconf.org/resource-submissions/\n核对日期：2026-12-26
 URL:https://www2027.thewebconf.org/resource-submissions/
 END:VEVENT
 END:VCALENDAR

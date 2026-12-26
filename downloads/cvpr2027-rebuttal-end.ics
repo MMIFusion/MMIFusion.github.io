@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:cvpr2027-rebuttal-end@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CVPR 2027 · 作者回复提交截止
+DTSTART:20270201T200000Z
+DTEND:20270201T200100Z
+DESCRIPTION:2027-02-01 20:00 UTC · 采用官方 Dates 页 Author rebuttals
+  due 倒计时，请提前在 OpenReview 核对。\n官方来源：https:/
+ /cvpr.thecvf.com/Conferences/2027/Dates\n核对日期：2026-12-26
+URL:https://cvpr.thecvf.com/Conferences/2027/Dates
+END:VEVENT
+END:VCALENDAR

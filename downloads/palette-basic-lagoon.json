@@ -1,0 +1,86 @@
+{
+  "id": "lagoon",
+  "name": "潟湖青 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#E5FAFC",
+    "#9DEDF3",
+    "#48DDE8",
+    "#16A9B3",
+    "#0C5D63"
+  ],
+  "family": "潟湖青",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E5FAFC",
+      "rgb": [
+        229,
+        250,
+        252
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.41
+    },
+    {
+      "hex": "#9DEDF3",
+      "rgb": [
+        157,
+        237,
+        243
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.84
+    },
+    {
+      "hex": "#48DDE8",
+      "rgb": [
+        72,
+        221,
+        232
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.78
+    },
+    {
+      "hex": "#16A9B3",
+      "rgb": [
+        22,
+        169,
+        179
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.36
+    },
+    {
+      "hex": "#0C5D63",
+      "rgb": [
+        12,
+        93,
+        99
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.6
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

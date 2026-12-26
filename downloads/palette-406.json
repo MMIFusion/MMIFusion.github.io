@@ -1,0 +1,86 @@
+{
+  "id": "fuchsia-4",
+  "name": "绛紫 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#873963",
+    "#B5844A",
+    "#51853C",
+    "#5CBCB9",
+    "#4C3EAC"
+  ],
+  "family": "绛紫",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#873963",
+      "rgb": [
+        135,
+        57,
+        99
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.51
+    },
+    {
+      "hex": "#B5844A",
+      "rgb": [
+        181,
+        132,
+        74
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 6.36
+    },
+    {
+      "hex": "#51853C",
+      "rgb": [
+        81,
+        133,
+        60
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 4.77
+    },
+    {
+      "hex": "#5CBCB9",
+      "rgb": [
+        92,
+        188,
+        185
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 9.35
+    },
+    {
+      "hex": "#4C3EAC",
+      "rgb": [
+        76,
+        62,
+        172
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.1
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

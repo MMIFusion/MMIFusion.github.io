@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-vintage",
+  "name": "潟湖青 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#DDF5F3",
+    "#9BE3DD",
+    "#51CEC4",
+    "#2A958D",
+    "#17514D"
+  ],
+  "family": "潟湖青",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#DDF5F3",
+      "rgb": [
+        221,
+        245,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.43
+    },
+    {
+      "hex": "#9BE3DD",
+      "rgb": [
+        155,
+        227,
+        221
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.43
+    },
+    {
+      "hex": "#51CEC4",
+      "rgb": [
+        81,
+        206,
+        196
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.98
+    },
+    {
+      "hex": "#2A958D",
+      "rgb": [
+        42,
+        149,
+        141
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.78
+    },
+    {
+      "hex": "#17514D",
+      "rgb": [
+        23,
+        81,
+        77
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.05
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

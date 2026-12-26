@@ -1,0 +1,86 @@
+{
+  "id": "ice-mist",
+  "name": "冰川蓝 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F6FAFB",
+    "#DEEDEF",
+    "#BEDCE0",
+    "#94C6CC",
+    "#5DA8B1"
+  ],
+  "family": "冰川蓝",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F6FAFB",
+      "rgb": [
+        246,
+        250,
+        251
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.99
+    },
+    {
+      "hex": "#DEEDEF",
+      "rgb": [
+        222,
+        237,
+        239
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 17.47
+    },
+    {
+      "hex": "#BEDCE0",
+      "rgb": [
+        190,
+        220,
+        224
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 14.5
+    },
+    {
+      "hex": "#94C6CC",
+      "rgb": [
+        148,
+        198,
+        204
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 11.21
+    },
+    {
+      "hex": "#5DA8B1",
+      "rgb": [
+        93,
+        168,
+        177
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 7.7
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

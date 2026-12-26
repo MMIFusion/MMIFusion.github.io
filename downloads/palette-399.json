@@ -1,0 +1,86 @@
+{
+  "id": "orchid-3",
+  "name": "兰花紫 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#4B444A",
+    "#877886",
+    "#CAC3CA",
+    "#BB81B0",
+    "#B863B2"
+  ],
+  "family": "兰花紫",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#4B444A",
+      "rgb": [
+        75,
+        68,
+        74
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.44
+    },
+    {
+      "hex": "#877886",
+      "rgb": [
+        135,
+        120,
+        134
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 5.06
+    },
+    {
+      "hex": "#CAC3CA",
+      "rgb": [
+        202,
+        195,
+        202
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.17
+    },
+    {
+      "hex": "#BB81B0",
+      "rgb": [
+        187,
+        129,
+        176
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 6.88
+    },
+    {
+      "hex": "#B863B2",
+      "rgb": [
+        184,
+        99,
+        178
+      ],
+      "role": "核心结果",
+      "textColor": "#000000",
+      "textContrast": 5.47
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

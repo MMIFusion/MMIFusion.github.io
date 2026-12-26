@@ -5,13 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:iccv2027-demo-submission@mmifusion.github.io
-DTSTAMP:20261209T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:ICCV 2027 · 演示申请截止
-DTSTART;VALUE=DATE:20270715
-DTEND;VALUE=DATE:20270716
-DESCRIPTION:2027-07-15 · 官方日期，具体时刻未列明\n官方来
- 源：https://iccv.thecvf.com/Conferences/2027/CallForDemos\n核对日期
- ：2026-12-09
-URL:https://iccv.thecvf.com/Conferences/2027/CallForDemos
+SEQUENCE:1
+DTSTART:20270715T040000Z
+DTEND:20270715T040100Z
+DESCRIPTION:2027-07-15 12:00 香港时间（UTC+8）· 以当届 Dates 页
+ 倒计时为准\n官方来源：https://iccv.thecvf.com/Conferences/2027/D
+ ates\n核对日期：2026-12-26
+URL:https://iccv.thecvf.com/Conferences/2027/Dates
 END:VEVENT
 END:VCALENDAR

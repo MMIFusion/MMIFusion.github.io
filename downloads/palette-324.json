@@ -1,0 +1,86 @@
+{
+  "id": "wheat-6",
+  "name": "麦穗黄 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#D7C48D",
+    "#B6DD9D",
+    "#8BCFC4",
+    "#A5A6E3",
+    "#E18FC6"
+  ],
+  "family": "麦穗黄",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#D7C48D",
+      "rgb": [
+        215,
+        196,
+        141
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 12.17
+    },
+    {
+      "hex": "#B6DD9D",
+      "rgb": [
+        182,
+        221,
+        157
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 13.82
+    },
+    {
+      "hex": "#8BCFC4",
+      "rgb": [
+        139,
+        207,
+        196
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 11.82
+    },
+    {
+      "hex": "#A5A6E3",
+      "rgb": [
+        165,
+        166,
+        227
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 9.16
+    },
+    {
+      "hex": "#E18FC6",
+      "rgb": [
+        225,
+        143,
+        198
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 8.95
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

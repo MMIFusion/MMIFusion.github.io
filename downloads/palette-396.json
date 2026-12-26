@@ -1,0 +1,86 @@
+{
+  "id": "wisteria-6",
+  "name": "藤紫 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#A58FBD",
+    "#D3A6C3",
+    "#C6B195",
+    "#BADAAE",
+    "#9AD1D5"
+  ],
+  "family": "藤紫",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#A58FBD",
+      "rgb": [
+        165,
+        143,
+        189
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 7.26
+    },
+    {
+      "hex": "#D3A6C3",
+      "rgb": [
+        211,
+        166,
+        195
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 10.01
+    },
+    {
+      "hex": "#C6B195",
+      "rgb": [
+        198,
+        177,
+        149
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 10.12
+    },
+    {
+      "hex": "#BADAAE",
+      "rgb": [
+        186,
+        218,
+        174
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 13.73
+    },
+    {
+      "hex": "#9AD1D5",
+      "rgb": [
+        154,
+        209,
+        213
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 12.46
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

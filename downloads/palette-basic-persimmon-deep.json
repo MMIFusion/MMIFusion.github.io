@@ -1,0 +1,86 @@
+{
+  "id": "persimmon-deep",
+  "name": "柿子橙 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F7E3D5",
+    "#EBB592",
+    "#DD8246",
+    "#A2521E",
+    "#562C10"
+  ],
+  "family": "柿子橙",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7E3D5",
+      "rgb": [
+        247,
+        227,
+        213
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.9
+    },
+    {
+      "hex": "#EBB592",
+      "rgb": [
+        235,
+        181,
+        146
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.56
+    },
+    {
+      "hex": "#DD8246",
+      "rgb": [
+        221,
+        130,
+        70
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.36
+    },
+    {
+      "hex": "#A2521E",
+      "rgb": [
+        162,
+        82,
+        30
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.58
+    },
+    {
+      "hex": "#562C10",
+      "rgb": [
+        86,
+        44,
+        16
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.91
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

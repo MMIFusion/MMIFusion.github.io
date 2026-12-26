@@ -596,6 +596,26 @@ $$
     assert.equal(checks.imageWidth,'1080px');assert.equal(checks.original,'1080');assert.match(checks.md,/<mfrac>/);
     assert.equal(checks.invalid,1);assert.equal(checks.missing,1);assert.deepEqual(checks.currency,['x']);
     assert.equal(checks.numbered.length,2);assert.ok(checks.numbered.every(w=>w!=='24px'));
+    const variants=await page.evaluate(async()=>{
+      const S=SubmissionRender,styles={};
+      const controls=new DOMParser().parseFromString(await (await fetch('/submission.html')).text(),'text/html');
+      const source='## 方法\n\n> 导语\n\n---\n\n问：如何配准？\n\n答：先找边缘。\n\n![图](https://example.org/test.png)\n\n作者：署名';
+      const selectors={image:'p:has(img)',quote:'blockquote',divider:'hr',qa:'p'};
+      for(const [key,sel] of Object.entries(selectors)){
+        const field=controls.querySelector('#sub-setting-'+key+'-look');
+        const samples=new Set();
+        for(const option of Array.from(field.options).slice(2)){
+          const {element}=await S.render({source,headingStyles:{[key]:{look:option.value}},retainImage:()=>true});
+          const nodes=key==='qa'?[...element.querySelectorAll('p')].filter(n=>/^[问答]：/.test(n.textContent)):[element.querySelector(sel)];
+          samples.add(nodes.map(n=>n.style.cssText).join('|'));
+        }
+        styles[key]=samples.size;
+      }
+      const html='<p><img width="24" src="https://example.org/icon.png"></p><p>行内<img src="https://example.org/image.png"></p>';
+      const {element}=await S.render({source:html,mode:'html',headingStyles:{image:{look:'gallery'}},retainImage:()=>true});
+      return {...styles,unchanged:[...element.querySelectorAll('p')].every(n=>!n.style.borderBottomWidth)};
+    });
+    assert.deepEqual(variants,{image:8,quote:8,divider:8,qa:8,unchanged:true});
     const previousThemes=['journal','ink','forest','iris','vermilion','ocean','amber','cobalt','plum','graphite'];
     assert.equal(new Set(previousThemes.map(theme=>checks.themes[theme].color)).size,previousThemes.length);
     for(const theme of [...previousThemes,'celadon','blueprint','terracotta','berry'])assert.ok(checks.themes[theme],theme+' appears in the theme picker');

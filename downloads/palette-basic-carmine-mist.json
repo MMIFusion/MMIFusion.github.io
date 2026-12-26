@@ -1,0 +1,86 @@
+{
+  "id": "carmine-mist",
+  "name": "胭脂红 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F9F1F4",
+    "#EACBD6",
+    "#D69BB0",
+    "#BF6282",
+    "#893855"
+  ],
+  "family": "胭脂红",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F9F1F4",
+      "rgb": [
+        249,
+        241,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.92
+    },
+    {
+      "hex": "#EACBD6",
+      "rgb": [
+        234,
+        203,
+        214
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.01
+    },
+    {
+      "hex": "#D69BB0",
+      "rgb": [
+        214,
+        155,
+        176
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.17
+    },
+    {
+      "hex": "#BF6282",
+      "rgb": [
+        191,
+        98,
+        130
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.28
+    },
+    {
+      "hex": "#893855",
+      "rgb": [
+        137,
+        56,
+        85
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.61
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

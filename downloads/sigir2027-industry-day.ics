@@ -5,13 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:sigir2027-industry-day@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:SIGIR 2027 · 产业日举办
 DTSTART;VALUE=DATE:20270719
 DTEND;VALUE=DATE:20270720
 DESCRIPTION:2027-07-19 · 官方日期，具体时刻未列明\n官方来
  源：https://sigir2027.org/pages/submit-industry.html\n核对日期：202
- 6-12-13
+ 6-12-26
 URL:https://sigir2027.org/pages/submit-industry.html
 END:VEVENT
 END:VCALENDAR

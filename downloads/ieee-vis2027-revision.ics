@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vis2027-revision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VIS 2027 · 长文第二轮提交截止
+DTSTART:20270702T115900Z
+DTEND:20270702T120000Z
+DESCRIPTION:2027-07-01 23:59 AoE（UTC−12）\n官方来源：https://ieee
+ vis.org/year/2027/info/call-participation/call-for-participation/\n核对
+ 日期：2026-12-26
+URL:https://ieeevis.org/year/2027/info/call-participation/call-for-particip
+ ation/
+END:VEVENT
+END:VCALENDAR

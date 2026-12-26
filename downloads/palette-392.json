@@ -1,0 +1,86 @@
+{
+  "id": "wisteria-2",
+  "name": "藤紫 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#987EB3",
+    "#A08FB2",
+    "#D9C8DA",
+    "#D2D0B6",
+    "#8AA268"
+  ],
+  "family": "藤紫",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#987EB3",
+      "rgb": [
+        152,
+        126,
+        179
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 5.97
+    },
+    {
+      "hex": "#A08FB2",
+      "rgb": [
+        160,
+        143,
+        178
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.07
+    },
+    {
+      "hex": "#D9C8DA",
+      "rgb": [
+        217,
+        200,
+        218
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.22
+    },
+    {
+      "hex": "#D2D0B6",
+      "rgb": [
+        210,
+        208,
+        182
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.44
+    },
+    {
+      "hex": "#8AA268",
+      "rgb": [
+        138,
+        162,
+        104
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 7.45
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

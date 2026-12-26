@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vis2027-short@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VIS 2027 · 短文提交截止（无单独摘要）
+DTSTART:20270501T115900Z
+DTEND:20270501T120000Z
+DESCRIPTION:2027-04-30 23:59 AoE（UTC−12）\n官方来源：https://ieee
+ vis.org/year/2027/info/call-participation/shortpapers/\n核对日期：202
+ 6-12-26
+URL:https://ieeevis.org/year/2027/info/call-participation/shortpapers/
+END:VEVENT
+END:VCALENDAR

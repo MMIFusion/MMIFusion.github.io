@@ -1,0 +1,86 @@
+{
+  "id": "iris",
+  "name": "鸢尾紫 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#EFEDF7",
+    "#C3BBE2",
+    "#8D7EC8",
+    "#5745A1",
+    "#342960"
+  ],
+  "family": "鸢尾紫",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFEDF7",
+      "rgb": [
+        239,
+        237,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.13
+    },
+    {
+      "hex": "#C3BBE2",
+      "rgb": [
+        195,
+        187,
+        226
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.53
+    },
+    {
+      "hex": "#8D7EC8",
+      "rgb": [
+        141,
+        126,
+        200
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.95
+    },
+    {
+      "hex": "#5745A1",
+      "rgb": [
+        87,
+        69,
+        161
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.58
+    },
+    {
+      "hex": "#342960",
+      "rgb": [
+        52,
+        41,
+        96
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.87
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "pine",
+  "name": "松石绿 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#E4FAF7",
+    "#99EEE2",
+    "#43DFC9",
+    "#1B9F8C",
+    "#0E534A"
+  ],
+  "family": "松石绿",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E4FAF7",
+      "rgb": [
+        228,
+        250,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.32
+    },
+    {
+      "hex": "#99EEE2",
+      "rgb": [
+        153,
+        238,
+        226
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.68
+    },
+    {
+      "hex": "#43DFC9",
+      "rgb": [
+        67,
+        223,
+        201
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.64
+    },
+    {
+      "hex": "#1B9F8C",
+      "rgb": [
+        27,
+        159,
+        140
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.38
+    },
+    {
+      "hex": "#0E534A",
+      "rgb": [
+        14,
+        83,
+        74
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.92
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

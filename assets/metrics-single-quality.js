@@ -27,6 +27,8 @@
           previous[x]=light;left=light;
         }
       }
+      // 首层相邻像素差全为零时，整图恒定。边界块像素数不同，继续求均值会带入舍入误差。
+      if(idx===0 && sum===0) return 0;
       const k=(idx+1)/9;
       total+=((-.406385*k+.334573)*k+.0877526)*sum/(rows*cols);
     }

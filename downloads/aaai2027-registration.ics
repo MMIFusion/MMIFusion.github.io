@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aaai2027-registration@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:AAAI 2027 · 参会注册第一档费率截止日
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+DESCRIPTION:2027-01-10 · 费率表区分 1 月 10 日及以前、1 月 10
+  日以后，具体切换时刻未列明。\n官方来源：https://aaai.o
+ rg/conference/aaai/aaai-27/aaai-27-registration/\n核对日期：2026-12-2
+ 6
+URL:https://aaai.org/conference/aaai/aaai-27/aaai-27-registration/
+END:VEVENT
+END:VCALENDAR

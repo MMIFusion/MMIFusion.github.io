@@ -137,6 +137,18 @@ ADDITIONAL_FAMILIES = [
     ('raspberry', '覆盆子', '#B84273'), ('blush', '浅粉', '#E6AAB9'),
     ('taupe', '灰褐', '#968875'), ('ivory', '象牙白', '#F5F0D9'),
     ('porcelain', '素白', '#FFFFFF'), ('ink', '墨黑', '#000000'),
+    ('carmine', '胭脂红', '#B51D46'), ('persimmon', '柿子橙', '#E46737'),
+    ('terracotta', '陶土红', '#BC654F'), ('apricot', '杏黄', '#F0B865'),
+    ('sunflower', '葵黄', '#E8BE28'), ('wheat', '麦穗黄', '#D7C48D'),
+    ('pear', '梨绿', '#B5C957'), ('bamboo', '竹青', '#589F50'),
+    ('moss', '苔藓绿', '#687F54'), ('eucalyptus', '桉叶绿', '#619586'),
+    ('pine', '松石绿', '#147769'), ('lagoon', '潟湖青', '#159EA8'),
+    ('ice', '冰川蓝', '#A5DCE9'), ('azure', '蔚蓝', '#037ECE'),
+    ('denim', '牛仔蓝', '#426BA3'), ('sapphire', '宝石蓝', '#244D9C'),
+    ('iris', '鸢尾紫', '#6854B6'), ('wisteria', '藤紫', '#987EB3'),
+    ('orchid', '兰花紫', '#B863B2'), ('fuchsia', '绛紫', '#873963'),
+    ('sakura', '樱花粉', '#F4B7C8'), ('dusty-rose', '豆沙粉', '#BD8587'),
+    ('slate', '石板灰', '#566779'), ('graphite', '石墨灰', '#42404B'),
 ]
 
 def expand_families():
@@ -193,7 +205,7 @@ def expand_families():
         assert all(len(set(p['colors'])) == 5 for p in records)
     for record in data['basicPalettes']:
         assert all(luminance(a) > luminance(b) for a, b in zip(record['colors'], record['colors'][1:]))
-    library.update(version=2, updatedAt='2026-11-28')
+    library.update(version=3, updatedAt='2026-12-26')
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 def write_archives(target,entries):

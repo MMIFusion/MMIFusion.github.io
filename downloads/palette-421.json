@@ -1,0 +1,86 @@
+{
+  "id": "slate-1",
+  "name": "石板灰 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#313D49",
+    "#566779",
+    "#BEC7D0",
+    "#CEBDB0",
+    "#9F7556"
+  ],
+  "family": "石板灰",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#313D49",
+      "rgb": [
+        49,
+        61,
+        73
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.09
+    },
+    {
+      "hex": "#566779",
+      "rgb": [
+        86,
+        103,
+        121
+      ],
+      "role": "主端主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.81
+    },
+    {
+      "hex": "#BEC7D0",
+      "rgb": [
+        190,
+        199,
+        208
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 12.27
+    },
+    {
+      "hex": "#CEBDB0",
+      "rgb": [
+        206,
+        189,
+        176
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 11.53
+    },
+    {
+      "hex": "#9F7556",
+      "rgb": [
+        159,
+        117,
+        86
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 5.15
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-vivid",
+  "name": "豆沙粉 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#F8F0EF",
+    "#E7CAC9",
+    "#CD918F",
+    "#B25653",
+    "#793836"
+  ],
+  "family": "豆沙粉",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F0EF",
+      "rgb": [
+        248,
+        240,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.7
+    },
+    {
+      "hex": "#E7CAC9",
+      "rgb": [
+        231,
+        202,
+        201
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.69
+    },
+    {
+      "hex": "#CD918F",
+      "rgb": [
+        205,
+        145,
+        143
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.04
+    },
+    {
+      "hex": "#B25653",
+      "rgb": [
+        178,
+        86,
+        83
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.83
+    },
+    {
+      "hex": "#793836",
+      "rgb": [
+        121,
+        56,
+        54
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.64
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

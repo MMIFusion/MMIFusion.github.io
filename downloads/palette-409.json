@@ -1,0 +1,86 @@
+{
+  "id": "sakura-1",
+  "name": "樱花粉 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#572432",
+    "#F4B7C8",
+    "#DAB4BE",
+    "#A0DEC8",
+    "#2EC68F"
+  ],
+  "family": "樱花粉",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#572432",
+      "rgb": [
+        87,
+        36,
+        50
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.33
+    },
+    {
+      "hex": "#F4B7C8",
+      "rgb": [
+        244,
+        183,
+        200
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 12.45
+    },
+    {
+      "hex": "#DAB4BE",
+      "rgb": [
+        218,
+        180,
+        190
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.25
+    },
+    {
+      "hex": "#A0DEC8",
+      "rgb": [
+        160,
+        222,
+        200
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 13.78
+    },
+    {
+      "hex": "#2EC68F",
+      "rgb": [
+        46,
+        198,
+        143
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 9.59
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

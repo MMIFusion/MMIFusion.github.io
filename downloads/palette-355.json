@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-1",
+  "name": "潟湖青 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#245357",
+    "#159EA8",
+    "#B4D8DA",
+    "#DEA0A1",
+    "#C62E31"
+  ],
+  "family": "潟湖青",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#245357",
+      "rgb": [
+        36,
+        83,
+        87
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.57
+    },
+    {
+      "hex": "#159EA8",
+      "rgb": [
+        21,
+        158,
+        168
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 6.49
+    },
+    {
+      "hex": "#B4D8DA",
+      "rgb": [
+        180,
+        216,
+        218
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 13.78
+    },
+    {
+      "hex": "#DEA0A1",
+      "rgb": [
+        222,
+        160,
+        161
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 9.65
+    },
+    {
+      "hex": "#C62E31",
+      "rgb": [
+        198,
+        46,
+        49
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.47
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

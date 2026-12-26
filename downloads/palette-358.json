@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-4",
+  "name": "潟湖青 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#159EA8",
+    "#4C36C9",
+    "#932F73",
+    "#CE954A",
+    "#52C12A"
+  ],
+  "family": "潟湖青",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#159EA8",
+      "rgb": [
+        21,
+        158,
+        168
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 6.49
+    },
+    {
+      "hex": "#4C36C9",
+      "rgb": [
+        76,
+        54,
+        201
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.84
+    },
+    {
+      "hex": "#932F73",
+      "rgb": [
+        147,
+        47,
+        115
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.25
+    },
+    {
+      "hex": "#CE954A",
+      "rgb": [
+        206,
+        149,
+        74
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.02
+    },
+    {
+      "hex": "#52C12A",
+      "rgb": [
+        82,
+        193,
+        42
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 9.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

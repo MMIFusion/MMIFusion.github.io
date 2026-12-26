@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:iccv2027-reviews@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICCV 2027 · 评审意见公布
+DTSTART;VALUE=DATE:20270505
+DTEND;VALUE=DATE:20270506
+DESCRIPTION:2027-05-05 AoE（UTC−12） · 官方仅列日期\n官方来
+ 源：https://iccv.thecvf.com/Conferences/2027/Dates\n核对日期：2026-
+ 12-26
+URL:https://iccv.thecvf.com/Conferences/2027/Dates
+END:VEVENT
+END:VCALENDAR

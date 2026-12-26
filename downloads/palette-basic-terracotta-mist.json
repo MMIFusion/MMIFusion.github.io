@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-mist",
+  "name": "陶土红 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F8F4F4",
+    "#E6D7D5",
+    "#D0B3AF",
+    "#B4857E",
+    "#87564F"
+  ],
+  "family": "陶土红",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F4F4",
+      "rgb": [
+        248,
+        244,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.24
+    },
+    {
+      "hex": "#E6D7D5",
+      "rgb": [
+        230,
+        215,
+        213
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.05
+    },
+    {
+      "hex": "#D0B3AF",
+      "rgb": [
+        208,
+        179,
+        175
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.75
+    },
+    {
+      "hex": "#B4857E",
+      "rgb": [
+        180,
+        133,
+        126
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.6
+    },
+    {
+      "hex": "#87564F",
+      "rgb": [
+        135,
+        86,
+        79
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

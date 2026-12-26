@@ -1,0 +1,86 @@
+{
+  "id": "ice-muted",
+  "name": "冰川蓝 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F2F5F6",
+    "#D7E0E2",
+    "#B6C6CB",
+    "#8BA5AD",
+    "#5E7C85"
+  ],
+  "family": "冰川蓝",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2F5F6",
+      "rgb": [
+        242,
+        245,
+        246
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.17
+    },
+    {
+      "hex": "#D7E0E2",
+      "rgb": [
+        215,
+        224,
+        226
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.65
+    },
+    {
+      "hex": "#B6C6CB",
+      "rgb": [
+        182,
+        198,
+        203
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.93
+    },
+    {
+      "hex": "#8BA5AD",
+      "rgb": [
+        139,
+        165,
+        173
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.08
+    },
+    {
+      "hex": "#5E7C85",
+      "rgb": [
+        94,
+        124,
+        133
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 4.7
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

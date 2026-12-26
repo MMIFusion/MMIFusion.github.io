@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:iclr2027-blog-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICLR 2027 · 博客赛道终稿合并
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+DESCRIPTION:2027-03-15 · 官方仅列日期\n官方来源：https://iclr.c
+ c/Conferences/2027/CallForBlogPosts\n核对日期：2026-12-26
+URL:https://iclr.cc/Conferences/2027/CallForBlogPosts
+END:VEVENT
+END:VCALENDAR

@@ -11,6 +11,14 @@ assert.deepEqual(Object.keys(all).sort(),definitions.map(v=>v.id.toLowerCase()).
 for(const k of ['ccc','qs','qy','qc','qe','hist-i','epi']) near(all[k],1);
 for(const k of ['vi','gmsd','hell','js-d','w1','bias','maxae','medae','nrmse','p95ae','qsf','nabf','oce','q-delta']) near(all[k],0);
 near(all.fs,2);near(all.qmi,2);
+for(const n of [7,19,49,144,1024]){
+  const f=Uint8Array.from({length:n},(_,i)=>(17*i+150)%255);
+  const exact=measure(f,f.map(x=>255-x),f,n,1,true);
+  assert.equal(exact.nmi,2);assert.equal(exact.qmi,2);
+  const changed=f.slice();changed[0]=changed[1];
+  const altered=measure(f,f,changed,n,1,true);
+  assert.ok(altered.nmi<2 && altered.qmi<2);
+}
 // A balanced binary signal equidistributed with an independent binary source.
 const a=Uint8Array.from([0,0,255,255]),b=Uint8Array.from([0,255,0,255]);
 const x=measure(a,b,a,2,2);

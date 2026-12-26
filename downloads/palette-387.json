@@ -1,0 +1,86 @@
+{
+  "id": "iris-3",
+  "name": "鸢尾紫 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#45444B",
+    "#7B7887",
+    "#C5C3CB",
+    "#927EBE",
+    "#6854B6"
+  ],
+  "family": "鸢尾紫",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#45444B",
+      "rgb": [
+        69,
+        68,
+        75
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.63
+    },
+    {
+      "hex": "#7B7887",
+      "rgb": [
+        123,
+        120,
+        135
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 4.88
+    },
+    {
+      "hex": "#C5C3CB",
+      "rgb": [
+        197,
+        195,
+        203
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.04
+    },
+    {
+      "hex": "#927EBE",
+      "rgb": [
+        146,
+        126,
+        190
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 5.95
+    },
+    {
+      "hex": "#6854B6",
+      "rgb": [
+        104,
+        84,
+        182
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.95
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

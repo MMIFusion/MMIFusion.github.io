@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-deep",
+  "name": "豆沙粉 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#EEE3E2",
+    "#D3B6B3",
+    "#B4817D",
+    "#84514C",
+    "#4A2D2B"
+  ],
+  "family": "豆沙粉",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EEE3E2",
+      "rgb": [
+        238,
+        227,
+        226
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.72
+    },
+    {
+      "hex": "#D3B6B3",
+      "rgb": [
+        211,
+        182,
+        179
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.11
+    },
+    {
+      "hex": "#B4817D",
+      "rgb": [
+        180,
+        129,
+        125
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.38
+    },
+    {
+      "hex": "#84514C",
+      "rgb": [
+        132,
+        81,
+        76
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.44
+    },
+    {
+      "hex": "#4A2D2B",
+      "rgb": [
+        74,
+        45,
+        43
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.34
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

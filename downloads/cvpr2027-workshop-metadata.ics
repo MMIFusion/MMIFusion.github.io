@@ -5,13 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:cvpr2027-workshop-metadata@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:CVPR 2027 · 研讨会收录论文作者信息提交截止
-DTSTART;VALUE=DATE:20270329
-DTEND;VALUE=DATE:20270330
-DESCRIPTION:2027-03-29 AoE（UTC−12）· 具体时刻未列明\n官方来
- 源：https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops\n核对日
- 期：2026-12-13
-URL:https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops
+SEQUENCE:1
+DTSTART:20270330T115959Z
+DTEND:20270330T120059Z
+DESCRIPTION:2027-03-29 23:59:59 AoE（UTC−12）· 官网倒计时\n官方
+ 来源：https://cvpr.thecvf.com/Conferences/2027/Dates\n核对日期：20
+ 26-12-26
+URL:https://cvpr.thecvf.com/Conferences/2027/Dates
 END:VEVENT
 END:VCALENDAR

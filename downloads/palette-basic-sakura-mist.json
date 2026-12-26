@@ -1,0 +1,86 @@
+{
+  "id": "sakura-mist",
+  "name": "樱花粉 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#FCF6F8",
+    "#F2DFE6",
+    "#E5BFCD",
+    "#D595AC",
+    "#BE5F81"
+  ],
+  "family": "樱花粉",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FCF6F8",
+      "rgb": [
+        252,
+        246,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.68
+    },
+    {
+      "hex": "#F2DFE6",
+      "rgb": [
+        242,
+        223,
+        230
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.47
+    },
+    {
+      "hex": "#E5BFCD",
+      "rgb": [
+        229,
+        191,
+        205
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.67
+    },
+    {
+      "hex": "#D595AC",
+      "rgb": [
+        213,
+        149,
+        172
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.72
+    },
+    {
+      "hex": "#BE5F81",
+      "rgb": [
+        190,
+        95,
+        129
+      ],
+      "role": "极深轮廓",
+      "textColor": "#000000",
+      "textContrast": 5.14
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

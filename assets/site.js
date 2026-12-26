@@ -129,7 +129,11 @@
     .replace(/([a-z0-9])[_\p{Dash_Punctuation}−]+(?=[a-z0-9])/gu,'$1')
     .replace(/\b(acm|ieee)\s+(?=[a-z]+\s*20\d{2}\b)/g,'$1')
     .replace(/([a-z])\s+(?=20\d{2}\b)/g,'$1');
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey};
+  // 同一模态对有多种连写、顺序和连接词，两个关键词都要出现在结果中。
+  const modalityQuery = text => text.replace(
+    /(?:红外光?(?:图像)?[\s与和及、/+_\p{Dash_Punctuation}]*可见光|可见光(?:图像)?[\s与和及、/+_\p{Dash_Punctuation}]*红外光?)(?:图像(?=融合))?/gu,
+    ' 红外 可见光 ').trim();
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey, modalityQuery};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -408,7 +412,7 @@
     }
   };
   const render = (historyAction = 'replace') => {
-    const terms = norm(state.query).split(' ').filter(Boolean).map(term=>[term,paperKey(term)]);
+    const terms = modalityQuery(norm(state.query)).split(/\s+/).filter(Boolean).map(term=>[term,paperKey(term)]);
     filtered = records.filter(({article, searchable, identifiers}) =>
       (!state.saved || saved.has(article.id)) &&
       (!state.section || article.section === state.section) &&
@@ -685,7 +689,7 @@
     const paginated = directory.dataset.directory === 'venues';
     const isCalendar = directory.dataset.directory === 'calendar';
     const termsFor = value => {
-      const text = norm(value);
+      const text = window.MMIFusionUI.modalityQuery(norm(value));
       // A CCF grade is one catalog field, even when written with spaces or a hyphen.
       return (paginated || isCalendar ? text.replace(/\bccf[\s:_\p{Dash_Punctuation}−]*([abc])(?![a-z0-9])(?:\s*类)?/gu,' ccf:$1 ') : text)
         .trim().split(/\s+/).filter(Boolean).map(term=>[term,term.replace(/[_\p{Dash_Punctuation}−]+/gu,'')]);
@@ -1277,23 +1281,31 @@
   enableHomeTabs('reading','reading',280,10);
   enableHomeTabs('popular','rank',350,12);
 
-  // Replay only after the bars have left the viewport or a reader returns to the card.
-  const metricCard = $('.workbench-metrics');
-  const chart = metricCard?.querySelector('.chart-sticks');
-  if (chart?.animate) {
-    const bars = [...chart.children];
+  // 两张卡片共用 600 ms 的单项时长和 320 ms 的错峰，首尾同时起落。
+  for (const chart of $$('.chart-sticks, .palette-fan')) {
+    if (!chart.animate) continue;
+    const card=chart.closest('.workbench-card'), fan=chart.classList.contains('palette-fan');
+    const parts=[...chart.children];
     let inView = !('IntersectionObserver' in window);
     const pulse = () => {
       if (!motion || !inView || document.hidden || chart.getAnimations({subtree:true}).length) return;
-      bars.forEach((bar,index) => {
-        const animation = bar.animate([
+      parts.forEach((part,index) => {
+        const tilt=(index-2)*5;
+        const animation = part.animate(fan ? [
+          {rotate:'0deg',translate:'0 0',easing:'ease-in-out'},
+          {rotate:-tilt*.3+'deg',translate:'0 2px',offset:.14,easing:'cubic-bezier(.18,.72,.32,1)'},
+          {rotate:tilt+'deg',translate:'0 -9px',offset:.42,easing:'ease-in-out'},
+          {rotate:-tilt*.12+'deg',translate:'0 1px',offset:.69,easing:'ease-out'},
+          {rotate:tilt*.09+'deg',translate:'0 -2px',offset:.84,easing:'ease-in-out'},
+          {rotate:'0deg',translate:'0 0'}
+        ] : [
           {scale:'1 1', opacity:.78, easing:'ease-in-out'},
           {scale:'1 .91', offset:.14, easing:'cubic-bezier(.18,.72,.32,1)'},
           {scale:'1 1.22', opacity:1, offset:.42, easing:'ease-in-out'},
           {scale:'1 .96', offset:.69, easing:'ease-out'},
           {scale:'1 1.04', offset:.84, easing:'ease-in-out'},
           {scale:'1 1', opacity:.78}
-        ], {duration:600,delay:index*40});
+        ], {duration:600,delay:320*index/(parts.length-1)});
         running.add(animation);
         animation.onfinish = animation.oncancel = () => running.delete(animation);
       });
@@ -1312,10 +1324,10 @@
         }
       }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'}).observe(chart);
     }
-    metricCard.addEventListener('pointerenter', event => {
+    card.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') pulse();
     });
-    metricCard.addEventListener('focus', () => { if (metricCard.matches(':focus-visible')) pulse(); });
+    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) pulse(); });
   }
 
   // Native content is never hidden waiting for an animation library or observer.

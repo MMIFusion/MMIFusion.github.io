@@ -1,0 +1,86 @@
+{
+  "id": "sunflower-vintage",
+  "name": "葵黄 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F7EFE1",
+    "#E8D0A7",
+    "#D6AB63",
+    "#AF7F2E",
+    "#684C1C"
+  ],
+  "family": "葵黄",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7EFE1",
+      "rgb": [
+        247,
+        239,
+        225
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.39
+    },
+    {
+      "hex": "#E8D0A7",
+      "rgb": [
+        232,
+        208,
+        167
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.01
+    },
+    {
+      "hex": "#D6AB63",
+      "rgb": [
+        214,
+        171,
+        99
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.86
+    },
+    {
+      "hex": "#AF7F2E",
+      "rgb": [
+        175,
+        127,
+        46
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.9
+    },
+    {
+      "hex": "#684C1C",
+      "rgb": [
+        104,
+        76,
+        28
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.96
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

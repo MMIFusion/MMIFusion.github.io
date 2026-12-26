@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-4",
+  "name": "豆沙粉 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#BD8587",
+    "#A8AD52",
+    "#42804F",
+    "#648FB5",
+    "#8147A4"
+  ],
+  "family": "豆沙粉",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BD8587",
+      "rgb": [
+        189,
+        133,
+        135
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 6.87
+    },
+    {
+      "hex": "#A8AD52",
+      "rgb": [
+        168,
+        173,
+        82
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 8.76
+    },
+    {
+      "hex": "#42804F",
+      "rgb": [
+        66,
+        128,
+        79
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.74
+    },
+    {
+      "hex": "#648FB5",
+      "rgb": [
+        100,
+        143,
+        181
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 6.14
+    },
+    {
+      "hex": "#8147A4",
+      "rgb": [
+        129,
+        71,
+        164
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.23
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

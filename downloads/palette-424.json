@@ -1,0 +1,86 @@
+{
+  "id": "slate-4",
+  "name": "石板灰 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#566779",
+    "#865CA3",
+    "#794954",
+    "#ABAC6D",
+    "#519A5E"
+  ],
+  "family": "石板灰",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#566779",
+      "rgb": [
+        86,
+        103,
+        121
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.81
+    },
+    {
+      "hex": "#865CA3",
+      "rgb": [
+        134,
+        92,
+        163
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.16
+    },
+    {
+      "hex": "#794954",
+      "rgb": [
+        121,
+        73,
+        84
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.26
+    },
+    {
+      "hex": "#ABAC6D",
+      "rgb": [
+        171,
+        172,
+        109
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.85
+    },
+    {
+      "hex": "#519A5E",
+      "rgb": [
+        81,
+        154,
+        94
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 6.13
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

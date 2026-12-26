@@ -5,12 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:sigir2027-tutorial-proposal@mmifusion.github.io
-DTSTAMP:20261213T000000Z
+DTSTAMP:20261226T000000Z
 SUMMARY:SIGIR 2027 · 教程提案提交截止
 DTSTART:20270226T115900Z
 DTEND:20270226T120000Z
 DESCRIPTION:2027-02-25 23:59 AoE (UTC−12)\n官方来源：https://sigir20
- 27.org/pages/submit-tutorials.html\n核对日期：2026-12-13
+ 27.org/pages/submit-tutorials.html\n核对日期：2026-12-26
 URL:https://sigir2027.org/pages/submit-tutorials.html
 END:VEVENT
 END:VCALENDAR

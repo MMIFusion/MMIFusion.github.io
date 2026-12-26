@@ -1,0 +1,86 @@
+{
+  "id": "wheat-vintage",
+  "name": "麦穗黄 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F5F0EA",
+    "#E0D3C0",
+    "#C8B08D",
+    "#AC8854",
+    "#705937"
+  ],
+  "family": "麦穗黄",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5F0EA",
+      "rgb": [
+        245,
+        240,
+        234
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.53
+    },
+    {
+      "hex": "#E0D3C0",
+      "rgb": [
+        224,
+        211,
+        192
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.25
+    },
+    {
+      "hex": "#C8B08D",
+      "rgb": [
+        200,
+        176,
+        141
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.05
+    },
+    {
+      "hex": "#AC8854",
+      "rgb": [
+        172,
+        136,
+        84
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.4
+    },
+    {
+      "hex": "#705937",
+      "rgb": [
+        112,
+        89,
+        55
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.62
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

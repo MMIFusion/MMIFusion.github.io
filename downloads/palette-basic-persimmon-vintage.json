@@ -1,0 +1,86 @@
+{
+  "id": "persimmon-vintage",
+  "name": "柿子橙 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F7E5E2",
+    "#E6B2AB",
+    "#D37669",
+    "#AF4333",
+    "#69281F"
+  ],
+  "family": "柿子橙",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7E5E2",
+      "rgb": [
+        247,
+        229,
+        226
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.26
+    },
+    {
+      "hex": "#E6B2AB",
+      "rgb": [
+        230,
+        178,
+        171
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.32
+    },
+    {
+      "hex": "#D37669",
+      "rgb": [
+        211,
+        118,
+        105
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.57
+    },
+    {
+      "hex": "#AF4333",
+      "rgb": [
+        175,
+        67,
+        51
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.72
+    },
+    {
+      "hex": "#69281F",
+      "rgb": [
+        105,
+        40,
+        31
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.92
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

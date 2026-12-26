@@ -1,0 +1,86 @@
+{
+  "id": "wisteria-deep",
+  "name": "藤紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E9E2ED",
+    "#C4B3D0",
+    "#9B7DAE",
+    "#6A4D7C",
+    "#3A2A44"
+  ],
+  "family": "藤紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E9E2ED",
+      "rgb": [
+        233,
+        226,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.57
+    },
+    {
+      "hex": "#C4B3D0",
+      "rgb": [
+        196,
+        179,
+        208
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.71
+    },
+    {
+      "hex": "#9B7DAE",
+      "rgb": [
+        155,
+        125,
+        174
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.94
+    },
+    {
+      "hex": "#6A4D7C",
+      "rgb": [
+        106,
+        77,
+        124
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.08
+    },
+    {
+      "hex": "#3A2A44",
+      "rgb": [
+        58,
+        42,
+        68
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

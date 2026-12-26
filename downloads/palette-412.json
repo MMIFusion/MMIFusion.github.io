@@ -1,0 +1,86 @@
+{
+  "id": "sakura-4",
+  "name": "樱花粉 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#F4B7C8",
+    "#C9AC36",
+    "#32932F",
+    "#4AB1CE",
+    "#642AC1"
+  ],
+  "family": "樱花粉",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F4B7C8",
+      "rgb": [
+        244,
+        183,
+        200
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 12.45
+    },
+    {
+      "hex": "#C9AC36",
+      "rgb": [
+        201,
+        172,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.44
+    },
+    {
+      "hex": "#32932F",
+      "rgb": [
+        50,
+        147,
+        47
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.35
+    },
+    {
+      "hex": "#4AB1CE",
+      "rgb": [
+        74,
+        177,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.47
+    },
+    {
+      "hex": "#642AC1",
+      "rgb": [
+        100,
+        42,
+        193
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.95
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

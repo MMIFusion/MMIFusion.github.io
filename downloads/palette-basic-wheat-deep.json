@@ -1,0 +1,86 @@
+{
+  "id": "wheat-deep",
+  "name": "麦穗黄 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F3F1E1",
+    "#DFD9AF",
+    "#C8BD75",
+    "#A09340",
+    "#5E5625"
+  ],
+  "family": "麦穗黄",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F3F1E1",
+      "rgb": [
+        243,
+        241,
+        225
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.48
+    },
+    {
+      "hex": "#DFD9AF",
+      "rgb": [
+        223,
+        217,
+        175
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.68
+    },
+    {
+      "hex": "#C8BD75",
+      "rgb": [
+        200,
+        189,
+        117
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.99
+    },
+    {
+      "hex": "#A09340",
+      "rgb": [
+        160,
+        147,
+        64
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.74
+    },
+    {
+      "hex": "#5E5625",
+      "rgb": [
+        94,
+        86,
+        37
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.41
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

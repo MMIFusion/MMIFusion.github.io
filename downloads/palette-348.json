@@ -1,0 +1,86 @@
+{
+  "id": "eucalyptus-6",
+  "name": "桉叶绿 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#93B9AE",
+    "#A8B9D2",
+    "#BA97C4",
+    "#D9B0B2",
+    "#C3D29D"
+  ],
+  "family": "桉叶绿",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#93B9AE",
+      "rgb": [
+        147,
+        185,
+        174
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 9.79
+    },
+    {
+      "hex": "#A8B9D2",
+      "rgb": [
+        168,
+        185,
+        210
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 10.54
+    },
+    {
+      "hex": "#BA97C4",
+      "rgb": [
+        186,
+        151,
+        196
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 8.31
+    },
+    {
+      "hex": "#D9B0B2",
+      "rgb": [
+        217,
+        176,
+        178
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 10.8
+    },
+    {
+      "hex": "#C3D29D",
+      "rgb": [
+        195,
+        210,
+        157
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 13.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

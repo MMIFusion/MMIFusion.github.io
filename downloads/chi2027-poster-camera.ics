@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-poster-camera@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 海报出版终版与视频截止
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+DESCRIPTION:2027-03-18 AoE（UTC−12） · 官网按 AoE 当日结束计
+ 算。\n官方来源：https://chi2027.acm.org/authors/posters/\n核对日
+ 期：2026-12-26
+URL:https://chi2027.acm.org/authors/posters/
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,86 @@
+{
+  "id": "carmine-4",
+  "name": "胭脂红 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#B51D46",
+    "#C9AD36",
+    "#31932F",
+    "#4AB0CE",
+    "#662AC1"
+  ],
+  "family": "胭脂红",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#B51D46",
+      "rgb": [
+        181,
+        29,
+        70
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.5
+    },
+    {
+      "hex": "#C9AD36",
+      "rgb": [
+        201,
+        173,
+        54
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.51
+    },
+    {
+      "hex": "#31932F",
+      "rgb": [
+        49,
+        147,
+        47
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.35
+    },
+    {
+      "hex": "#4AB0CE",
+      "rgb": [
+        74,
+        176,
+        206
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 8.39
+    },
+    {
+      "hex": "#662AC1",
+      "rgb": [
+        102,
+        42,
+        193
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.88
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

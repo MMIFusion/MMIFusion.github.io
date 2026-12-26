@@ -1,0 +1,86 @@
+{
+  "id": "pear-4",
+  "name": "梨绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#B5C957",
+    "#42BD62",
+    "#37678B",
+    "#A055C4",
+    "#B5364A"
+  ],
+  "family": "梨绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#B5C957",
+      "rgb": [
+        181,
+        201,
+        87
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 11.46
+    },
+    {
+      "hex": "#42BD62",
+      "rgb": [
+        66,
+        189,
+        98
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 8.69
+    },
+    {
+      "hex": "#37678B",
+      "rgb": [
+        55,
+        103,
+        139
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.04
+    },
+    {
+      "hex": "#A055C4",
+      "rgb": [
+        160,
+        85,
+        196
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 4.59
+    },
+    {
+      "hex": "#B5364A",
+      "rgb": [
+        181,
+        54,
+        74
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.85
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

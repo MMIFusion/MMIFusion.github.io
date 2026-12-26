@@ -1,0 +1,86 @@
+{
+  "id": "wisteria-muted",
+  "name": "藤紫 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F1F0F2",
+    "#D5D1D7",
+    "#B3ADB8",
+    "#898192",
+    "#5C5562"
+  ],
+  "family": "藤紫",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F1F0F2",
+      "rgb": [
+        241,
+        240,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.49
+    },
+    {
+      "hex": "#D5D1D7",
+      "rgb": [
+        213,
+        209,
+        215
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.93
+    },
+    {
+      "hex": "#B3ADB8",
+      "rgb": [
+        179,
+        173,
+        184
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.59
+    },
+    {
+      "hex": "#898192",
+      "rgb": [
+        137,
+        129,
+        146
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.62
+    },
+    {
+      "hex": "#5C5562",
+      "rgb": [
+        92,
+        85,
+        98
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

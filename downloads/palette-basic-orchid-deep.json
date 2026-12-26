@@ -1,0 +1,86 @@
+{
+  "id": "orchid-deep",
+  "name": "兰花紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#EFDEEB",
+    "#D4A9CC",
+    "#B66DA9",
+    "#814074",
+    "#44223E"
+  ],
+  "family": "兰花紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFDEEB",
+      "rgb": [
+        239,
+        222,
+        235
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.32
+    },
+    {
+      "hex": "#D4A9CC",
+      "rgb": [
+        212,
+        169,
+        204
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.35
+    },
+    {
+      "hex": "#B66DA9",
+      "rgb": [
+        182,
+        109,
+        169
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.75
+    },
+    {
+      "hex": "#814074",
+      "rgb": [
+        129,
+        64,
+        116
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.19
+    },
+    {
+      "hex": "#44223E",
+      "rgb": [
+        68,
+        34,
+        62
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.6
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

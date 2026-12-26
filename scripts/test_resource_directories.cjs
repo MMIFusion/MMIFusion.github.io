@@ -157,6 +157,20 @@ async function checkEmptyReset(page,base) {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     await page.locator('[data-card-reset]').first().click();
+    const pairSearch=page.locator('[data-card-search]');
+    const admissionIds=()=>admissionCards.evaluateAll(cards=>cards.map(card=>card.id));
+    await pairSearch.fill('红外与可见光图像融合');
+    const paired=await admissionIds();
+    assert.ok(paired.includes('xiaodan-zhang-admissions') && paired.includes('yanfeng-li-enquiry'));
+    for(const q of ['可见光和红外图像融合','红外可见光图像融合','红外/可见光融合']){
+      await pairSearch.fill(q);
+      assert.deepEqual(await admissionIds(),paired,q);
+    }
+    await admissionType.selectOption('招募说明');
+    await page.locator('[data-card-filter=institution]').selectOption('西北大学');
+    assert.deepEqual(await admissionIds(),['xiaodan-zhang-admissions']);
+    assert.equal(await admissionCards.locator('a[href^="teams.html#"]').count(),0);
+    await page.locator('[data-card-reset]').first().click();
     await page.locator('[data-card-search]').fill('招募说明 刘日升');
     assert.equal(await admissionCards.getAttribute('id'),'vlog-open');
     await goto('resources.html?q='+encodeURIComponent('刘日升 招募说明'));
@@ -312,7 +326,8 @@ async function checkEmptyReset(page,base) {
         await plain.goto(archive);
         const fallback = plain.locator('#palette-288');
         await fallback.waitFor();
-        assert.equal(await plain.locator('[data-palette-card]').count(),576);
+        const {basicPalettes,palettes}=require('../data/community.json');
+        assert.equal(await plain.locator('[data-palette-card]').count(),basicPalettes.length+palettes.length);
         assert.equal(await fallback.locator('h3').innerText(),exported.name);
         assert.ok((await fallback.innerText()).includes(exported.colors[4]));
         assert.ok(await fallback.locator('a[href="downloads/palette-288.json"]').isVisible());

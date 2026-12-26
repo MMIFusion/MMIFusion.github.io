@@ -1,0 +1,86 @@
+{
+  "id": "orchid-mist",
+  "name": "兰花紫 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F8F4F8",
+    "#E6D8E6",
+    "#CEB4CF",
+    "#B186B1",
+    "#855686"
+  ],
+  "family": "兰花紫",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F4F8",
+      "rgb": [
+        248,
+        244,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.29
+    },
+    {
+      "hex": "#E6D8E6",
+      "rgb": [
+        230,
+        216,
+        230
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.33
+    },
+    {
+      "hex": "#CEB4CF",
+      "rgb": [
+        206,
+        180,
+        207
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.05
+    },
+    {
+      "hex": "#B186B1",
+      "rgb": [
+        177,
+        134,
+        177
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.91
+    },
+    {
+      "hex": "#855686",
+      "rgb": [
+        133,
+        86,
+        134
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.72
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}
