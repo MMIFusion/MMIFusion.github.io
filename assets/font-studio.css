@@ -86,7 +86,7 @@
 .type-faces label+label{border-top:1px solid #30265712}
 .type-faces span{position:absolute;left:0;display:grid;place-items:center;font:600 13px/1 var(--font);height:21px;width:21px;border-radius:5px;background:var(--paper-a);color:var(--ink);pointer-events:none}
 .type-faces label{height:clamp(32px,2.56vw,39px);border-radius:5px}
-.type-faces b{font-size:15px;line-height:1.35;font-weight:550;padding:0 19px 0 32px}
+.type-faces b{text-wrap:wrap;font-size:15px;line-height:1.35;font-weight:550;padding:0 19px 0 32px}
 .type-faces select{position:absolute;inset:0;height:100%;font-size:16px;opacity:0}
 .type-faces label:focus-within{outline:2px solid #7655c5}
 .type-faces label:after{right:4px;color:#686781}
@@ -112,7 +112,7 @@
   .type-card:nth-child(n+3){display:none}
   .type-modes button{font-size:14px;padding-inline:10px}
   .type-format button{width:34px}
-  .type-format select{width:82px;padding-left:5px}
+  .type-format select{width:84px;padding:0 20px 0 5px}
   .type-inputs label>span{padding-inline:6px;font-size:12px}
   .type-inputs input{padding-inline:6px}
   .type-inputs input:not(:focus){font-size:14px}
@@ -131,6 +131,8 @@
 }
 @media(min-width:601px) and (max-width:760px){
   .type-studio .type-inputs input:not(:focus){font-size:14px}
+  .type-studio h2{font-size:24px}
+  .type-modes button{padding-inline:6px}
 }
 @media(max-width:600px){
   .type-studio{grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px}
@@ -159,10 +161,15 @@
   .type-arrows{gap:4px}
   .type-arrows span{font-size:13px;margin-right:1px}
 }
+@media(max-width:450px){
+  .type-studio .type-modes{display:grid;grid-template-columns:1.65fr 1.3fr repeat(3,1fr)}
+  .type-modes button span{display:none}
+}
 @media(max-width:380px){
   .type-studio{--pad:11px;--space:7px;gap:8px}
   .type-studio h2{font-size:17px}
-  .type-format select{width:67px;padding-left:4px;font-size:14px}
+  .type-foot [data-type-view] svg{display:none}
+  .type-format select{width:69px;padding:0 14px 0 3px;font-size:14px}
   .type-format button{width:29px;min-width:0}
   .type-format{max-width:155px}
   .type-inputs{grid-template-columns:.87fr 1.2fr 1.13fr}

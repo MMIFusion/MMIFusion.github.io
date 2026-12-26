@@ -41,6 +41,15 @@ RANK_ART = '''<svg class="rank-art" width="0" height="0" aria-hidden="true" focu
     <path d="m52 6 3 6-3 4-3-4Z" fill="#fff6c1"/>
     <use href="#rank-star" x="87" y="68"/><use href="#rank-star" x="11" y="72" transform="translate(8 18) scale(.7)"/>
   </g>
+  <g id="rank-ribbon">
+    <path d="M34 54 24 76l11-2 6 8 11-25 11 25 6-8 11 2-10-22Z" fill="currentColor"/>
+    <path d="m43 59-7 15m25-15 7 15" stroke="#fff" stroke-width="2" opacity=".72"/>
+    <circle cx="52" cy="45" r="27" fill="currentColor"/>
+    <circle cx="52" cy="45" r="25.5" fill="url(#rank-light)"/>
+    <circle cx="52" cy="45" r="21" fill="#f4efff" stroke="#fff" stroke-width="1.5"/>
+    <path d="M34 35Q52 19 70 35" fill="none" stroke="#fff" stroke-width="2"/>
+    <path d="m52 58 4 3-4 3-4-3Z" fill="currentColor"/>
+  </g>
   <g id="rank-step">
     <path d="M52 18 78 33v27L52 75 26 60V33Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="#f5f2ff"/>
     <path d="m40 61 12 7 12-7-12 3Z" fill="currentColor"/>
@@ -70,7 +79,10 @@ def ranking(articles):
         for i, record in enumerate(selected, 1):
             a = by_id[record['id']]
             details = ''.join(f'<span>{name} <b>{record[field]:,}</b></span>' for field, _, name in metrics if field != key and record[field] is not None)
-            badge = 'gold' if i == 1 else 'medal' if i <= 3 else 'step'
+            if i <= 3:
+                badge = 'gold' if i == 1 else 'medal'
+            else:
+                badge = 'ribbon' if i <= 6 else 'step'
             ratio = record[key] / peak if peak else 0
             snapshot = record.get('snapshotDate', stats['snapshotDate'])
             rows.append(f'''<li class="rank-card" data-rank-id="{a['id']}" data-rank-value="{record[key]}">

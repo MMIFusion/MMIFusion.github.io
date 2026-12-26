@@ -89,7 +89,7 @@ def write_index(path, articles, datasets, portal, community, modules):
     ]:
         add('站内服务', title, link, keywords)
     add('配色模板', '论文配色图廊', 'palettes.html#palette-showcase', '配色海报 模型图 插图 论文配色分析')
-    add('配色模板', '论文字体试排', 'palettes.html#font-studio', '字体选择 字体对比 中文 英文 数字 字号 图表 标注 Times New Roman Arial 宋体')
+    add('配色模板', '论文字体试排', 'palettes.html#font-studio', '字体选择 字体对比 中文 英文 数字 字号 图表 标注 Times New Roman Arial 宋体 CMU Serif DejaVu Sans LaTeX Matplotlib 动漫体 漫画 手绘 霞鹜漫黑 小赖字体 Comic Sans MS Comic Neue')
     add('配色模板', '自定义色盘', 'palettes.html#palette-studio', '取色器 色轮 生成色阶 HEX 对比色')
     add('配色模板', '基础色系', 'palettes.html#basic-palettes', '单色色阶 从浅到深')
     add('配色模板', '组会配色', 'palettes.html#combined-palettes', '组合配色 汇报 幻灯片 科研图表')

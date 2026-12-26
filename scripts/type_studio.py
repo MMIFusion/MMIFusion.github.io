@@ -32,7 +32,11 @@ def specimen(letter):
 
 def studio():
     controls = ''.join(f'<label><span>{label}</span><input data-type-input="{key}" type="text" value="{value}" placeholder="{label}" aria-label="{label}示例" autocomplete="off" spellcheck="false" maxlength="32"></label>' for key, label, value in SAMPLES)
-    modes = ''.join(f'<button type="button" data-type-mode="{key}" aria-pressed="{str(key=="pair").lower()}">{title}</button>' for key, title in [('pair', '常用搭配'), ('zh', '中文对比'), ('en', '英文对比'), ('num', '数字对比')])
+    modes = ''.join(
+        f'<button type="button" data-type-mode="{key}" aria-label="{label}" aria-pressed="{str(key=="pair").lower()}">'
+        f'{label.removesuffix("对比")}{"<span>对比</span>" if label.endswith("对比") else ""}</button>'
+        for key, label in [('pair', '论文常用'), ('comic', '动漫体'), ('zh', '中文对比'), ('en', '英文对比'), ('num', '数字对比')]
+    )
     sizes = ''.join(f'<option value="{size}"{" selected" if size==20 else ""}>{size} pt</option>' for size in [7, 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36])
     catalog = 'assets/typefaces/catalog.json'
     version = sha256((Path(__file__).resolve().parents[1]/catalog).read_bytes()).hexdigest()[:12]

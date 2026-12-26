@@ -36,14 +36,14 @@
 .rank-badge{width:76%;max-width:104px;aspect-ratio:104/92;display:grid;place-items:center;position:relative;transition:transform .28s cubic-bezier(.2,.9,.35,1.55)}
 .rank-badge svg{width:100%;height:100%;position:absolute;inset:0}
 .rank-badge span{position:relative;font:700 clamp(18px,1.5vw,22px)/1 var(--display);letter-spacing:-.05em;color:var(--accent)}
-.rank-card:nth-child(-n+3) .rank-badge{filter:drop-shadow(0 4px 5px #34246413)}
+.rank-card:nth-child(-n+6) .rank-badge{filter:drop-shadow(0 4px 5px #34246413)}
 .rank-card:nth-child(-n+3) .rank-badge span{font-size:clamp(22px,2vw,29px);text-shadow:0 1px #ffffff90;filter:brightness(.71)}
 .rank-body{min-width:0;padding:19px var(--gap) 19px 0}
 .rank-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;line-height:1.6;color:#666b84;margin-bottom:8px}
 .rank-meta time{font-family:var(--display);white-space:nowrap}
 .rank-meta time+time:before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:#a29bb9;vertical-align:middle;margin-right:12px}
 .rank-meta>span{display:inline-block;color:var(--accent);font-weight:600;padding:2px 8px;background:var(--wash);border-radius:5px}
-.rank-body h3{font-size:clamp(18px,1.35vw,20px);line-height:1.62;font-weight:650;letter-spacing:0;overflow-wrap:anywhere;text-wrap:balance}
+.rank-body h3{font-size:clamp(18px,1.35vw,20px);line-height:1.62;font-weight:650;letter-spacing:0;overflow-wrap:anywhere;text-wrap:wrap}
 .rank-body a:hover,.rank-toolbar>a:hover{color:#5832b7;text-decoration:underline;text-underline-offset:4px}
 .rank-counts{display:grid;align-items:center;gap:8px;min-width:0}
 .rank-counts strong{font:700 27px/1.1 var(--display);color:var(--accent);letter-spacing:-.035em;white-space:nowrap}

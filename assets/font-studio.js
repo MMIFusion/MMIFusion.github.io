@@ -24,21 +24,32 @@
     ['DengXian','等线','等线'],['STSong','华文宋体','华文宋体'],['STHeiti','华文黑体','华文黑体'],
     ['STKaiti','华文楷体','华文楷体'],['STFangsong','华文仿宋','华文仿宋'],
     ['STXihei','华文细黑','华文细黑'],['Heiti SC','黑体-简','STHeitiSC-Medium','Heiti SC Medium'],
-    ['Hiragino Sans GB','冬青黑体','HiraginoSansGB-W3']
+    ['Hiragino Sans GB','冬青黑体','HiraginoSansGB-W3'],
+    ['HanziPen SC','翩翩体-简','HanziPenSC-W3'],['Hannotate SC','手札体-简','HannotateSC-W5'],
+    ['Wawati SC','娃娃体-简','WawatiSC-Regular'],['Yuppy SC','雅痞-简','YuppySC-Regular']
   ];
   const latin=[
     ['Times New Roman','TimesNewRomanPSMT'],['Arial','ArialMT'],['Helvetica'],['Calibri'],['Cambria'],
     ['Helvetica Neue','HelveticaNeue'],['Georgia'],['Latin Modern Roman','LMRoman10-Regular'],
-    ['CMU Serif','CMUSerif-Roman'],['Palatino Linotype','PalatinoLinotype-Roman'],
+    ['Palatino Linotype','PalatinoLinotype-Roman'],
     ['Palatino','Palatino-Roman'],['Garamond'],['Aptos'],['Verdana'],['Tahoma'],['Times','Times-Roman'],
-    ['DejaVu Sans','DejaVuSans'],['DejaVu Serif','DejaVuSerif'],['STIXGeneral','STIXGeneral-Regular'],
+    ['STIXGeneral','STIXGeneral-Regular'],
     ['Baskerville'],['Avenir Next','AvenirNext-Regular'],['Trebuchet MS','TrebuchetMS'],
     ['Optima','Optima-Regular'],['Gill Sans','GillSans'],['Didot'],['Consolas'],
-    ['Courier New','CourierNewPSMT'],['Menlo','Menlo-Regular'],['Monaco'],['DejaVu Sans Mono','DejaVuSansMono']
+    ['Courier New','CourierNewPSMT'],['Menlo','Menlo-Regular'],['Monaco'],['DejaVu Sans Mono','DejaVuSansMono'],
+    ['Comic Sans MS','ComicSansMS'],['Chalkboard SE','ChalkboardSE-Regular'],['Marker Felt','MarkerFelt-Wide'],
+    ['Segoe Print','SegoePrint'],['Bradley Hand'],['Ink Free','InkFree'],['Noteworthy','Noteworthy-Light']
   ];
-  const builtIn={
+  const zhSamples={
     notoserifsc:'Noto Serif SC',notosanssc:'Noto Sans SC',lxgwwenkai:'霞鹜文楷',
     zcoolxiaowei:'站酷小薇体',zcoolqingkehuangyou:'站酷庆科黄油体',
+    lxgwmarkergothic:'霞鹜漫黑',xiaolai:'小赖字体',handround:'悠哉字体'
+  };
+  const latinSamples={
+    cmuserif:'CMU Serif',cmusans:'CMU Sans Serif',dejavusans:'DejaVu Sans',dejavuserif:'DejaVu Serif',
+    tinos:'Tinos',arimo:'Arimo',carlito:'Carlito',caladea:'Caladea',
+    comicrelief:'Comic Relief',comicneue:'Comic Neue',patrickhand:'Patrick Hand',balsamiqsans:'Balsamiq Sans',
+    kalam:'Kalam',caveat:'Caveat',architectsdaughter:'Architects Daughter',
     stixtwotext:'STIX Two Text',inter:'Inter',roboto:'Roboto',sourcesans3:'Source Sans 3',sourceserif4:'Source Serif 4',
     ebgaramond:'EB Garamond',lato:'Lato',opensans:'Open Sans',jetbrainsmono:'JetBrains Mono',inconsolata:'Inconsolata',
     ibmplexsans:'IBM Plex Sans',montserrat:'Montserrat',merriweather:'Merriweather',lora:'Lora',firasans:'Fira Sans',
@@ -48,10 +59,13 @@
   const add=(id,label,kind,locals)=>fonts.set(id,{id,label,kind,locals});
   for(const [id,name,...aliases] of zh)add(id,name,'zh',[...aliases,id]);
   for(const [id,...aliases] of latin)add(id,id,'en',[...aliases,id]);
-  for(const [id,name] of Object.entries(builtIn))add(id,name,['notoserifsc','notosanssc','lxgwwenkai','zcoolxiaowei','zcoolqingkehuangyou'].includes(id)?'zh':'en');
+  for(const [id,name] of Object.entries(zhSamples))add(id,name,'zh');
+  for(const [id,name] of Object.entries(latinSamples))add(id,name,'en');
   const available=kind=>[...fonts.values()].filter(f=>f.kind===kind&&f.ready).map(f=>f.id);
   const label=id=>fonts.get(id).label;
   let catalog,count=0,mode='pair',page=0,options=[],messageTimer,measureFrame,zoom=1;
+  // 同一次对比在不同列数之间往返时，保留手选组合和固定状态。
+  const layouts=new Map();
 
   // check() 对未声明的字体也可能为真，所以先用确切的 local 名称创建字面，再复用已验证的实例。
   async function checkLocal(font,index) {
@@ -95,11 +109,13 @@
     for(const name of keys){
       const kind=name==='zh'?'zh':'en';
       const choices=[...fonts.values()].filter(f=>f.kind===kind);
+      const {paper,comic,other}=families(kind);
       const list=document.createDocumentFragment();
       if(name==='num')list.append(new Option('跟随英文',''));
       for(const [group,items,disabled] of [
-        ['本机字体',choices.filter(f=>f.locals&&f.ready)],
-        ['站内字体',choices.filter(f=>!f.locals&&f.ready)],
+        ['论文常用',paper.map(id=>fonts.get(id))],
+        ['动漫体与手绘',comic.filter(id=>!paper.includes(id)).map(id=>fonts.get(id))],
+        ['其他字体',other.map(id=>fonts.get(id))],
         ['本机未检测到',choices.filter(f=>f.locals&&!f.ready),true]
       ]){
         if(!items.length)continue;
@@ -130,27 +146,45 @@
     card.pin.setAttribute('aria-pressed',String(state));
     card.pin.title=state?'取消固定':'固定这张字卡';
   }
-  // 首组优先是常用的宋体、黑体、楷体和无衬线搭配，缺少时用明确标名的站内字体。
+  // 按用途排列。系统字体未检测到时，显示可用字面的真实名称。
+  function families(kind){
+    const list=available(kind);
+    const firstOf=(...items)=>items.find(id=>list.includes(id));
+    const distinct=items=>[...new Set(items.filter(id=>list.includes(id)))];
+    let paper,comic;
+    if(kind==='zh'){
+      paper=distinct([
+        firstOf('SimSun','Songti SC','notoserifsc'),firstOf('SimHei','Heiti SC','notosanssc'),
+        firstOf('KaiTi','Kaiti SC','lxgwwenkai'),firstOf('Microsoft YaHei','PingFang SC','notosanssc'),
+        'FangSong','STFangsong','Microsoft YaHei','PingFang SC','Source Han Serif SC','Source Han Sans SC',
+        'notoserifsc','notosanssc','DengXian','STSong','STKaiti'
+      ]);
+      comic=distinct(['lxgwmarkergothic','xiaolai','handround','lxgwwenkai','HanziPen SC','Hannotate SC',
+        'zcoolqingkehuangyou','zcoolxiaowei','Wawati SC','Yuppy SC']);
+    }else{
+      paper=distinct([
+        firstOf('Times New Roman','Times','tinos'),firstOf('Arial','arimo'),'cmuserif','dejavusans',
+        'Helvetica',firstOf('Calibri','carlito'),firstOf('Cambria','caladea'),'stixtwotext',
+        'Latin Modern Roman','cmusans','dejavuserif','Helvetica Neue','Georgia','Palatino Linotype',
+        'Palatino','Garamond','STIXGeneral','tinos','arimo','carlito','caladea','sourceserif4','sourcesans3'
+      ]);
+      comic=distinct([firstOf('Comic Sans MS','comicrelief'),'comicneue','patrickhand','balsamiqsans',
+        'comicrelief','kalam','caveat','architectsdaughter','Chalkboard SE','Marker Felt','Segoe Print',
+        'Bradley Hand','Ink Free','Noteworthy']);
+    }
+    return {paper,comic,other:list.filter(id=>!paper.includes(id)&&!comic.includes(id))};
+  }
   function combinations(){
-    const cn=available('zh'),en=available('en');
-    const order=(list,groups)=>{
-      const result=[];
-      for(const group of groups){
-        const found=group.find(id=>list.includes(id)&&!result.includes(id));
-        if(found)result.push(found);
-      }
-      return [...new Set([...result,...list])];
-    };
-    const chinese=order(cn,[['SimSun','Songti SC','notoserifsc'],['SimHei','Heiti SC','notosanssc'],
-      ['KaiTi','Kaiti SC','lxgwwenkai'],['Microsoft YaHei','PingFang SC','zcoolxiaowei'],
-      ['FangSong','STFangsong'],['notoserifsc'],['notosanssc'],['lxgwwenkai']]);
-    const english=order(en,[['Times New Roman','Times','stixtwotext'],['Arial','inter'],['Cambria','Georgia','sourceserif4'],
-      ['Helvetica','Calibri','roboto'],['Calibri','lato'],['Helvetica Neue','opensans'],['stixtwotext'],['inter'],['roboto']]);
-    if(mode==='pair')return english.map((id,i)=>[chinese[i%chinese.length],id,'']);
+    const cn=families('zh'),en=families('en');
+    const pair=(zh,latin)=>latin.map((id,i)=>[zh[i%zh.length],id,'']);
+    if(mode==='pair')return pair(cn.paper,en.paper);
+    if(mode==='comic')return pair(cn.comic,en.comic);
     const base=triplet((visible().find(c=>c.pinned)||cards[0]).values);
     const index=keys.indexOf(mode);
-    const list=mode==='zh'?chinese:mode==='en'?english:order(english,[['Times New Roman','stixtwotext'],['Arial','inter'],['Consolas','Menlo','jetbrainsmono'],['Georgia','ebgaramond'],['Courier New','inconsolata'],['jetbrainsmono']]);
-    return list.map(id=>{const row=base.slice();row[index]=id;return row;});
+    const family=mode==='zh'?cn:en;
+    const priority=mode==='num'?['Times New Roman','Arial','dejavusans','cmuserif','Consolas','Menlo','jetbrainsmono','inconsolata']:[];
+    const list=new Set([...priority.filter(id=>fonts.get(id).ready),...family.paper,...family.other,...family.comic]);
+    return Array.from(list,id=>{const row=base.slice();row[index]=id;return row;});
   }
   const identity=row=>triplet(row).join('|');
   function groups(){
@@ -173,7 +207,8 @@
     if(messageTimer)return;
     const missing=visible().some(c=>c.lines.some(line=>line.hasAttribute('data-substitute')));
     const info=missing?'* 部分字符可能使用备用字体':zoom<.99?'字样等比缩放至 '+Math.floor(zoom*100)+'%':
-      mode==='pair'?'点字体名切换，固定字卡可跨组对比。':'换组时，未固定的卡片只换'+({zh:'中文',en:'英文',num:'数字'})[mode]+'字体。';
+      mode==='pair'?'常用论文图表搭配 · 点击图钉可固定字卡。':
+      mode==='comic'?'漫画与手绘风格 · 可用于示意图、批注和科普插图。':'换组时，未固定的卡片只换'+({zh:'中文',en:'英文',num:'数字'})[mode]+'字体。';
     const brief=missing?'* 核对字形':zoom<.99?'适配 '+Math.floor(zoom*100)+'%':'滑动换组';
     status.title=info;
     const text=studio.clientWidth<580?brief:info;
@@ -223,6 +258,7 @@
     measure();
   }
   function show(step=0){
+    layouts.clear();
     const {candidates,total}=groups();
     page=step?(page+step+total)%total:0;
     const targets=unlocked();
@@ -276,22 +312,37 @@
     studio.style.setProperty('--poster-height',gallery.offsetHeight+'px');
     if(!count)return;
     const old=count;
-    count=slots();
-    if(count!==old){
-      if(!unlocked().length)lock(cards[count-1],false);
-      // 横竖屏切换优先保留已固定的组合，新增的位置只补未显示的选项。
-      for(const card of cards.slice(count)){
-        if(!card.pinned)continue;
-        const target=unlocked().at(-1);
-        if(unlocked().length>1){
-          setCard(target,card.values);lock(target,true);paint(target);
+    const next=slots();
+    if(next!==old){
+      const proof=get('.type-proof');
+      if(proof.open)proof.close();
+      const rows=visible().map(c=>({values:c.values,pinned:c.pinned}));
+      layouts.set(old,{rows,page});
+      count=next;
+      const saved=layouts.get(count);
+      let view;
+      if(saved){
+        view=saved.rows;page=saved.page;
+      }else if(next<old){
+        // 缩屏时把超出范围的固定项挪进来，最少留一个可切换位置。
+        view=rows.slice(0,next);
+        if(view.every(r=>r.pinned))view[next-1]={...view[next-1],pinned:false};
+        for(const row of rows.slice(next)){
+          if(!row.pinned || view.filter(r=>!r.pinned).length<2)continue;
+          view[view.findLastIndex(r=>!r.pinned)]=row;
         }
-        lock(card,false);
+      }else{
+        const used=rows.map(r=>identity(r.values));
+        const from=options.findIndex(r=>used.includes(identity(r)));
+        const sequence=from<0?options:options.slice(from).concat(options.slice(0,from));
+        const extra=sequence.filter(r=>!used.includes(identity(r))).slice(0,next-old);
+        view=rows.concat(extra.map(values=>({values,pinned:false})));
       }
-      const used=visible().slice(0,old).map(c=>identity(c.values));
-      const extra=options.filter(row=>!used.includes(identity(row)));
-      visible().slice(old).forEach((card,i)=>{setCard(card,extra[i]);paint(card);});
-      updatePager(true);
+      view.forEach(({values,pinned},i)=>{
+        const card=cards[i];
+        lock(card,pinned);setCard(card,values);paint(card);
+      });
+      updatePager(!saved);
     }
     measure();
   }
@@ -349,15 +400,17 @@
     for(const card of cards){
       card.pin.addEventListener('click',()=>{
         if(!card.pinned&&unlocked().length===1){notify('请留一张字卡用于切换。');return;}
+        layouts.clear();
         lock(card,!card.pinned);updatePager(true);
         notify(card.pinned?'已固定，换组时保留这张字卡。':'已取消固定。');
       });
       card.picks.forEach(select=>select.addEventListener('change',()=>{
+        layouts.clear();
         setCard(card,card.picks.map(pick=>pick.value));
-        if(mode!=='pair'&&mode!==select.dataset.typeFace){
+        if(keys.includes(mode)&&mode!==select.dataset.typeFace){
           modeTo('pair',true);
-          notify('已保留自选字体，切回常用搭配。');
-        }else updatePager(true);
+          notify('已保留自选字体，切回论文常用。');
+        }else updatePager();
         paint(card);
       }));
       card.retry.addEventListener('click',()=>paint(card));

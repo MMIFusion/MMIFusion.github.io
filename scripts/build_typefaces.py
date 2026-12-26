@@ -1,4 +1,4 @@
-"""Build optional WOFF2 specimens from local OFL sources. Not part of normal site builds."""
+"""Build optional WOFF2 specimens from local open font sources. Not part of normal site builds."""
 import hashlib
 import json
 import sys
@@ -11,10 +11,18 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets/typefaces'
-ZH = ['notoserifsc', 'notosanssc', 'lxgwwenkai', 'zcoolxiaowei', 'zcoolqingkehuangyou']
+ZH = ['notoserifsc', 'notosanssc', 'lxgwwenkai', 'zcoolxiaowei', 'zcoolqingkehuangyou',
+      'lxgwmarkergothic', 'xiaolai', 'handround']
 EN = ['stixtwotext', 'inter', 'roboto', 'sourcesans3', 'sourceserif4', 'ebgaramond', 'lato', 'opensans',
       'jetbrainsmono', 'inconsolata', 'ibmplexsans', 'montserrat', 'merriweather', 'lora', 'firasans',
-      'librebaskerville', 'crimsonpro', 'oswald']
+      'librebaskerville', 'crimsonpro', 'oswald',
+      'cmuserif', 'cmusans', 'dejavusans', 'dejavuserif', 'tinos', 'arimo', 'carlito', 'caladea',
+      'comicrelief', 'comicneue', 'patrickhand', 'balsamiqsans', 'kalam', 'caveat', 'architectsdaughter']
+RELEASES = {
+    'lxgwwenkai': 'https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/',
+    'xiaolai': 'https://github.com/lxgw/kose-font/releases/download/v3.126/',
+    'handround': 'https://github.com/lxgw/yozai-font/releases/download/v0.868/',
+}
 
 # 常见图题和坐标轴单独成包。其他汉字按拼音分包，只有输入时才加载。
 LABELS = """多模态图像融合红外与可见光源输入出标签预测结果真实值对比度温目标边缘纹理细节保留特征提取器空间通道
@@ -54,6 +62,10 @@ def make_part(file, key, index, codes):
         names.names = [n for n in names.names if n.nameID in (0, 5, 13, 14)]
         for id_, value in [(1, family), (2, 'Regular'), (3, family), (4, family), (6, family.replace(' ', ''))]:
             names.setName(value, id_, 3, 1, 0x409)
+        if 'CFF ' in font:
+            cff = font['CFF '].cff
+            cff.fontNames[0] = family.replace(' ', '')
+            cff.topDictIndex[0].FullName = cff.topDictIndex[0].FamilyName = family
         font.flavor = 'woff2'
         path = OUT / f'{key}-{index}.woff2'
         font.save(path)
@@ -72,13 +84,19 @@ def main(cache):
     sources = {}
     for key in ZH + EN:
         folder = cache / key
-        file, = folder.glob('*.ttf')
-        license_text = (folder / 'OFL.txt').read_text()
-        assert 'SIL OPEN FONT LICENSE' in license_text.upper(), key
-        (OUT / f'{key}-OFL.txt').write_text('\n'.join(line.rstrip() for line in license_text.rstrip().splitlines()) + '\n')
+        file, = folder.glob('*.[ot]tf')
+        license_name = 'LICENSE.txt' if key.startswith('dejavu') else 'OFL.txt'
+        license_text = (folder / license_name).read_text()
+        notice = 'Bitstream Vera Fonts Copyright' if key.startswith('dejavu') else 'SIL OPEN FONT LICENSE'
+        assert notice in license_text, key
+        (OUT / f'{key}-{license_name}').write_text('\n'.join(line.rstrip() for line in license_text.rstrip().splitlines()) + '\n')
         url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/' + key + '/' + quote(file.name)
-        if key == 'lxgwwenkai':
-            url = 'https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf'
+        if key in RELEASES:
+            url = RELEASES[key] + file.name
+        elif key in ('cmuserif', 'cmusans'):
+            url = 'https://mirrors.ctan.org/fonts/cm-unicode.zip#cm-unicode/fonts/otf/' + file.name
+        elif key.startswith('dejavu'):
+            url = 'https://raw.githubusercontent.com/matplotlib/matplotlib/v3.10.7/lib/matplotlib/mpl-data/fonts/ttf/' + file.name
         elif key == 'notosanssc':
             url = url.replace('NotoSansSC.ttf', 'NotoSansSC%5Bwght%5D.ttf')
         sources[key] = {'url': url, 'sha256': digest(file.read_bytes())}

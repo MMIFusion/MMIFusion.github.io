@@ -72,7 +72,10 @@ catalog=json.loads((samples/'catalog.json').read_text())
 assert set(catalog['fonts'])==set(json.loads((samples/'sources.json').read_text()))
 parts=set()
 for name, face in catalog['fonts'].items():
-    assert 'SIL OPEN FONT LICENSE' in (samples/(name+'-OFL.txt')).read_text().upper()
+    if name in ('dejavusans','dejavuserif'):
+        assert 'Bitstream Vera Fonts Copyright' in (samples/(name+'-LICENSE.txt')).read_text()
+    else:
+        assert 'SIL OPEN FONT LICENSE' in (samples/(name+'-OFL.txt')).read_text().upper()
     if len(face['versions'])>1:
         assert (len(face['versions'])-1)*catalog['step']>=len(catalog['other'])
     for i,version in enumerate(face['versions']):

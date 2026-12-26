@@ -31,9 +31,38 @@ module.exports=async function checkTypeStudio(browser,base){
       await one('#font-studio').scrollIntoViewIfNeeded();await ready();
       const original=await values();
       assert.equal(original.length,mobile?2:4);
-      if(mobile)assert.deepEqual(original[0],['notoserifsc','stixtwotext','']);
+      if(mobile)assert.deepEqual(original[0],['notoserifsc','tinos','']);
+      else assert.deepEqual(original.slice(2).map(row=>row[1]),['cmuserif','dejavusans']);
       assert.equal(await page.locator('.type-retry:visible').count(),0);
       const next=one('[data-type-step="1"]'),pin=one('[data-type-pin]');
+      const pager=one('[data-type-page]');
+      await choose('comic');await ready();
+      const cartoon=await values();
+      assert.equal(cartoon[0][0],'lxgwmarkergothic');
+      assert.ok(['Comic Sans MS','comicrelief'].includes(cartoon[0][1]));
+      if(mobile)assert.equal(cartoon[0][1],'comicrelief');
+      assert.deepEqual(cartoon[1],['xiaolai','comicneue','']);
+      assert.equal(await page.locator('.type-retry:visible').count(),0);
+      await one('[data-type-step="-1"]').click();await ready();
+      const last=await pager.innerText();
+      await pick(0,'num').selectOption('jetbrainsmono');
+      assert.equal(await pager.innerText(),last,'末页手动选字体不会回退');
+      await next.click();await ready();assert.deepEqual(await values(),cartoon);
+      if(!mobile){
+        await choose('en');await next.click();await next.click();await ready();
+        for(const i of [2,3])await page.locator('[data-type-pin]').nth(i).click();
+        await pick(2,'en').selectOption('comicneue');await ready();
+        const pinned=await values(),group=await pager.innerText();
+        await one('[data-type-view]').click();
+        for(const width of [390,1024,1440]){
+          await page.setViewportSize({width,height:900});await ready();
+        }
+        assert.equal(await one('.type-proof').isVisible(),false);
+        assert.deepEqual(await values(),pinned,'缩放往返保留自选和固定的组合');
+        assert.equal(await pager.innerText(),group);
+        assert.equal(await page.locator('[data-type-pin][aria-pressed=true]:visible').count(),2);
+      }
+      await one('[data-type-reset]').click();await ready();
       await pin.click();await next.click();await ready();
       assert.deepEqual((await values())[0],original[0]);
       assert.notDeepEqual((await values())[1],original[1]);

@@ -159,6 +159,7 @@ async function checkRankings(page) {
       const track=find('.rank-track').getBoundingClientRect();
       return {
         id:row.dataset.rankId, rank:Number(badge.textContent), value:Number(row.dataset.rankValue),
+        badge:badge.querySelector('use').getAttribute('href'),wrap:getComputedStyle(title).textWrapStyle,
         title:title.textContent, urls:[title.href,find('.rank-actions a').href,find('[data-share-url]').dataset.shareUrl],
         top:box.top, bottom:box.bottom, left:track.left, width:track.width,
         fill:find('.rank-track i').getBoundingClientRect().width,
@@ -169,6 +170,9 @@ async function checkRankings(page) {
     rows.forEach((row,i)=>{
       const record=expected[i], article=byId.get(record.id);
       assert.equal(row.rank,i+1);
+      const expectedBadge=i===0?'gold':i<3?'medal':i<6?'ribbon':'step';
+      assert.equal(row.badge,'#rank-'+expectedBadge);
+      assert.equal(row.wrap,'auto',key+' titles fill the current line before wrapping');
       assert.equal(row.id,article.id);
       assert.equal(row.title,article.title);
       assert.ok(row.urls.every(url=>url===article.url));
