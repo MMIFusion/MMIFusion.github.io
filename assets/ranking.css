@@ -1,0 +1,146 @@
+/* 公众号人气榜。名次与数值各用一条固定的轴，标题自然折行。 */
+.popularity-section{border-top:1px solid var(--line)}
+.rank-art{position:absolute;pointer-events:none}
+.rank-snapshot{align-self:end;justify-self:end;border-left:2px solid #b89ce1;padding-left:15px;font-size:13px;color:var(--muted);white-space:nowrap}
+.rank-snapshot strong{display:block;font:600 20px var(--display);color:#5d4388;margin-top:5px}
+.rank-tabs,.rank-tabs button,.rank-actions :is(a,button){display:flex;align-items:center}
+.rank-toolbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:25px 18px;margin-bottom:20px}
+.rank-toolbar .section-heading{margin-bottom:0}
+.rank-tabs{justify-self:start;gap:5px;padding:5px;border:1px solid #e4e0f1;border-radius:14px;background:#f2f0fa}
+.rank-tabs button{justify-content:center;gap:8px;padding:10px 19px;min-height:44px;font-size:17px;line-height:1.45;font-weight:600;border:0;border-radius:10px;background:none;color:#615979;transition:background-color .2s,color .2s}
+.rank-tabs button:hover{color:#5937b3;background:#fff}
+.rank-tabs button[aria-pressed=true]{color:white;background:linear-gradient(115deg,#7853e1,#5942bd);box-shadow:0 3px 10px #6447c934}
+.rank-tabs svg,.rank-actions svg{width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.rank-toolbar>a{justify-self:end;padding:7px 0;font-size:15px;color:#624497;font-weight:600;white-space:nowrap}
+.rank-grid{
+  --rail:clamp(98px,9.4vw,140px);--gap:clamp(20px,2.4vw,38px);
+  list-style:none;margin:0;padding:0;border:1px solid #e0dff0;border-radius:20px;background:white;
+  box-shadow:0 12px 40px #32226608;overflow:hidden
+}
+.rank-card{
+  --metal:#aa97ee;--accent:#6142b7;--wash:#f6f4ff;--light:#c4b5ff;
+  display:grid;align-items:center;grid-template-columns:var(--rail) minmax(0,1fr) clamp(242px,20vw,282px) calc(145px + var(--gap));
+  min-height:118px;padding-right:var(--gap);position:relative;
+  background:linear-gradient(100deg,var(--wash),transparent 26%)
+}
+.rank-card:first-child{--metal:#f09a19;--light:#ffda78;--accent:#945306;--wash:#fff3d4}
+.rank-card:nth-child(2){--metal:#849fca;--light:#c2d9f8;--accent:#405d91;--wash:#eaf2ff}
+.rank-card:nth-child(3){--metal:#e88357;--light:#ffbf98;--accent:#a04425;--wash:#fff0e8}
+.rank-card+.rank-card:before{content:"";position:absolute;top:0;left:var(--rail);right:var(--gap);height:1px;background:#e9e9f3}
+.rank-number{align-self:stretch;display:grid;place-items:center;position:relative;color:var(--metal)}
+.rank-number:before,.rank-number:after{position:absolute;content:"";left:50%;transform:translateX(-50%)}
+.rank-number:before{top:0;bottom:0;width:2px;background:linear-gradient(#e1d9f9,var(--metal),#e1d9f9)}
+.rank-card:first-child .rank-number:before{top:50%}
+.rank-card:last-child .rank-number:before{bottom:50%}
+.rank-card+.rank-card .rank-number:after{top:-4px;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:#c9bbf4;border:1px solid white;border-radius:2px}
+.rank-badge{width:76%;max-width:104px;aspect-ratio:104/92;display:grid;place-items:center;position:relative;transition:transform .28s cubic-bezier(.2,.9,.35,1.55)}
+.rank-badge svg{width:100%;height:100%;position:absolute;inset:0}
+.rank-badge span{position:relative;font:700 clamp(18px,1.5vw,22px)/1 var(--display);letter-spacing:-.05em;color:var(--accent)}
+.rank-card:nth-child(-n+3) .rank-badge{filter:drop-shadow(0 4px 5px #34246413)}
+.rank-card:nth-child(-n+3) .rank-badge span{font-size:clamp(22px,2vw,29px);text-shadow:0 1px #ffffff90;filter:brightness(.71)}
+.rank-body{min-width:0;padding:19px var(--gap) 19px 0}
+.rank-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;line-height:1.6;color:#666b84;margin-bottom:8px}
+.rank-meta time{font-family:var(--display);white-space:nowrap}
+.rank-meta time+time:before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:#a29bb9;vertical-align:middle;margin-right:12px}
+.rank-meta>span{display:inline-block;color:var(--accent);font-weight:600;padding:2px 8px;background:var(--wash);border-radius:5px}
+.rank-body h3{font-size:clamp(18px,1.35vw,20px);line-height:1.62;font-weight:650;letter-spacing:0;overflow-wrap:anywhere;text-wrap:balance}
+.rank-body a:hover,.rank-toolbar>a:hover{color:#5832b7;text-decoration:underline;text-underline-offset:4px}
+.rank-counts{display:grid;align-items:center;gap:8px;min-width:0}
+.rank-counts strong{font:700 27px/1.1 var(--display);color:var(--accent);letter-spacing:-.035em;white-space:nowrap}
+.rank-counts small{font:550 14px/1.5 var(--font);letter-spacing:0;margin-left:7px}
+.rank-track{background:#f0eff6;height:5px;overflow:hidden;border-radius:5px}
+.rank-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--metal),var(--light));transform-origin:left}
+.rank-details{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:13px;line-height:1.55;color:#666b84}
+.rank-details span{white-space:nowrap}
+.rank-details b{font:600 15px var(--display);color:#414459}
+.rank-actions{width:145px;justify-self:end;display:grid;grid-template-columns:1.2fr 1fr;gap:3px;align-items:center}
+.rank-actions :is(a,button){justify-content:center;min-height:40px;white-space:nowrap;line-height:1;gap:5px;border-radius:9px;font-size:14px;font-weight:550}
+.rank-actions button{border:0;padding:0;background:none;color:#65617d}
+.rank-actions .rank-save{font:500 19px/1 var(--font)}
+.rank-save span{font-size:14px}
+.rank-actions button[aria-pressed=true]{color:#6940c9}
+.rank-actions a{grid-column:1/-1;grid-row:1;font-size:15px;gap:8px;background:#f4f2ff;color:#5634b0;transition:color .2s,background .2s}
+.rank-actions a:hover,.rank-actions a:focus-visible{color:white;background:#6947d1}
+.rank-actions button:hover{background:#f5f1ff;color:#5730ac}
+.ranking-note{font-size:13px;line-height:1.9;color:#69657c;margin-top:20px}
+.rank-group-title{font-size:23px;margin-bottom:20px}
+.js .rank-group-title,.no-js .rank-tabs,.no-js .rank-toolbar>a,.no-js .rank-actions button{display:none}
+.no-js .rank-group+.rank-group{margin-top:35px}
+@media (hover:hover) and (pointer:fine){
+  .rank-card:hover{background-color:#faf9ff}
+  html[data-motion=on] .rank-card:hover .rank-badge{transform:translateY(-2px) scale(1.07)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .tabs-ready .rank-track i{animation:rank-fill .55s cubic-bezier(.22,.72,.28,1)}
+}
+@keyframes rank-fill{from{transform:scaleX(0)}}
+@media(max-width:1090px){
+  .rank-grid{--rail:94px}
+  .rank-card{grid-template-columns:var(--rail) minmax(0,1fr) 237px;grid-template-rows:auto auto}
+  .rank-number,.rank-counts{grid-row:1/3}
+  .rank-counts{grid-column:3}
+  .rank-body{padding-block:17px 5px}
+  .rank-actions{grid-column:2;justify-self:start;display:flex;width:auto;gap:15px;padding-bottom:11px}
+  .rank-actions a{min-height:40px;padding:0 14px}
+}
+@media(max-width:840px){
+  .rank-grid{--rail:80px;--gap:16px}
+  .rank-card{grid-template-columns:var(--rail) minmax(0,1fr)}
+  .rank-number{grid-row:1/4}
+  .rank-body{padding:16px 0 8px}
+  .rank-counts{grid-column:2;grid-row:2;grid-template-columns:max-content 1fr 228px;gap:8px 14px;margin-block:3px 10px}
+  /* 用本榜最大数的位宽对齐横条起点，更新文章时随数据调整。 */
+  .rank-counts strong{font-size:23px;min-width:calc(var(--rank-size) + 1.65em)}
+  .rank-actions{width:100%;gap:22px;flex-wrap:wrap}
+  .rank-actions a{margin-left:auto}
+  .rank-snapshot strong{font-size:17px}
+  .rank-tabs button{padding-inline:12px;font-size:16px}
+  .rank-details{gap:12px}
+}
+@media(max-width:680px){
+  .popularity-section .section-heading h2{font-size:clamp(22px,6.9vw,27px);line-height:1.5}
+  .popularity-section .section-heading{grid-column:1/-1;display:block;margin-bottom:8px}
+  .rank-toolbar{gap:5px 0;margin-bottom:6px}
+  .rank-snapshot{grid-column:1;grid-row:3;justify-self:start;align-self:center;font-size:12px;padding:0;border:0}
+  .rank-snapshot strong{display:inline;font-size:14px;margin:0 0 0 6px}
+  .rank-toolbar>a{grid-column:2;grid-row:3}
+  .rank-tabs{grid-column:1/-1;width:100%;gap:3px;padding:4px}
+  .rank-tabs button{flex:1;min-width:0;gap:5px;padding-inline:0;font-size:15px}
+  .rank-toolbar>a{font-size:14px;margin-left:auto}
+  .rank-details{font-size:12px}
+  .rank-meta{gap:5px 8px;font-size:12px}
+  .rank-meta time+time:before{margin-right:8px}
+  .rank-body h3{font-size:17px;line-height:1.65}
+  .ranking-note{font-size:12px}
+}
+@media(max-width:550px){
+  .rank-grid{--rail:clamp(54px,16vw,74px);--gap:13px;border-radius:15px}
+  .rank-card{--node:46px}
+  .rank-number{align-items:start}
+  .rank-number:before{background:#e1dbf6}
+  .rank-card:first-child .rank-number:before{top:var(--node)}
+  .rank-card:last-child .rank-number:before{bottom:calc(100% - var(--node))}
+  .rank-badge{width:94%;top:var(--node);translate:0 -50%}
+  .rank-badge span{font-size:16px}
+  .rank-card:nth-child(-n+3) .rank-badge span{font-size:18px}
+  .rank-meta{margin-bottom:7px;letter-spacing:0}
+  .rank-meta time span,.rank-meta time+time:before{display:none}
+  .rank-counts{grid-template-columns:max-content 1fr;gap:6px 8px;margin-block:4px 10px}
+  .rank-details{grid-column:1/-1;gap:3px 6px;font-size:13px}
+  .rank-actions{gap:14px;justify-content:space-between;padding-bottom:15px}
+  .rank-actions a{padding:0 11px;gap:6px;font-size:14px}
+}
+@media(max-width:385px){
+  .rank-tabs button svg{display:none}
+  .rank-grid{--rail:clamp(50px,15.5vw,60px);--gap:10px}
+  .rank-meta{gap:5px}
+  .rank-meta>span{padding:1px 4px}
+  .rank-actions{gap:6px}
+  .rank-actions a,.rank-actions button,.rank-save span,.rank-details b{font-size:13px}
+  .rank-actions a{padding:0 7px}
+  .rank-actions :is(a,button){gap:3px}
+  .rank-details{font-size:12px;gap:3px 5px}
+}
+@media(max-width:340px){
+  .rank-meta time{font-size:11.5px}
+}

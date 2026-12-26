@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
-const {syncedAt} = require('../data/articles.json');
+const {syncedAt,articles} = require('../data/articles.json');
+const {records} = require('../data/article-stats.json');
 
 // The archive sync time belongs to the dataset. Changing the visible articles
 // or the reader's time zone must leave this Beijing time unchanged.
@@ -145,6 +146,40 @@ async function readArchive(browser, base, mobile) {
   } finally {await page.close();}
 }
 
+// 以导出记录为准，核对名次、横条和文章链接。桌面和手机都应是一篇一行。
+async function checkRankings(page) {
+  const byId=new Map(articles.map(article=>[article.id,article]));
+  for (const key of ['reads','likes','shares','watching']) {
+    await page.locator('[data-rank-tab="'+key+'"]').click();
+    const expected=records.filter(r=>r[key]!=null).sort((a,b)=>
+      b[key]-a[key] || b.reads-a.reads || (a.id<b.id?-1:a.id>b.id?1:0)).slice(0,10);
+    const rows=await page.locator('#rank-'+key+' .rank-card:visible').evaluateAll(cards=>cards.map(row=>{
+      const find=selector=>row.querySelector(selector);
+      const box=row.getBoundingClientRect(), title=find('h3 a'), badge=find('.rank-badge');
+      const track=find('.rank-track').getBoundingClientRect();
+      return {
+        id:row.dataset.rankId, rank:Number(badge.textContent), value:Number(row.dataset.rankValue),
+        title:title.textContent, urls:[title.href,find('.rank-actions a').href,find('[data-share-url]').dataset.shareUrl],
+        top:box.top, bottom:box.bottom, left:track.left, width:track.width,
+        fill:find('.rank-track i').getBoundingClientRect().width,
+        fits:[row,find('h3'),find('.rank-actions')].every(n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1)
+      };
+    }));
+    assert.equal(rows.length,expected.length,key);
+    rows.forEach((row,i)=>{
+      const record=expected[i], article=byId.get(record.id);
+      assert.equal(row.rank,i+1);
+      assert.equal(row.id,article.id);
+      assert.equal(row.title,article.title);
+      assert.ok(row.urls.every(url=>url===article.url));
+      assert.equal(row.value,record[key]);
+      assert.ok(row.fits && (!i || row.top>=rows[i-1].bottom-1),key+' single column');
+      assert.ok(row.width>0 && Math.abs(row.left-rows[0].left)<1 && Math.abs(row.width-rows[0].width)<1);
+      assert.ok(Math.abs(row.fill-row.width*row.value/(expected[0][key]||1))<1,key+' proportional bar');
+    });
+  }
+}
+
 async function checkHomeReading(browser, base, mobile) {
   const context = await browser.newContext({viewport:mobile ? {width:390,height:844} : {width:1360,height:850}, isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   try {
@@ -194,6 +229,7 @@ async function checkHomeReading(browser, base, mobile) {
     await saved.locator('#article-list [data-bookmark="'+id+'"]').click();
     await page.waitForFunction(id=>document.querySelector('[data-bookmark="'+id+'"]').getAttribute('aria-pressed')==='false',id);
     await saved.close();
+    await checkRankings(page);
     await page.locator('[data-rank-tab="likes"]').click();
     await page.reload();
     assert.equal(await page.locator('[data-rank-tab="likes"]').getAttribute('aria-pressed'),'true');

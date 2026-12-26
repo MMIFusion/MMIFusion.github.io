@@ -198,7 +198,7 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 `python3 scripts/optimize_images.py`（需要 Pillow）生成轻量 WebP 预览及 `data/image-previews.json`，仅用于列表图、首页示例和头像。预览名包含输出内容哈希；所有数据原图、详情原图、二维码图和原图下载路径保持原样。新增图片后运行一次该脚本并检查预览；常规构建和 CI 不安装 Pillow、不重写原图。二维码使用浏览器原生延迟加载，页面末尾接近视口或扫码窗口打开后才请求。
 
-`scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。合并产物带有内容版本，CSS 相对路径仍基于 assets 目录。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
+`scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。首页的文章封面和人气榜样式分别维护在 `reading-covers.css` 和 `ranking.css`，合并为 `home-reading.css`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。合并产物带有内容版本，CSS 相对路径仍基于 assets 目录。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
 
 ## 页面安全与投稿边界
 

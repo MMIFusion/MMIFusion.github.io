@@ -408,7 +408,7 @@ def content_updates():
 <li>研究方向与文章类型依据标题辅助归类，会议和期刊字段也来自标题，不代表本站另行核验了录用信息。欢迎提出分类或信息勘误。</li>
 <li>数据资源栏目已整合原数据集目录，保留完整介绍、团队作者、原始示例图和来源链接。数据规模、许可及划分请查看原论文与官方说明。</li>
 <li>会议、团队、招生与投稿方向已收录首批官方来源，逐条标注核对日期。投稿建议为本站整理，不代表录用概率。</li>
-<li>公众号人气榜使用导出表中的阅读次数、点赞、在看和分享次数，按每篇文章最新可用的导出记录更新，统计日期见榜单卡片。文章列表按篇显示原表提供的收藏数，缺失项略去；推荐对应原表在看数，右侧星标仅保存在当前浏览器。</li>
+<li>公众号人气榜使用导出表中的阅读次数、点赞、在看和分享次数，按每篇文章最新可用的导出记录更新，统计日期见榜单各行。文章列表按篇显示原表提供的收藏数，缺失项略去；推荐对应原表在看数，右侧星标仅保存在当前浏览器。</li>
 <li>本站访问次数（PV）保留迁移时确认的 1,100 次历史基数，2026-11-17 起新增访问由 <a href="https://bsz.saop.cc/" target="_blank" rel="noopener noreferrer">BSZ 统计服务</a> 累计。连接失败时显示本浏览器上次同步的次数；没有缓存时显示历史基数，并标注状态。统计不代表独立访客数。</li>
 <li>投稿日历与接好运是科研趣味互动，不是传统黄历或录用预测。真实截止日期请查看会议日历。</li>
 <li>基础色板由本站搭配，不是从论文中提取；论文配色实例通过公众号文章提供。</li></ul></details></section>'''
@@ -427,7 +427,7 @@ def main():
     shutil.copytree(ROOT/'downloads', OUT/'downloads', ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     (OUT/'data').mkdir()
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
-    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/fusion-scene.css"><link rel="stylesheet" href="assets/reading-covers.css">'+palette_showcase.ASSETS)
+    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/fusion-scene.css"><link rel="stylesheet" href="assets/home-reading.css">'+palette_showcase.ASSETS)
     page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" type="module"></script>')
     page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、多项对比、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/dataset-reader.js" defer data-fallback="catalog"></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}{reading_list_dialog()}</div>','papers',extras='<script defer src="assets/reading-list.js"></script>')

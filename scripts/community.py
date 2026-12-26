@@ -14,22 +14,83 @@ def daily_bar():
 def luck_dialog():
     return '''<dialog id="luck-dialog" class="luck-dialog" aria-labelledby="luck-title"><button type="button" class="luck-close" data-luck-close aria-label="关闭好运签" autofocus>×</button><p class="eyebrow">A LITTLE LUCK FOR YOUR RESEARCH</p><div class="luck-seal" aria-hidden="true">好运</div><h2 id="luck-title">你的努力，值得好消息。</h2><p class="luck-message" data-luck-message role="status" aria-live="polite">点一下，把今天的好运收下。</p><button type="button" class="button luck-claim" data-luck-claim>接住好运 <span>✦</span></button><p class="luck-saved" data-luck-saved></p><a href="fortune.html" class="text-link">看看投稿日历 →</a><p class="luck-footnote">科研人的小仪式 · 祝福不预测录用结果</p><div class="luck-confetti" aria-hidden="true"></div></dialog>'''
 
+# 四个榜共用一套矢量徽章，名次保留为可读文本，徽章本身只作装饰。
+RANK_ART = '''<svg class="rank-art" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="rank-light" x1="0" y1="0" x2=".35" y2="1">
+    <stop stop-color="#fff" stop-opacity=".9"/><stop offset=".47" stop-color="#fff" stop-opacity=".28"/>
+    <stop offset=".51" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/>
+  </linearGradient>
+  <g id="rank-wing">
+    <path d="M34 39 4 28Q5 40 16 44L10 43Q13 53 24 55L18 55Q24 64 36 65Z" fill="currentColor"/>
+    <path d="M34 39 4 28Q6 35 15 38L34 45M33 48 10 43Q15 48 32 52M33 57 18 55 34 61" fill="#fff" opacity=".67"/>
+  </g>
+  <g id="rank-star"><path d="M0-6Q.8-.8 5 0Q.8.8 0 6Q-.8.8-5 0Q-.8-.8 0-6" fill="currentColor"/></g>
+  <g id="rank-medal">
+    <use href="#rank-wing"/><use href="#rank-wing" transform="translate(104) scale(-1 1)"/>
+    <path d="M52 16 81 28 78 55Q76 68 52 79 28 68 26 55L23 28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M52 16 81 28 78 55Q76 68 52 79 28 68 26 55L23 28Z" fill="url(#rank-light)"/>
+    <path d="m52 23 22 9-2 22q-2 9-20 18-18-9-20-18l-2-22Z" fill="currentColor" stroke="#fff" stroke-width="1.7"/>
+    <path d="m52 24 21 9-2 21q-2 9-19 17-17-8-19-17l-2-21Z" fill="url(#rank-light)"/>
+    <path d="m47 66 5-2 5 2-5 3Z" fill="#fff"/>
+    <use href="#rank-star" x="17" y="21"/><use href="#rank-star" x="87" y="14" transform="translate(22 5) scale(.75)"/>
+  </g>
+  <g id="rank-gold">
+    <use href="#rank-medal"/>
+    <path d="M41 20 37 5l9 6 6-10 6 10 9-6-4 15Z" fill="currentColor" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="m52 6 3 6-3 4-3-4Z" fill="#fff6c1"/>
+    <use href="#rank-star" x="87" y="68"/><use href="#rank-star" x="11" y="72" transform="translate(8 18) scale(.7)"/>
+  </g>
+  <g id="rank-step">
+    <path d="M52 18 78 33v27L52 75 26 60V33Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="#f5f2ff"/>
+    <path d="m40 61 12 7 12-7-12 3Z" fill="currentColor"/>
+  </g>
+  <path id="rank-share" d="M21 10 12.5 3v4C6 7.6 3 12 3 20q3-7 9.5-6v4Z"/>
+</defs></svg>'''
+
+
 def ranking(articles):
     stats = json.loads((ROOT / 'data/article-stats.json').read_text())
     snapshot_dates = '、'.join(stats.get('snapshotDates', [stats['snapshotDate']]))
     by_id = {a['id']: a for a in articles}
     metrics = [('reads', '阅读榜', '阅读'), ('likes', '点赞榜', '点赞'), ('shares', '转发榜', '转发'), ('watching', '在看榜', '在看')]
-    tabs = ''.join(f'<button type="button" data-rank-tab="{key}" aria-pressed="{str(i == 0).lower()}" aria-controls="rank-{key}">{label}</button>' for i, (key, label, _) in enumerate(metrics))
+    icons = {
+        'reads': '<path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/>',
+        'likes': '<path d="M7 10 12 3q4-1 2 6h6q2 0 1 4l-2 7H7ZM7 10H3v10h4"/>',
+        'shares': '<use href="#rank-share"/>',
+        'watching': '<path d="M12 21 3.5 12C-2 4 8 0 12 7c4-7 14-3 8.5 5Z"/>'
+    }
+    tabs = ''.join(f'<button type="button" data-rank-tab="{key}" aria-pressed="{str(i == 0).lower()}" aria-controls="rank-{key}"><svg viewBox="0 0 24 24" aria-hidden="true">{icons[key]}</svg>{label}</button>' for i, (key, label, _) in enumerate(metrics))
     groups = []
     for key, label, unit in metrics:
         selected = sorted((r for r in stats['records'] if r[key] is not None), key=lambda r: (-r[key], -r['reads'], r['id']))[:10]
+        # 条长只比较同一指标，按本榜最高值归一化。同分时长度相同。
+        peak = selected[0][key] if selected else 0
         rows = []
         for i, record in enumerate(selected, 1):
             a = by_id[record['id']]
-            details = ''.join(f'<span>{name} <b>{record[field]:,}</b></span>' for field, _, name in metrics if field != key)
-            rows.append(f'''<li class="rank-card" data-rank-id="{a['id']}" data-rank-value="{record[key]}"><div class="rank-number rank-number-{i}">{i:02d}</div><div class="rank-body"><div class="rank-meta"><span>{E(a['section'])}</span><time datetime="{a['date']}">{a['date'].replace('-', '.')}</time><span>统计 {record.get('snapshotDate', stats['snapshotDate']).replace('-', '.')}</span></div><h3><a href="{E(a['url'])}" title="{E(a['title'])}" target="_blank" rel="noopener noreferrer">{E(a['title'])}</a></h3><div class="rank-counts"><strong>{record[key]:,}<small>{unit}</small></strong><div>{details}</div></div><div class="rank-actions"><button type="button" data-bookmark="{a['id']}" class="rank-save" aria-pressed="false" title="收藏在当前浏览器，与公众号收藏统计分开">☆<span>收藏</span></button><button type="button" data-share-url="{E(a['url'])}" data-share-title="{E(a['title'])}">↗ 转发</button><a href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">阅读全文 ↗</a></div></div></li>''')
-        groups.append(f'<section class="rank-group" id="rank-{key}" data-rank-group="{key}" aria-label="{label}前十"><h3 class="rank-group-title">{label} · TOP 10</h3><ol class="rank-grid">{"".join(rows)}</ol></section>')
-    return f'''<section class="wrap section popularity-section" id="popular" aria-labelledby="popular-title"><div class="section-heading"><div><p class="eyebrow">COMMUNITY FAVORITES / TOP 10</p><h2 id="popular-title">公众号人气榜，先读这十篇。</h2><p>看看大家在读什么，把感兴趣的研究留给下一次阅读。</p></div><span class="rank-snapshot">公众号数据更新<br><strong>{stats['snapshotDate'].replace('-', '.')}</strong></span></div><div class="rank-toolbar"><div class="rank-tabs" role="group" aria-label="排行榜排序方式">{tabs}</div><a href="papers.html?saved=1#article-results">我的收藏 ☆</a></div>{''.join(groups)}<p class="ranking-note">榜单按 Excel 原始计数降序取前 10；同值按阅读数、文章编号排序。汇总 {snapshot_dates} 的导出数据，各篇统计日期见卡片；重复文章采用最新统计，不累加。榜单不是网站实时访问量。公众号收藏数据不完整，此处收藏仅保存在当前浏览器，转发不回写公众号统计。</p></section>'''
+            details = ''.join(f'<span>{name} <b>{record[field]:,}</b></span>' for field, _, name in metrics if field != key and record[field] is not None)
+            badge = 'gold' if i == 1 else 'medal' if i <= 3 else 'step'
+            ratio = record[key] / peak if peak else 0
+            snapshot = record.get('snapshotDate', stats['snapshotDate'])
+            rows.append(f'''<li class="rank-card" data-rank-id="{a['id']}" data-rank-value="{record[key]}">
+<div class="rank-number" role="img" aria-label="第 {i} 名"><div class="rank-badge"><svg viewBox="0 0 104 92" aria-hidden="true"><use href="#rank-{badge}"/></svg><span>{i}</span></div></div>
+<div class="rank-body">
+<div class="rank-meta"><span>{E(a['section'])}</span><time datetime="{a['date']}">{a['date'].replace('-', '.')}<span> 发布</span></time><time datetime="{snapshot}">统计 {snapshot.replace('-', '.')}</time></div>
+<h3 id="rank-{key}-{i}-title"><a href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">{E(a['title'])}</a></h3></div>
+<div class="rank-counts"><strong>{record[key]:,}<small>{unit}</small></strong><div class="rank-track" aria-hidden="true"><i style="width:{ratio:.2%}"></i></div><div class="rank-details">{details}</div></div>
+<div class="rank-actions" role="group" aria-labelledby="rank-{key}-{i}-title">
+<button type="button" data-bookmark="{a['id']}" class="rank-save" aria-pressed="false" title="收藏在当前浏览器，与公众号收藏统计分开">☆<span>收藏</span></button>
+<button type="button" data-share-url="{E(a['url'])}" data-share-title="{E(a['title'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#rank-share"/></svg>转发</button>
+<a href="{E(a['url'])}" target="_blank" rel="noopener noreferrer">阅读全文 <span aria-hidden="true">↗</span></a></div></li>''')
+        size = len(f'{peak:,}')
+        groups.append(f'<section class="rank-group" id="rank-{key}" data-rank-group="{key}" aria-label="{label}前十"><h3 class="rank-group-title">{label} · TOP 10</h3><ol class="rank-grid" role="list" style="--rank-size:{size}ch">{"".join(rows)}</ol></section>')
+    return f'''<section class="wrap section popularity-section" id="popular" aria-labelledby="popular-title">{RANK_ART}
+<div class="rank-toolbar"><div class="section-heading"><div><p class="eyebrow">COMMUNITY FAVORITES / TOP 10</p><h2 id="popular-title">公众号人气榜，先读这十篇。</h2><p>看看大家在读什么，收藏喜欢的文章。</p></div></div>
+<span class="rank-snapshot">公众号数据更新<strong>{stats['snapshotDate'].replace('-', '.')}</strong></span>
+<div class="rank-tabs" role="group" aria-label="排行榜排序方式">{tabs}</div><a href="papers.html?saved=1#article-results">我的收藏 ☆</a></div>
+{''.join(groups)}
+<p class="ranking-note">按公众号导出数据从高到低取前 10 名，横条长度以本榜第一名为准。同分时依次按阅读数、文章编号排序。<br>汇总 {snapshot_dates} 的导出数据，每篇只取最新记录。收藏仅保存在当前浏览器，站内转发不计入榜单。</p></section>'''
 
 def fortune_teaser():
     return '''<section class="wrap fortune-teaser"><div class="fortune-orb" aria-hidden="true">宜</div><div><p class="eyebrow">A GOOD DAY TO BEGIN</p><h2>认真准备，也接一点好运。</h2><p>翻翻科研版投稿日历，给努力中的自己一个小小祝福。</p></div><div class="fortune-teaser-actions"><a href="fortune.html" class="button secondary">翻开投稿日历 →</a><button class="button luck-claim" type="button" data-luck-open>接个好运 ✦</button></div></section>'''

@@ -183,10 +183,6 @@ html:has(.quick-search[open],.reading-list-dialog[open]){overflow:hidden}
   .hero-lead{margin-top:14px}
   .fusion-hero .hero-actions,.fusion-hero .hero-search{margin-top:18px}
   :is(.section-heading,.team-overview,.dataset-overview,.venue-overview,.fortune-teaser) h2{text-wrap:balance}
-  .rank-actions{padding-top:7px}
-  .rank-actions :is(a,button){display:inline-flex;align-items:center;min-height:40px;font-size:14px}
-  .rank-counts>div>span,.rank-meta{font-size:12px}
-  .rank-meta{gap:5px 8px}
 }
 @media screen and (max-width:580px) {
   .js .reading-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
@@ -212,8 +208,6 @@ html:has(.quick-search[open],.reading-list-dialog[open]){overflow:hidden}
   .article-row{padding-right:40px}
 }
 @media screen and (max-width:360px) {
-  .rank-actions{gap:7px;flex-wrap:wrap}
-  .rank-actions :is(a,button){font-size:13px;gap:3px}
   .deadline-strip .deadline-teaser:not([hidden]){padding:11px 12px;column-gap:9px}
   .deadline-teaser span{grid-column:1/-1}
   .deadline-teaser strong{grid-row:2;text-align:right;margin:0}

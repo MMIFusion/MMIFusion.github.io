@@ -9,6 +9,7 @@ JS = ['app.js','calendar-core.js','portal.js','experience.js','community-core.js
 # Bundle only resources with the same page and loading phase. Keep third-party
 # code, formula/ZIP loaders and the draft adapter independently cacheable.
 PAGE_BUNDLES = {
+    'index.html': {'home-reading.css': ['reading-covers.css','ranking.css']},
     'submission.html': {
         'submission-workspace.css': ['submission-fonts.css','submission.css','submission-align.css','submission-studio.css'],
         'submission-workspace.js': ['submission-source.js','submission-view.js','submission-style.js','submission-review.js','submission.js'],
