@@ -242,7 +242,7 @@
         }
       }
     };
-    search.addEventListener('input', () => {page = 1; render();});
+    window.MMIFusionUI.bindSearchInput(search, () => {page = 1; render();});
     if(directory.dataset.directory==='opportunities'){
       directory.addEventListener('admission-status-change',event=>{records.delete(event.target);render(false);});
     }

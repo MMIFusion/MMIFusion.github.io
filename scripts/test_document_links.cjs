@@ -122,8 +122,16 @@ async function checkEarlyNavigation(browser,base,mobile) {
     await page.route('https://**/*',r=>r.abort());
     await page.route('**/assets/site.js*',async route=>{await gate;await route.continue().catch(()=>{});});
     await page.goto(base+'index.html',{waitUntil:'commit'});
+    await page.locator('#site-footer').waitFor({state:'attached'});
+    assert.equal(await page.locator('.reading-group:visible').count(),1);
+    assert.equal(await page.locator('.rank-group:visible').count(),1);
     const menu=page.locator('.menu-toggle'),nav=page.locator('#primary-nav');
     if(mobile) {
+      await page.locator('.column-step[data-step="1"]').tap();
+      await page.waitForFunction(()=>document.querySelector('#resource-nav').scrollLeft>0);
+      assert.equal(await page.evaluate(()=>scrollY),0);
+      await page.locator('.column-step[data-step="-1"]').tap();
+      await page.waitForFunction(()=>document.querySelector('#resource-nav').scrollLeft===0);
       await menu.tap();
       assert.ok(await nav.isVisible(),'The first tap opens the painted menu before the common script loads');
       await page.keyboard.press('Escape');
@@ -170,8 +178,19 @@ async function checkResponsiveNavigation(browser, base) {
 
     await page.evaluate(()=>scrollTo({top:460,behavior:'instant'}));
     const previous=page.locator('.column-step[data-step="-1"]'),next=page.locator('.column-step[data-step="1"]');
-    for (const w of [320,390,480,568,640,768,850,884,980,1151]){
+    for (const w of [320,390,480,568,640,768,850,884,980,1151,1280,1440]){
       await page.setViewportSize({width:w,height:844});await settled();
+      // 检查数字本身，避免容器没溢出而数字挤住单位。
+      const meter=await page.locator('.visit-meter').evaluate(el=>{
+        const count=el.querySelector('strong'),unit=el.querySelector('[data-visit-unit]');
+        const box=el.getBoundingClientRect();
+        return ['16,820','888,888','1,000,000'].every(s=>{
+          count.textContent=s;
+          const r=count.getBoundingClientRect(),u=unit.getBoundingClientRect();
+          return count.scrollWidth<=count.clientWidth+1 && r.right<=u.left && u.right<=box.right;
+        });
+      });
+      assert.ok(meter,'访问量数字与单位应保持分离 '+w);
       await rail.evaluate(nav=>nav.scrollLeft=0);await settled();
       const seen=new Set();
       for(let group=0;group<4;group++){

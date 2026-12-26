@@ -125,6 +125,7 @@
       select(fragment >= 0 ? fragment : Math.max(0,fromQuery),false);
     }
     restore();
+    section.classList.add('tabs-ready');
     addEventListener('pageshow',event => {if (event.persisted) restore();});
     addEventListener('popstate',restore);
     addEventListener('hashchange',restore);

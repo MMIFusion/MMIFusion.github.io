@@ -109,7 +109,20 @@
       history.pushState({...history.state,[marker]:true},'',url);
     };
   }
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss};
+  // 输入法选字期间不清空列表或改写地址。取消选字也保留当前页。
+  function bindSearchInput(input,apply) {
+    let initial;
+    input.addEventListener('compositionstart',()=>{initial=input.value;});
+    input.addEventListener('compositionend',()=>{
+      const changed=input.value!==initial;
+      initial=undefined;
+      if(changed)apply();
+    });
+    input.addEventListener('input',event=>{
+      if(!event.isComposing && initial===undefined)apply();
+    });
+  }
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -288,6 +301,22 @@
   const collection = $('.collection');
   if (!collection) return;
   const rows = [...collection.querySelectorAll('[data-article-id]')];
+  // 浮层只在进入标题时测量，避开置顶导航和视口底边。触屏仍在原位展开。
+  const hoverStats = matchMedia('(hover:hover) and (pointer:fine)');
+  const navigation = $('.navigation-surface');
+  function positionStats(event) {
+    const title = event.target.closest('.article-title-link');
+    if (!title || !hoverStats.matches || title.contains(event.relatedTarget)) return;
+    const wrap = title.closest('.article-stat-wrap');
+    const panel = wrap?.querySelector('.article-stat-panel');
+    if (!panel) return;
+    const rect = wrap.getBoundingClientRect();
+    const below = innerHeight - rect.bottom;
+    const above = rect.top - navigation.getBoundingClientRect().bottom;
+    wrap.classList.toggle('stats-above',below < panel.offsetHeight + 18 && above > below);
+  }
+  collection.addEventListener('pointerover',positionStats);
+  collection.addEventListener('focusin',positionStats);
   // The same list owns the controls on every page of the archive.
   collection.addEventListener('click', event => {
     const button = event.target.closest('.article-stat-toggle');
@@ -459,7 +488,7 @@
       }
     };
     savedOnly?.addEventListener('change', () => { state.saved = savedOnly.checked; state.page = 1; render(); });
-    search?.addEventListener('input', () => { state.query = search.value; state.page = 1; render(); });
+    if (search) bindSearchInput(search, () => { state.query = search.value; state.page = 1; render(); });
     topic?.addEventListener('change', () => { state.topic = topic.value; state.page = 1; render(); });
     venue?.addEventListener('change', () => { state.venue = venue.value; state.page = 1; render(); });
     sort?.addEventListener('change', () => { state.sort = sort.value; state.page = 1; render(); });

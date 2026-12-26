@@ -145,7 +145,7 @@ html[data-motion=on] .team-detail>summary::after {transition:transform .2s}
 @media(max-width:640px){.page-teams .directory-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.page-teams .directory-search{grid-column:1/-1}.page-teams .directory-toolbar .reset-button{justify-self:start}.page-teams .directory-count{justify-self:end;text-align:right;margin:0}}
 
 @media(max-width:1100px){.page-teams .directory-search{flex-basis:100%}}
-@media(max-width:640px){.page-teams .directory-toolbar label:last-of-type{grid-column:1/-1}}
+@media(max-width:355px){.page-teams .directory-toolbar label:last-of-type{grid-column:1/-1}}
 
 /* Keep room above long messages for the status label at every screen width. */
 .member-card{padding-top:34px}
@@ -158,6 +158,19 @@ html[data-motion=on] .team-detail>summary::after {transition:transform .2s}
 .member-activating{background:linear-gradient(100deg,#f5f9ff 0 50%,#fbfcfe 50% 100%);border-color:#e6edf6}.member-activating .member-avatar{background:linear-gradient(90deg,#e7f1ff 0 50%,#f1f4f9 50% 100%);color:#748da9}.member-activating h3{background:linear-gradient(90deg,#628ac1 0 50%,#858c9c 50% 100%);background-clip:text;-webkit-background-clip:text;color:transparent}.member-activating .member-status{color:#68768a}.member-activating .member-status:before{background:linear-gradient(90deg,#96b5de 0 50%,#bdc5d3 50% 100%)}
 .member-active .member-avatar{background:var(--member-avatar);color:var(--member-accent)}.member-active h3{color:var(--member-accent)}.member-active .member-status{color:var(--member-status)}.member-active .member-status:before{background:var(--member-accent)}.member-active:hover{border-color:color-mix(in srgb,var(--member-accent) 50%,white)}
 @media(max-width:640px){.member-copy{gap:12px}.about-copy .member-copy>p,.about-copy .member-card .member-quote{font-size:18px}.member-card{padding-top:32px}}
+@media(max-width:480px){
+  .member-card{padding:32px 14px 20px;gap:10px}
+  .member-avatar{width:40px;height:40px;font-size:20px}
+  .member-card h3{font-size:21px}
+  .member-copy{gap:10px}
+  .about-copy .member-card .member-quote{font-size:17px;line-height:1.7;text-wrap:balance;word-break:normal}
+}
+@media(max-width:360px){
+  .member-card{padding-inline:11px;gap:7px}
+  .member-avatar{width:34px;height:34px;font-size:18px}
+  .member-card h3{font-size:19px}
+  .member-copy{gap:7px}
+}
 @media(forced-colors:active){.member-activating h3{background:none;color:CanvasText}}
 .about-copy .member-departed .member-quote{color:#6c7486}
 

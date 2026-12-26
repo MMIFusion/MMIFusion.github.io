@@ -111,7 +111,20 @@
       history.pushState({...history.state,[marker]:true},'',url);
     };
   }
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss};
+  // 输入法选字期间不清空列表或改写地址。取消选字也保留当前页。
+  function bindSearchInput(input,apply) {
+    let initial;
+    input.addEventListener('compositionstart',()=>{initial=input.value;});
+    input.addEventListener('compositionend',()=>{
+      const changed=input.value!==initial;
+      initial=undefined;
+      if(changed)apply();
+    });
+    input.addEventListener('input',event=>{
+      if(!event.isComposing && initial===undefined)apply();
+    });
+  }
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -290,6 +303,22 @@
   const collection = $('.collection');
   if (!collection) return;
   const rows = [...collection.querySelectorAll('[data-article-id]')];
+  // 浮层只在进入标题时测量，避开置顶导航和视口底边。触屏仍在原位展开。
+  const hoverStats = matchMedia('(hover:hover) and (pointer:fine)');
+  const navigation = $('.navigation-surface');
+  function positionStats(event) {
+    const title = event.target.closest('.article-title-link');
+    if (!title || !hoverStats.matches || title.contains(event.relatedTarget)) return;
+    const wrap = title.closest('.article-stat-wrap');
+    const panel = wrap?.querySelector('.article-stat-panel');
+    if (!panel) return;
+    const rect = wrap.getBoundingClientRect();
+    const below = innerHeight - rect.bottom;
+    const above = rect.top - navigation.getBoundingClientRect().bottom;
+    wrap.classList.toggle('stats-above',below < panel.offsetHeight + 18 && above > below);
+  }
+  collection.addEventListener('pointerover',positionStats);
+  collection.addEventListener('focusin',positionStats);
   // The same list owns the controls on every page of the archive.
   collection.addEventListener('click', event => {
     const button = event.target.closest('.article-stat-toggle');
@@ -461,7 +490,7 @@
       }
     };
     savedOnly?.addEventListener('change', () => { state.saved = savedOnly.checked; state.page = 1; render(); });
-    search?.addEventListener('input', () => { state.query = search.value; state.page = 1; render(); });
+    if (search) bindSearchInput(search, () => { state.query = search.value; state.page = 1; render(); });
     topic?.addEventListener('change', () => { state.topic = topic.value; state.page = 1; render(); });
     venue?.addEventListener('change', () => { state.venue = venue.value; state.page = 1; render(); });
     sort?.addEventListener('change', () => { state.sort = sort.value; state.page = 1; render(); });
@@ -797,7 +826,7 @@
         }
       }
     };
-    search.addEventListener('input', () => {page = 1; render();});
+    window.MMIFusionUI.bindSearchInput(search, () => {page = 1; render();});
     if(directory.dataset.directory==='opportunities'){
       directory.addEventListener('admission-status-change',event=>{records.delete(event.target);render(false);});
     }
@@ -1221,6 +1250,7 @@
       select(fragment >= 0 ? fragment : Math.max(0,fromQuery),false);
     }
     restore();
+    section.classList.add('tabs-ready');
     addEventListener('pageshow',event => {if (event.persisted) restore();});
     addEventListener('popstate',restore);
     addEventListener('hashchange',restore);
@@ -1471,90 +1501,6 @@
     animation.onfinish = () => running.delete(animation);return animation;
   };
   new MutationObserver(() => {if (!motion()) {running.forEach(a => a.finish());running.clear();}}).observe(root,{attributes:true,attributeFilter:['data-motion']});
-
-  // A single pill follows both pointer and keyboard selection. Links stay native.
-  const nav = $('.resource-nav'), indicator = $('.resource-indicator');
-  if (nav && indicator) {
-    const links = [...nav.querySelectorAll('.resource-item')];
-    const steps = [...nav.parentElement.querySelectorAll('.column-step')];
-    const active = links.find(a => a.hasAttribute('aria-current')) || null;
-    let displayed = active;
-    const selected = () => nav.querySelector('.resource-item:focus') || active;
-    // Only move the rail. A click or swipe must never scroll the document.
-    let destination = null;
-    const syncSteps = () => {
-      const x=nav.scrollLeft, end=nav.scrollWidth-nav.clientWidth;
-      if(destination!==null && Math.abs(x-destination)<1.5) destination=null;
-      for (const btn of steps) {
-        const disabled=btn.dataset.step==='1' ? x>=end-1 : x<=1;
-        if((btn.getAttribute('aria-disabled')==='true')!==disabled)
-          btn.setAttribute('aria-disabled', String(disabled));
-      }
-    };
-    const release = () => {destination=null;};
-    for(const name of ['pointerdown','wheel','keydown','scrollend'])
-      nav.addEventListener(name,release,{passive:true});
-    steps.forEach(btn=>btn.addEventListener('click',()=>{
-      const width=nav.clientWidth, end=nav.scrollWidth-width;
-      const from=destination ?? nav.scrollLeft;
-      destination=Math.max(0,Math.min(end,from+Number(btn.dataset.step)*(width+2)));
-      nav.scrollTo({left:destination,behavior:motion()?'smooth':'instant'});
-      syncSteps();
-    }));
-    const center = link => {
-      if (link && nav.scrollWidth > nav.clientWidth)
-        nav.scrollTo({left:link.offsetLeft - (nav.clientWidth-link.offsetWidth)/2, behavior:'instant'});
-    };
-    let lastWidth = 0, followSelection = true;
-    const rememberPosition = () => {
-      syncSteps();
-      const link = selected();
-      if (link && nav.clientWidth === lastWidth) {
-        followSelection = link.offsetLeft + link.offsetWidth > nav.scrollLeft + 1 &&
-          link.offsetLeft < nav.scrollLeft + nav.clientWidth - 1;
-      }
-    };
-    nav.addEventListener('scroll', rememberPosition, {passive:true});
-    const move = target => {
-      const width=target?.offsetWidth, left=target?.offsetLeft;
-      displayed = target;
-      links.forEach(a => a.classList.toggle('indicator-selected',a === target));
-      indicator.style.opacity = target ? '1' : '0';
-      if (!target) return;
-      indicator.style.width = `${width}px`;
-      indicator.style.transform = `translateX(${left}px)`;
-    };
-    links.forEach(link => {
-      link.addEventListener('pointerenter', () => move(link));
-      link.addEventListener('focus', () => {followSelection = true;move(link);});
-    });
-    nav.addEventListener('pointerleave', () => move(selected()));
-    nav.addEventListener('focusout', event => {if (!nav.contains(event.relatedTarget)) {move(active);rememberPosition();}});
-    // Measure after layout. Reading the width synchronously in the shared
-    // script can force the entire document to lay out before page setup ends.
-    const measure = () => {
-      const width=nav.clientWidth;
-      release();
-      if (!lastWidth) {
-        lastWidth=width;
-        document.fonts.ready.then(() => {
-          if (followSelection) center(selected());
-          syncSteps();
-          move(displayed);
-        });
-        requestAnimationFrame(() => nav.classList.add('indicator-ready'));
-      } else if (width !== lastWidth) {
-        lastWidth = width;
-        const link = selected();
-        if (followSelection && link && (link.offsetLeft < nav.scrollLeft - 1 ||
-          link.offsetLeft + link.offsetWidth > nav.scrollLeft + lastWidth + 1)) center(link);
-      }
-      syncSteps();
-      move(displayed);
-    };
-    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(nav);
-    else {requestAnimationFrame(measure);addEventListener('resize',measure);}
-  }
 
   const {dateFormat,clockFormat,paintClock} = window.MMIFusionLiveBar;
   const date = $('[data-live-date]'), clock = $('[data-live-clock]');

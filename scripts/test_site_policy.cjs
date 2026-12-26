@@ -51,11 +51,28 @@ async function test(){
       }
       assert.deepEqual(loadErrors,[],name+' should load without script errors or missing local assets');
     }
+    // 慢网时先显示首批条目，目录脚本加载失败时恢复全部静态档案。
+    let failCatalog;
+    const gate=new Promise(resolve=>{failCatalog=resolve;});
+    await page.route('**/assets/dataset-reader.js*',async r=>{await gate;await r.abort();});
+    await page.goto(local.url+'datasets.html',{waitUntil:'commit'});
+    await page.locator('#site-footer').waitFor({state:'attached'});
+    const catalog=page.locator('#dataset-results .catalog-card');
+    const seen=()=>page.locator('#dataset-results .catalog-card:visible').count();
+    const firstBatch=await seen();
+    failCatalog();
+    await page.waitForLoadState('load');
+    assert.equal(firstBatch,12);
+    assert.equal(await seen(),await catalog.count());
     await page.route('**/assets/site.js*',r=>r.abort());
+    await page.goto(local.url+'index.html');
+    assert.equal(await page.locator('.reading-group:visible').count(),await page.locator('.reading-group').count());
+    assert.equal(await page.locator('.rank-group:visible').count(),await page.locator('.rank-group').count());
     await page.route('**/assets/palette-gallery.js*',r=>r.abort());
     await page.route('**/assets/palettes.js*',r=>r.abort());
     await page.goto(local.url+'palettes.html');
     assert.ok(await page.locator('html').evaluate(n=>n.classList.contains('no-js')));
+    assert.ok(await page.locator('#palette-studio').isHidden());
     assert.ok(await page.locator('.palette-gallery-stage img').count()>0);
     assert.ok(await page.locator('[data-palette-library] [data-palette-card]').count()>=500);
     assert.deepEqual(await page.evaluate(()=>window.policyNotices),[]);

@@ -41,15 +41,16 @@
   const uploads={single:{},fusion:{}}, selected={}, renders={};
   const category=$('#metric-category'), subcategory=$('#metric-subcategory'), find=$('#metric-find');
   const fusedStats=$('.measure-fused-stats');
+  const extraCards=[...fusedStats.querySelectorAll('.measure-value')];
   const resultCards=activeMode=>all('[data-result-group="'+activeMode+'"],[data-result-extra="'+activeMode+'"]');
   const catalog=all('.measure-result-section').map(node=>({
-    node, mode:node.dataset.mode, name:node.dataset.category,
-    topics:[...node.querySelectorAll('[data-subcategory]')].map(section=>({
-      node:section, name:section.dataset.subcategory, count:section.querySelectorAll('.measure-value').length,
-      cards:[...section.querySelectorAll('.measure-value')]
-    }))
+    node, label:node.querySelector('h4 small'), mode:node.dataset.mode, name:node.dataset.category,
+    topics:[...node.querySelectorAll('[data-subcategory]')].map(section=>{
+      const cards=[...section.querySelectorAll('.measure-value')];
+      return {node:section,label:section.querySelector('h5 small'),name:section.dataset.subcategory,count:cards.length,cards};
+    })
   }));
-  const extraIds=new Set(all('[data-result-extra="fusion"]').map(card=>card.dataset.metricId));
+  const extraIds=new Set(extraCards.map(card=>card.dataset.metricId));
   // The fusion results also show four statistics of F. Limit the guide to
   // exactly those extra definitions, even for partial or mixed search terms.
   const combinedCatalog=catalog.map(group=>group.mode==='fusion' ? group : {
@@ -75,6 +76,11 @@
     }
     if([...minor.options].some(option=>option.value===minorValue)) minor.value=minorValue;
   }
+  function setGroupCount(group,count){
+    const hidden=count===0;
+    if(group.node.hidden!==hidden)group.node.hidden=hidden;
+    if(count && group.label.textContent!==count+' 项')group.label.textContent=count+' 项';
+  }
   function filterResults(){
     const match=metricMatcher(find.value,true);
     const hasCategory=Boolean(category.value || subcategory.value);
@@ -88,18 +94,16 @@
       }
       return count;
     };
-    fusedStats.hidden=mode!=='fusion' || hasCategory || !filterCards([...fusedStats.querySelectorAll('.measure-value')]);
+    fusedStats.hidden=mode!=='fusion' || hasCategory || !filterCards(extraCards);
     for(const group of catalog){
       const skip=group.mode!==mode || Boolean(category.value && group.name!==category.value);
       let visible=0;
       if(!skip) for(const topic of group.topics){
         const count=subcategory.value && subcategory.value!==topic.name ? 0 : filterCards(topic.cards);
-        topic.node.hidden=!count;
-        if(count)topic.node.querySelector('h5 small').textContent=count+' 项';
+        setGroupCount(topic,count);
         visible+=count;
       }
-      group.node.hidden=!visible;
-      if(visible)group.node.querySelector('h4 small').textContent=visible+' 项';
+      setGroupCount(group,visible);
     }
     $('.measure-matches').hidden=!(hasCategory || find.value.trim());
     $('#metric-found').textContent=visibleResults ? '显示 '+visibleResults+' 项' : '没有匹配的结果，请更换关键词或筛选条件。';
@@ -108,7 +112,8 @@
   $('.measure-result-tools').hidden=false;
   category.addEventListener('change',()=>{updatePickers(mode,category,subcategory,category.value);filterResults();writeExperiment(true);});
   subcategory.addEventListener('change',()=>{filterResults();writeExperiment(true);});
-  find.addEventListener('input',()=>{filterResults();writeExperiment(true);});
+  const bindSearch=window.MMIFusionUI?.bindSearchInput || ((input,apply)=>input.addEventListener('input',apply));
+  bindSearch(find,()=>{filterResults();writeExperiment(true);});
   $('#metric-show-all').addEventListener('click',()=>{
     find.value='';updatePickers(mode,category,subcategory);filterResults();writeExperiment(true);find.focus();
   });
@@ -496,11 +501,14 @@
   const guideCategory=guide.querySelector('#metric-formula-category');
   const guideTopic=guide.querySelector('#metric-formula-subcategory');
   const guideLink=$('.measure-result-tools a');
+  // 预先记录每项所属的三级分组，筛选时只遍历一次指标，不再逐组扫描公式节点。
+  const groups=new Map([...guide.querySelectorAll('.definition-mode,.definition-category,.definition-subcategory')]
+    .map(node=>[node,{node,label:node.querySelector('small'),count:0}]));
   const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_/-]+/g,'');
   const definitions=[...guide.querySelectorAll('.measure-definition')].map(item=>{
-    const category=item.closest('.definition-category').dataset.category;
-    const topic=item.closest('.definition-subcategory').dataset.subcategory;
-    return {item,category,topic,mode:item.closest('.definition-mode').dataset.mode,
+    const parents=['.definition-mode','.definition-category','.definition-subcategory'].map(selector=>groups.get(item.closest(selector)));
+    const mode=parents[0].node.dataset.mode,category=parents[1].node.dataset.category,topic=parents[2].node.dataset.subcategory;
+    return {item,category,topic,mode,parents,
       text:normalize([item.querySelector('summary').textContent,item.querySelector('.measure-aliases')?.textContent,category,topic].join(' '))};
   });
   const definitionIndex=new Map(definitions.map(entry=>[entry.item.id.slice('definition-'.length),entry]));
@@ -512,20 +520,21 @@
   }
   function filterDefinitions(){
     const match=metricMatcher(query.value,Boolean(guideMode.value));
+    for(const group of groups.values())group.count=0;
     let count=0;
     for(const entry of definitions){
       const applicable=guideMode.value==='combined'
         ? entry.mode==='fusion' || extraIds.has(entry.item.id.slice('definition-'.length))
         : !guideMode.value || entry.mode===guideMode.value;
-      entry.item.hidden=Boolean(!applicable
+      const hidden=Boolean(!applicable
         || (guideCategory.value && entry.category!==guideCategory.value)
         || (guideTopic.value && entry.topic!==guideTopic.value) || !match(entry));
-      if(!entry.item.hidden) count++;
+      if(entry.item.hidden!==hidden)entry.item.hidden=hidden;
+      if(hidden)continue;
+      count++;
+      for(const group of entry.parents)group.count++;
     }
-    guide.querySelectorAll('.definition-mode,.definition-category,.definition-subcategory').forEach(group=>{
-      const visible=group.querySelectorAll('.measure-definition:not([hidden])').length;
-      group.hidden=!visible;group.querySelector('small').textContent=visible+' 项';
-    });
+    for(const group of groups.values())setGroupCount(group,group.count);
     guide.querySelector('#metric-formula-count').textContent='共 '+count+' 项';
     guide.querySelector('.definition-empty').hidden=count!==0;
   }
@@ -554,7 +563,7 @@
     const url=guideURL();url.hash='metric-guide';replaceLocation(url);
   }
   guide.querySelector('.definition-tools').hidden=false;
-  query.addEventListener('input',()=>{filterDefinitions();rememberGuide();});
+  bindSearch(query,()=>{filterDefinitions();rememberGuide();});
   guideMode.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value,guideTopic.value);filterDefinitions();rememberGuide();});
   guideCategory.addEventListener('change',()=>{updatePickers(guideMode.value,guideCategory,guideTopic,guideCategory.value);filterDefinitions();rememberGuide();});
   guideTopic.addEventListener('change',()=>{filterDefinitions();rememberGuide();});

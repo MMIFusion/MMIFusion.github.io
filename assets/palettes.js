@@ -175,7 +175,8 @@
       else history.replaceState(history.state,'',url);
     }
     const filter = () => {page = 1;render();remember();};
-    input.addEventListener('input', filter);
+    if (window.MMIFusionUI?.bindSearchInput) window.MMIFusionUI.bindSearchInput(input,filter);
+    else input.addEventListener('input',filter);
     selects.forEach(select => select.addEventListener('change', filter));
     section.querySelectorAll('[data-palette-reset]').forEach(button => button.addEventListener('click', () => {
       reset(); render(); remember(); input.focus({preventScroll:true});
@@ -265,29 +266,21 @@
     // Grays carry no reliable hue. Use a contrasting tone and a cool–warm series instead.
     const opposite = neutral ? blend(seed,l>=.5?'#000000':'#FFFFFF',.75) : colorAt(h+180,s,v);
     return [
-      {name:'原色色阶', guide:'由浅到深', colors:shadeRow(seed,l), anchor:seed, marker:'原色'},
-      {name:neutral?'明度对比':'对比色阶', guide:neutral?'拉开明暗差异':'互补色相 · 180°', colors:shadeRow(opposite,toneLightness(opposite)), anchor:opposite, marker:neutral?'对比':'互补'},
-      {name:neutral?'冷暖中性色':'邻近色组', guide:neutral?'冷灰 → 原色 → 暖灰':'相邻色相 · −40° 至 +40°',
+      {...groups[0].heading, colors:shadeRow(seed,l), anchor:seed, marker:'原色'},
+      {...(neutral ? {name:'明度对比',guide:'拉开明暗差异'} : groups[1].heading), colors:shadeRow(opposite,toneLightness(opposite)), anchor:opposite, marker:neutral?'对比':'互补'},
+      {...(neutral ? {name:'冷暖中性色',guide:'冷灰 → 原色 → 暖灰'} : groups[2].heading),
        colors:neutral ? [blend(seed,'#849FBB',.50),blend(seed,'#849FBB',.25),seed,blend(seed,'#B89A79',.25),blend(seed,'#B89A79',.50)]
                       : [-40,-20,0,20,40].map(offset => offset===0 ? seed : colorAt(h+offset,s,v)), anchor:seed, marker:'原色'}
     ];
   }
-  function groupView() {
-    const group = document.createElement('div'), header = document.createElement('div');
-    group.className = 'studio-group'; header.className = 'studio-group-head';
-    const name = document.createElement('h3'), guide = document.createElement('span'), copyRow = document.createElement('button');
-    copyRow.type = 'button'; copyRow.className = 'studio-copy-row'; copyRow.textContent = '复制本排';
-    header.append(name,guide,copyRow);
-    const strip = document.createElement('div'); strip.className = 'studio-swatches';
-    const cells = Array.from({length:5},() => {
-      const button = document.createElement('button'), label = document.createElement('span'), marker = document.createElement('small');
-      button.type = 'button'; button.append(marker,label); strip.append(button);
-      return {button,label,marker};
-    });
-    group.append(header,strip); control('swatches').append(group);
-    return {name,guide,copyRow,cells};
-  }
-  const groups = Array.from({length:3},groupView);
+  const groups = Array.from(control('swatches').children, group => {
+    const name=group.querySelector('h3'),guide=group.querySelector('.studio-group-head span');
+    const cells=Array.from(group.querySelectorAll('.studio-swatches button'),button=>({
+      button, label:button.querySelector('span'), marker:button.querySelector('small')
+    }));
+    return {name,guide,heading:{name:name.textContent,guide:guide.textContent},
+      copyRow:group.querySelector('.studio-copy-row'),cells};
+  });
   let seed, state = {h:0,s:0,v:1}, rows;
   const defaultSeed = field.defaultValue;
   const canonicalState = color => hsvOf(color, {h:0,s:0});
@@ -329,7 +322,10 @@
   }
   function showColor(value, syncField=true) {
     seed = value;
-    field.setAttribute('aria-invalid','false');
+    if (field.getAttribute('aria-invalid')==='true') {
+      for (const button of studio.querySelectorAll('button')) button.disabled=false;
+    }
+    if (field.getAttribute('aria-invalid')!=='false') field.setAttribute('aria-invalid','false');
     if (syncField) field.value = value;
     const hint = state.v===0 ? '当前明度为 0%，向右调节明度可显示色彩。' : '';
     if (status.textContent!==hint) status.textContent = hint;
@@ -345,31 +341,39 @@
     saturation.value = Math.round(state.s*100); brightness.value = Math.round(state.v*100);
     ring.setAttribute('aria-valuetext',angle+' 度，饱和度 '+saturation.value+'%，明度 '+brightness.value+'%，'+value);
     for (const [slider,label] of [[saturation,'s-value'],[brightness,'l-value']]) {
-      control(label).textContent = slider.value+'%';
-      slider.setAttribute('aria-valuetext',slider.value+'%');
+      const shown=slider.value+'%';
+      if(slider.getAttribute('aria-valuetext')===shown)continue;
+      control(label).textContent=shown;
+      slider.setAttribute('aria-valuetext',shown);
     }
     saturation.style.setProperty('--studio-track','linear-gradient(90deg,'+colorAt(state.h,0,state.v)+','+colorAt(state.h,1,state.v)+')');
     brightness.style.setProperty('--studio-track','linear-gradient(90deg,#000000,'+colorAt(state.h,state.s,1)+')');
+    const previous=rows;
     rows = harmonyRows(value,state);
     rows.forEach((row,i) => {
       const view = groups[i];
-      view.name.textContent = row.name; view.guide.textContent = row.guide;
+      const renamed=previous?.[i].name!==row.name;
+      if(renamed){
+        view.name.textContent=row.name;
+        view.guide.textContent=row.guide;
+        view.copyRow.dataset.copyFeedback = '已复制'+row.name+'的五个色值';
+        view.copyRow.setAttribute('aria-label','复制'+row.name+'的五个色值');
+      }
       view.copyRow.dataset.copy = row.colors.join(', ');
-      view.copyRow.dataset.copyFeedback = '已复制'+row.name+'的五个色值';
-      view.copyRow.setAttribute('aria-label','复制'+row.name+'的五个色值');
       row.colors.forEach((shade,j) => {
         const {button,label,marker} = view.cells[j];
         const role = shade===row.anchor ? row.marker : '';
+        // 拖动时同一色值也可能从普通色变为原色，标记须单独同步。
+        if (marker.textContent!==role) marker.textContent=role;
+        if (!renamed && previous[i].colors[j]===shade) return;
         button.style.setProperty('--studio-color',shade);
         button.style.color = textContrast(rgb(shade)).ink;
         button.dataset.copy = shade;
         button.setAttribute('aria-label',row.name+'，'+(role?role+'，':'')+'复制 '+shade);
         label.textContent = shade;
-        marker.textContent = role;
       });
     });
     copy.dataset.copy = rows.map(row => row.colors.join(', ')).join('\n');
-    for (const button of studio.querySelectorAll('button')) button.disabled = false;
   }
   function setFromInput(value,syncField) {
     const color = parseHex(value);
@@ -452,5 +456,5 @@
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
   restoreColor();
-  studio.hidden = false;
+  studio.removeAttribute('inert');
 })();

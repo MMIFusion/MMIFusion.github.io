@@ -30,7 +30,12 @@ figure.palette-gallery-card { margin: 0; }
   box-shadow:0 20px 54px -28px #30265a55;
 
 }
-.palette-studio[hidden]{display:none}
+.palette-studio[hidden],.no-js .palette-studio[inert]{display:none}
+.palette-studio[inert] .studio-swatches{--studio-color:#eeecf8}
+.palette-studio[inert] .studio-ring{--studio-shade:.318}
+.palette-studio[inert] .studio-indicator{visibility:hidden}
+.palette-studio[inert] :is(.studio-inputs,.studio-actions,.studio-copy-row){opacity:.5}
+.studio-sliders label span:empty::before{content:"\00a0"}
 .studio-settings {
   position:relative;
   display:flex;

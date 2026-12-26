@@ -75,6 +75,26 @@ async function readArchive(browser, base, mobile) {
     const stamp=await checkSyncTime(summary);
     await checkSummaryLayout(summary);
     const first = await firstId();
+    const stats = list.locator('.article-stat-wrap').nth(5);
+    const panel=stats.locator('.article-stat-panel');
+    if(mobile){
+      const toggle=stats.locator('.article-stat-toggle');
+      await toggle.tap();assert.ok(await panel.isVisible());
+      await toggle.tap();assert.ok(await panel.isHidden());
+    }else{
+      // 底部的题目向上显示数据，移开时立即消失，不推移列表。
+      const title=stats.locator('.article-title-link');
+      await title.evaluate(el=>scrollBy({top:el.getBoundingClientRect().bottom-innerHeight+28,behavior:'instant'}));
+      const rect=await title.evaluate(el=>el.getClientRects()[0].toJSON());
+      await page.mouse.move(rect.left+8,rect.top+8);
+      await panel.waitFor({state:'visible'});
+      const box=await panel.boundingBox();
+      assert.ok(box.y>=await page.locator('.navigation-surface').evaluate(el=>el.getBoundingClientRect().bottom));
+      assert.ok(box.y+box.height<=rect.top);
+      await page.mouse.move(2,rect.top);
+      await panel.waitFor({state:'hidden'});
+      assert.equal(await title.evaluate(el=>el.getClientRects()[0].top),rect.top);
+    }
     await list.locator('[data-bookmark]').first().click();
     const next = page.locator('#next-page');
     if (mobile) await next.tap();

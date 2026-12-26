@@ -3,6 +3,40 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkChineseInput(page,base) {
+  // 模拟拼音输入、取消候选、选字上屏，未确认时不应改变结果和页码。
+  for(const [path,field,result,word] of [
+    ['papers.html?page=2','#article-search','#result-count','融合'],
+    ['datasets.html','#dataset-search','#dataset-result-count','红外'],
+    ['venues.html?page=2','[data-card-search]','.directory-count','图像'],
+    ['metrics.html#metric-guide','#metric-formula-query','#metric-formula-count','熵'],
+    ['palettes.html','[data-palette-search-input]','[data-palette-count]','蓝']
+  ]){
+    await page.goto(new URL(path,base).href);
+    const values=await page.evaluate(({field,result,word})=>{
+      const input=document.querySelector(field);
+      const state=()=>[location.href,document.querySelector(result).textContent];
+      const before=state();
+      function compose(value){
+        input.dispatchEvent(new CompositionEvent('compositionstart'));
+        input.value='pinyin';
+        input.dispatchEvent(new InputEvent('input',{isComposing:true,bubbles:true}));
+        const pending=state();
+        input.value=value;
+        input.dispatchEvent(new CompositionEvent('compositionend',{data:value}));
+        return pending;
+      }
+      const pending=compose(''),canceled=state();
+      compose(word);
+      return {before,pending,canceled,after:state()};
+    },{field,result,word});
+    assert.deepEqual(values.pending,values.before,path);
+    assert.deepEqual(values.canceled,values.before,path);
+    assert.notEqual(values.after[1],values.before[1],path);
+    assert.ok(decodeURIComponent(values.after[0]).includes(word),path);
+  }
+}
+
 async function checkEmptyReset(page,base) {
   const search=page.locator('[data-card-search]'),first=page.locator('[data-card-filter]').first();
   const clear=page.locator('.directory-empty [data-card-reset]'),reset=page.locator('.directory-toolbar [data-card-reset]');
@@ -47,6 +81,7 @@ async function checkEmptyReset(page,base) {
     const errors = [];
     page.on('pageerror', error=>errors.push(error.message));
     await page.route('https://bsz.saop.cc/**', route=>route.abort());
+    await checkChineseInput(page,base);
     await checkEmptyReset(page,base);
 
     await goto('teams.html');

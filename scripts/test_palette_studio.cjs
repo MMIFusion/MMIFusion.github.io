@@ -3,6 +3,32 @@ const fs = require('node:fs/promises');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+// 延迟色盘脚本，验证初始化不会推移已经排好的图廊。
+async function checkStudioSpace(browser,base) {
+  const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  try {
+    await page.route('**/assets/palettes.js*',async route=>{await gate;await route.continue();});
+    await page.goto(new URL('palettes.html',base).href,{waitUntil:'commit'});
+    await page.locator('#site-footer').waitFor({state:'attached'});
+    await page.evaluate(()=>document.fonts.ready);
+    const studio=page.locator('#palette-studio');
+    const galleryTop=async width=>{
+      await page.setViewportSize({width,height:900});
+      return page.locator('#palette-showcase').evaluate(n=>n.getBoundingClientRect().top+scrollY);
+    };
+    const positions=new Map();
+    for(const width of [1280,768,390,320])positions.set(width,await galleryTop(width));
+    assert.ok(await studio.evaluate(n=>n.inert));
+    release();
+    await page.waitForLoadState('load');
+    assert.ok(await studio.evaluate(n=>!n.inert));
+    assert.equal(await studio.locator('.studio-swatches button[data-copy]').count(),15);
+    for(const [width,top] of positions)assert.ok(Math.abs(await galleryTop(width)-top)<2,'色盘占位 '+width);
+  }finally{release();await page.close();}
+}
+
 async function checkStudio(browser, base, width) {
   const context = await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce',
     permissions:['clipboard-read','clipboard-write']});
@@ -61,6 +87,12 @@ async function checkStudio(browser, base, width) {
     await field.fill('badhex');
     assert.equal(await share.isDisabled(),true);
     assert.equal(new URL(page.url()).searchParams.get('color'),'FF88CC');
+    await field.fill('#777777');
+    assert.ok(await share.isEnabled());
+    assert.equal(await page.locator('.studio-group h3').nth(1).textContent(),'明度对比');
+    await field.fill('#FF88CC');
+    assert.equal(await page.locator('.studio-group h3').nth(1).textContent(),'对比色阶');
+    assert.equal(await page.locator('[data-studio-copy]').getAttribute('data-copy'),colorData);
     await page.goto(file+'?color=badhex&hsv=wh%2Co%2Cps#palette-studio');
     assert.equal(await field.inputValue(),'#4978AE');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -165,6 +197,7 @@ async function checkLibraryHistory(browser, base, width) {
   let browser;
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+    if(local)await checkStudioSpace(browser,local.url);
     await checkLibraryReset(browser,process.env.BASE_URL || local.url);
     for (const width of [390,1280]) {
       await checkStudio(browser,process.env.BASE_URL || local.url,width);

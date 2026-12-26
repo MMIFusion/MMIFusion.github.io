@@ -1,8 +1,92 @@
-<!doctype html><html lang="zh-CN" class="no-js"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-gTmWMO9z3+nj31BqPNFJEApA2Z3ELSglFO2V5pYbIWA=' 'sha256-fv1rPSXkb9CUh5o2U1JHUvt5+y5kqbQa5XPLhzf9ZGI=' 'sha256-Qrrbp6MFsyRBZTKsaipFjahy8HSVc2wlOBYqmZjjsDE=' 'sha256-1XcC8P68mfJbZRJpEuRM1qVa4y7aeerjMhkt/F8788Y='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bsz.saop.cc/api; worker-src 'self'; frame-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面未找到 · 多模态信息融合</title><meta name="description" content="多模态信息融合学术资源导航。阅读前沿论文，寻找数据集与评估方法，连接研究团队与学术社区。"><meta name="theme-color" content="#11162e"><script>// This source is inlined and authorized by its build-time digest.
+<!doctype html><html lang="zh-CN" class="no-js"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-HmsVpUAZ7UCSe8eWZWUZnMNXowJLrkmV+KWwPEQDa6U=' 'sha256-fv1rPSXkb9CUh5o2U1JHUvt5+y5kqbQa5XPLhzf9ZGI=' 'sha256-Qrrbp6MFsyRBZTKsaipFjahy8HSVc2wlOBYqmZjjsDE=' 'sha256-1XcC8P68mfJbZRJpEuRM1qVa4y7aeerjMhkt/F8788Y='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bsz.saop.cc/api; worker-src 'self'; frame-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面未找到 · 多模态信息融合</title><meta name="description" content="多模态信息融合学术资源导航。阅读前沿论文，寻找数据集与评估方法，连接研究团队与学术社区。"><meta name="theme-color" content="#11162e"><script>// This source is inlined and authorized by its build-time digest.
 (() => {
   const root=document.documentElement;
   root.classList.replace('no-js','js');
   root.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+
+  // 页面结构就绪后即可切换栏目，慢网下不用等待共用脚本。
+  document.addEventListener('readystatechange',()=>{
+    const nav=document.querySelector('.resource-nav'),indicator=nav?.querySelector('.resource-indicator');
+    if (!indicator || !root.classList.contains('js')) return;
+    const links = [...nav.querySelectorAll('.resource-item')];
+    const steps = [...nav.parentElement.querySelectorAll('.column-step')];
+    const active = links.find(a => a.hasAttribute('aria-current')) || null;
+    let displayed = active;
+    const selected = () => nav.querySelector('.resource-item:focus') || active;
+    // Only move the rail. A click or swipe must never scroll the document.
+    let destination = null;
+    const syncSteps = () => {
+      const x=nav.scrollLeft, end=nav.scrollWidth-nav.clientWidth;
+      if(destination!==null && Math.abs(x-destination)<1.5) destination=null;
+      for (const btn of steps) {
+        const disabled=btn.dataset.step==='1' ? x>=end-1 : x<=1;
+        if((btn.getAttribute('aria-disabled')==='true')!==disabled)
+          btn.setAttribute('aria-disabled', String(disabled));
+      }
+    };
+    const release = () => {destination=null;};
+    for(const name of ['pointerdown','wheel','keydown','scrollend'])
+      nav.addEventListener(name,release,{passive:true});
+    steps.forEach(btn=>btn.addEventListener('click',()=>{
+      const width=nav.clientWidth, end=nav.scrollWidth-width;
+      const from=destination ?? nav.scrollLeft;
+      destination=Math.max(0,Math.min(end,from+Number(btn.dataset.step)*(width+2)));
+      nav.scrollTo({left:destination,behavior:root.dataset.motion==='off'?'instant':'smooth'});
+      syncSteps();
+    }));
+    const center = link => {
+      if (link && nav.scrollWidth > nav.clientWidth)
+        nav.scrollTo({left:link.offsetLeft - (nav.clientWidth-link.offsetWidth)/2, behavior:'instant'});
+    };
+    let lastWidth = 0, followSelection = true;
+    const rememberPosition = () => {
+      syncSteps();
+      const link = selected();
+      if (link && nav.clientWidth === lastWidth) {
+        followSelection = link.offsetLeft + link.offsetWidth > nav.scrollLeft + 1 &&
+          link.offsetLeft < nav.scrollLeft + nav.clientWidth - 1;
+      }
+    };
+    nav.addEventListener('scroll', rememberPosition, {passive:true});
+    const move = target => {
+      const width=target?.offsetWidth, left=target?.offsetLeft;
+      displayed = target;
+      links.forEach(a => a.classList.toggle('indicator-selected',a === target));
+      indicator.style.opacity = target ? '1' : '0';
+      if (!target) return;
+      indicator.style.width = `${width}px`;
+      indicator.style.transform = `translateX(${left}px)`;
+    };
+    links.forEach(link => {
+      link.addEventListener('pointerenter', () => move(link));
+      link.addEventListener('focus', () => {followSelection = true;move(link);});
+    });
+    nav.addEventListener('pointerleave', () => move(selected()));
+    nav.addEventListener('focusout', event => {if (!nav.contains(event.relatedTarget)) {move(active);rememberPosition();}});
+    // 首次布局时只定位栏目栏，字体到齐后更新高亮位置。
+    const measure = () => {
+      const width=nav.clientWidth;
+      release();
+      if (!lastWidth) {
+        if (!nav.scrollLeft) center(selected());
+        lastWidth=width;
+        document.fonts.ready.then(() => {
+          syncSteps();
+          move(displayed);
+        });
+        requestAnimationFrame(() => nav.classList.add('indicator-ready'));
+      } else if (width !== lastWidth) {
+        lastWidth = width;
+        const link = selected();
+        if (followSelection && link && (link.offsetLeft < nav.scrollLeft - 1 ||
+          link.offsetLeft + link.offsetWidth > nav.scrollLeft + lastWidth + 1)) center(link);
+      }
+      syncSteps();
+      move(displayed);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(nav);
+    else {requestAnimationFrame(measure);addEventListener('resize',measure);}
+  },{once:true});
 
   // The header can already be painted while the shared bundle is in flight.
   // The button's own state also works if its following nav is still being parsed.
@@ -49,11 +133,14 @@
     if(tag?.tagName!=='SCRIPT')return;
     const fallback=tag.dataset.fallback;
     if(fallback==='site'){root.classList.replace('js','no-js');return;}
+    if(fallback==='catalog'){root.classList.add('catalog-static');return;}
     if(fallback!=='gallery' && fallback!=='palettes')return;
     const restore=()=>{
       if(fallback==='gallery'){
         document.querySelectorAll('.palette-gallery-stage template').forEach(t=>t.replaceWith(t.content));return;
       }
+      const studio=document.querySelector('[data-palette-studio]');
+      if(studio)studio.hidden=true;
       for(const section of document.querySelectorAll('[data-palette-library]')){
         section.querySelector('[data-palette-controls]').hidden=true;
         for(const archive of section.querySelectorAll('noscript')){
@@ -71,7 +158,7 @@
     else restore();
   },true);
 })();
-</script><link rel="canonical" href="https://mmifusion.github.io/404.html"><meta property="og:title" content="页面未找到 · 多模态信息融合"><meta property="og:description" content="多模态信息融合学术资源导航。阅读前沿论文，寻找数据集与评估方法，连接研究团队与学术社区。"><meta property="og:type" content="website"><meta property="og:url" content="https://mmifusion.github.io/404.html"><meta property="og:image" content="https://mmifusion.github.io/assets/avatar.png"><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/mmifusion-sans.woff2?v=0494ed5780d6" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/space-grotesk.woff2?v=3537a9b942c0" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css?v=186c585b17cf"><script src="/assets/site.js?v=6efaf8e95963" defer data-fallback="site" data-nav-prefetch="{&quot;prefetch&quot;:[{&quot;where&quot;:{&quot;and&quot;:[{&quot;href_matches&quot;:&quot;/*.html&quot;},{&quot;selector_matches&quot;:&quot;.site-navigation nav a:not([aria-current]):not([target]), .footer-index a&quot;}]},&quot;eagerness&quot;:&quot;moderate&quot;}]}"></script><noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview{display:none}.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head><body class="page-404"><a class="skip-link" href="#main">跳转到主要内容</a>
+</script><link rel="canonical" href="https://mmifusion.github.io/404.html"><meta property="og:title" content="页面未找到 · 多模态信息融合"><meta property="og:description" content="多模态信息融合学术资源导航。阅读前沿论文，寻找数据集与评估方法，连接研究团队与学术社区。"><meta property="og:type" content="website"><meta property="og:url" content="https://mmifusion.github.io/404.html"><meta property="og:image" content="https://mmifusion.github.io/assets/avatar.png"><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="preload" href="/assets/fonts/mmifusion-sans.woff2?v=0494ed5780d6" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/space-grotesk.woff2?v=3537a9b942c0" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css?v=fb371c80f730"><script src="/assets/site.js?v=40b3729ec6a0" defer data-fallback="site" data-nav-prefetch="{&quot;prefetch&quot;:[{&quot;where&quot;:{&quot;and&quot;:[{&quot;href_matches&quot;:&quot;/*.html&quot;},{&quot;selector_matches&quot;:&quot;.site-navigation nav a:not([aria-current]):not([target]), .footer-index a&quot;}]},&quot;eagerness&quot;:&quot;moderate&quot;}]}"></script><noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview{display:none}.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head><body class="page-404"><a class="skip-link" href="#main">跳转到主要内容</a>
 <div class="site-navigation"><div class="navigation-surface"><div class="reading-progress" aria-hidden="true"><span></span></div><header class="site-header"><div class="header-inner wrap">
 <a class="brand" href="/index.html" aria-label="多模态信息融合首页"><img src="/assets/previews/684eea84418c9ae4.webp" data-original-src="/assets/avatar.png" width="46" height="46" alt="多模态信息融合公众号头像" decoding="async"><span><strong>多模态信息融合</strong><small>MMIFUSION · OPEN RESEARCH</small></span></a>
 <div class="header-return"><button type="button" class="back-to-top" aria-label="返回页首" title="返回页首" hidden>

@@ -282,7 +282,14 @@ def palette_assets():
             '<script src="assets/palettes.js" defer data-fallback="palettes"></script>' + palette_showcase.ASSETS)
 
 def palette_studio():
-    return '''<section class="wrap palette-studio" id="palette-studio" data-palette-studio aria-labelledby="studio-heading" hidden>
+    # 首屏直接排好三行色卡，脚本只填入颜色，避免图廊整块下移。
+    cells = '<button type="button"><small></small><span></span></button>' * 5
+    groups = ''.join(
+        f'<div class="studio-group"><div class="studio-group-head"><h3>{name}</h3><span>{guide}</span>'
+        f'<button type="button" class="studio-copy-row">复制本排</button></div><div class="studio-swatches">{cells}</div></div>'
+        for name, guide in [('原色色阶', '由浅到深'), ('对比色阶', '互补色相 · 180°'), ('邻近色组', '相邻色相 · −40° 至 +40°')]
+    )
+    return '''<section class="wrap palette-studio" id="palette-studio" data-palette-studio aria-labelledby="studio-heading" inert>
 <div class="studio-settings">
 <h2 id="studio-heading">用自己的颜色生成色阶</h2>
 <p id="studio-instructions">在盘内拖动取色，绕圆心切换色相，越靠中心颜色越淡。</p>
@@ -300,7 +307,7 @@ def palette_studio():
 <p class="studio-validation" id="studio-validation" role="status" data-studio-status></p>
 </div>
 <div class="studio-output">
-  <div data-studio-swatches></div>
+  <div data-studio-swatches>''' + groups + '''</div>
   <div class="studio-actions"><button type="button" class="button primary" data-studio-copy data-copy-feedback="已复制三组配色，共 15 个色值">复制全部 15 色</button><button type="button" class="text-link" data-studio-share data-copy data-copy-feedback="已复制当前配色链接">复制配色链接</button><button type="button" class="text-link" data-studio-download>下载 SVG ↓</button><button type="button" class="text-link" data-studio-match>找相近基础色 →</button></div>
 </div></section>'''
 
@@ -420,7 +427,7 @@ def main():
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
     page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/fusion-scene.css"><link rel="stylesheet" href="assets/reading-covers.css">'+palette_showcase.ASSETS)
     page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" type="module"></script>')
-    page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、多项对比、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/dataset-reader.js" defer></script>')
+    page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、多项对比、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/dataset-reader.js" defer data-fallback="catalog"></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}{reading_list_dialog()}</div>','papers',extras='<script defer src="assets/reading-list.js"></script>')
     metric_reading=[a for a in ARTICLES if '评估与指标' in a['topics']]
     page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>',extras='<link rel="stylesheet" href="assets/metric-lab.css"><script src="assets/metric-lab.js" defer></script>')

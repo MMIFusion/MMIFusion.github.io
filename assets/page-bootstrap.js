@@ -4,6 +4,90 @@
   root.classList.replace('no-js','js');
   root.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
 
+  // 页面结构就绪后即可切换栏目，慢网下不用等待共用脚本。
+  document.addEventListener('readystatechange',()=>{
+    const nav=document.querySelector('.resource-nav'),indicator=nav?.querySelector('.resource-indicator');
+    if (!indicator || !root.classList.contains('js')) return;
+    const links = [...nav.querySelectorAll('.resource-item')];
+    const steps = [...nav.parentElement.querySelectorAll('.column-step')];
+    const active = links.find(a => a.hasAttribute('aria-current')) || null;
+    let displayed = active;
+    const selected = () => nav.querySelector('.resource-item:focus') || active;
+    // Only move the rail. A click or swipe must never scroll the document.
+    let destination = null;
+    const syncSteps = () => {
+      const x=nav.scrollLeft, end=nav.scrollWidth-nav.clientWidth;
+      if(destination!==null && Math.abs(x-destination)<1.5) destination=null;
+      for (const btn of steps) {
+        const disabled=btn.dataset.step==='1' ? x>=end-1 : x<=1;
+        if((btn.getAttribute('aria-disabled')==='true')!==disabled)
+          btn.setAttribute('aria-disabled', String(disabled));
+      }
+    };
+    const release = () => {destination=null;};
+    for(const name of ['pointerdown','wheel','keydown','scrollend'])
+      nav.addEventListener(name,release,{passive:true});
+    steps.forEach(btn=>btn.addEventListener('click',()=>{
+      const width=nav.clientWidth, end=nav.scrollWidth-width;
+      const from=destination ?? nav.scrollLeft;
+      destination=Math.max(0,Math.min(end,from+Number(btn.dataset.step)*(width+2)));
+      nav.scrollTo({left:destination,behavior:root.dataset.motion==='off'?'instant':'smooth'});
+      syncSteps();
+    }));
+    const center = link => {
+      if (link && nav.scrollWidth > nav.clientWidth)
+        nav.scrollTo({left:link.offsetLeft - (nav.clientWidth-link.offsetWidth)/2, behavior:'instant'});
+    };
+    let lastWidth = 0, followSelection = true;
+    const rememberPosition = () => {
+      syncSteps();
+      const link = selected();
+      if (link && nav.clientWidth === lastWidth) {
+        followSelection = link.offsetLeft + link.offsetWidth > nav.scrollLeft + 1 &&
+          link.offsetLeft < nav.scrollLeft + nav.clientWidth - 1;
+      }
+    };
+    nav.addEventListener('scroll', rememberPosition, {passive:true});
+    const move = target => {
+      const width=target?.offsetWidth, left=target?.offsetLeft;
+      displayed = target;
+      links.forEach(a => a.classList.toggle('indicator-selected',a === target));
+      indicator.style.opacity = target ? '1' : '0';
+      if (!target) return;
+      indicator.style.width = `${width}px`;
+      indicator.style.transform = `translateX(${left}px)`;
+    };
+    links.forEach(link => {
+      link.addEventListener('pointerenter', () => move(link));
+      link.addEventListener('focus', () => {followSelection = true;move(link);});
+    });
+    nav.addEventListener('pointerleave', () => move(selected()));
+    nav.addEventListener('focusout', event => {if (!nav.contains(event.relatedTarget)) {move(active);rememberPosition();}});
+    // 首次布局时只定位栏目栏，字体到齐后更新高亮位置。
+    const measure = () => {
+      const width=nav.clientWidth;
+      release();
+      if (!lastWidth) {
+        if (!nav.scrollLeft) center(selected());
+        lastWidth=width;
+        document.fonts.ready.then(() => {
+          syncSteps();
+          move(displayed);
+        });
+        requestAnimationFrame(() => nav.classList.add('indicator-ready'));
+      } else if (width !== lastWidth) {
+        lastWidth = width;
+        const link = selected();
+        if (followSelection && link && (link.offsetLeft < nav.scrollLeft - 1 ||
+          link.offsetLeft + link.offsetWidth > nav.scrollLeft + lastWidth + 1)) center(link);
+      }
+      syncSteps();
+      move(displayed);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(nav);
+    else {requestAnimationFrame(measure);addEventListener('resize',measure);}
+  },{once:true});
+
   // The header can already be painted while the shared bundle is in flight.
   // The button's own state also works if its following nav is still being parsed.
   const openMenu=()=>document.querySelector('.menu-toggle[aria-expanded="true"]');
@@ -49,11 +133,14 @@
     if(tag?.tagName!=='SCRIPT')return;
     const fallback=tag.dataset.fallback;
     if(fallback==='site'){root.classList.replace('js','no-js');return;}
+    if(fallback==='catalog'){root.classList.add('catalog-static');return;}
     if(fallback!=='gallery' && fallback!=='palettes')return;
     const restore=()=>{
       if(fallback==='gallery'){
         document.querySelectorAll('.palette-gallery-stage template').forEach(t=>t.replaceWith(t.content));return;
       }
+      const studio=document.querySelector('[data-palette-studio]');
+      if(studio)studio.hidden=true;
       for(const section of document.querySelectorAll('[data-palette-library]')){
         section.querySelector('[data-palette-controls]').hidden=true;
         for(const archive of section.querySelectorAll('noscript')){

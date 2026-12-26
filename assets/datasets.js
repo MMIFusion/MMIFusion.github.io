@@ -5,7 +5,10 @@
   const library = $('[data-dataset-catalog]');
   if (!library) return;
   const dialog = $('#dataset-dialog'), root = document.documentElement;
-  if (typeof dialog.showModal !== 'function') return;
+  if (typeof dialog.showModal !== 'function') {
+    root.classList.add('catalog-static');
+    return;
+  }
   const search = $('#dataset-search'), task = $('#dataset-task'), sort = $('#dataset-sort');
   const categories = [...document.querySelectorAll('[data-dataset-category]')];
   const norm = text => String(text).normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
@@ -104,7 +107,9 @@
     count.focus({preventScroll:true});
     count.scrollIntoView({block:'start',behavior:'instant'});
   }));
-  search.addEventListener('input', () => {state.q=search.value;state.page=1;render();});
+  const searchCatalog=()=>{state.q=search.value;state.page=1;render();};
+  if (window.MMIFusionUI?.bindSearchInput) window.MMIFusionUI.bindSearchInput(search,searchCatalog);
+  else search.addEventListener('input',searchCatalog);
   task.addEventListener('change', () => {state.task=task.value;state.page=1;render();});
   sort.addEventListener('change', () => {state.sort=sort.value;state.page=1;render();});
   document.querySelectorAll('[data-dataset-reset]').forEach(button => button.addEventListener('click', () => {

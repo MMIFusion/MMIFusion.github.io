@@ -18,6 +18,8 @@
 @media(max-width:640px){.catalog-card-paper{font-size:15px}.catalog-card-links a{font-size:15px}.catalog-filters .reset-button{min-height:44px}.dataset-profile-links .button{min-height:44px;font-size:15px}.dataset-dialog-actions .button{min-height:44px;font-size:15px}.dataset-fields{font-size:16px}.dataset-source-note{font-size:14px}.dataset-figures figcaption{font-size:14px}.catalog-search input{padding-block:14px}}
 
 .dataset-library img[hidden],.dataset-figures img[hidden]{display:none}
+/* 首次加载和目录脚本的每页数量一致，保留原始 HTML 与锚点。 */
+.js:not(.catalog-static) .dataset-library:not(.catalog-ready) #dataset-results > .catalog-card:nth-child(n+13):not(:target){display:none}
 .dataset-image-retry{border:0;background:transparent;color:var(--red);font:inherit;font-weight:600;min-height:44px;padding:4px 8px}
 .dataset-image-retry[aria-disabled=true]{opacity:.65}
 
