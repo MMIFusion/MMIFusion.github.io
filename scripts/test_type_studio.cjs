@@ -33,6 +33,19 @@ module.exports=async function checkTypeStudio(browser,base){
       assert.equal(original.length,mobile?2:4);
       if(mobile)assert.deepEqual(original[0],['notoserifsc','tinos','']);
       else assert.deepEqual(original.slice(2).map(row=>row[1]),['cmuserif','dejavusans']);
+      const defaults=['多模态信息融合','MMIFusion','5201314'];
+      const comicAvailable=await pick(1,'en').locator('option[value="Comic Sans MS"]:enabled').count();
+      const bFont=comicAvailable?'Comic Sans MS':'comicrelief';
+      assert.equal(original[1][1],bFont);
+      const checkDefaults=async()=>{
+        assert.deepEqual(await page.locator('[data-type-input]').evaluateAll(nodes=>nodes.map(n=>n.value)),defaults);
+        assert.deepEqual(await page.locator('.type-card:visible .type-lines span').allTextContents(),original.flatMap(()=>defaults));
+        const b=page.locator('.type-card').nth(1);
+        assert.equal(await b.locator('[data-type-line=en]').getAttribute('data-preview'),bFont);
+        const name=comicAvailable?'Comic Sans MS':'Comic Relief';
+        assert.ok((await b.locator('[data-type-copy]').getAttribute('data-copy')).includes('英文：'+name));
+      };
+      await checkDefaults();
       assert.equal(await page.locator('.type-retry:visible').count(),0);
       const next=one('[data-type-step="1"]'),pin=one('[data-type-pin]');
       const pager=one('[data-type-page]');
@@ -99,6 +112,7 @@ module.exports=async function checkTypeStudio(browser,base){
       const copied=await page.evaluate(()=>navigator.clipboard.readText());
       for(const text of ['Noto Serif SC','Inter','JetBrains Mono','12 pt','模拟粗体','模拟斜体'])assert.ok(copied.includes(text));
       await one('[data-type-reset]').click();await ready();assert.deepEqual(await values(),original);
+      await checkDefaults();
       for(const width of mobile?[320,390,600]:[1440,1111,1024,921,768,601]){
         await page.setViewportSize({width,height:890});await ready();
         const fits=await page.evaluate(()=>{
@@ -106,7 +120,7 @@ module.exports=async function checkTypeStudio(browser,base){
           const gallery=rect('#palette-showcase'),font=rect('#font-studio');
           return Math.abs(font.width-gallery.width)<1&&Math.abs(font.height-gallery.height)<=1&&
             rect('.type-deck').bottom<=rect('.type-foot').top+1&&
-            [...document.querySelectorAll('#font-studio,.type-card,.type-faces label,.type-format,.type-modes,.type-foot')].every(n=>n.scrollWidth<=n.clientWidth+1);
+            [...document.querySelectorAll('#font-studio,.type-card,.type-faces label,.type-format,.type-modes,.type-foot,.type-inputs input')].every(n=>n.scrollWidth<=n.clientWidth+1);
         });
         assert.ok(fits,'字卡区等宽等高且不溢出 '+width);
       }

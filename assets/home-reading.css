@@ -67,7 +67,6 @@
   box-shadow:0 12px 40px #32226608;overflow:hidden
 }
 .rank-card{
-  --metal:#aa97ee;--accent:#6142b7;--wash:#f6f4ff;--light:#c4b5ff;
   display:grid;align-items:center;grid-template-columns:var(--rail) minmax(0,1fr) clamp(242px,20vw,282px) calc(145px + var(--gap));
   min-height:118px;padding-right:var(--gap);position:relative;
   background:linear-gradient(100deg,var(--wash),transparent 26%)
@@ -75,33 +74,42 @@
 .rank-card:first-child{--metal:#f09a19;--light:#ffda78;--accent:#945306;--wash:#fff3d4}
 .rank-card:nth-child(2){--metal:#849fca;--light:#c2d9f8;--accent:#405d91;--wash:#eaf2ff}
 .rank-card:nth-child(3){--metal:#e88357;--light:#ffbf98;--accent:#a04425;--wash:#fff0e8}
+/* 飘带用饱和度较高的靛蓝、青绿、玫红，后四名依次呼应 A–D 字卡。 */
+.rank-card:nth-child(4){--metal:#6762d8;--light:#aca3ff;--accent:#4945a3;--wash:#eeedff}
+.rank-card:nth-child(5){--metal:#159b98;--light:#67cfc4;--accent:#096b6a;--wash:#e0f7f4}
+.rank-card:nth-child(6){--metal:#d55783;--light:#f8a6bc;--accent:#a2305b;--wash:#ffebf2}
+.rank-card:nth-child(7){--metal:#cd8d50;--light:#f2bf85;--accent:#875126;--wash:#fff3e2}
+.rank-card:nth-child(8){--metal:#529cd6;--light:#9dcff4;--accent:#276394;--wash:#e8f5ff}
+.rank-card:nth-child(9){--metal:#ab7bcf;--light:#d5b2ed;--accent:#77499b;--wash:#f5ecff}
+.rank-card:nth-child(10){--metal:#59a976;--light:#9cdbaf;--accent:#286848;--wash:#e7f8ee}
 .rank-card+.rank-card:before{content:"";position:absolute;top:0;left:var(--rail);right:var(--gap);height:1px;background:#e9e9f3}
 .rank-number{align-self:stretch;display:grid;place-items:center;position:relative;color:var(--metal)}
 .rank-number:before,.rank-number:after{position:absolute;content:"";left:50%;transform:translateX(-50%)}
 .rank-number:before{top:0;bottom:0;width:2px;background:linear-gradient(#e1d9f9,var(--metal),#e1d9f9)}
 .rank-card:first-child .rank-number:before{top:50%}
 .rank-card:last-child .rank-number:before{bottom:50%}
-.rank-card+.rank-card .rank-number:after{top:-4px;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:#c9bbf4;border:1px solid white;border-radius:2px}
+.rank-card+.rank-card .rank-number:after{top:-4px;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:var(--light);border:1px solid white;border-radius:2px}
 .rank-badge{width:76%;max-width:104px;aspect-ratio:104/92;display:grid;place-items:center;position:relative;transition:transform .28s cubic-bezier(.2,.9,.35,1.55)}
 .rank-badge svg{width:100%;height:100%;position:absolute;inset:0}
-.rank-badge span{position:relative;font:700 clamp(18px,1.5vw,22px)/1 var(--display);letter-spacing:-.05em;color:var(--accent)}
+.rank-badge span{position:relative;font:700 clamp(18px,1.5vw,22px)/1 var(--display);letter-spacing:-.02em;color:var(--accent)}
 .rank-card:nth-child(-n+6) .rank-badge{filter:drop-shadow(0 4px 5px #34246413)}
 .rank-card:nth-child(-n+3) .rank-badge span{font-size:clamp(22px,2vw,29px);text-shadow:0 1px #ffffff90;filter:brightness(.71)}
 .rank-body{min-width:0;padding:19px var(--gap) 19px 0}
-.rank-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;line-height:1.6;color:#666b84;margin-bottom:8px}
+.rank-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;line-height:1.6;color:#5e637a;margin-bottom:8px}
 .rank-meta time{font-family:var(--display);white-space:nowrap}
 .rank-meta time+time:before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:#a29bb9;vertical-align:middle;margin-right:12px}
 .rank-meta>span{display:inline-block;color:var(--accent);font-weight:600;padding:2px 8px;background:var(--wash);border-radius:5px}
 .rank-body h3{font-size:clamp(18px,1.35vw,20px);line-height:1.62;font-weight:650;letter-spacing:0;overflow-wrap:anywhere;text-wrap:wrap}
 .rank-body a:hover,.rank-toolbar>a:hover{color:#5832b7;text-decoration:underline;text-underline-offset:4px}
 .rank-counts{display:grid;align-items:center;gap:8px;min-width:0}
-.rank-counts strong{font:700 27px/1.1 var(--display);color:var(--accent);letter-spacing:-.035em;white-space:nowrap}
+.rank-counts strong{font:700 27px/1.1 var(--display);color:var(--accent);letter-spacing:-.015em;white-space:nowrap}
 .rank-counts small{font:550 14px/1.5 var(--font);letter-spacing:0;margin-left:7px}
 .rank-track{background:#f0eff6;height:5px;overflow:hidden;border-radius:5px}
 .rank-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--metal),var(--light));transform-origin:left}
-.rank-details{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:13px;line-height:1.55;color:#666b84}
+.rank-details{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:13px;line-height:1.55;color:#5e637a}
 .rank-details span{white-space:nowrap}
-.rank-details b{font:600 15px var(--display);color:#414459}
+.rank-details b{font:600 15px var(--display);color:#3d425a}
+.rank-meta time,.rank-counts strong,.rank-details b{font-variant-numeric:lining-nums tabular-nums}
 .rank-actions{width:145px;justify-self:end;display:grid;grid-template-columns:1.2fr 1fr;gap:3px;align-items:center}
 .rank-actions :is(a,button){justify-content:center;min-height:40px;white-space:nowrap;line-height:1;gap:5px;border-radius:9px;font-size:14px;font-weight:550}
 .rank-actions button{border:0;padding:0;background:none;color:#65617d}
@@ -123,6 +131,10 @@
   .tabs-ready .rank-track i{animation:rank-fill .55s cubic-bezier(.22,.72,.28,1)}
 }
 @keyframes rank-fill{from{transform:scaleX(0)}}
+@media(min-width:1250px){
+  .rank-meta,.rank-details{font-size:14px}
+  .rank-details b{font-size:16px}
+}
 @media(max-width:1090px){
   .rank-grid{--rail:94px}
   .rank-card{grid-template-columns:var(--rail) minmax(0,1fr) 237px;grid-template-rows:auto auto}
@@ -137,7 +149,7 @@
   .rank-card{grid-template-columns:var(--rail) minmax(0,1fr)}
   .rank-number{grid-row:1/4}
   .rank-body{padding:16px 0 8px}
-  .rank-counts{grid-column:2;grid-row:2;grid-template-columns:max-content 1fr 228px;gap:8px 14px;margin-block:3px 10px}
+  .rank-counts{grid-column:2;grid-row:2;grid-template-columns:max-content 1fr clamp(228px,37vw,252px);gap:8px 14px;margin-block:3px 10px}
   /* 用本榜最大数的位宽对齐横条起点，更新文章时随数据调整。 */
   .rank-counts strong{font-size:23px;min-width:calc(var(--rank-size) + 1.65em)}
   .rank-actions{width:100%;gap:22px;flex-wrap:wrap}
@@ -191,5 +203,5 @@
   .rank-details{font-size:12px;gap:3px 5px}
 }
 @media(max-width:340px){
-  .rank-meta time{font-size:11.5px}
+  .rank-meta time{font-size:11.5px;font-variant-numeric:normal}
 }

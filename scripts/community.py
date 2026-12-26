@@ -46,12 +46,12 @@ RANK_ART = '''<svg class="rank-art" width="0" height="0" aria-hidden="true" focu
     <path d="m43 59-7 15m25-15 7 15" stroke="#fff" stroke-width="2" opacity=".72"/>
     <circle cx="52" cy="45" r="27" fill="currentColor"/>
     <circle cx="52" cy="45" r="25.5" fill="url(#rank-light)"/>
-    <circle cx="52" cy="45" r="21" fill="#f4efff" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="52" cy="45" r="21" fill="var(--wash)" stroke="#fff" stroke-width="1.5"/>
     <path d="M34 35Q52 19 70 35" fill="none" stroke="#fff" stroke-width="2"/>
     <path d="m52 58 4 3-4 3-4-3Z" fill="currentColor"/>
   </g>
   <g id="rank-step">
-    <path d="M52 18 78 33v27L52 75 26 60V33Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="#f5f2ff"/>
+    <path d="M52 18 78 33v27L52 75 26 60V33Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="var(--wash)"/>
     <path d="m40 61 12 7 12-7-12 3Z" fill="currentColor"/>
   </g>
   <path id="rank-share" d="M21 10 12.5 3v4C6 7.6 3 12 3 20q3-7 9.5-6v4Z"/>

@@ -149,6 +149,7 @@ async function readArchive(browser, base, mobile) {
 // 以导出记录为准，核对名次、横条和文章链接。桌面和手机都应是一篇一行。
 async function checkRankings(page) {
   const byId=new Map(articles.map(article=>[article.id,article]));
+  let colors;
   for (const key of ['reads','likes','shares','watching']) {
     await page.locator('[data-rank-tab="'+key+'"]').click();
     const expected=records.filter(r=>r[key]!=null).sort((a,b)=>
@@ -160,6 +161,10 @@ async function checkRankings(page) {
       return {
         id:row.dataset.rankId, rank:Number(badge.textContent), value:Number(row.dataset.rankValue),
         badge:badge.querySelector('use').getAttribute('href'),wrap:getComputedStyle(title).textWrapStyle,
+        medal:getComputedStyle(badge.querySelector('use')).color,
+        bar:getComputedStyle(find('.rank-track i')).backgroundImage,
+        number:getComputedStyle(find('.rank-badge span')).color,
+        statistic:getComputedStyle(find('.rank-counts strong')).color,
         title:title.textContent, urls:[title.href,find('.rank-actions a').href,find('[data-share-url]').dataset.shareUrl],
         top:box.top, bottom:box.bottom, left:track.left, width:track.width,
         fill:find('.rank-track i').getBoundingClientRect().width,
@@ -167,11 +172,17 @@ async function checkRankings(page) {
       };
     }));
     assert.equal(rows.length,expected.length,key);
+    const palette=rows.map(row=>row.medal);
+    assert.equal(new Set(palette).size,rows.length,'不同名次使用不同颜色');
+    if(colors)assert.deepEqual(palette,colors,'切换榜单时保持名次配色');
+    colors=palette;
     rows.forEach((row,i)=>{
       const record=expected[i], article=byId.get(record.id);
       assert.equal(row.rank,i+1);
       const expectedBadge=i===0?'gold':i<3?'medal':i<6?'ribbon':'step';
       assert.equal(row.badge,'#rank-'+expectedBadge);
+      assert.ok(row.bar.includes(row.medal),'进度条与徽章同色');
+      assert.equal(row.number,row.statistic,'名次与主数值同色');
       assert.equal(row.wrap,'auto',key+' titles fill the current line before wrapping');
       assert.equal(row.id,article.id);
       assert.equal(row.title,article.title);

@@ -63,6 +63,7 @@
   for(const [id,name] of Object.entries(latinSamples))add(id,name,'en');
   const available=kind=>[...fonts.values()].filter(f=>f.kind===kind&&f.ready).map(f=>f.id);
   const label=id=>fonts.get(id).label;
+  const comicSans=()=>fonts.get('Comic Sans MS').ready?'Comic Sans MS':'comicrelief';
   let catalog,count=0,mode='pair',page=0,options=[],messageTimer,measureFrame,zoom=1;
   // 同一次对比在不同列数之间往返时，保留手选组合和固定状态。
   const layouts=new Map();
@@ -168,7 +169,7 @@
         'Latin Modern Roman','cmusans','dejavuserif','Helvetica Neue','Georgia','Palatino Linotype',
         'Palatino','Garamond','STIXGeneral','tinos','arimo','carlito','caladea','sourceserif4','sourcesans3'
       ]);
-      comic=distinct([firstOf('Comic Sans MS','comicrelief'),'comicneue','patrickhand','balsamiqsans',
+      comic=distinct([comicSans(),'comicneue','patrickhand','balsamiqsans',
         'comicrelief','kalam','caveat','architectsdaughter','Chalkboard SE','Marker Felt','Segoe Print',
         'Bradley Hand','Ink Free','Noteworthy']);
     }
@@ -177,7 +178,11 @@
   function combinations(){
     const cn=families('zh'),en=families('en');
     const pair=(zh,latin)=>latin.map((id,i)=>[zh[i%zh.length],id,'']);
-    if(mode==='pair')return pair(cn.paper,en.paper);
+    if(mode==='pair'){
+      // 首组 B 卡使用漫画体，保留 A、C、D 原搭配及后续的 Arial 选项。
+      const [a,b,c,d,...rest]=pair(cn.paper,en.paper);
+      return [a,[b[0],comicSans(),''],c,d,b,...rest];
+    }
     if(mode==='comic')return pair(cn.comic,en.comic);
     const base=triplet((visible().find(c=>c.pinned)||cards[0]).values);
     const index=keys.indexOf(mode);

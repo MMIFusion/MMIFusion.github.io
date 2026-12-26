@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-SAMPLES = [('zh', '中文', '图像融合'), ('en', '英文', 'Image Fusion'), ('num', '数字', '0123456789')]
+SAMPLES = [('zh', '中文', '多模态信息融合'), ('en', '英文', 'MMIFusion'), ('num', '数字', '5201314')]
 
 ICONS = {
     'pin': '<path d="m14 3 7 7-3 1-4 4-.5 5-9.5-9.5L9 10l4-4ZM9 15l-6 6"/>',
