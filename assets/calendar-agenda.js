@@ -21,11 +21,18 @@
   const chosen = () => meetings.filter(box=>box.checked);
   const ranges = new Map([['upcoming','近期与进行中'],['week','未来 7 天（含今天）'],['next30','未来 30 天（含今天）']]);
   let matchingIds = [], downloading = false, calendarSource;
+  // 同一个日程节点只扩展搜索词，分享链接与 ICS 继续使用原有名称和时间。
+  const stageNames=[
+    [/研讨会|工作坊/,'研讨会 工作坊 workshops'],[/教程/,'tutorials'],[/海报/,'posters'],
+    [/演示/,'demos'],[/摘要/,'abstracts'],[/终稿|可出版版本/,'终稿 camera-ready'],
+    [/作者回复|作者反馈/,'作者回复 作者反馈 rebuttal author response'],[/截止/,'deadline']
+  ];
   const records = [...directory.querySelectorAll('[data-calendar-event]')].map(row => {
     const event = JSON.parse(row.dataset.calendarEvent);
     const card = row.closest('.conference-card');
     const name=card.querySelector('h2').textContent;
-    const text=normalize(name+' '+event.label).replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
+    const synonyms=stageNames.filter(([pattern])=>pattern.test(event.label)).map(([,words])=>words);
+    const text=normalize([name,event.label,...synonyms].join(' ')).replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
     return {event,type:event.stage,row,card,name,text};
   });
   const byId = new Map(records.map(item=>[item.event.id,item.event]));

@@ -28,10 +28,7 @@
   }
   function searchColor(text){
     if(text.startsWith('#')||/^[a-f\d]{6}$/i.test(text))return parseHex(text);
-    const raw=text.startsWith('rgb(')&&text.endsWith(')')?text.slice(4,-1).trim():text;
-    if(!/^\d{1,3}(?:\s*,\s*\d{1,3}){2}$/.test(raw))return null;
-    const values=raw.split(',').map(Number);
-    return values.every(v=>v<=255)?hex(values):null;
+    return window.MMIFusionUI?.rgbHex(text);
   }
   function textContrast(channels) {
     const linear=linearRGB(channels);
@@ -437,12 +434,12 @@
     copy.dataset.copy = rows.map(row => row.colors.join(', ')).join('\n');
   }
   function setFromInput(value,syncField) {
-    const color = parseHex(value);
+    const color = parseHex(value.normalize('NFKC')) || window.MMIFusionUI?.rgbHex(value);
     if (color) {
       state = hsvOf(color,state); showColor(color,syncField);
     } else {
       field.setAttribute('aria-invalid','true');
-      status.textContent = '请输入三位或六位 HEX 色值，如 #4978AE。';
+      status.textContent = '请输入 HEX 或 RGB 色值，如 #4978AE 或 rgb(73, 120, 174)。';
       for (const button of studio.querySelectorAll('button')) button.disabled = true;
     }
     return Boolean(color);
@@ -451,7 +448,7 @@
   field.addEventListener('input',() => {
     if (setFromInput(field.value,false)) saveColor();
   });
-  field.addEventListener('blur',() => { if (parseHex(field.value)) field.value = seed; });
+  field.addEventListener('blur',() => { if (field.getAttribute('aria-invalid')!=='true') field.value = seed; });
   function updateSelection(h, s, v) {
     state = {h:wrapHue(h),s:Math.max(0,Math.min(1,s)),v};
     showColor(colorAt(state.h,state.s,state.v));

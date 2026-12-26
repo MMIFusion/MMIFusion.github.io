@@ -162,7 +162,7 @@ async function checkEmptyReset(page,base) {
     await pairSearch.fill('红外与可见光图像融合');
     const paired=await admissionIds();
     assert.ok(paired.includes('xiaodan-zhang-admissions') && paired.includes('yanfeng-li-enquiry'));
-    for(const q of ['可见光和红外图像融合','红外可见光图像融合','红外/可见光融合']){
+    for(const q of ['可见光和红外图像融合','红外可见光图像融合','红外/可见光融合','IR+VIS Fusion','VIS/IR 图像融合','infrared and visible image fusion']){
       await pairSearch.fill(q);
       assert.deepEqual(await admissionIds(),paired,q);
     }
@@ -195,6 +195,10 @@ async function checkEmptyReset(page,base) {
     const notice=page.locator('#resource-search a[href="opportunities.html#vlog-open"]');
     await notice.waitFor();
     assert.match(await notice.innerText(),/大连理工大学.*刘日升/);
+    await page.locator('#resource-query').fill('RGB(249，233，231)');
+    await page.locator('#resource-search a[href="palettes.html#palette-basic-red"]').waitFor();
+    assert.deepEqual(await page.evaluate(()=>['IR/VIS','IR-VIS','VIS & IR','IR-VIS-Net','T-IRVIS'].map(s=>MMIFusionUI.modalityQuery(s))),
+      ['红外 可见光','红外 可见光','红外 可见光','IR-VIS-Net','T-IRVIS']);
 
     await goto('datasets.html#dataset=missing-dataset-name');
     await page.locator('#dataset-message').waitFor();

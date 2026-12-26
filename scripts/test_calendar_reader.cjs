@@ -342,6 +342,15 @@ async function exercise(browser, base, width) {
     await alarm.selectOption('1');
     assert.deepEqual(await savedCalendar(),[master.get('vldb2027-demo-notice')]);
     assert.match(await page.locator('#vldb2027-demo-notice time').textContent(),/2027.05.04 19:59/);
+    await page.goto(base+'calendar.html?month=2027-02&node=ICCV+Workshop#agenda');
+    for(const phrase of ['ICCV Workshop','ICCV 工作坊','ICCV 研讨会']){
+      await keyword.fill(phrase);
+      assert.deepEqual(await savedCalendar(),[master.get('iccv2027-workshop-proposal')]);
+    }
+    await keyword.fill('CVPR Rebuttal');
+    assert.deepEqual(await savedCalendar(),[master.get('cvpr2027-rebuttal'),master.get('cvpr2027-rebuttal-end')]);
+    await month.selectOption('2027-07');await keyword.fill('ICCV Camera-Ready');
+    assert.deepEqual(await savedCalendar(),[master.get('iccv2027-camera')]);
     await page.goto(base+'calendar.html#sigir2027-tutorials'); // Previously published tutorial day now explicitly pending.
     await page.waitForFunction(()=>document.activeElement.id==='sigir2027-tutorials');
     assert.match(await page.locator('#sigir2027-tutorials').innerText(),/待定/);

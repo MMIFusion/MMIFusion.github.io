@@ -4,6 +4,39 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {sourceField}=require('./submission_test_source.cjs');
 
+async function checkResponsiveEditor(ctx,base,phone,desktop){
+  const page=await ctx.newPage();
+  let release,requests=0;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/codemirror-*.min.js*',async r=>{requests++;await held;await r.continue();});
+  try{
+    await page.setViewportSize(phone);
+    await page.goto(new URL('submission.html',base).href);
+    await page.waitForFunction(()=>!document.querySelector('[data-sub-action=copy]').disabled);
+    const field=page.locator('#sub-source');
+    assert.equal(requests,0,'single-column mobile needs no desktop library');
+    await field.fill('正在编辑中');
+    await page.setViewportSize(desktop);
+    await page.waitForFunction(()=>document.querySelector('script[src*="codemirror-"]'));
+    await field.fill('旋转屏幕时保留这段文字');
+    await field.evaluate(n=>n.setSelectionRange(2,6));
+    release();await page.waitForFunction(()=>!!window.CodeMirror);
+    assert.ok(await field.evaluate(n=>document.activeElement===n&&!n.hidden),'late library must not interrupt input');
+    await field.blur();
+    await page.waitForFunction(()=>window.SubmissionSource.active());
+    assert.deepEqual(await page.evaluate(()=>SubmissionSource.selection()),{start:2,end:6});
+    assert.equal(await sourceField(page).inputValue(),'旋转屏幕时保留这段文字');
+    await page.setViewportSize(phone);await field.waitFor();
+    assert.equal(await field.inputValue(),'旋转屏幕时保留这段文字');
+    assert.equal(requests,1);
+    await page.setViewportSize({width:320,height:780});
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await page.locator('.sub-manuscript-fields input').evaluateAll(nodes=>
+      nodes.length===3 && nodes.every(input=>input.scrollWidth<=input.clientWidth+1)),
+      'the initial title, signature and institution fit on narrow screens');
+  }finally{release();await page.close();}
+}
+
 async function testSubmissionView(browser,base){
   const desktop={width:1440,height:900},phone={width:390,height:844};
   const ctx=await browser.newContext({viewport:desktop,reducedMotion:'reduce'});
@@ -293,6 +326,7 @@ async function testSubmissionView(browser,base){
     assert(await fallback.locator('#sub-source').evaluate(el=>el.scrollHeight>el.clientHeight+100 && el.clientHeight<500),
       'native textarea also scrolls verbose HTML without lengthening the preview');
     await fallback.close();
+    await checkResponsiveEditor(ctx,base,phone,desktop);
     console.log('PASS: actual source/preview positions for every mapped block, resizing and late images, two scroll modes, editing/paste/drop, mobile/full-width, HTML and print.');
   }finally{release();await ctx.close();}
 }

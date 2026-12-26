@@ -1003,10 +1003,10 @@
     const baseline=Math.max(-height,Math.min(0,offset*(align.endsWith('ex')?8.3:align.endsWith('em')?17:1)));
     return {width,height,baseline};
   }
-  async function pixels(svg) {
+  async function pixels(svg,ink='#1e2634') {
     const copy=svg.cloneNode(true),{width,height,baseline}=vectorSize(svg);
     copy.setAttribute('width',String(width));copy.setAttribute('height',String(height));
-    copy.setAttribute('color','#1e2634');copy.removeAttribute('style');
+    copy.setAttribute('color',ink);copy.removeAttribute('style');
     const scale=Math.min(3,6144/width,6144/height,Math.sqrt(8e6/(width*height)));
     const c=document.createElement('canvas');c.width=Math.min(6144,Math.max(1,Math.ceil(width*scale)));
     c.height=Math.min(6144,Math.floor(8e6/c.width),Math.max(1,Math.ceil(height*scale)));
@@ -1191,7 +1191,14 @@
       }
       if(align)h.style.textAlign=align;
       applyType(h,own);
-      if(style==='reverse')h.style.color=contrastInk(accent);
+      if(style==='reverse'){
+        h.style.color=contrastInk(accent);
+        // 反色标题里，主题的加粗色和链接色可能恰好等于底色。保留手工标色与高亮。
+        for(const child of h.querySelectorAll('strong,b,a')){
+          if(child.hasAttribute('data-source-ink') || child.style.backgroundColor && child.style.backgroundColor!=='transparent')continue;
+          child.style.color='inherit';
+        }
+      }
       if(own.size!=='theme'||own.color!=='theme'||own.font!=='theme')inheritType(h,own,false);
       let label=h;
       if(['badge','stamp','marker','capsule','fade'].includes(style)){
@@ -1228,9 +1235,7 @@
           else number.textContent=numbers==='decimal'?count+'.\u00a0':numbers==='padded'?String(count).padStart(2,'0')+'\u00a0':chineseNumber(count)+'、';
         }
         if(style==='index'){
-          const c=accent.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255)
-            .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
-          const fg=c[0]*.2126+c[1]*.7152+c[2]*.0722 > .179?'#101020':'#fff';
+          const fg=contrastInk(accent);
           number.style.cssText='display:inline-block;font-size:0.83em;line-height:1.45;text-align:center;padding:2px 4px 2px 8px;margin-right:9px;border-radius:6px;background:'+accent+';color:'+fg+';';
         }
         if(style==='fade'){
@@ -1255,11 +1260,12 @@
   function inheritType(root,settings,body) {
     for(const node of root.querySelectorAll('section[style],div[style],p[style],li[style],b[style],strong[style],i[style],em[style],u[style],span[style]')){
       if(node.closest('svg,[data-formula],[data-mathml],a,code,pre,kbd,mark') ||
-          body && node.closest('h1,h2,h3,h4,h5,h6,figcaption,caption'))continue;
+          body && node.closest('h1,h2,h3,h4,h5,h6,figcaption,caption,[data-submission-part="caption"]'))continue;
       if(settings.font!=='theme')node.style.removeProperty('font-family');
       if(settings.size!=='theme')node.style.removeProperty('font-size');
       // A local word-level tint should survive a global change of text color.
-      const localInk=node.localName==='span' && [...node.style].every(p=>['color','background-color'].includes(p));
+      const localInk=node.hasAttribute('data-source-ink') || (node.localName==='span' && node.style.color &&
+        !node.matches('[data-heading-number],[data-heading-badge]'));
       if(settings.color!=='theme' && !localInk)node.style.removeProperty('color');
     }
   }
@@ -1267,16 +1273,17 @@
     if(!Object.keys(paragraphChoices).some(key=>options[key]))return;
     for(const p of body.querySelectorAll('p')){
       // Respect the geometry of imported figures, callouts and equations.
-      if(p.closest('pre,blockquote,table,figure,figcaption,li,[data-submission-equation]') ||
-        p.querySelector('img,[data-display="block"],[data-submission-equation]') ||
+      if(p.closest('pre,blockquote,table,figure,figcaption,li,[data-submission-equation],[data-submission-part="caption"]') ||
+        p.querySelector('img,[data-display="block"],[data-submission-equation] [display="true"]') ||
         !p.textContent.trim()) continue;
       const field=fieldPrefix.test(p.textContent);
       if(options.leading)p.style.lineHeight=options.leading;
       if(options.tracking)p.style.letterSpacing=options.tracking+'em';
-      if(options.gap)p.style.marginBottom=options.gap+'px';
+      const answer=p.dataset.submissionPart==='qa';
+      if(!answer && options.gap)p.style.marginBottom=options.gap+'px';
       if(field){p.style.textIndent='0';p.style.textAlign='left';continue;}
       if(options.align)p.style.textAlign=options.align;
-      if(options.indent)p.style.textIndent=options.indent+'em';
+      if(!answer && options.indent)p.style.textIndent=options.indent+'em';
     }
   }
   function contrastInk(hex){
@@ -1289,7 +1296,7 @@
   const qaLead=/^\s*([问答QA])\s*(?:\d+)?\s*[:：]\s*\S/i;
   const captionLead=/^(图|表|fig(?:ure)?\.?|table)\s*(?:[A-Z]?\d+|[一二三四五六七八九十]+|[IVX]+)(?:[.．–-]\d+)*(?!\s*(?:的|所示|显示|展示|中|表明|给出))(?:[.、:：\s]|$)/i;
   // Markdown 的单换行会变成 br。仅拆开独立成行的图与图注、成对问答，原有公式与代码节点原样移入。
-  function splitRichLines(body,qa,figures){
+  function splitRichLines(body,qa,figures,t){
     for(const p of body.querySelectorAll('p')){
       if(p.closest('blockquote,table,li,figure,pre')||!p.querySelector(':scope > br'))continue;
       const img=p.querySelector('img');
@@ -1314,6 +1321,8 @@
       lines.forEach((nodes,i)=>{
         const part=p.cloneNode(false);
         if(i)part.removeAttribute('id');
+        if(img && !i && t.frameImageParagraphs)decorate(part,'figure',t);
+        if(img && i && t===themes.ximengblue)decorate(part,'figcaption',t);
         if(Number.isInteger(begin)){
           part.dataset.sourceStart=String(begin+i);
           part.dataset.sourceEnd=String(begin+i+1);
@@ -1325,7 +1334,7 @@
   }
 
   // Markdown 表格可能吞掉紧跟其后的题注。带竖线的显式数据行始终保留在表内。
-  function separateTableCaptions(body,source){
+  function separateTableCaptions(body,source,t){
     let lines;
     for(const table of body.querySelectorAll('table[data-source-end]')){
       const row=table.rows[table.rows.length-1],cell=row?.cells[0];
@@ -1334,6 +1343,8 @@
       lines??=source.split(/\r\n?|\n/);
       if(!lines[line] || lines[line].includes('|') || [...row.cells].slice(1).some(n=>n.textContent.trim()||n.children.length))continue;
       const p=document.createElement('p');
+      decorate(p,'p',t);
+      if(t.paragraphIndent)p.style.textIndent=t.paragraphIndent;
       p.dataset.sourceStart=String(line);p.dataset.sourceEnd=table.dataset.sourceEnd;
       table.dataset.sourceEnd=String(line);
       p.append(...cell.childNodes);row.remove();table.after(p);
@@ -1402,6 +1413,7 @@
           if(!prev?.matches('table')&&!next?.matches('table'))continue;
         }else if(!prev?.matches('figure,img')&&!(prev?.matches('p')&&!prev.textContent.trim()&&prev.querySelector('img:not([data-tex])')))continue;
       }
+      p.dataset.submissionPart='caption';
       p.style.cssText+=';margin:7px 0 14px;font-size:14px;color:inherit;text-indent:0;line-height:1.65;text-align:center;'+variants[look];
       if(look==='serif')p.dataset.submissionFont='';
       // 深色画框内部的说明单独铺白底，保持图注和边框颜色可读。
@@ -1461,9 +1473,12 @@
       if(look)modules[key]=look;
     }
     const active=key=>Boolean(modules[key] && modules[key]!=='plain');
-    const figures=mode==='markdown' && (active('caption')||active('image'));
-    if(active('qa')||figures)splitRichLines(body,active('qa'),figures);
-    if(mode==='markdown'&&active('caption'))separateTableCaptions(body,source);
+    const figures=mode==='markdown' && body.querySelector('img');
+    if(active('qa')||figures)splitRichLines(body,active('qa'),figures,t);
+    if(mode==='markdown')separateTableCaptions(body,source,t);
+    // 拆出图注和问答后再应用段落设置，单换行和空行分段得到相同的正文排版。
+    paragraphLayout(body,settings.body);
+    formatResourceLinks(body);
     for(const [key,look] of Object.entries(modules)){
       const chosen=settings[key];
       const color=chosen && chosen.color!=='theme'?chosen.color:t.accent;
@@ -1540,6 +1555,7 @@
           const m=qaLead.exec(p.textContent);
           if(!m)continue;
           const q=/[问Q]/i.test(m[1]);
+          p.dataset.submissionPart='qa';
           const frames={
             bubble:q?'margin-right:6%;background:'+pale+';border-radius:14px 14px 14px 2px':'margin-left:6%;border:1px solid '+line+';border-radius:14px 14px 2px 14px',
             rail:'border-left:4px solid '+(q?color:line),
@@ -1560,6 +1576,8 @@
     }
   }
   function decorate(n,tag,t) {
+    // 模板也能把普通段落排为图注。切换 HTML 时需保留这种区别。
+    if(tag==='figcaption' && n.nodeName==='P')n.dataset.submissionPart='caption';
     const heading=/^h([1-6])$/.exec(tag);
     if(heading){
       const level=Number(heading[1]),preset=headingPreset(t,level);
@@ -1602,6 +1620,7 @@
       mark:'color:'+t.ink+';background:#fff0ac;',small:'font-size:0.86em;',dt:'font-weight:700;',dd:'margin-left:1.5em;'
     };
     if(styles[tag])n.style.cssText=styles[tag]+(t.blocks?.[tag]||'');
+    if(tag==='pre'||tag==='code'||tag==='kbd')n.dataset.submissionFont='';
   }
   const safeColor=v=>v.length<80 && !/[;\\()]/.test(v) && /^(?:#[a-f\d]{3,8}|[a-z]{3,22})$/i.test(v) ||
     /^(?:rgb|hsl)a?\([\d.,% +/\-a-z]+\)$/i.test(v) && v.length<90;
@@ -1864,7 +1883,10 @@
     }
   }
 
-  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title=''}={}) {
+  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title='',generatedHtml,sources}={}) {
+    // 试排和正式排版都从同一份原稿计算，不叠加上一款模板生成的内联样式。
+    const fromMarkdown=mode==='html' && generatedHtml===true && typeof sources?.markdown==='string';
+    if(fromMarkdown){mode='markdown';source=sources.markdown;}
     const t=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme],settings=normalizeHeadingStyles(headingStyles),warnings=new Set(),tasks=[],equations=[];
     const template=document.createElement('template');
     const sourceRanges=mode==='html'?new Map():markdownSource(template,String(source),equations);
@@ -1877,6 +1899,7 @@
     const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img,mp-style-type')));
     const article=document.createElement('article');
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
+    article.dataset.submissionFont='';
     if(mode==='html')article.style.isolation='isolate';
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:defaultTheme,headingStyles:settings});
@@ -1892,10 +1915,11 @@
     // exported article. Its children alone cannot carry its insets or paint.
     if(input.nodeType===1 && input.hasAttribute('style')){importStyle(input,body);importBackground(input,body);}
     applyType(body,settings.body);
+    const titleStyle='margin-top:0;font-size:27px;';
     if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
       const h=document.createElement('h1');decorate(h,'h1',t);
-      h.style.cssText+=';margin-top:0;font-size:27px;';h.textContent=title;
+      h.style.cssText+=';'+titleStyle;h.dataset.headingLayout=titleStyle;h.textContent=title;
       meta.append(h);article.append(meta);
     }
     article.append(body);
@@ -2077,7 +2101,7 @@
         }
       }
       if(from.hasAttribute('data-submission-equation')){
-        const core=from.querySelector('[data-formula],[data-mathml]');
+        const core=from.querySelector('[data-formula],[data-mathml],img[data-tex]');
         if(core)return copy(core,depth+1,html);
       }
       if(from.hasAttribute('data-formula') || from.hasAttribute('data-mathml')){
@@ -2124,6 +2148,9 @@
         if(tag==='p' && t.quoteParagraph && from.parentElement?.localName==='blockquote')n.style.cssText+=t.quoteParagraph;
         if(html){
           const authored=wechatDraft||from.hasAttribute('style');
+          if(tag==='p' && ['caption','qa'].includes(from.dataset.submissionPart)){
+            n.dataset.submissionPart=from.dataset.submissionPart;
+          }
           if(authored && Object.hasOwn(importedBlocks,destTag))n.style.cssText=importedBlocks[destTag];
           importBackground(from,n);
           if(/^h[1-4]$/.test(tag)){
@@ -2175,7 +2202,12 @@
           if(val!==null && /^-?\d{1,9}$/.test(val))n.setAttribute(attr,val);
           if(tag==='ol' && from.hasAttribute('reversed'))n.setAttribute('reversed','');
         }
-        if(tag==='code'&&from.parentElement?.localName==='pre'){n.style.cssText='font:inherit;color:inherit;background:transparent;padding:0;white-space:inherit;';const lang=from.dataset.codeLanguage||from.className.match(/\blanguage-([\w+#.-]+)/i)?.[1];if(lang&&/^[\w+#.-]{1,60}$/.test(lang))n.dataset.codeLanguage=lang;}
+        if(tag==='code'&&from.parentElement?.localName==='pre'){
+          n.style.cssText='font:inherit;color:inherit;background:transparent;padding:0;white-space:inherit;';
+          if(html)importStyle(from,n);
+          const lang=from.dataset.codeLanguage||from.className.match(/\blanguage-([\w+#.-]+)/i)?.[1];
+          if(lang&&/^[\w+#.-]{1,60}$/.test(lang))n.dataset.codeLanguage=lang;
+        }
       }
       for(const child of from.childNodes){const safe=copy(child,depth+1,html);if(safe)n.append(safe);}
       if(!html && t.blocks && tag==='blockquote' && n.lastElementChild?.localName==='p'){
@@ -2209,6 +2241,7 @@
       return n;
     }
     const sourceHeadings=new WeakMap();
+    let unaligned=false;
     for(const child of input.childNodes){
       if(child.nodeType===8)continue;
       const range=sourceRanges.get(child);
@@ -2229,7 +2262,11 @@
         }
       }
       if(range?.heading!==undefined)sourceHeadings.set(safe,range.heading);
-      if(range?.align && (safe.nodeType===1 || safe.textContent.trim())){
+      // 长内嵌图片与 HTML 混排时，题注仍需行号定位，但不向滚动对齐逻辑暴露这些临时行号。
+      if(range && !range.align && !range.html && (safe.nodeName==='P'||safe.nodeName==='TABLE')){
+        unaligned=true;
+        safe.dataset.sourceStart=String(range.start);safe.dataset.sourceEnd=String(range.end);
+      }else if(range?.align && (safe.nodeType===1 || safe.textContent.trim())){
         if(safe.nodeType!==1){const wrapper=document.createElement('span');wrapper.append(safe);safe=wrapper;}
         safe.dataset.sourceStart=String(range.start);safe.dataset.sourceEnd=String(range.end);
       }
@@ -2246,14 +2283,15 @@
       if(!next.data)next.remove();
     }
     if(mode==='html')groupLooseHtmlFields(body);
-    // Apply field alignment last, including a URL supplied in its own
-    // paragraph just below 代码链接 or 下载链接.
-    paragraphLayout(body,settings.body);
-    formatResourceLinks(body);
     // A standalone export stores its title outside the editable body.
     const priorTitle=mode==='html'?standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1'):null;
     if(title && priorTitle && priorTitle.textContent.trim()===title.trim()){
-      article.firstElementChild.replaceChildren(copy(priorTitle));
+      const heading=copy(priorTitle);
+      if(heading && priorTitle.getAttribute('data-heading-layout')===''){
+        heading.style.cssText+=';'+titleStyle;
+        heading.dataset.headingLayout=titleStyle;
+      }
+      if(heading)article.firstElementChild.replaceChildren(heading);
       if(input.hasAttribute('data-source-has-title'))body.dataset.sourceHasTitle='';
     }
     await Promise.all(tasks);
@@ -2285,6 +2323,9 @@
     }
     styleHeadings(article,t,settings);
     styleBlocks(body,t,settings,mode,String(source));
+    if(unaligned||fromMarkdown)for(const node of article.querySelectorAll('[data-source-start]')){
+      node.removeAttribute('data-source-start');node.removeAttribute('data-source-end');
+    }
     return {element:article,warnings:[...warnings],retryMath};
   }
   function hasBodyBox(style){
@@ -2433,7 +2474,7 @@
       if(['p','div','section','figure'].includes(tag)){
         const style=n.style;
         const keepsLayout=style.backgroundImage && style.backgroundImage!=='none' || style.display.endsWith('flex') ||
-          style.width && style.width!=='100%' && n.querySelector('img');
+          style.width && style.width!=='100%' && n.querySelector('img:not([data-tex],[data-mathml])');
         if(keepsLayout || tag==='section' && hasBodyBox(style) || /^(center|right)$/.test(style.textAlign) || /^(pre-line|pre-wrap|break-spaces)$/.test(style.whiteSpace) ||
             (!text.trim() && n.querySelector('br')))return htmlBlock(n);
       }
@@ -2485,23 +2526,42 @@
   }
   // Preview and rich clipboard retain scalable outlines. Rasterization is used
   // for offline image assets and the explicit image-copy fallback only.
-  async function formulaBitmap(node) {
+  // 导出使用离线副本，不能依赖页面的计算样式。沿祖先取公式实际继承的行内字色。
+  function formulaInk(node) {
+    for(let n=node;n;n=n.parentElement){
+      const color=n.style?.color;
+      if(color && !/^(inherit|currentcolor|unset|initial|revert)$/i.test(color))return color;
+    }
+    return '#1e2634';
+  }
+  async function formulaBitmap(node,ink=formulaInk(node)) {
     const svg=node.querySelector('svg');
     if(!svg)throw Error('未找到可转换的公式，请重新预览。');
-    try{return await pixels(svg);}
+    try{return await pixels(svg,ink);}
     catch{throw Error('当前浏览器未能生成公式图片，请刷新后再试。');}
   }
   async function prepareFormulas(article,{format='wechat',imageUrls={}}={}) {
+    const bitmaps=new Map();
     for(const node of article.querySelectorAll('[data-formula],[data-mathml]')){
-      if(!node.querySelector('svg'))continue;
+      const svg=node.querySelector('svg');
+      if(!svg)continue;
       const tex=node.getAttribute('data-formula'),display=node.getAttribute('display')==='true';
       const mapped=wechatImageUrl(tex && imageUrls[tex]);
-      if(format==='wechat'&&!mapped)continue;
+      const ink=formulaInk(node);
+      if(format==='wechat'&&!mapped){
+        svg.style.color=ink;
+        continue;
+      }
       const img=article.ownerDocument.createElement('img');
       if(format==='wechat'){
-        const svg=node.querySelector('svg');
         img.setAttribute('src',mapped);img.style.cssText=svg.style.cssText;
-      } else putBitmap(img,await formulaBitmap(node),display);
+      } else {
+        // 同一篇稿件只栅格化一次相同排版的公式，区分颜色、行内/独立与 TeX/MathML。
+        const id=[display,ink,tex===null?'mathml':'tex',tex??node.dataset.mathml].join('\0');
+        if(!bitmaps.has(id))bitmaps.set(id,await formulaBitmap(node,ink));
+        putBitmap(img,bitmaps.get(id),display);
+        if(svg.style.verticalAlign)img.style.verticalAlign=svg.style.verticalAlign;
+      }
       img.alt=tex||node.querySelector('svg').getAttribute('aria-label')||'数学公式';
       if(tex!==null)img.dataset.tex=tex;else img.dataset.mathml=node.dataset.mathml;
       img.dataset.display=display?'block':'inline';

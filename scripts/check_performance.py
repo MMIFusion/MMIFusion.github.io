@@ -66,28 +66,36 @@ for original,preview in json.loads((ROOT/'data/image-previews.json').read_text()
     else:
         assert 0 < preview['width'] <= 960 and 0 < preview['height'] <= 640
 
-# Only the base Chinese font and the display font are preloaded. Supplemental
-# faces must be disjoint so one character cannot trigger two chunk downloads.
-font_css = (ROOT/'assets/font-faces.css').read_text()
-claimed = set()
-preloads = set()
+# 字体由 CSS 按字形请求，不抢占首屏样式与编辑器的下载带宽。
+font_css = '\n'.join((ROOT/'assets'/name).read_text() for name in ('font-faces.css','submission-fonts.css'))
+claimed,base_fonts,files = {},{},set()
 for rule in re.findall(r'@font-face\{([^}]+)\}', font_css):
+    family = re.search(r'font-family:([^;]+)', rule)[1]
     filename, version = re.search(r'url\(fonts/([-\w.]+)\?v=([a-f0-9]+)\)', rule).groups()
+    files.add(filename)
     file = ROOT/'assets/fonts'/filename
     content = file.read_bytes()
+    assert (ROOT/'dist/assets/fonts'/filename).read_bytes() == content
     assert content.startswith(b'wOF2') and hashlib.sha256(content).hexdigest().startswith(version), filename
     if 'unicode-range:' not in rule:
-        preloads.add('assets/fonts/'+filename+'?v='+version)
+        assert family not in base_fonts
+        base_fonts[family] = filename
         continue
+    seen = claimed.setdefault(family,set())
     for interval in rule.partition('unicode-range:')[2].split(','):
         ends = [int(s,16) for s in interval.removeprefix('U+').split('-')]
         points = range(ends[0], ends[-1]+1)
-        assert claimed.isdisjoint(points), filename
-        claimed.update(points)
-assert claimed and len(preloads) == 2
+        assert seen.isdisjoint(points), filename
+        seen.update(points)
+assert set(claimed)=={'MMI Sans','MMI Studio'} and all(claimed.values())
+assert base_fonts=={'MMI Sans':'mmifusion-sans.woff2','MMI Studio':'mmifusion-sans.woff2','Space Grotesk':'space-grotesk.woff2'}
+assert files=={f.name for f in (ROOT/'assets/fonts').glob('*.woff2')}
 for page in pages:
-    actual = set(re.findall(r'<link rel="preload" href="([^"]+)" as="font"', page.read_text()))
-    assert {url.removeprefix('/') for url in actual} == preloads, page.name
+    text=page.read_text()
+    assert not re.search(r'<link rel="preload"[^>]+as="font"',text),page.name
+    if page.name=='submission.html':
+        assert re.search(r'<link id="sub-desktop-editor" rel="preload" as="script" media="\(min-width:761px\)" href="assets/submission-vendor/codemirror-',text)
+        assert not re.search(r'<script[^>]+src="assets/submission-vendor/codemirror-',text)
 
 for target,names in performance.BUNDLES.items():
     bundle = (ROOT/'assets'/target).read_text()

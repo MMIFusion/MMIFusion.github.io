@@ -290,8 +290,24 @@
       if(verifyFrame){cancelAnimationFrame(verifyFrame);verifyFrame=0;}
       if(!frame&&!printing.matches)frame=requestAnimationFrame(align);
     }
+    // 手机直接使用原生输入框。切到双栏才加载行对齐组件，慢网下不打断正在进行的输入。
+    const desktopScript=document.querySelector('#sub-desktop-editor');
+    let requestedEditor=false;
+    function loadEditor(){
+      if(requestedEditor||window.CodeMirror||!desktopScript)return;
+      requestedEditor=true;
+      const script=document.createElement('script');
+      script.src=desktopScript.href;
+      script.onload=()=>{
+        if(!window.CodeMirror||mobile.matches||expanded)return;
+        if(document.activeElement===field)field.addEventListener('blur',refresh,{once:true});
+        else refresh();
+      };
+      document.head.append(script);
+    }
     function refresh(){
       const single=mobile.matches||expanded;
+      if(!single)loadEditor();
       mode=single?'page':preference;studio.dataset.scrollMode=mode;
       if(expanded)studio.dataset.editorExpanded='true';else delete studio.dataset.editorExpanded;
       clearOffsets();editor?.setActive(!single);editor?.wholePage(mode==='page' && studio.dataset.sourceFormat==='markdown');
@@ -821,11 +837,10 @@
       return '#'+rgb.map(c=>Math.round(c).toString(16).padStart(2,'0')).join('').toUpperCase();
     }
     function read(text){
-      text=text.trim();
-      const rgb=/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i.exec(text);
-      if(rgb){
-        const values=rgb.slice(1).map(Number);
-        return values.every(c=>c<=255)?[hex(values)]:[];
+      text=text.normalize('NFKC').trim();
+      if(/^rgb\(/i.test(text)||/^\d{1,3}(?:\s*,\s*\d{1,3}){2}$/.test(text)){
+        const color=window.MMIFusionUI?.rgbHex(text);
+        return color?[color]:[];
       }
       const parts=text.split(/[\s,，、;；]+/);
       if(parts.length>15||!parts.every(v=>/^#?([a-f\d]{3}|[a-f\d]{6})$/i.test(v)))return [];
@@ -1483,8 +1498,9 @@
       sheet.replaceChildren(make('p','正在排版…','sub-help'));
       dialog.showModal();observer.observe(canvas);switchView('read');
       let draftArticle=api.article();
-      if((id&&id!==draft.theme)||(!draftArticle&&draft.source.trim())){
-        const result=await SubmissionRender.render({...draft,theme:id,resolveImage:api.resolveImage});
+      if((id&&id!==draft.theme)||(!draftArticle&&(draft.source.trim()||draft.title.trim()||draft.generatedHtml))){
+        // 刚改完模块时，主预览可能仍在排版。没有试排其他模板也要显式沿用当前模板。
+        const result=await SubmissionRender.render({...draft,theme:active,resolveImage:api.resolveImage});
         draftArticle=result.element;
       }else if(draftArticle){
         // The live two-column layout may add visual offsets to align Markdown.
@@ -1602,6 +1618,8 @@
     ].join('\n\n')
   };
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
+  // 只有从 Markdown 自动转换且未经编辑的 HTML 才跟随模板重新生成。
+  let generatedHtml=false;
   let unboundImageRefs=new Set();
   let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0,importRequest=0;
@@ -1620,9 +1638,16 @@
     return window.SubmissionExport;
   }
   function snapshot() {
-    return {mode,source:source.value,title:title.value,author:author.value.trim(),affiliation:affiliation.value.trim(),
+    return {mode,generatedHtml,source:source.value,title:title.value,author:author.value.trim(),affiliation:affiliation.value.trim(),
       theme:theme.value,headingStyles:styles.get(),
       sources:{...sources,[mode]:source.value},assets:assets.slice(),imageUrls:{...imageUrls}};
+  }
+  function showDraftState(message,short){
+    if(draftState.textContent===message)return;
+    draftState.textContent=message;
+    const button=draftState.closest('button');
+    button.dataset.state=short;
+    button.title=message+' · 查看本机草稿保存说明';
   }
   function storeDraft() {
     clearTimeout(saveTimer);
@@ -1630,18 +1655,25 @@
     const at=draftRevision;
     SubmissionDraft.save(snapshot()).then(()=>{
       if(at>=saved)saved=at;
-      if(saved===draftRevision)draftState.textContent='已保存到本机';
-    }).catch(error=>{draftState.textContent='本机保存失败';feedback(error.message);});
+      if(saved===draftRevision)showDraftState('已保存到本机','已存');
+    }).catch(error=>{
+      if(at<saved)return;
+      showDraftState('本机保存失败','失败');feedback(error.message);
+    });
   }
   function markDraftChanged() {
     proof?.invalidate();
     draftRevision++;touched=true;
-    draftState.textContent=writable?'正在保存…':'建议下载投稿包备份';
+    if(writable)showDraftState('正在保存…','保存中');
+    else showDraftState('建议下载投稿包备份','请备份');
     clearTimeout(saveTimer);saveTimer=setTimeout(storeDraft,480);
   }
   function flagEdit(invalidateOther=false,applyTemplate=false) {
     version++;
-    if(invalidateOther){sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];}
+    if(invalidateOther){
+      generatedHtml=false;
+      sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];
+    }
     markDraftChanged();
     return scheduleRender(applyTemplate);
   }
@@ -1730,7 +1762,7 @@
   }
   async function draw(at,applyTemplate=false) {
     try{
-      if(!source.value.trim()&&!title.value.trim()){
+      if(!source.value.trim()&&!title.value.trim()&&!generatedHtml){
         if(at!==version)return;
         current=null;unboundImageRefs.clear();rendered=at;paintPaper();preview.replaceChildren(textNode('p','写下正文后，在这里查看排版。','sub-empty-preview'));
         $('#sub-word-count').textContent='0 字';showWarnings([]);showFormulaRows();return;
@@ -1745,6 +1777,16 @@
       if(at!==version)return;
       images?.commit();
       current=result.element;unboundImageRefs=refs;rendered=at;paintPaper();
+      if(generatedHtml){
+        const html=editableHtml();
+        if(source.value!==html){
+          const {start,end}=selection();
+          sources.html=source.value=html;
+          editor?.refresh();
+          if(editor?.active())editor.setSelection(start,end,{focus:false});
+          else source.setSelectionRange(start,end);
+        }
+      }
       preview.replaceChildren(current);showWarnings(result.warnings||[],result.retryMath);
       const body=current.querySelector('[data-submission-body]')||current;
       const countText=node=>node.textContent.replace(/\s/g,'').length;
@@ -1775,8 +1817,10 @@
     for(const [field] of byline){field.removeAttribute('aria-invalid');field.setCustomValidity('');}
     theme.value=Array.from(theme.options).some(option=>option.value===data.theme)?data.theme:empty.theme;
     styles.set(data.headingStyles);
-    setModeControls();editor?.refresh();
     imageUrls={...data.imageUrls};sources={...data.sources,[mode]:source.value};
+    generatedHtml=data.generatedHtml===true && Boolean(sources.markdown);
+    if(generatedHtml && mode==='markdown'){mode='html';source.value='';}
+    setModeControls();editor?.refresh();
     current=null;rendered=-1;formulaKey='';showAssets();
     if(isEdited)flagEdit();else{version++;saved=++draftRevision;scheduleRender();}
   }
@@ -1797,20 +1841,25 @@
     }
     return body;
   }
+  function editableHtml(){
+    const body=stableBody();
+    for(const node of body.querySelectorAll('[data-source-ink]'))node.removeAttribute('data-source-ink');
+    return body.innerHTML;
+  }
   async function switchMode(next){
     const request=++modeRequest,at=version;
     if(next===mode)return;
-    if(sources[next]===undefined&&source.value.trim()){
+    const convert=sources[next]===undefined&&Boolean(source.value.trim());
+    if(convert){
       if(rendered!==at){clearTimeout(renderTimer);await draw(at);}
       if(request!==modeRequest || at!==version)return;
       if(!current||rendered!==version){feedback('请等待当前稿件完成预览后再切换。',true);return;}
-      const body=stableBody();
-      if(next==='html'){
-        for(const node of body.querySelectorAll('[data-source-ink]'))node.removeAttribute('data-source-ink');
-        sources[next]=body.innerHTML;
-      }else sources[next]=SubmissionRender.toMarkdown(body);
+      sources[next]=next==='html'?editableHtml():SubmissionRender.toMarkdown(stableBody());
     }
-    sources[mode]=source.value;mode=next;source.value=sources[mode]||'';
+    if(generatedHtml)delete sources.html;
+    else sources[mode]=source.value;
+    generatedHtml=convert&&next==='html';
+    mode=next;source.value=sources[mode]||'';
     setModeControls();editor?.refresh();flagEdit();
   }
   function replaceSelection(value){
@@ -2372,9 +2421,11 @@
     try{
       const draft=await SubmissionDraft.open();writable=true;
       replaceDraft(draft||example,draft?.assets||[],false);
-      touched=Boolean(draft);draftState.textContent=draft?'已恢复本机草稿':'示例稿 · 可直接编辑';
+      touched=Boolean(draft);
+      if(draft)showDraftState('已恢复本机草稿','已恢复');
+      else showDraftState('示例稿 · 可直接编辑','示例');
     }catch(e){
-      replaceDraft(example,[],false);draftState.textContent='本机存储不可用';feedback('仍可编辑。离开前请下载投稿包。');
+      replaceDraft(example,[],false);showDraftState('本机存储不可用','未存');feedback('仍可编辑。离开前请下载投稿包。');
     }finally{
       loading=false;
       const panes=$('.sub-panes');

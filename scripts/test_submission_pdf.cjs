@@ -44,8 +44,11 @@ async function main(){
     await p.evaluate(async rows=>{
       const table=['| Case | Measurement |','| --- | --- |',...Array.from({length:rows},(_,i)=>'| ROW'+String(i).padStart(3,'0')+' | Preserved across table and page boundaries. |')].join('\n');
       const para=Array.from({length:35},(_,i)=>'Paragraph '+i+' — Typical academic copy wraps naturally. The discussion continues with the method, its limitations and the model results.').join('\n\n');
-      const source=[para,'## 不同尺度的融合','$$F = \\frac{I+V}{2}$$','![Model diagram](https://submission.test/assets/submission-model.png)',table,para,'ENDMARKER'].join('\n\n');
-      const draft={mode:'markdown',theme:'journal',title:'论文解读 / Print margin test',author:'汐萌',affiliation:'视觉融合实验室',source};
+      const source=[para,'## 不同尺度的融合','$$F = \\frac{I+V}{2}$$','![Model diagram](https://submission.test/assets/submission-model.png)\n图 1　模型结构',
+        '~~~python\nprint("CODEMARKER")\n~~~','问：两种模态？\n答：红外与可见光。',table,para,'ENDMARKER'].join('\n\n');
+      const draft={mode:'markdown',theme:'journal',title:'论文解读 / Print margin test',author:'汐萌',affiliation:'视觉融合实验室',source,
+        headingStyles:{image:{look:'album'},caption:{look:'ticket'},qa:{look:'bubble'},code:{look:'night'},
+          table:{look:'three-lines'},h2:{style:'reverse',numbering:'padded'}}};
       const rendered=await SubmissionRender.render(draft);
       if(rendered.warnings.length) throw Error(rendered.warnings.join(' '));
       draft.element=rendered.element;
@@ -55,6 +58,12 @@ async function main(){
     await view.waitForFunction(()=>{const b=document.querySelector('[data-print]');return b&&!b.disabled;});
     assert.equal(await view.locator('article svg').count(),1);
     assert.equal(await view.locator('article img').evaluate(img=>img.naturalWidth>0),true);
+    assert.deepEqual(await view.locator('article').evaluate(el=>{
+      const s=sel=>el.querySelector(sel).style;
+      return [s('h2').color,s('pre').backgroundColor,s('th').borderTopWidth,
+        el.querySelector('img').parentElement.style.borderLeftStyle,el.querySelector('img').parentElement.nextElementSibling.style.borderLeftWidth,
+        [...el.querySelectorAll('p')].find(n=>n.textContent.startsWith('答：')).style.marginLeft];
+    }),['rgb(255, 255, 255)','rgb(25, 35, 56)','2px','double','3px','6%']);
     for(const width of [390,1200]){
       await view.setViewportSize({width,height:840});
       const layout=await view.locator('main').evaluate(main=>[getComputedStyle(main).display,main.clientWidth,getComputedStyle(main).paddingTop]);
@@ -87,7 +96,7 @@ async function main(){
       const text=execFileSync('pdftotext',['-layout',pdf,'-'],{encoding:'utf8'});
       const rows=text.match(/ROW\d{3}/g)||[];
       assert.equal(rows.length,rowCount);assert.equal(new Set(rows).size,rowCount);assert((text.match(/Measurement/g)||[]).length>=2,'table header must repeat');
-      assert(text.includes('ENDMARKER'));assert(!text.includes('保存为 PDF'));
+      assert(text.includes('CODEMARKER')&&text.includes('ENDMARKER'));assert(!text.includes('保存为 PDF'));
       console.log(id+': '+pages.length+' pages; minimum left/top/right/bottom '+minima.map(n=>n.toFixed(1)).join(' / ')+' mm');
     }
   }finally{

@@ -1,4 +1,7 @@
 .sub-studio {
+  --font: "MMI Studio","PingFang SC","Microsoft YaHei",sans-serif;
+  --display: "Space Grotesk","MMI Studio",sans-serif;
+  font-family: var(--font);
   --sub-ink: #29283e;
   --sub-muted: #605f76;
   --sub-accent: #5c3e9f;
@@ -72,6 +75,7 @@
   background: #fff; color: var(--sub-ink); font-size: 16px; font-weight: 450;
 }
 .sub-filename input { flex: 1; }
+.sub-filename input:not(:focus) { text-overflow: ellipsis; }
 .sub-filename input[aria-invalid="true"] { border-color: #a33d52; }
 .sub-document-actions { flex-wrap: wrap; gap: 6px 16px; }
 .sub-text-action, .sub-file-action { color: var(--sub-accent); background: none; border: 0; padding: 5px 1px; font-size: 14px; line-height: 1.6; font-weight: 600; text-decoration: none; }
@@ -320,10 +324,20 @@
   .sub-panes { height: calc(var(--sub-paper-min) + var(--sub-head-height) + var(--sub-tool-height)); }
   .sub-studio[data-editor-expanded="true"] .sub-panes { grid-template-columns: minmax(0,1fr); }
   .sub-studio[data-editor-expanded="true"] .sub-preview-pane, .sub-studio[data-editor-expanded="true"] .sub-edit::after { display: none; }
+  @container sub-pane (min-width:401px) and (max-width:555px) {
+    .sub-storage-button[data-state] #sub-draft-state { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+    .sub-storage-button[data-state]::before { content:attr(data-state); font-size:12px; }
+  }
   @container sub-pane (max-width: 400px) {
     #sub-draft-state { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     .sub-storage-button { min-width: 24px; justify-content: center; }
   }
+}
+@media screen and (min-width:761px) and (max-width:1210px) {
+  .sub-manuscript-fields { grid-template-columns: minmax(0,1.55fr) minmax(0,.75fr) minmax(0,1fr); }
+  .sub-filename { flex-direction:column; align-items:stretch; gap:2px; }
+  .sub-filename input { flex:none; width:100%; }
+  .sub-draft-tools .sub-document-actions { align-self:flex-end; }
 }
 @media screen and (min-width:761px) and (max-width:1000px) {
   .sub-export-buttons .sub-button { padding-inline: 9px; }
@@ -384,6 +398,9 @@
 }
 @media screen and (max-width:380px) {
   .sub-studio { --sub-inset: 12px; }
+  .sub-manuscript-fields { grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); }
+  .sub-draft-tools { padding-inline:8px; }
+  .sub-filename input { padding-inline:6px; letter-spacing:-.025em; }
   .sub-title-group { gap: 9px; }
   .sub-mark { width: 42px; }
 }

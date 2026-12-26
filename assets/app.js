@@ -128,10 +128,24 @@
     .replace(/\b(acm|ieee)\s+(?=[a-z]+\s*20\d{2}\b)/g,'$1')
     .replace(/([a-z])\s+(?=20\d{2}\b)/g,'$1');
   // 同一模态对有多种连写、顺序和连接词，两个关键词都要出现在结果中。
+  const ir='(?:ir|infrared)',vis='(?:vis|visible(?:\\s+light)?)';
+  const join='(?:\\s+and\\s+|[\\s+&/_\\p{Dash_Punctuation}与和]+)';
+  const irVis=new RegExp('(^|\\s)(?:'+ir+join+vis+'|'+vis+join+ir+')'+
+    '(\\s+(?:image\\s+)?fusion|\\s*(?:图像)?融合)?(?=$|\\s)','giu');
   const modalityQuery = text => text.replace(
     /(?:红外光?(?:图像)?[\s与和及、/+_\p{Dash_Punctuation}]*可见光|可见光(?:图像)?[\s与和及、/+_\p{Dash_Punctuation}]*红外光?)(?:图像(?=融合))?/gu,
-    ' 红外 可见光 ').trim();
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey, modalityQuery};
+    ' 红外 可见光 ').replace(irVis,
+    (_,start,fusion)=>start+'红外 可见光'+(fusion?' 融合':'')).trim();
+  // 三个十进制通道与三枚 HEX 短色号分开处理。全角标点和空格写法也能从绘图软件粘贴。
+  function rgbHex(value){
+    const s=value.normalize('NFKC').trim();
+    const inside=/^rgb\(([^()]*)\)$/i.exec(s)?.[1].trim();
+    const raw=inside??s;
+    if(!/^\d{1,3}(?:\s*,\s*\d{1,3}){2}$/.test(raw) && !(inside && /^\d{1,3}(?:\s+\d{1,3}){2}$/.test(inside)))return null;
+    const channels=raw.split(/\s*,\s*|\s+/).map(Number);
+    return channels.every(n=>n<=255)?'#'+channels.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase():null;
+  }
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey, modalityQuery, rgbHex};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);

@@ -48,7 +48,7 @@ export function loadIndex() {
 }
 
 export function findResources(value,category='') {
-  const query = norm(value);
+  const query = norm(window.MMIFusionUI?.rgbHex(value) || value);
   const search = window.MMIFusionUI?.modalityQuery(query) ?? query;
   const terms = search.replace(/\bccf[\s:_\p{Dash_Punctuation}−]*([abc])(?![a-z0-9])(?:\s*类)?/gu,' ccf:$1 ').trim().split(/\s+/).filter(Boolean);
   const keys = terms.map(t=>[t,nameKey(t)]);

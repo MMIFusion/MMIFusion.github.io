@@ -412,11 +412,10 @@
       return '#'+rgb.map(c=>Math.round(c).toString(16).padStart(2,'0')).join('').toUpperCase();
     }
     function read(text){
-      text=text.trim();
-      const rgb=/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i.exec(text);
-      if(rgb){
-        const values=rgb.slice(1).map(Number);
-        return values.every(c=>c<=255)?[hex(values)]:[];
+      text=text.normalize('NFKC').trim();
+      if(/^rgb\(/i.test(text)||/^\d{1,3}(?:\s*,\s*\d{1,3}){2}$/.test(text)){
+        const color=window.MMIFusionUI?.rgbHex(text);
+        return color?[color]:[];
       }
       const parts=text.split(/[\s,，、;；]+/);
       if(parts.length>15||!parts.every(v=>/^#?([a-f\d]{3}|[a-f\d]{6})$/i.test(v)))return [];

@@ -448,6 +448,74 @@ async function checkResearchTemplates(page){
   assert.deepEqual(imported,['3px','','',''],'WeChat HTML keeps its own quotation spacing and inline ink');
 }
 
+async function checkModuleEdges(page){
+  const report=await page.evaluate(async()=>{
+    const S=SubmissionRender;
+    const ink=async theme=>{
+      const {element}=await S.render({theme,source:'## **重点**与[链接](https://example.org)',
+        headingStyles:{h2:{style:'reverse'}}});
+      document.body.append(element);
+      const h=element.querySelector('h2'),colors=[h,h.querySelector('strong'),h.querySelector('a')].map(el=>getComputedStyle(el).color);
+      element.remove();return new Set(colors).size;
+    };
+    const source=['<div>保留作者的 HTML</div>','一般段落 $x_i$，同式 $x_i$。',
+      '<span style="color:#0e6932">$x_i$</span>','$$\nF=I+V\n$$',
+      '| 模型 | 读数 |\n| --- | ---: |\n| A | 30 |\n表 1　比较结果'].join('\n\n');
+    const d={theme:'iris',mode:'markdown',title:'标题高度',source,headingStyles:{
+      body:{color:'#9f1342',leading:'2.1'},caption:{look:'ticket'}}};
+    const {element}=await S.render(d),htmlSource=element.querySelector('h1').style;
+    const before=[...element.querySelectorAll('[data-formula]>svg')].map(n=>n.style.verticalAlign);
+    const clip=element.cloneNode(true);
+    await S.prepareFormulas(clip,{format:'wechat'});
+    const copyColors=[...clip.querySelectorAll('[data-formula]>svg')].map(svg=>svg.style.color);
+    const output=await SubmissionExport.run('bridge',{...d,element}),zip=await JSZip.loadAsync(output.blob);
+    const html=await zip.file('article.html').async('string'),reader=new DOMParser().parseFromString(html,'text/html');
+    const bitmaps=[...reader.querySelectorAll('img[data-tex]')];
+    async function getInk(node){
+      const blob=await zip.file(node.getAttribute('src')).async('blob');
+      const image=await createImageBitmap(blob);
+      const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+      const context=canvas.getContext('2d');context.drawImage(image,0,0);image.close();
+      const {data}=context.getImageData(0,0,canvas.width,canvas.height);
+      for(let i=0;i<data.length;i+=4)if(data[i+3]===255)return [...data.slice(i,i+3)];
+      throw Error('formula has no painted pixels');
+    }
+    const again=(await S.render({...d,mode:'html',source:html})).element;
+    const old=(await S.render({...d,mode:'html',source:html.replace(/data-heading-layout="[^"]*"/,'data-heading-layout=""')})).element;
+    const heights=[htmlSource,again.querySelector('h1').style,old.querySelector('h1').style].map(s=>[s.fontSize,s.marginTop]);
+    const line=element.querySelector('table+p');
+    const roundtrip=[];
+    for(const theme of ['ximengblue','coast-table','replyroom']){
+      const settings={body:{font:'serif',color:'#353349',size:17,gap:'21',leading:'2.1',tracking:'0.05'}};
+      const source='![插图](https://example.org/figure.png)\n图 1　示例\n\n问：为什么？\n答：用于对照。\n\n| 模型 | 分数 |\n| --- | --- |\n| A | 1 |\n表 1　结果';
+      const params={source,theme,headingStyles:settings,retainImage:()=>true};
+      const first=(await S.render(params)).element;
+      const back=(await S.render({...params,mode:'html',source:S.toEditableBody(first).innerHTML})).element;
+      const inspect=root=>[...root.querySelectorAll('[data-submission-part]')].map(n=>[
+        n.dataset.submissionPart,n.textContent,n.style.color,n.style.fontSize,n.style.marginBottom,n.style.textAlign
+      ]);
+      roundtrip.push([theme,inspect(first),inspect(back),back.querySelectorAll('tbody tr').length]);
+    }
+    return {heights,copyColors,before,after:bitmaps.map(i=>i.style.verticalAlign),
+      distinct:new Set(bitmaps.map(n=>n.getAttribute('src'))).size,pixels:await Promise.all(bitmaps.map(getInk)),
+      caption:[line?.textContent,line?.style.borderLeftWidth,element.querySelectorAll('[data-source-start]').length],
+      roundtrip,nested:again.querySelectorAll('[data-submission-equation] [data-submission-equation]').length,
+      labels:await Promise.all(['optics','digest','iris'].map(ink))};
+  });
+  assert.deepEqual(report.heights,Array(3).fill(['27px','0px']));
+  assert.deepEqual(report.labels,[1,1,1]);
+  assert.deepEqual(report.caption,['表 1　比较结果','3px',0]);
+  assert.deepEqual(report.before,report.after);assert.equal(report.nested,0);
+  const red=[159,19,66],green=[14,105,50];
+  assert.deepEqual(report.pixels,[red,red,green,red]);
+  assert.deepEqual(report.copyColors,report.pixels.map(channels=>'rgb('+channels.join(', ')+')'));
+  assert.equal(report.distinct,3);
+  for(const [theme,first,back,rows] of report.roundtrip){
+    assert.equal(rows,1,theme+' must keep the caption outside the table');
+    assert.ok(first.length);assert.deepEqual(first,back,theme+' preserves theme-specific captions and Q&A');
+  }
+}
+
 async function test() {
   const url = 'http://127.0.0.1:8138/';
   const root = path.resolve(__dirname,'..');
@@ -746,6 +814,7 @@ $$
     assert.match(layout.markdown,/## 景深/);assert.match(layout.read,/## 一、景深/);
     assert.match(layout.copied.font,/serif/);assert.match(layout.copied.paper,/linear-gradient/);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
     await checkResearchTemplates(page);
+    await checkModuleEdges(page);
     console.log('Submission rendering, clipboard formulas, '+Object.keys(checks.themes).length+' themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');
   } finally {await browser.close();}
 }

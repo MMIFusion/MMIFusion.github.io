@@ -185,8 +185,9 @@
       sheet.replaceChildren(make('p','正在排版…','sub-help'));
       dialog.showModal();observer.observe(canvas);switchView('read');
       let draftArticle=api.article();
-      if((id&&id!==draft.theme)||(!draftArticle&&draft.source.trim())){
-        const result=await SubmissionRender.render({...draft,theme:id,resolveImage:api.resolveImage});
+      if((id&&id!==draft.theme)||(!draftArticle&&(draft.source.trim()||draft.title.trim()||draft.generatedHtml))){
+        // 刚改完模块时，主预览可能仍在排版。没有试排其他模板也要显式沿用当前模板。
+        const result=await SubmissionRender.render({...draft,theme:active,resolveImage:api.resolveImage});
         draftArticle=result.element;
       }else if(draftArticle){
         // The live two-column layout may add visual offsets to align Markdown.

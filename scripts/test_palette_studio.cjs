@@ -87,6 +87,14 @@ async function checkStudio(browser, base, width) {
     await field.fill('badhex');
     assert.equal(await share.isDisabled(),true);
     assert.equal(new URL(page.url()).searchParams.get('color'),'FF88CC');
+    for(const s of ['100, 125, 210','RGB(100，125，210)','rgb(100 125 210)']){
+      await field.fill(s);await field.blur();
+      assert.equal(await field.inputValue(),'#647DD2');
+      assert.equal(new URL(page.url()).searchParams.get('color'),'647DD2');
+    }
+    await field.fill('255,255,999');
+    assert.ok(await share.isDisabled());
+    assert.equal(new URL(page.url()).searchParams.get('color'),'647DD2');
     await field.fill('#777777');
     assert.ok(await share.isEnabled());
     assert.equal(await page.locator('.studio-group h3').nth(1).textContent(),'明度对比');

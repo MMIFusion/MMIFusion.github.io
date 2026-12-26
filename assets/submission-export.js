@@ -157,7 +157,7 @@
   }
   function clean(element,keepSections=false) {
     const metadata=new Set(['data-submission-layout','data-submission-body','data-submission-meta','data-tex','data-display','data-mathml',
-      'data-heading-number','data-heading-badge','data-heading-layout','data-code-language','data-source-has-title']);
+      'data-heading-number','data-heading-badge','data-heading-layout','data-code-language','data-source-has-title','data-submission-equation','data-submission-part']);
     for (const node of [element,...element.querySelectorAll('*')]) {
       node.style?.removeProperty('--sub-align-offset');
       if(!keepSections && !node.hasAttribute?.('data-submission-font') && node.namespaceURI!=='http://www.w3.org/2000/svg') node.style?.removeProperty('font-family');
@@ -655,8 +655,13 @@
       ? (filenamePart(bylineText(draft.title)).replace(/^\.+|[. ]+$/g,'').slice(0,96)||'公众号投稿')+'-投稿包'
       : submissionName(draft,new Date());
     if (kind==='pdf') return printWindow(draft,baseName);
+    // 自动转换的 HTML 可从原稿还原，无需再把整份公式 SVG 写入第二个编辑文件。
+    // 手工输入或修改过的 HTML 始终保留原文。
+    const generated=draft.mode==='html' && draft.generatedHtml===true && typeof draft.sources?.markdown==='string';
+    if(generated)draft={...draft,mode:'markdown',source:draft.sources.markdown,sources:{}};
     const title=draft.title||'公众号投稿';
     const {article,files,manifest,warnings,markdown}=await prepare(draft,kind);
+    if(generated)manifest.generatedHtml=true;
     const ZIP=await getZip(),zip=new ZIP(),items=[];
     const text=(path,value)=>{
       const file=new Blob([value],{type:'text/plain;charset=utf-8'});
@@ -826,7 +831,8 @@
     }
     const mappings=Object.create(null);
     for (const [k,v] of Object.entries(manifest.imageUrls||{})) if(k.length<=16000 && wechatUrl(v)) mappings[k]=wechatUrl(v);
-    return {source,sources,title:manifest.title,author:bylineText(manifest.author),affiliation:bylineText(manifest.affiliation),
+    const generatedHtml=manifest.generatedHtml===true && manifest.mode==='markdown' && manifest.alternateSource===undefined;
+    return {source,sources,generatedHtml,title:manifest.title,author:bylineText(manifest.author),affiliation:bylineText(manifest.affiliation),
       theme:manifest.theme,headingStyles:window.SubmissionRender.normalizeHeadingStyles(manifest.headingStyles),mode:manifest.mode,assets,imageUrls:mappings,meta:manifest.meta||{}};
   }
   window.SubmissionExport={run,importZip,copyImage,copyText,wechatUrl};

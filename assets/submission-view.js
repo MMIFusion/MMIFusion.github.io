@@ -107,8 +107,24 @@
       if(verifyFrame){cancelAnimationFrame(verifyFrame);verifyFrame=0;}
       if(!frame&&!printing.matches)frame=requestAnimationFrame(align);
     }
+    // 手机直接使用原生输入框。切到双栏才加载行对齐组件，慢网下不打断正在进行的输入。
+    const desktopScript=document.querySelector('#sub-desktop-editor');
+    let requestedEditor=false;
+    function loadEditor(){
+      if(requestedEditor||window.CodeMirror||!desktopScript)return;
+      requestedEditor=true;
+      const script=document.createElement('script');
+      script.src=desktopScript.href;
+      script.onload=()=>{
+        if(!window.CodeMirror||mobile.matches||expanded)return;
+        if(document.activeElement===field)field.addEventListener('blur',refresh,{once:true});
+        else refresh();
+      };
+      document.head.append(script);
+    }
     function refresh(){
       const single=mobile.matches||expanded;
+      if(!single)loadEditor();
       mode=single?'page':preference;studio.dataset.scrollMode=mode;
       if(expanded)studio.dataset.editorExpanded='true';else delete studio.dataset.editorExpanded;
       clearOffsets();editor?.setActive(!single);editor?.wholePage(mode==='page' && studio.dataset.sourceFormat==='markdown');

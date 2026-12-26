@@ -53,6 +53,11 @@
 .fortune-intro>span{flex:none;color:#895679;font-weight:600;font-size:17px;padding-right:24px;border-right:1px solid #e4d0e1}
 .fortune-intro p{font-size:15px;color:#7a657d;line-height:1.85}.fortune-intro a{color:#784ca1;text-decoration:underline;text-underline-offset:3px}
 .fortune-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:27px;align-items:stretch}
+/* 载入脚本时为通常的五周日历留位，真实月份加载后按实际周数自然排版。 */
+.js .fortune-days:empty{min-height:427px;border-radius:10px;background:#f8f6fb}
+@media(max-width:1150px){.js .fortune-days:empty{min-height:412px}}
+@media(max-width:640px){.js .fortune-days:empty{min-height:351px}}
+@media(max-width:360px){.js .fortune-days:empty{min-height:338px}}
 .fortune-calendar{padding:30px;background:white;border:1px solid #e4ddeb;border-radius:18px;box-shadow:0 10px 40px #55356805}
 .fortune-calendar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:20px}.fortune-calendar-top .eyebrow{font-size:11px!important;margin-bottom:8px}
 .fortune-calendar h2{font-size:27px;color:#50415f;line-height:1.5}.month-controls{display:flex;gap:7px}.month-controls button{background:#f4eff8;border:1px solid #e8ddf0;border-radius:8px;min-width:38px;min-height:38px;color:#735485;font-size:15px;padding:5px 10px}.month-controls button:hover{background:#e9dcf4}.month-controls button:disabled{opacity:.4;cursor:not-allowed}

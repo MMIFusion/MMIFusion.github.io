@@ -224,8 +224,14 @@ async function studio(browser,base,width) {
     assert.match(await loc('#sub-color-ratio').textContent(),/1\.00∶1/);
     await click('#sub-color-fix');await loc('#sub-color-fix').waitFor({state:'hidden'});
     assert.notEqual(await loc('[data-color-for=body]').inputValue(),'#ffffff');
-    await color.fill('rgb(32, 55, 71)');await color.press('Enter');
+    for(const [value,expected] of [['100, 125, 210','#647dd2'],['rgb(55 66 77)','#37424d'],['RGB(32，55，71)','#203747']]){
+      await color.fill(value);await color.press('Enter');
+      assert.equal(await loc('[data-color-for=body]').inputValue(),expected);
+    }
+    await color.fill('255,255,999');await color.press('Enter');
+    assert.equal(await color.getAttribute('aria-invalid'),'true');
     assert.equal(await loc('[data-color-for=body]').inputValue(),'#203747');
+    await color.fill('');
     await click('#sub-tab-title');await click('#sub-tab-h2');
     assert.equal(await swatches.count(),15);
     await swatches.nth(3).click();assert.equal(await loc('[data-color-for=h2]').inputValue(),'#6d2544');
@@ -434,6 +440,7 @@ async function reviewEdges(browser,base,width){
   const local=await serve();let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await require('./test_submission_consistency.cjs')(browser,local.url);
     for(const w of [1380,390])await studio(browser,local.url,w);
     for(const w of [1024,320])await reviewEdges(browser,local.url,w);
   }finally{await browser?.close();local.server.close();}

@@ -305,6 +305,7 @@
 .sub-studio-dialog>header .sub-button,.sub-saved-actions .sub-button {white-space:nowrap}
 .sub-document-actions :is(.sub-file-action,.sub-text-action) {display:inline-flex;align-items:center;justify-content:center}
 .sub-studio-dialog {overscroll-behavior:contain}
+.sub-storage-button:is([data-state="失败"],[data-state="未存"],[data-state="请备份"]) {color:#963855}
 .sub-studio-dialog::backdrop {overscroll-behavior:contain}
 @container sub-pane (min-width:268px) and (max-width:304px) {.sub-copy-suffix {display:inline}}
 @container sub-pane (max-width:330px) {
