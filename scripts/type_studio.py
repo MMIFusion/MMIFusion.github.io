@@ -44,11 +44,11 @@ def studio():
 <h2 id="font-studio-title">论文字体试排</h2>
 <div class="type-modes" role="group" aria-label="字体对比方式">{modes}</div>
 <div class="type-inputs">{controls}</div>
-<div class="type-format">
+<div class="type-format"><div class="type-adjust">
 <label><select data-type-size aria-label="试排字号">{sizes}</select></label>
 <button type="button" data-type-bold aria-pressed="false" aria-label="模拟粗体" title="模拟粗体">B</button>
-<button type="button" data-type-italic aria-pressed="false" aria-label="模拟斜体" title="模拟斜体">I</button>
-<button type="button" data-type-reset title="恢复默认示例和字体" aria-label="重置字体试排">{icon('reset')}</button></div>
+<button type="button" data-type-italic aria-pressed="false" aria-label="模拟斜体" title="模拟斜体">I</button></div>
+<button type="button" data-type-reset title="恢复默认示例和字体" aria-label="重置字体试排">{icon('reset')}<span>重置</span></button></div>
 <div class="type-deck">{''.join(specimen(letter) for letter in 'ABCD')}</div>
 <div class="type-foot"><button type="button" data-type-view aria-haspopup="dialog" title="按所选字号对比，不缩放">{icon('expand')}白底对比</button>
 <div class="type-status" role="status" aria-live="polite">正在准备字体…</div>

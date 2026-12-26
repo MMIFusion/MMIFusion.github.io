@@ -113,16 +113,28 @@ module.exports=async function checkTypeStudio(browser,base){
       for(const text of ['Noto Serif SC','Inter','JetBrains Mono','12 pt','模拟粗体','模拟斜体'])assert.ok(copied.includes(text));
       await one('[data-type-reset]').click();await ready();assert.deepEqual(await values(),original);
       await checkDefaults();
-      for(const width of mobile?[320,390,600]:[1440,1111,1024,921,768,601]){
+      await one('[data-type-size]').selectOption('10.5');
+      for(const width of mobile?[320,375,390,600]:[1440,1111,1110,1024,921,920,768,761,760,601]){
         await page.setViewportSize({width,height:890});await ready();
         const fits=await page.evaluate(()=>{
           const rect=selector=>document.querySelector(selector).getBoundingClientRect();
           const gallery=rect('#palette-showcase'),font=rect('#font-studio');
+          // 比较完整的输入框边沿（包含文字标签），而非文字输入区自身。
+          const boxes=selector=>Array.from(document.querySelectorAll(selector),n=>n.getBoundingClientRect()).filter(r=>r.width);
+          const cards=boxes('.type-card'), fields=boxes('.type-inputs label');
+          const [tools]=boxes('.type-format,.type-adjust');
+          const aligned=(a,b)=>Math.abs(a.left-b.left)<=1 && Math.abs(a.right-b.right)<=1;
+          const matches=cards.length===4 ? [...fields,tools].every((field,i)=>aligned(field,cards[i])) :
+            cards.length===3 ? fields.every((field,i)=>aligned(field,cards[i])) :
+            innerWidth<=600 ? [...fields,tools].every((field,i)=>aligned(field,cards[i%2])) :
+            aligned({left:fields[0].left,right:fields[1].right},cards[0]) &&
+            aligned({left:fields[2].left,right:tools.right},cards[1]);
+          if(!matches || fields.some(r=>r.bottom>cards[0].top) || tools.bottom>cards[0].top)return false;
           return Math.abs(font.width-gallery.width)<1&&Math.abs(font.height-gallery.height)<=1&&
             rect('.type-deck').bottom<=rect('.type-foot').top+1&&
-            [...document.querySelectorAll('#font-studio,.type-card,.type-faces label,.type-format,.type-modes,.type-foot,.type-inputs input')].every(n=>n.scrollWidth<=n.clientWidth+1);
+            [...document.querySelectorAll('#font-studio,.type-card,.type-faces label,.type-format,.type-adjust,.type-modes,.type-foot,.type-inputs input')].every(n=>n.scrollWidth<=n.clientWidth+1);
         });
-        assert.ok(fits,'字卡区等宽等高且不溢出 '+width);
+        assert.ok(fits,'字卡与上方控件对齐、无溢出且与图廊等高 '+width);
       }
       assert.deepEqual(errors,[]);
       console.log('PASS type studio: '+(mobile?'phone without local fonts':'desktop')+', aligned preview, pin, comparison, proof, copy and reset.');

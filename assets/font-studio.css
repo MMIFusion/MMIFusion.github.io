@@ -1,9 +1,10 @@
 /* A type specimen wall on the same grid as the research poster gallery. */
 .type-studio {
-  --slots:4;--space:clamp(12px,1.2vw,18px);--pad:clamp(20px,2.6vw,39px);
+  --slots:4;--columns:repeat(var(--slots),minmax(0,1fr));
+  --space:clamp(12px,1.2vw,18px);--pad:clamp(20px,2.6vw,39px);
   --paper:#f9f7ff;--glass:#ffffff18;--edge:#ffffff38;--sample:20pt;
   padding:var(--pad);border-radius:23px;
-  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  display:grid;grid-template-columns:var(--columns);
   grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(10px,1.05vw,16px) var(--space);
   align-items:center;height:var(--poster-height,clamp(455px,40vw,570px));
   color:var(--paper);background:radial-gradient(ellipse at 93% 0,#503d6e,transparent 56%),
@@ -23,21 +24,25 @@
 .type-studio:not(.is-ready) .type-lines>div:after,.type-faces b:empty:after{
   content:"";position:absolute;inset:40% 22%;border-radius:8px;background:currentColor;opacity:.09
 }
-.type-studio h2{grid-area:1/1;justify-self:start;font-size:clamp(28px,2.8vw,40px);color:inherit;line-height:1.46}
-.type-studio .type-modes,.type-format,.type-inputs,.type-foot,.type-top,.type-arrows,.type-inputs label{display:flex;align-items:center}
+.type-studio h2{grid-area:1/1/2/-1;justify-self:start;font-size:clamp(28px,2.8vw,40px);color:inherit;line-height:1.46}
+.type-studio .type-modes,.type-foot,.type-top,.type-arrows,.type-inputs label{display:flex;align-items:center}
 .type-modes{grid-area:1/1/2/-1;justify-self:end;gap:4px;padding:4px;background:#11112848;border:1px solid #ffffff24;border-radius:13px}
 .type-modes button{padding:9px clamp(12px,1.32vw,20px);font-weight:550;color:#ded9ef;font-size:16px;border-radius:9px}
 .type-modes button[aria-pressed=true]{background:#efe9ff;color:#412680;box-shadow:0 3px 10px #180e4438}
-.type-inputs{grid-area:2/1;display:grid;grid-template-columns:1.12fr 1fr .94fr;gap:10px}
-.type-inputs label,.type-format{min-width:0;height:44px;background:var(--glass);border:1px solid var(--edge);border-radius:10px}
+/* 三个输入框和工具栏直接占用字卡对应的网格列，缩放时共用同一条边线。 */
+.type-inputs{display:contents}
+.type-inputs label{grid-row:2}
+.type-inputs label,.type-format,.type-adjust{min-width:0;height:44px;background:var(--glass);border:1px solid var(--edge);border-radius:10px}
 .type-inputs [data-type-input=num]{font-variant-numeric:lining-nums tabular-nums}
 .type-inputs label:focus-within{border-color:#d6ccff;box-shadow:0 0 0 2px #c5abff38}
 .type-inputs label>span{flex:none;padding-inline:14px;font-size:14px;color:#e3def4;line-height:1.3;border-right:1px solid var(--edge)}
 .type-inputs input{width:100%;height:100%;font-size:16px;padding:0 12px;background:none;border-radius:0;caret-color:#fff}
 .type-inputs input:focus{outline:none}
 .type-inputs input::placeholder{color:#dfd7f1}
-.type-format{grid-area:2/2;justify-self:end;padding:3px;gap:2px}
-.type-format button{width:40px;height:36px;border-radius:7px}
+.type-format{grid-area:2/4;display:grid;align-items:center;grid-template-columns:minmax(92px,1.75fr) repeat(3,1fr);padding:3px;gap:2px}
+.type-adjust{display:contents}
+.type-format [data-type-reset] span{display:none}
+.type-format button{height:36px;border-radius:7px}
 .type-format :is([data-type-bold],[data-type-italic]){font:700 19px/1 Georgia,serif}
 .type-format [data-type-italic]{font-style:italic;font-weight:500}
 .type-format button[aria-pressed=true]{color:#43257c;background:#e7dcff}
@@ -46,8 +51,8 @@
 .type-studio option:disabled{color:#88859b}
 .type-format label,.type-faces label{position:relative}
 .type-format label:after,.type-faces label:after{content:"";pointer-events:none;position:absolute;width:6px;height:6px;top:50%;right:10px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-70%) rotate(45deg)}
-.type-format select{font:550 16px var(--display);height:36px;padding:0 27px 0 10px;width:94px;border-radius:6px}
-.type-deck{grid-column:1/-1;align-self:stretch;min-height:0;grid-template-rows:minmax(0,1fr);display:grid;gap:var(--space);grid-template-columns:repeat(var(--slots),minmax(0,1fr))}
+.type-format select{font:550 16px var(--display);height:36px;padding:0 26px 0 10px;border-radius:6px}
+.type-deck{grid-column:1/-1;align-self:stretch;min-height:0;grid-template-rows:minmax(0,1fr);display:grid;gap:var(--space);grid-template-columns:var(--columns)}
 .type-card{
   --paper-a:#f7f0d7;--paper-b:#ffdfbb;--ink:#663b28;
   background:#fff;border-radius:12px;display:grid;min-width:0;grid-template-rows:minmax(0,1fr) auto;min-height:0;
@@ -104,50 +109,59 @@
 }
 @media(max-width:1110px){
   .type-studio{--slots:3}
+  .type-format{grid-area:1/3;justify-self:end;width:clamp(194px,21vw,226px);grid-template-columns:minmax(80px,1.8fr) repeat(3,1fr)}
+  .type-format select{padding:0 20px 0 5px}
+  .type-modes{justify-self:center}
+  .type-modes button{padding-inline:10px;font-size:14px}
   .type-card:nth-child(n+4){display:none}
   .type-inputs label>span{padding-inline:9px}
   .type-inputs input{padding-inline:9px}
 }
 @media(max-width:920px){
-  .type-studio{--slots:2;gap:10px}
-  .type-inputs{grid-template-columns:1.24fr 1fr .86fr}
+  /* 两张卡时，两对控件各占一半，中缝仍与字卡一致。 */
+  .type-studio{--slots:2;row-gap:10px;grid-template-columns:1.08fr .92fr .7fr 1.3fr}
+  .type-modes{justify-self:end}
+  .type-format{grid-area:2/4;justify-self:stretch;width:auto}
   .type-card:nth-child(n+3){display:none}
-  .type-modes button{font-size:14px;padding-inline:10px}
-  .type-format button{width:34px}
-  .type-format select{width:84px;padding:0 20px 0 5px}
   .type-inputs label>span{padding-inline:6px;font-size:12px}
   .type-inputs input{padding-inline:6px}
   .type-inputs input:not(:focus){font-size:14px}
   .type-status{font-size:13px}
 }
 @media(max-width:760px){
-  .type-studio{--pad:16px;gap:9px}
-  .type-inputs{gap:6px}
-  .type-studio .type-inputs label{position:relative;height:48px;display:block}
-  .type-studio .type-inputs label>span{position:absolute;top:4px;left:8px;line-height:1.2;padding:0;border:none}
-  .type-studio .type-inputs input{padding:15px 7px 0;font-size:16px}
-  .type-studio .type-inputs input:not(:focus){font-size:clamp(12px,3.65vw,16px)}
+  .type-studio{--pad:16px;row-gap:9px}
+  .type-format{height:48px;padding:2px;gap:0;grid-template-columns:minmax(70px,1.8fr) repeat(3,1fr)}
+  .type-format select{font-size:14px;padding:0 15px 0 4px}
+  .type-format label:after{right:6px}
   .type-art{padding:2px 6px 6px}
   .type-top button{width:34px;height:34px}
   .type-arrows button{width:38px;height:38px}
 }
-@media(min-width:601px) and (max-width:760px){
-  .type-studio .type-inputs input:not(:focus){font-size:14px}
+@media(600px < width <= 760px){
+  .type-inputs label{position:relative;height:48px;display:block}
+  .type-inputs label>span{position:absolute;top:4px;left:8px;line-height:1.2;padding:0;border:none}
+  .type-inputs input{padding:15px 7px 0}
   .type-studio h2{font-size:24px}
   .type-modes button{padding-inline:6px}
 }
 @media(max-width:600px){
-  .type-studio{grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px}
-  .type-studio .type-format{grid-column:2;grid-row:1}
+  .type-studio{
+    --pad:15px;--space:10px;border-radius:17px;padding-block:14px;
+    grid-template-columns:var(--columns);grid-template-rows:repeat(4,auto) minmax(0,1fr) auto;row-gap:7px
+  }
+  .type-studio h2{font-size:clamp(21px,5.6vw,25px);white-space:nowrap}
   .type-studio .type-modes{grid-area:2/1/3/-1;width:100%}
-  .type-inputs{grid-area:3/1/4/-1}
   .type-modes button{flex:1;white-space:nowrap}
-  .type-studio{--pad:15px;--space:10px;border-radius:17px;padding-block:18px}
-  .type-studio h2{font-size:clamp(19px,5.6vw,27px);white-space:nowrap}
-  .type-format{height:38px;gap:0;padding:1px}
-  .type-format button{width:32px;height:32px}
-  .type-format select{width:78px;padding-left:6px;padding-right:18px;font-size:15px}
-  .type-format label:after{right:7px}
+  .type-inputs label{grid-row:3;height:36px}
+  .type-inputs label:last-child{grid-area:4/1}
+  .type-inputs input:not(:focus){font-size:clamp(12px,3.55vw,16px)}
+  .type-format{display:contents}
+  .type-adjust{display:grid;grid-area:4/2;grid-template-columns:minmax(70px,1.65fr) repeat(2,1fr);height:36px;padding:1px}
+  .type-format button{height:32px}
+  .type-format select{height:32px}
+  .type-format [data-type-reset]{grid-area:1/2;justify-self:end;gap:5px;padding:0 9px;color:#f5f0ff;background:var(--glass);border:1px solid var(--edge)}
+  .type-format [data-type-reset] span{display:inline;font-size:13px}
+  .type-format [data-type-reset] svg{width:16px;height:16px}
   .type-modes{padding:2px;gap:2px}
   .type-modes button{padding:8px 4px}
   .type-faces{padding-inline:7px}
@@ -167,13 +181,11 @@
   .type-modes button span{display:none}
 }
 @media(max-width:380px){
-  .type-studio{--pad:11px;--space:7px;gap:8px}
-  .type-studio h2{font-size:17px}
+  .type-studio{--pad:11px;--space:7px}
   .type-foot [data-type-view] svg{display:none}
-  .type-format select{width:69px;padding:0 14px 0 3px;font-size:14px}
-  .type-format button{width:29px;min-width:0}
-  .type-format{max-width:155px}
-  .type-studio .type-inputs input{padding-inline:4px}
+  .type-format select{padding:0 14px 0 3px;font-size:14px}
+  .type-inputs input{padding-inline:3px}
+  .type-inputs label>span{padding-inline:4px}
   .type-modes button{font-size:13px}
   .type-faces b{font-size:12px}
   .type-arrows button{width:34px;height:34px}
