@@ -610,11 +610,12 @@
   }
   function revealTool(){
     if(loading)return;
-    // A bookmarked preview tool is in the inactive pane on narrow screens.
-    // Reveal its toolbar, leaving the actual dialog for the reader to open.
+    // 工具链接定位到按钮，具体模块的示例链接直接展开对照，不修改原稿或样式。
     const id=location.hash.slice(1);
-    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open'].includes(id))return;
-    const target=document.getElementById(id);
+    const dest=document.getElementById(id);
+    const level=dest?.matches('#sub-heading-dialog [data-style-panel]')?dest.dataset.stylePanel:null;
+    if(!level&&!['sub-open-gallery','sub-open-heading-styles','sub-proof-open'].includes(id))return;
+    const target=level?$('#sub-open-heading-styles'):dest;
     if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
     switchPane('preview');
     requestAnimationFrame(()=>{
@@ -622,6 +623,7 @@
       const group=target.closest('.sub-panes');
       (group||target).scrollIntoView({block:group?'start':'center',behavior:'instant'});
       if(!target.disabled)target.focus({preventScroll:true});
+      if(level)styles.showExample(level);
     });
   }
   window.addEventListener('hashchange',revealTool);
@@ -870,7 +872,7 @@
       for(const field of [title,author,affiliation])field.disabled=false;
       $('.sub-draft-tools').inert=false;
       studio.inert=false;studio.removeAttribute('aria-busy');setButtons();
-      if(performance.getEntriesByType('navigation')[0]?.type==='navigate')revealTool();
+      if(location.hash.startsWith('#sub-settings-') || performance.getEntriesByType('navigation')[0]?.type==='navigate')revealTool();
     }
   }
   start();

@@ -86,18 +86,6 @@ def style_controls():
             if prop == 'color':
                 select = f'<div class="sub-color-setting">{select}<input type="color" data-color-for="{level}" aria-label="选择{name}的自定义颜色" title="选择自定义颜色"></div>'
             fields.append(f'<div class="sub-style-field"><div class="sub-setting-caption"><label for="{field_id}">{label}</label><span id="{field_id}-value"></span></div>{select}</div>')
-        hint_text = {'image':'为独立插图添加图框，行内图标和公式保持原样。Markdown 写法为 ![图注](图片路径)。',
-                     'quote':'在段首输入 > 和空格即可排成引导段，适合写一句话总结或阅读提示。',
-                     'divider':'在空行之间单独输入 ---，即可在两段之间插入分割线。',
-                     'qa':'每行以「问：」「答：」或「Q1:」「A1:」开头，可连续换行，也可隔行书写。',
-                     'caption':'识别独立插图后、表格前后的编号题注，如「图 1 融合结构」或「表 2 消融结果」。',
-                     'table':'支持 Markdown 表格和 HTML 数据表。保留每列原有对齐方式，避开排版用的布局表格。',
-                     'code':'适用于三反引号或三波浪线包裹的多行代码，行内代码保持原样。',
-                     'emphasis':'应用于正文中的 **加粗文字**。论文信息标签、链接、公式和手工标色保持原样。',
-                     'paper': '纸面配色用于浅色背景和纹理线条。白纸选色后会切换为浅色纸面。',
-                     'body': '间距与缩进只调整正文段落。文章信息保持左齐，图表、引用和公式沿用原排版。',
-                     'h1': '跟随主题时，稿件顶部的文章标题为 27 px；自选字号同时应用到文章标题和正文中的一级标题。'}.get(level)
-        hint = f'<p class="sub-style-hint">{hint_text}</p>' if hint_text else ''
         hidden = '' if first else ' hidden'
         if level == 'body':
             picks=[('standard','舒展阅读'),('compact','紧凑简报'),('book','宋体长文'),('letter','楷体手记'),('lecture','讲义留白'),('mono','代码笔记'),
@@ -109,7 +97,7 @@ def style_controls():
         else:
             picks=[item for item in choices['style'] if item[0] in ('sidebar','band','marker','capsule','bookend','docket','step','folio','foot','margin','reverse','stitch')]
         buttons=''.join(f'<button type="button" data-piece="{value}" aria-pressed="false"><i aria-hidden="true"></i>{label}</button>' for value,label in picks)
-        panels[level]=f'<section role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" data-style-panel="{level}"{hidden}><div class="sub-pieces" role="group" aria-label="{name}常用样式">{buttons}</div><div class="sub-style-fields">{"".join(fields)}</div>{hint}</section>'
+        panels[level]=f'<section role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" data-style-panel="{level}"{hidden}><div class="sub-pieces" role="group" aria-label="{name}常用样式">{buttons}</div><div class="sub-style-fields">{"".join(fields)}</div></section>'
     for key,(name,sections) in groups.items():
         first=key=='title'
         tab_id='sub-tab-'+(key if first else sections[0])
@@ -346,9 +334,30 @@ def submission():
     </div>
     <section class="sub-heading-dialog" id="sub-heading-dialog" role="tabpanel" aria-labelledby="sub-workspace-settings" aria-describedby="sub-heading-note" hidden>
     <div class="sub-heading-body">
-      <p id="sub-heading-note">分模块搭配样式，紫点标记已自定义的模块。选「跟随主题」可恢复该项默认设置。</p>
+      <p id="sub-heading-note">复制示例到 Markdown 原稿即可试用。<span>紫点标记已自定义的模块，选「跟随主题」可恢复。</span></p>
       ''' + style_controls() + '''
-      <div class="sub-specimen"><h3>排版示例<button type="button" id="sub-piece-preview" aria-haspopup="dialog" aria-controls="sub-proof">试排全文 ↗</button></h3><div id="sub-style-sample"></div>''' + color_dock() + '''</div>
+        <div class="sub-example">
+          <section class="sub-example-source" aria-labelledby="sub-example-heading">
+            <div class="sub-example-head">
+              <h3 id="sub-example-heading"><span aria-hidden="true">&lt;/&gt;</span> Markdown 源码</h3>
+              <button type="button" class="sub-example-action" id="sub-copy-example" title="复制示例，粘贴到 Markdown 原稿中使用">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>
+                <span aria-live="polite">复制源码</span>
+              </button>
+            </div>
+            <pre><code id="sub-example-code"></code></pre>
+            <p id="sub-example-hint"></p>
+            <p id="sub-example-status" role="status"></p>
+          </section>
+          <section class="sub-example-output" aria-labelledby="sub-output-heading">
+            <div class="sub-example-head">
+              <h3 id="sub-output-heading">排版效果<span id="sub-example-choice"></span></h3>
+              <button type="button" class="sub-example-action" id="sub-piece-preview" aria-haspopup="dialog" aria-controls="sub-proof">试排全文 ↗</button>
+            </div>
+            <div id="sub-style-sample"></div>
+          </section>
+        </div>
+        ''' + color_dock() + '''
     </div>
     <footer><button id="sub-reset-current-style" class="sub-button" type="button">重置一级标题</button><button id="sub-reset-heading-styles" class="sub-button" type="button">全部恢复默认</button></footer>
     </section>

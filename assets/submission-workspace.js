@@ -429,21 +429,59 @@
   const colorPattern = /^#[0-9a-f]{6}$/i;
   // 模板名称在白底上使用深金色，正文预览保留原稿的亮黄色。
   const labelInk=(id,color)=>id==='ximengyellow'?'#865b08':color;
+  const exampleImage='assets/submission-model.png';
+  const resolveExample=path=>path===exampleImage?new URL(path,document.baseURI).href:undefined;
   const samples = {
     emphasis:'先观察**高温目标的边缘**，再对照可见光中的**道路纹理**。',
-    code:'~~~python\n# 均值基线\nir = ir.astype(float)\nfused = (ir + vis) / 2\n~~~',
-    caption:'![两路输入和融合结果](https://mmifusion.github.io/downloads/fusion-diagram.svg)\n\n图 1　红外与可见光的特征融合',
-    table:'| 对比项 | 原图 | 融合图 |\n|:---|:---:|:---:|\n| 热目标 | 清晰 | 清晰 |\n| 路牌 | 模糊 | 可辨 |',
-    image:'![两路输入和融合结果](https://mmifusion.github.io/downloads/fusion-diagram.svg)\n\n图 1　融合模型结构',
+    code:'```python\nir = ir.astype(float)\nfused = (ir + vis) / 2\n```',
+    caption:'![双分支融合模型]('+exampleImage+')\n\n图 1　红外与可见光的特征融合',
+    table:'| 对比项 | 原图 | 融合图 |\n| :--- | :---: | :---: |\n| 热目标 | 清晰 | 清晰 |\n| 路牌 | 模糊 | 可辨 |',
+    image:'![双分支融合模型]('+exampleImage+')',
     quote:'> 两种传感器看到的细节有何不同？先对照行人的轮廓，再看远处的路牌。',
     divider:'先看全图中的目标和背景。\n\n---\n\n再放大局部，比较边缘和纹理。',
     qa:'问：为什么要先配准？\n\n答：同一处边缘如果错开，融合后就可能出现重影。',
     h1: '# 多模态图像融合\n\n把来自不同传感器的信息呈现在一幅图中。',
     h2: '## 方法与实验\n\n将两幅源图配准，在同一区域比较亮度和纹理。',
     h3: '### 观察局部细节\n\n从目标轮廓到背景纹理，逐项记录观察结果。',
-    body: '同一处路口，红外图像更容易分辨行人，可见光图像则保留了路牌上的文字。\n\n放大目标边缘，比较融合前后的细节。',
+    body: '红外图像突出行人，可见光图像保留路牌文字。\n\n放大路口，比较融合前后的细节。',
     paper: '## 研究笔记\n\n将同一场景的源图放在一起，看看目标与背景在不同模态中的差异。'
   };
+
+  const tips = {
+    h1:'一个 # 后加空格，再写一级标题。设置字号会同步影响文章标题。',
+    h2:'两个 # 后加空格，再写二级标题。开启自动编号后无需手写序号。',
+    h3:'三个 # 后加空格，再写三级标题，适合在小节内区分步骤。',
+    body:'两段之间空一行。行距和缩进在正文样式里调整。',
+    emphasis:'用两对星号包住重点文字，装饰样式由下方卡片决定。',
+    code:'首尾各用三个反引号单独成行。首行可写代码语言。',
+    image:'这里用的是站内模型图。写稿时可用「插图」换成自己的图片。',
+    caption:'图片下另起一段写「图 1」。表格前后也可以用「表 1」加题注。',
+    table:'竖线分列，第二行设置对齐方式。两端都有冒号时居中。',
+    quote:'段首输入 > 和一个空格，适合引出问题或标注阅读提示。',
+    divider:'三个短横线单独占一行，前后各空一行。换线型或位置时源码不变。',
+    paper:'背景不需要额外标记。选择下方底纹后，整篇文章都会使用它。',
+    qa:'问和答分行写，也可以用 Q1: 和 A1: 开头。'
+  };
+
+  // 源码、复制内容和预览都读同一份 Markdown。只给标记上色，不改字符和换行。
+  function showExampleCode(node,key){
+    const source=samples[key];
+    const markers=key==='table'?/\||[^|\n]+/g:/^#{1,3}(?= )|^>|^---$|^```\w*$|\*\*|!\[|\]\(|\)$|^[问答]：|^图 \d+/gm;
+    const fragment=document.createDocumentFragment();
+    let offset=0;
+    for(const match of source.matchAll(markers)){
+      if(match[0]===')' && key==='code')continue;
+      const token=document.createElement('span');
+      token.textContent=match[0];
+      if(key==='table' && match[0]!=='|'){
+        token.className=match[0].includes('---')?'sub-example-cell rule':'sub-example-cell';
+      }
+      fragment.append(source.slice(offset,match.index),token);
+      offset=match.index+match[0].length;
+    }
+    fragment.append(source.slice(offset));
+    node.replaceChildren(fragment);
+  }
 
   const bodyPresets={
     standard:['sans',16,'1.85','15','0','justify','0'],
@@ -692,7 +730,7 @@
           try {
             const figureSpecimen = example==='image'||['gallerynote','lightbox'].includes(option.value);
             const {element} = await window.SubmissionRender.render({source,
-              theme:option.value,retainImage:figureSpecimen?() => true:undefined});
+              theme:option.value,resolveImage:resolveExample,retainImage:figureSpecimen?() => true:undefined});
             if (option.value === 'atlas' || figureSpecimen) {
               const diagram = modelDiagram(studio,option.value);
               if (figureSpecimen) element.querySelector('img').replaceWith(diagram);
@@ -979,6 +1017,37 @@
     let applyingTheme;
     let returnFocus = galleryOpener;
     const sample = studio.querySelector('#sub-style-sample');
+    const example=dialog.querySelector('.sub-example');
+    const exampleCode=dialog.querySelector('#sub-example-code');
+    const exampleHint=dialog.querySelector('#sub-example-hint');
+    const exampleChoice=dialog.querySelector('#sub-example-choice');
+    const exampleStatus=dialog.querySelector('#sub-example-status');
+    const copyExample=dialog.querySelector('#sub-copy-example');
+    const copyLabel=copyExample.querySelector('span');
+    let copyTimer,copyTicket=0,linkedExample='';
+    function resetCopy(){
+      copyTicket++;clearTimeout(copyTimer);
+      copyLabel.textContent='复制源码';
+      exampleStatus.textContent='';
+    }
+    copyExample.addEventListener('click',async()=>{
+      const ticket=++copyTicket,text=exampleCode.textContent;
+      clearTimeout(copyTimer);
+      try{
+        await window.SubmissionExport.copyText(text);
+        if(ticket!==copyTicket||!dialog.open)return;
+        copyLabel.textContent='已复制';
+        exampleStatus.textContent='';
+        copyTimer=setTimeout(resetCopy,1800);
+      }catch{
+        if(ticket!==copyTicket||!dialog.open)return;
+        const range=document.createRange();range.selectNodeContents(exampleCode);
+        const selection=window.getSelection();
+        selection.removeAllRanges();selection.addRange(range);
+        copyLabel.textContent='复制源码';
+        exampleStatus.textContent='已选中源码，请按 Ctrl+C、⌘C 或长按复制。';
+      }
+    });
     const fields = Array.from(dialog.querySelectorAll('[data-heading-property]'));
     const colors = new Map(Array.from(dialog.querySelectorAll('[data-color-for]'), n => [n.dataset.colorFor,n]));
     const lastColors = new Map();
@@ -1114,16 +1183,27 @@
     async function paintSample() {
       if (!dialog.open || settingsTab.getAttribute('aria-selected') !== 'true') return;
       dock.update(selected);
+      if(exampleCode.dataset.level!==selected){
+        resetCopy();
+        showExampleCode(exampleCode,selected);
+        exampleHint.textContent=tips[selected];
+        exampleCode.dataset.level=selected;
+      }
+      const panel=dialog.querySelector('#sub-settings-'+selected);
+      const pick=panel.querySelector('[data-piece][aria-pressed="true"]');
+      const field=panel.querySelector('[data-heading-property="'+pieceField(selected)+'"]');
+      const name=pick?.textContent||field?.selectedOptions[0]?.text||
+        (panel.querySelector('.is-custom')?'自定义':'跟随主题');
+      if(exampleChoice.textContent!==name)exampleChoice.textContent=name;
       const version = ++sampleVersion;
       try {
         const headingStyles = get();
         Object.assign(sample.style,window.SubmissionRender.paperPaint(headingStyles,theme.value));
         const result = await window.SubmissionRender.render({
           mode:'markdown', source:samples[selected], theme:theme.value, headingStyles,
-          retainImage:['image','caption'].includes(selected)?()=>true:undefined
+          resolveImage:resolveExample
         });
         if (version === sampleVersion && dialog.open) {
-          if(['image','caption'].includes(selected))result.element.querySelector('img')?.replaceWith(modelDiagram(studio,'preview'));
           sample.dataset.level=selected;
           sample.replaceChildren(result.element);sample.scrollTop=0;dock.contrast();
         }
@@ -1153,6 +1233,13 @@
       if(group!==selected)selectedChild.set(group,selected);
       for(const box of groups)box.hidden=box.dataset.styleGroup!==group;
       for(const panel of panels)panel.hidden=panel.dataset.stylePanel!==selected;
+      // 键盘焦点按“模块、源码、效果、样式卡”的可见顺序移动。
+      const activePanel=dialog.querySelector('#sub-settings-'+selected);
+      if(example.nextElementSibling!==activePanel)activePanel.before(example);
+      if(linkedExample && location.hash===linkedExample && linkedExample!=='#'+activePanel.id){
+        linkedExample='#'+activePanel.id;
+        history.replaceState(history.state,'',linkedExample);
+      }
       for (const tab of tabs) {
         const key=tab.dataset.styleTab;
         const active = parentKey.has(key)?selectedChild.get(parentKey.get(key))===key:key===group;
@@ -1294,6 +1381,9 @@
     opener.addEventListener('click',()=>switchWorkspace(settingsTab,opener));
     dialog.addEventListener('close', () => {
       if (dialog.open) return; // A previous close event may arrive after reopening.
+      if(linkedExample && location.hash===linkedExample)history.replaceState(history.state,'',location.pathname+location.search);
+      linkedExample='';
+      resetCopy();
       workspaceRequest++; sampleVersion++;
       returnFocus.focus({preventScroll:true});
     });
@@ -1304,7 +1394,12 @@
     });
 
     set({});
-    return {get,set};
+    function showExample(level){
+      linkedExample=location.hash;
+      selected=level;
+      switchWorkspace(settingsTab,dialog.open?null:opener);
+    }
+    return {get,set,showExample};
   }
   window.SubmissionStyle = {init};
 })();
@@ -2173,11 +2268,12 @@
   }
   function revealTool(){
     if(loading)return;
-    // A bookmarked preview tool is in the inactive pane on narrow screens.
-    // Reveal its toolbar, leaving the actual dialog for the reader to open.
+    // 工具链接定位到按钮，具体模块的示例链接直接展开对照，不修改原稿或样式。
     const id=location.hash.slice(1);
-    if(!['sub-open-gallery','sub-open-heading-styles','sub-proof-open'].includes(id))return;
-    const target=document.getElementById(id);
+    const dest=document.getElementById(id);
+    const level=dest?.matches('#sub-heading-dialog [data-style-panel]')?dest.dataset.stylePanel:null;
+    if(!level&&!['sub-open-gallery','sub-open-heading-styles','sub-proof-open'].includes(id))return;
+    const target=level?$('#sub-open-heading-styles'):dest;
     if(studio.dataset.editorExpanded)$('#sub-restore-preview')?.click();
     switchPane('preview');
     requestAnimationFrame(()=>{
@@ -2185,6 +2281,7 @@
       const group=target.closest('.sub-panes');
       (group||target).scrollIntoView({block:group?'start':'center',behavior:'instant'});
       if(!target.disabled)target.focus({preventScroll:true});
+      if(level)styles.showExample(level);
     });
   }
   window.addEventListener('hashchange',revealTool);
@@ -2433,7 +2530,7 @@
       for(const field of [title,author,affiliation])field.disabled=false;
       $('.sub-draft-tools').inert=false;
       studio.inert=false;studio.removeAttribute('aria-busy');setButtons();
-      if(performance.getEntriesByType('navigation')[0]?.type==='navigate')revealTool();
+      if(location.hash.startsWith('#sub-settings-') || performance.getEntriesByType('navigation')[0]?.type==='navigate')revealTool();
     }
   }
   start();

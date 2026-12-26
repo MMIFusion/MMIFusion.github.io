@@ -173,7 +173,7 @@ async function studio(browser,base,width) {
       const piece='#sub-settings-'+key+' [data-piece="'+choice+'"]';
       await click(piece);
       assert.equal(await loc(piece).getAttribute('aria-pressed'),'true',key);
-      if(key==='image')await p.waitForFunction(()=>document.querySelector('#sub-style-sample svg')?.getBoundingClientRect().width>120);
+      if(key==='image')await p.waitForFunction(()=>{const img=document.querySelector('#sub-style-sample img');return img?.naturalWidth && img.getBoundingClientRect().width>120;});
     }
     await ready();
     const mixed=await loc('#sub-preview article').evaluate(el=>JSON.parse(el.dataset.submissionLayout).headingStyles);
@@ -441,6 +441,7 @@ async function reviewEdges(browser,base,width){
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await require('./test_submission_consistency.cjs')(browser,local.url);
+    await require('./test_submission_examples.cjs')(browser,local.url);
     for(const w of [1380,390])await studio(browser,local.url,w);
     for(const w of [1024,320])await reviewEdges(browser,local.url,w);
   }finally{await browser?.close();local.server.close();}
