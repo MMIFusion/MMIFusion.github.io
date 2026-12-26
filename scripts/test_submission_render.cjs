@@ -615,7 +615,56 @@ $$
       const {element}=await S.render({source:html,mode:'html',headingStyles:{image:{look:'gallery'}},retainImage:()=>true});
       return {...styles,unchanged:[...element.querySelectorAll('p')].every(n=>!n.style.borderBottomWidth)};
     });
-    assert.deepEqual(variants,{image:8,quote:8,divider:8,qa:8,unchanged:true});
+    assert.deepEqual(variants,{image:12,quote:12,divider:12,qa:12,unchanged:true});
+    const modules=await page.evaluate(async()=>{
+      const controls=new DOMParser().parseFromString(await (await fetch('/submission.html')).text(),'text/html');
+      const S=SubmissionRender,counts={};
+      const source='**问：** 红外？\n**答：** 看轮廓。\n\nQ1: Why?\nA1: Texture.\n\n**作者**：姓名\n**单位**：学校\n\n检查**对齐误差**。\n\n![图](https://example.org/test.png)\n\n图 1：结构\n\n| 方法 | 值 |\n|:---|---:|\n| A | 10 |\n| B | 23 |\n\n~~~python\nx = 1\n~~~';
+      const render=async settings=>(await S.render({source,headingStyles:settings,retainImage:()=>true})).element;
+      const element=await render({qa:{look:'bubble'},table:{look:'three-lines'},emphasis:{look:'label'}});
+      const paragraphs=[...element.querySelectorAll('p')];
+      for(const [key,selector] of Object.entries({emphasis:'p strong',table:'td,th',code:'pre',caption:'p:has(img)+p'})){
+        const variants=new Set();
+        for(const option of [...controls.querySelector('#sub-setting-'+key+'-look').options].slice(2)){
+          const el=await render({[key]:{look:option.value}});
+          variants.add([...el.querySelectorAll(selector)].map(n=>n.style.cssText).join('|'));
+        }
+        counts[key]=variants.size;
+      }
+      const html='<p><img data-w="18" style="width:100%" src="https://example.org/icon.png"></p><p style="width:18px"><img style="width:100%" src="https://example.org/flower.png"></p><table><tr><td>保留</td></tr></table>';
+      const original=(await S.render({source:html,mode:'html',retainImage:()=>true})).element;
+      const styled=(await S.render({source:html,mode:'html',headingStyles:{image:{look:'album'},table:{look:'three-lines'}},retainImage:()=>true})).element;
+      return {counts,lines:paragraphs.slice(0,4).map(p=>[p.dataset.sourceStart,!!p.style.borderRadius]),
+        kept:paragraphs[4].textContent.includes('单位')&&!paragraphs[4].querySelector('strong').style.backgroundColor,
+        align:[...element.querySelectorAll('tbody tr:first-child td')].map(n=>n.style.textAlign),
+        untouched:original.querySelector('[data-submission-body]').innerHTML===styled.querySelector('[data-submission-body]').innerHTML};
+    });
+    assert.deepEqual(modules.counts,{emphasis:8,table:8,code:8,caption:8});
+    assert.deepEqual(modules.lines,[['0',true],['1',true],['3',true],['4',true]]);
+    assert.deepEqual(modules.align,['left','right']);
+    assert.ok(modules.kept&&modules.untouched);
+    const compact=await page.evaluate(async()=>{
+      const headingStyles={caption:{look:'ticket'},image:{look:'album'},qa:{look:'bubble'},
+        table:{look:'three-lines'},emphasis:{look:'accent',color:'#1467ac'}};
+      const picture='![输入](https://example.org/model.png)';
+      const data='| 名称 | 数值 |\n|---|---:|\n| 方法 | 1 |';
+      const read=async source=>(await SubmissionRender.render({source,headingStyles,retainImage:()=>true,theme:'errata'})).element;
+      const probe=await read(picture+'\n**图 1**　模型结构\n\n问：比较几路？\n答：$2$ 路，使用 ' + String.fromCharCode(96)+'max()'+String.fromCharCode(96)+'。\n\n'+data+'\n表 1　实验结果');
+      const cells=await read(data+'\n| 表 1 数据 | |');
+      const prose=await read(picture+'\n图 1 的实验安排见正文。');
+      const ink=await read('研究**对照**。<strong style="color:#de1043">标注</strong>');
+      return {
+        lines:[...probe.querySelectorAll('[data-submission-body] > *')].map(n=>[+n.dataset.sourceStart,+n.dataset.sourceEnd]),
+        frame:probe.querySelector('p').style.borderLeftStyle,
+        figures:probe.querySelectorAll('p[style*="border-left: 3px"]').length,
+        answer:!!probe.querySelector('p[style*="border-radius"] [data-formula] svg')&&!!probe.querySelector('p[style*="border-radius"] code'),
+        explicit:cells.querySelectorAll('tbody tr').length,
+        prose:prose.querySelectorAll('p').length,
+        colors:[...ink.querySelectorAll('strong')].map(n=>n.style.color)
+      };
+    });
+    assert.deepEqual(compact,{lines:[[0,1],[1,2],[3,4],[4,5],[6,9],[9,10]],frame:'double',figures:2,answer:true,
+      explicit:2,prose:1,colors:['rgb(20, 103, 172)','rgb(222, 16, 67)']});
     const previousThemes=['journal','ink','forest','iris','vermilion','ocean','amber','cobalt','plum','graphite'];
     assert.equal(new Set(previousThemes.map(theme=>checks.themes[theme].color)).size,previousThemes.length);
     for(const theme of [...previousThemes,'celadon','blueprint','terracotta','berry'])assert.ok(checks.themes[theme],theme+' appears in the theme picker');

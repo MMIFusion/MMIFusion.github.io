@@ -1,0 +1,86 @@
+{
+  "id": "turquoise-print",
+  "family": "绿松石",
+  "style": "灰阶印刷",
+  "name": "绿松石 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F0F4F4",
+    "#ADC6C4",
+    "#66918E",
+    "#3C5553",
+    "#182121"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F0F4F4",
+      "rgb": [
+        240,
+        244,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.95
+    },
+    {
+      "hex": "#ADC6C4",
+      "rgb": [
+        173,
+        198,
+        196
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.65
+    },
+    {
+      "hex": "#66918E",
+      "rgb": [
+        102,
+        145,
+        142
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#3C5553",
+      "rgb": [
+        60,
+        85,
+        83
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.03
+    },
+    {
+      "hex": "#182121",
+      "rgb": [
+        24,
+        33,
+        33
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.43
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

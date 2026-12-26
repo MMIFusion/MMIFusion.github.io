@@ -1,0 +1,86 @@
+{
+  "id": "amethyst-deep",
+  "name": "紫晶 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#EED9EE",
+    "#D29ED3",
+    "#B45CB5",
+    "#753676",
+    "#3A1B3A"
+  ],
+  "family": "紫晶",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EED9EE",
+      "rgb": [
+        238,
+        217,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.8
+    },
+    {
+      "hex": "#D29ED3",
+      "rgb": [
+        210,
+        158,
+        211
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.57
+    },
+    {
+      "hex": "#B45CB5",
+      "rgb": [
+        180,
+        92,
+        181
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.14
+    },
+    {
+      "hex": "#753676",
+      "rgb": [
+        117,
+        54,
+        118
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.25
+    },
+    {
+      "hex": "#3A1B3A",
+      "rgb": [
+        58,
+        27,
+        58
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

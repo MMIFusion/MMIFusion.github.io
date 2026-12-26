@@ -58,17 +58,17 @@
 
 编辑 `data/portal.json`。每个条目使用稳定唯一的 `id`，保留 `source` 官方链接。`verifiedAt` 记录最近一次整体核对日期；批量更新前应逐项核实来源，不要只改日期。
 
-- `conferences`：当前收录 2027 年人工智能、多模态、机器学习及相关检索方向的 16 场 CCF A 类会议，共 227 个已公布节点。每场会议包含 `events`、地点 `location` 和可选的待公布说明 `pending`；没有已公布日期时 `events` 必须为空，不放占位日期。精确截止节点使用 `kind: deadline` 和带 UTC 偏移的 ISO `at`。AoE 用 `-12:00`，不能误写成 UTC。只公布日期时用 `kind: date`、`start` 和不包含在事件中的 `endExclusive`。例如 8 月 2–4 日的结束值为 8 月 5 日。`original` 保留原始日期 / 时区说明。事件可有自己的 `source`，否则继承会议来源。构建自动生成已确认节点的单条及全部 `.ics`，不安排自动更新订阅。
+- `conferences`：当前收录 2027 年人工智能、多模态、机器学习、信息检索、数据管理及人机交互方向的 21 场 CCF A 类会议，共 355 个已公布节点。每场会议包含 `events`、地点 `location` 和可选的待公布说明 `pending`；没有已公布日期时 `events` 必须为空，不放占位日期。每个节点用 `stage` 明确指定 `submission`、`review` 或 `meeting`。主会初投用 `primary: true` 标记，包含首次登记、摘要、全文或确认投稿。精确截止节点使用 `kind: deadline` 和带 UTC 偏移的 ISO `at`。AoE 用 `-12:00`，不能误写成 UTC。公布了具体时刻的通知和注册开放用 `kind: instant` 与 `at`，参与时区换算，关闭截止倒计时及提醒。只公布日期时用 `kind: date`、`start` 和不包含在事件中的 `endExclusive`。例如 8 月 2–4 日的结束值为 8 月 5 日。`original` 保留原始日期 / 时区说明。事件可有自己的 `source`，否则继承会议来源。构建自动生成已确认节点的单条及全部 `.ics`，不安排自动更新订阅。
 - `teams`：一人一卡，`name`、`lead` 与单元素 `members` 必须对应同一人；每人使用自己的简介与链接。前四位固定为马佳义、刘日升、吴小俊、刘羽，其余参考图像融合代表方法、公开基准与持续贡献编排，新增成员由主编逐一核对。`note` 和 `links` 展开显示，`verification` 区分核对来源。`aliases` 兼容旧资料检索，`cities` 支持跨地区筛选。`relatedQuery` 检索公众号文章，招生入口按 `opportunities[].teamId` 自动关联到个人卡片。来源与编辑规则见 [团队目录维护说明](TEAMS.md)。
-- `opportunities`：有对应团队卡片时填写 `teamId`，独立招生信息可仅链接官方来源。`types` 表示招募类别。招生状态沿用导师或院校的公开表述，区分长期招募、具体批次、接受咨询与研招专业目录。`verifiedAt` 记录该条目的核对日期。已公布准确截止时刻的批次用带时区的 `expires` 标记，页面到时显示「本批次已截止」并保留原文入口。
+- `opportunities`：有对应团队卡片时填写 `teamId`，独立招生信息可仅链接官方来源。`types` 表示招募类别。研究方向从已核实的标签和条目标题提取。新增时检查条目所属分类和原文，确保方向咨询不会被写成当年仍有名额。招生状态沿用导师或院校的公开表述，区分长期招募、具体批次、接受咨询与研招专业目录。`verifiedAt` 记录该条目的核对日期。已公布准确截止时刻的批次用带时区的 `expires` 标记，页面到时显示「本批次已截止」并保留原文入口。
 - `calendarVerifiedAt`：会议本轮核对日期，独立于其他资源的 `verifiedAt`，用作日历整页的最近核对日期。分批核对时，为每场会议设置独立的 `verifiedAt`，卡片和 ICS 均取各会议自己的时间。修改已有节点的日期或时区时保留原始 ID，并增加该节点的 ICS 修订号 `sequence`。`calendarNotes` 仅收录 ECCV 等届次说明，不混入 2027 A 类会议统计与下载。会议快捷导航先列 CVPR、ICCV、ECCV、AAAI、ACM MM、ICLR、NeurIPS，再列其他方向；点击会显示被筛选隐藏的目标、聚焦并滚动定位，兼容深链接和减少动效。事实来源与分类见 [会议日历核对记录](CALENDAR.md)。
 - `venues`：将官方 `scope` 与本站整理的 `fit` 建议分开。`ccf`、`ccfPage`、`ccfArea` 对应所参考目录，未收录条目使用 `未收录` 和空页码；数组先列图像融合重点 A 类刊会，再列视觉相关刊会，最后列其他学科刊会。各组按 CCF A、B、C 和领域补充排列。`guide` 可为空，并用 `guideNote` 说明待公布；旧届指南必须用 `guideLabel` 明示年份。`aliases` 用于简称检索；`articleVenue` 若非空必须匹配现有文章分类，否则使用 `relatedQuery` 检索。`calendar` 可关联会议 ID。未核实的信息不填影响因子或录用率。分类与来源记录见 [投稿目录核对说明](VENUES.md)。
 - `datasets`：首页精选入口；`catalog` 使用 `datasets.html#dataset=条目ID`，链接站内完整档案。完整目录的维护见 [数据目录说明](DATASETS.md)。本站仅保存说明与示例图，不托管数据集本体。
-- 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。新增指标按模式追加到 `data/metric-columns.json`，保留既有 CSV 列的位置。
+- 指标目录由 `data/portal.json` 的 `metrics` 与 `scripts/metric_catalog.py` 的 EXTENSIONS 所列数据文件合成。每项提供计算模式、大类（`category`）、细分用途（`subcategory`）、纯文本公式、TeX、计算口径与适用条件。页面构建时生成 MathML。新增指标按模式追加到 `data/metric-columns.json`，保留既有 CSV 列的位置。双源对照单独导出 CSV，结果来自同一次计算。核对内置样例时同时检查 `samples` 中的汇总值与 `sources` 中的两路分量。
 - 按[指标覆盖说明](METRIC-COVERAGE.md)核对基准、公式、输入与测试样例。单图 BRISQUE 使用 `assets/brisque-live-4.11.bin`，程序在需要时从本站加载。模型读取失败仍可导出其他数值，随后可在评估台重试。融合模式不依赖这份模型。
 - 预置 TNO 样例的成绩与计算引擎、输入处理、模型和原图的指纹绑定。调整这些文件后，可在依赖 NumPy 和 Pillow 的环境运行 `python scripts/test_metric_parity.py --refresh-samples` 与 `python scripts/build.py` 刷新样例。指纹失配时页面改用浏览器实时计算。
 
-`data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 432 组，均覆盖 72 个色系 × 6 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。取色台通过二维色盘选择色相和饱和度，角度对应色相，半径对应饱和度。下方饱和度、明度滑块与盘面、系统取色器和 HEX 输入双向同步，可复制或导出原色、对比色与邻近色三排色卡。中性色使用明度对比和冷暖中性色。色值搜索优先返回精确匹配，无精确匹配时按 RGB 距离显示最接近的 12 组。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
+`data/community.json` 保存两类色板：`basicPalettes` 为单色系的五级浅至深序列；`palettes` 为组会组合色板。两类各 672 组，均覆盖 84 个色系 × 8 种风格。字段包括稳定 `id`、`name`、`note`、`colors`（HEX）、`family`、`style`、`uses`、`tips`、`background`、`roles`；`paletteLibrary` 维护筛选选项与版本。请直接编辑数据，`scripts/palette_library.py --initialize` 仅供首次初始化，不覆盖已经维护的库。取色台通过二维色盘选择色相和饱和度，角度对应色相，半径对应饱和度。下方饱和度、明度滑块与盘面、系统取色器和 HEX 输入双向同步，可复制或导出原色、对比色与邻近色三排色卡。中性色使用明度对比和冷暖中性色。色值搜索优先返回精确匹配，无精确匹配时按 OKLab 空间的距离显示最接近的 12 组并标记本组最近色。色板翻页仅保留当前页的卡片节点，返回时恢复详情展开状态。两类独立搜索、筛选和分页（每页 12 组）；无 JavaScript 时完整展示。卡片锚点可直接打开所在页，筛选会清理失效的卡片锚点。
 
 构建生成每组 SVG / JSON、整库 CSV / JSON 及基础、组会、完整三份 ZIP。基础系列使用 `palette-basic-{id}`；组合色板使用固定数组序号 `palette-{n}`，保留原 `palette-1` 至 `palette-4`，新增只能追加，不重排数组，以免旧链接变化。单卡详情及导出含 RGB、颜色用途，以及按 sRGB 相对亮度计算的黑/白建议字色与对比度；不宣称全部配色满足色觉障碍可分辨性。`scripts/check.py` 验证两类数量相等、全部色系/风格组合、颜色唯一性、基础亮度递减、RGB/对比度及 ZIP 内文件一致性。框架 SVG 由 `scripts/portal.py` 生成，绘图脚本在 `downloads/` 维护。
 
@@ -98,7 +98,7 @@
 
 ## 日程展示与交互回归
 
-时间线多选用 `meet` 保留会议 ID，用 `node` 保留会议和节点关键词，和页面现有检索、领域及状态过滤共同生效。它不改变下方会议卡片。分享链接不包含提醒偏好。下载筛选后的 ICS 时，只有提供精确时刻且提醒时间仍在未来的节点才按选择添加 VALARM。关闭提醒时保留原始事件，事件 UID 不变。ICS 为一次性导出，通知设置以导入的日历应用为准。
+时间线多选用 `meet` 保留会议 ID，用 `node` 保留会议和节点关键词，和页面现有检索、领域及状态过滤共同生效。它不改变下方会议卡片。分享链接不包含提醒偏好。下载筛选后的 ICS 时，只有提供精确时刻且提醒时间仍在未来的截止节点才按选择添加 VALARM。关闭提醒时保留原始事件，事件 UID 不变。ICS 为一次性导出，通知设置以导入的日历应用为准。
 
 首页从已收录的全部日程中按时间选择最近三个未结束节点，每 30 秒及页面重新可见时更新；全部结束后明确显示空状态，不以过期节点填充。会议日历支持「只看未结束节点」、领域/已公布状态筛选、检索组合、URL 保留筛选，截止前 72 小时突出提示。尚有待公布节点的会议保留可见，避免把未公布误判为已结束。所有已公布日程各有稳定锚点，提醒链接可直达对应节点。
 

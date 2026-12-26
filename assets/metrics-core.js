@@ -315,7 +315,7 @@
     }
   }
 
-  function pixelMetrics(a,b,f,n,includeBase) {
+  function pixelMetrics(a,b,f,n,includeBase,bySource) {
     const [ha,hb,hf,errors]=Array.from({length:4},()=>counts(256));
     const [jab,jaf,jbf]=Array.from({length:3},()=>counts(65536));
     let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,af=0,bf=0,maxae=0;
@@ -331,6 +331,10 @@
     const ia=pairA.mi, ib=pairB.mi, iab=pairInformation(jab,ha,hb,n,false).mi;
     // 两个方向的条件熵都为零时，非恒定图的灰度一一对应，归一化比值精确为 1。
     const fraction=(pair,denominator)=>pair.vi===0 ? 1 : Math.min(1,pair.mi/denominator);
+    if(bySource) {
+      bySource.mi=[ia,ib];
+      bySource.nmi=[pairA,pairB].map(pair=>pair.jointEntropy ? 1+fraction(pair,pair.jointEntropy) : null);
+    }
     const base=includeBase ? {mi:ia+ib,nmi:pairA.jointEntropy && pairB.jointEntropy
       ? 1+(fraction(pairA,pairA.jointEntropy)+fraction(pairB,pairB.jointEntropy))/2 : null} : {};
     const distances=distribution(ha,hf,n), second=distribution(hb,hf,n);
@@ -542,9 +546,9 @@
     return (Math.sqrt(Math.max(0,m2[0])/(n-1))+Math.sqrt(Math.max(0,m2[1])/(n-1)))/2;
   }
 
-  function measure(a,b,f,w,h,includeBase=false) {
+  function measure(a,b,f,w,h,includeBase=false,bySource) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(x=>x.length!==w*h)) throw Error('三张图像必须具有相同尺寸');
-    return {...pixelMetrics(a,b,f,w*h,includeBase),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
+    return {...pixelMetrics(a,b,f,w*h,includeBase,bySource),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
   }
   root.MMIFusionFusionExtra={measure,klMass,centeredProduct};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionFusionExtra;
@@ -2959,8 +2963,17 @@ AND THE UNIVERSITY OF TEXAS AT AUSTIN HAS NO OBLIGATION TO PROVIDE MAINTENANCE, 
         gaussianRows(a,b,w,h,g,false,(x,y,m)=>{nextA[y*nw+x]=m[0];nextB[y*nw+x]=m[1];});
         a=nextA;b=nextB;w=nw;h=nh;
       }
-      gaussianRows(a,b,w,h,g,true,(_x,_y,m)=>{
-        const av=Math.max(0,m[2]-m[0]*m[0]),bv=Math.max(0,m[3]-m[1]*m[1]), cov=m[4]-m[0]*m[1];
+      gaussianRows(a,b,w,h,g,true,(x,y,m)=>{
+        let av=m[2]-m[0]*m[0],cov=m[4]-m[0]*m[1];
+        const bv=Math.max(0,m[3]-m[1]*m[1]);
+        // 降采样后平坦亮区的极小方差会放大相消误差。仅在这一小部分窗口直接求中心矩。
+        if(k<17 && av>1e-11 && av<1e-3) {
+          av=0;cov=0;
+          for(let j=0;j<k;j++) for(let i=0;i<k;i++) {
+            const t=(y+j)*w+x+i,da=a[t]-m[0],term=da*g[i]*g[j];
+            av+=term*da;cov+=term*(b[t]-m[1]);
+          }
+        }
         if(av<1e-10) return;
         denominator+=Math.log1p(av/2);
         if(bv<1e-10 || cov<=0) return;
@@ -3035,35 +3048,47 @@ AND THE UNIVERSITY OF TEXAS AT AUSTIN HAS NO OBLIGATION TO PROVIDE MAINTENANCE, 
     }
     return {'joint-mi':pair/(n*n*Math.LN2), 'cmi-ir':ir/(n*Math.LN2), 'cmi-vis':vis/(n*Math.LN2)};
   }
-  function fusion(a,b,f,w,h) {
+  function fusion(a,b,f,w,h,bySource) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(p=>p.length!==w*h)) throw Error('三张图必须具有相同尺寸');
     const n=w*h;
-    let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,ab=0,af=0,bf=0,abs=0,sq=0,edge=0,totalEdge=0;
+    let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,ab=0,af=0,bf=0,edge=0,totalEdge=0;
+    let absA=0,absB=0,sqA=0,sqB=0,edgeA=0,edgeB=0,weightA=0,weightB=0;
     const ga=[0,0],gb=[0,0],gf=[0,0];
     for(let y=0;y<h;y++) for(let x=0;x<w;x++){
       const i=y*w+x,p=a[i],q=b[i],r=f[i];
       sa+=p;sb+=q;sf+=r;aa+=p*p;bb+=q*q;ff+=r*r;ab+=p*q;af+=p*r;bf+=q*r;
-      abs+=Math.abs(p-r)+Math.abs(q-r);sq+=(p-r)**2+(q-r)**2;
+      absA+=Math.abs(p-r);absB+=Math.abs(q-r);
+      sqA+=(p-r)**2;sqB+=(q-r)**2;
       if(x&&y&&x+1<w&&y+1<h){
         sobel(a,i,w,ga);sobel(b,i,w,gb);sobel(f,i,w,gf);
-        edge+=edgeRetention(ga,gf)+edgeRetention(gb,gf);totalEdge+=ga[0]+gb[0];
+        const qa=edgeRetention(ga,gf),qb=edgeRetention(gb,gf);
+        edge+=qa+qb;totalEdge+=ga[0]+gb[0];
+        edgeA+=qa;edgeB+=qb;weightA+=ga[0];weightB+=gb[0];
       }
     }
-    const mse=sq/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
+    const mse=(sqA+sqB)/(2*n),corrA=correlation(sa,sf,aa,ff,af,n),corrB=correlation(sb,sf,bb,ff,bf,n);
     const s1=correlation(sa,sf-sb,aa,ff+bb-2*bf,af-ab,n),s2=correlation(sb,sf-sa,bb,ff+aa-2*af,bf-ab,n);
     const aSSIM=gaussianSSIM(a,f,w,h), bSSIM=gaussianSSIM(b,f,w,h);
-    const vifMean=mean2(vifp(a,f,w,h),vifp(b,f,w,h));
+    const viA=vifp(a,f,w,h),viB=vifp(b,f,w,h),vifMean=mean2(viA,viB);
+    const psnr=error=>error ? 10*Math.log10(255**2/error) : Infinity;
+    // 保留两路原始分量。总 PSNR 与 RMSE 均由合并的 MSE 换算。
+    if(bySource) Object.assign(bySource,{
+      cc:[corrA,corrB],ssim:[aSSIM.single,bSSIM.single],'ms-ssim':[aSSIM.multi,bSSIM.multi],
+      vif:[viA,viB],qabf:[weightA ? edgeA/weightA : null,weightB ? edgeB/weightB : null],
+      mae:[absA/n,absB/n],mse:[sqA/n,sqB/n],rmse:[Math.sqrt(sqA/n),Math.sqrt(sqB/n)],
+      psnr:[psnr(sqA/n),psnr(sqB/n)]
+    });
     return {cc:mean2(corrA,corrB),scd:s1===null||s2===null ? null : s1+s2,qabf:totalEdge ? edge/totalEdge : null,
       ...jointSourceInformation(a,b,f),...structures(a,b,f,w,h),vif:vifMean===null ? null : 2*vifMean,vifp:vifMean,
       ssim:mean2(aSSIM.single,bSSIM.single),'ms-ssim':mean2(aSSIM.multi,bSSIM.multi),
-      mse,rmse:Math.sqrt(mse),mae:abs/(2*n),psnr:mse ? 10*Math.log10(255**2/mse) : Infinity};
+      mse,rmse:Math.sqrt(mse),mae:(absA+absB)/(2*n),psnr:psnr(mse)};
   }
   function readGray(canvas,image) {
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(image,0,0);
     return grayscale(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
   }
-  function measureBase(planes,width,height) {
+  function measureBase(planes,width,height,bySource) {
     if(!Array.isArray(planes) || ![1,3].includes(planes.length) ||
        !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width<1 || height<1 ||
        !planes.every(p=>p && p.length===width*height)) throw Error('请选择一张图或三张相同尺寸的图像');
@@ -3071,7 +3096,7 @@ AND THE UNIVERSITY OF TEXAS AT AUSTIN HAS NO OBLIGATION TO PROVIDE MAINTENANCE, 
       const f=planes[0];
       return {...single(f,width,height),...root.MMIFusionSingleExtra.measure(f,width,height)};
     }
-    return {...fusion(...planes,width,height),...root.MMIFusionFusionExtra.measure(...planes,width,height,true)};
+    return {...fusion(...planes,width,height,bySource),...root.MMIFusionFusionExtra.measure(...planes,width,height,true,bySource)};
   }
   function measureExtended(planes,width,height,includeFinal=true) {
     if(planes.length===1) {
@@ -3097,8 +3122,8 @@ AND THE UNIVERSITY OF TEXAS AT AUSTIN HAS NO OBLIGATION TO PROVIDE MAINTENANCE, 
     if(signal?.aborted) throw Error('已切换图像');
     return {...values,...(available ? root.MMIFusionBrisque.measure(planes[0],width,height) : {brisque:'model-unavailable'})};
   }
-  function measure(planes,width,height) {
-    return {...measureBase(planes,width,height),...measureExtended(planes,width,height)};
+  function measure(planes,width,height,bySource) {
+    return {...measureBase(planes,width,height,bySource),...measureExtended(planes,width,height)};
   }
   // Three-value API retained for existing consumers.
   function evaluate(rgba,w,h) {
@@ -3128,11 +3153,12 @@ AND THE UNIVERSITY OF TEXAS AT AUSTIN HAS NO OBLIGATION TO PROVIDE MAINTENANCE, 
           if(image.width!==width || image.height!==height) throw Error('三张图的尺寸不同');
           return readGray(new OffscreenCanvas(width,height),image);
         });
-        const basic=measureBase(planes,width,height);
-        if(data.reportFusedStats && planes.length===3) Object.assign(basic,fusedStatistics(planes[2],width,height));
+        const bySource=data.reportFusedStats && planes.length===3 ? {} : null;
+        const basic=measureBase(planes,width,height,bySource);
+        if(bySource) Object.assign(basic,fusedStatistics(planes[2],width,height));
         if(data.progress) root.postMessage({partial:basic});
         const values=await finishPage(planes,width,height,basic,data.progress ? partial=>root.postMessage({partial}) : null);
-        root.postMessage({values});
+        root.postMessage(bySource ? {values,bySource} : {values});
       }catch(error){root.postMessage({error:error.message});}
       finally{images.forEach(image=>image.close());}
     };

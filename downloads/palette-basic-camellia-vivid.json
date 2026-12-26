@@ -1,0 +1,86 @@
+{
+  "id": "camellia-vivid",
+  "name": "山茶粉 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#FBEAF1",
+    "#F2B9CF",
+    "#E56E9D",
+    "#D3266A",
+    "#8A1945"
+  ],
+  "family": "山茶粉",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#FBEAF1",
+      "rgb": [
+        251,
+        234,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.14
+    },
+    {
+      "hex": "#F2B9CF",
+      "rgb": [
+        242,
+        185,
+        207
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.62
+    },
+    {
+      "hex": "#E56E9D",
+      "rgb": [
+        229,
+        110,
+        157
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.05
+    },
+    {
+      "hex": "#D3266A",
+      "rgb": [
+        211,
+        38,
+        106
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.94
+    },
+    {
+      "hex": "#8A1945",
+      "rgb": [
+        138,
+        25,
+        69
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.11
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

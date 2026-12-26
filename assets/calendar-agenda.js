@@ -24,19 +24,9 @@
   const records = [...directory.querySelectorAll('[data-calendar-event]')].map(row => {
     const event = JSON.parse(row.dataset.calendarEvent);
     const card = row.closest('.conference-card');
-    let type = 'review';
-    if (/回复|讨论|评审|通知|反馈|录用结果/.test(event.label)) {
-      type = 'review';
-    } else if (/举办|大会|主会举办|教程举办|研讨会举办|博览|展览|会期|会议日程/.test(event.label) && !/截止|摘要|论文|申请/.test(event.label)) {
-      type = 'meeting';
-    } else if (/截止|投稿|提交|注册|摘要|终稿|开放/.test(event.label)) {
-      type = 'submission';
-    } else if (/会议|教程|研讨会|工作坊/.test(event.label)) {
-      type = 'meeting';
-    }
     const name=card.querySelector('h2').textContent;
     const text=normalize(name+' '+event.label).replace(/[\s_\p{Dash_Punctuation}−]+/gu,'');
-    return {event,type,row,card,name,text};
+    return {event,type:event.stage,row,card,name,text};
   });
   const byId = new Map(records.map(item=>[item.event.id,item.event]));
   const nextNodes = [...directory.querySelectorAll('.conference-next')].map(node => ({
@@ -59,7 +49,7 @@
     for (const item of records) {
       const e = item.event;
       Object.assign(item,window.MMIFusionCalendar.timelineStart(e,format));
-      item.end = e.kind === 'deadline' ? item.start : new Date(Date.parse(e.endExclusive+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+      item.end = e.kind !== 'date' ? item.start : new Date(Date.parse(e.endExclusive+'T00:00:00Z')-86400000).toISOString().slice(0,10);
       const cursor = new Date(item.start.slice(0,7)+'-01T00:00:00Z');
       while (cursor.toISOString().slice(0,7) <= item.end.slice(0,7)) {
         months.add(cursor.toISOString().slice(0,7));
@@ -116,7 +106,7 @@
     if (!days) return;
     const eligible=matchingIds.filter(id=>reminderDue(id,days,now)).length;
     const text=eligible ? eligible+' 个节点可提前 '+days+' 天提醒。导入后请在日历应用中核对提醒设置。' :
-      '当前筛选中没有可添加提醒的节点。仅日期或提醒时间已过的节点会按原样导出。';
+      '当前筛选中没有可添加提醒的截止节点。仅有日期、通知、开放时间及已错过提醒的节点照常导出。';
     if (alarmHint.textContent!==text) alarmHint.textContent=text;
   }
   function render() {
@@ -137,7 +127,8 @@
       const upcoming = window.MMIFusionCalendar.isUpcoming(item.event,now,today);
       if (upcoming && !nearest.has(item.card)) nearest.set(item.card,item);
       if (selectedIds.size && !selectedIds.has(item.card.id)) return false;
-      if (item.card.hidden || item.row.hidden || (type !== 'all' && item.type !== type)) return false;
+      if (item.card.hidden || item.row.hidden) return false;
+      if (type==='primary' ? !item.event.primary : type!=='all' && item.type!==type) return false;
       if (!terms.every(term=>item.text.includes(term))) return false;
       if (days) return upcoming && item.start <= lastDay;
       if (month.value === 'upcoming') return upcoming;

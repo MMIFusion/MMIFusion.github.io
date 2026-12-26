@@ -1,0 +1,86 @@
+{
+  "id": "green-print",
+  "family": "绿色",
+  "style": "灰阶印刷",
+  "name": "绿色 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F2F4F2",
+    "#B5C5B9",
+    "#72907A",
+    "#425447",
+    "#1A211C"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F2F4F2",
+      "rgb": [
+        242,
+        244,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.0
+    },
+    {
+      "hex": "#B5C5B9",
+      "rgb": [
+        181,
+        197,
+        185
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.65
+    },
+    {
+      "hex": "#72907A",
+      "rgb": [
+        114,
+        144,
+        122
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.99
+    },
+    {
+      "hex": "#425447",
+      "rgb": [
+        66,
+        84,
+        71
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.11
+    },
+    {
+      "hex": "#1A211C",
+      "rgb": [
+        26,
+        33,
+        28
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.43
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

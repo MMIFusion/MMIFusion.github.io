@@ -1,0 +1,86 @@
+{
+  "id": "lavender-even",
+  "family": "薰衣草",
+  "style": "明度等阶",
+  "name": "薰衣草 · 明度等阶",
+  "note": "浅 → 深 · 连续量热图 · 区域分级",
+  "colors": [
+    "#F0ECF6",
+    "#C3B5DA",
+    "#9880C0",
+    "#6C4F9E",
+    "#3D2C59"
+  ],
+  "uses": [
+    "连续量热图",
+    "区域分级"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F0ECF6",
+      "rgb": [
+        240,
+        236,
+        246
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.03
+    },
+    {
+      "hex": "#C3B5DA",
+      "rgb": [
+        195,
+        181,
+        218
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.94
+    },
+    {
+      "hex": "#9880C0",
+      "rgb": [
+        152,
+        128,
+        192
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.18
+    },
+    {
+      "hex": "#6C4F9E",
+      "rgb": [
+        108,
+        79,
+        158
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.46
+    },
+    {
+      "hex": "#3D2C59",
+      "rgb": [
+        61,
+        44,
+        89
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.33
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

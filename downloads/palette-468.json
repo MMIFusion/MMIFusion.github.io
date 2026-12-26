@@ -1,0 +1,86 @@
+{
+  "id": "malachite-6",
+  "name": "孔雀绿 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#68E4AF",
+    "#95C1E4",
+    "#BB83D8",
+    "#EB9EAB",
+    "#DAEB85"
+  ],
+  "family": "孔雀绿",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#68E4AF",
+      "rgb": [
+        104,
+        228,
+        175
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 13.31
+    },
+    {
+      "hex": "#95C1E4",
+      "rgb": [
+        149,
+        193,
+        228
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 11.03
+    },
+    {
+      "hex": "#BB83D8",
+      "rgb": [
+        187,
+        131,
+        216
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 7.35
+    },
+    {
+      "hex": "#EB9EAB",
+      "rgb": [
+        235,
+        158,
+        171
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 10.01
+    },
+    {
+      "hex": "#DAEB85",
+      "rgb": [
+        218,
+        235,
+        133
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 16.2
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

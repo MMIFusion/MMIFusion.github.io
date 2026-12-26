@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:kdd2027-artifact@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 第一轮录用论文研究产物徽章申请截止
+DTSTART:20270105T120000Z
+DTEND:20270105T120100Z
+DESCRIPTION:2027-01-04 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。第一轮录用论文随终稿提交申请。\n官方来源：https:
+ //kdd2027.kdd.org/call-for-artifact-badging/\n核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-artifact-badging/
+END:VEVENT
+END:VCALENDAR

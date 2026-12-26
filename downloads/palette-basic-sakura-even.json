@@ -1,0 +1,86 @@
+{
+  "id": "sakura-even",
+  "family": "樱花粉",
+  "style": "明度等阶",
+  "name": "樱花粉 · 明度等阶",
+  "note": "浅 → 深 · 连续量热图 · 区域分级",
+  "colors": [
+    "#FCE9EF",
+    "#F2A6BB",
+    "#E65B82",
+    "#B71B46",
+    "#691028"
+  ],
+  "uses": [
+    "连续量热图",
+    "区域分级"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#FCE9EF",
+      "rgb": [
+        252,
+        233,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.04
+    },
+    {
+      "hex": "#F2A6BB",
+      "rgb": [
+        242,
+        166,
+        187
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.95
+    },
+    {
+      "hex": "#E65B82",
+      "rgb": [
+        230,
+        91,
+        130
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.18
+    },
+    {
+      "hex": "#B71B46",
+      "rgb": [
+        183,
+        27,
+        70
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.44
+    },
+    {
+      "hex": "#691028",
+      "rgb": [
+        105,
+        16,
+        40
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.31
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

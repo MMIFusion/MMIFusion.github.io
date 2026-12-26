@@ -1,0 +1,86 @@
+{
+  "id": "sprout-deep",
+  "name": "嫩芽绿 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#E0EEDD",
+    "#ADD4A6",
+    "#75B668",
+    "#487D3D",
+    "#254120"
+  ],
+  "family": "嫩芽绿",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E0EEDD",
+      "rgb": [
+        224,
+        238,
+        221
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.44
+    },
+    {
+      "hex": "#ADD4A6",
+      "rgb": [
+        173,
+        212,
+        166
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.74
+    },
+    {
+      "hex": "#75B668",
+      "rgb": [
+        117,
+        182,
+        104
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.65
+    },
+    {
+      "hex": "#487D3D",
+      "rgb": [
+        72,
+        125,
+        61
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.91
+    },
+    {
+      "hex": "#254120",
+      "rgb": [
+        37,
+        65,
+        32
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.32
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

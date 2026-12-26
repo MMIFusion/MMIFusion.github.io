@@ -18,9 +18,10 @@ RUN_JS = """
 const {measure,fusedStatistics} = require('./assets/metrics-core.js');
 const input = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 const planes = input.planes.map(p=>Uint8Array.from(Buffer.from(p,'base64')));
-const values = measure(planes,input.w,input.h);
+const parts = {};
+const values = measure(planes,input.w,input.h,parts);
 if (input.includeStats) Object.assign(values,fusedStatistics(planes[2],input.w,input.h));
-console.log(JSON.stringify(values,(_,v)=>typeof v==='number'&&!Number.isFinite(v)?String(v):v));
+console.log(JSON.stringify({values,parts},(_,v)=>typeof v==='number'&&!Number.isFinite(v)?String(v):v));
 """
 
 
@@ -67,9 +68,12 @@ def compare(name, planes, expected, keys, include_stats=False):
     h,w = planes[0].shape
     payload = dict(w=w,h=h,includeStats=include_stats,planes=[base64.b64encode(p.tobytes()).decode('ascii') for p in planes])
     raw = subprocess.check_output(['node','-e',RUN_JS], text=True, cwd=ROOT, input=json.dumps(payload))
-    actual = json.loads(raw)
+    result = json.loads(raw)
+    actual, parts = result['values'], result['parts']
     assert_scores(name, actual, expected, keys)
-    return actual
+    assert set(parts) == ({'mi','nmi','vif','qabf','ssim','ms-ssim','cc','mae','mse','rmse','psnr'} if len(planes)==3 else set())
+    assert all(len(pair)==2 for pair in parts.values())
+    return actual, parts
 
 
 def assert_scores(name, actual, expected, keys):
@@ -105,7 +109,9 @@ def main():
     count = scene_count = 0
     finite_ids = set()
     samples = {}
-    cached = json.loads(sample_payload())['samples']
+    sources = {}
+    cache = json.loads(sample_payload())
+    cached = cache['samples']
     extra_stats = {'en','sd','sf','ag'}
     for scene,frames in scenes():
         scene_count += 1
@@ -126,11 +132,18 @@ def main():
             keys = {row['id'].lower() for row in records if row['group']==group}
             if derived:
                 keys |= extra_stats
-            actual = compare(name,planes,expected[name],keys,derived)
+            actual, parts = compare(name,planes,expected[name],keys,derived)
             if derived or scene in ('tno','entrance'):
                 samples[name] = actual
+                if parts:
+                    sources[name] = parts
                 if cached and not args.refresh_samples:
                     assert_scores(name+'/cached', cached[name], actual, keys)
+                    if parts:
+                        for index in (0,1):
+                            column = {k:v[index] for k,v in cache['sources'][name].items()}
+                            expected_column = {k:v[index] for k,v in parts.items()}
+                            assert_scores(name+f'/source{index}', column, expected_column, set(parts))
             finite_ids.update(key for key, value in expected[name].items()
                               if isinstance(value, (int, float)) and math.isfinite(value))
             count += len(keys)
@@ -141,10 +154,11 @@ def main():
         SNAPSHOT.parent.mkdir(exist_ok=True)
         SNAPSHOT.write_text(json.dumps(expected,sort_keys=True,indent=2,allow_nan=False)+'\n')
     if args.refresh_samples:
-        cache = {'version': sample_fingerprint(), 'samples': samples}
+        cache = {'version': sample_fingerprint(), 'samples': samples, 'sources': sources}
         SAMPLE_SCORES.write_text(json.dumps(cache, sort_keys=True, indent=2, allow_nan=False)+'\n')
     elif not reference:
         assert cached.keys()==samples.keys(), 'Sample data missing or stale. Run with --refresh-samples after verifying the implementation.'
+        assert cache['sources'].keys()==sources.keys(), 'Cached per-source results are missing or stale.'
     print(f'PASS: {count} independent metric comparisons across {scene_count} scenes.')
 
 

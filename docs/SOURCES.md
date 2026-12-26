@@ -4,14 +4,17 @@
 
 ## 官方日程
 
-截至 2026 年 12 月 26 日，会议日历收录 16 场 2027 年 CCF A 类会议的 227 个已公布节点。逐会官方来源、分段会期、待公布事项与时区依据见[会议日历核对记录](CALENDAR.md)。
+截至 2026 年 12 月 26 日，会议日历收录 21 场 2027 年 CCF A 类会议的 355 个已公布节点。逐会官方来源、分段会期、待公布事项与时区依据见[会议日历核对记录](CALENDAR.md)。
 
 准确到时刻的截止在 ICS 中导出为 UTC。只给出日期的节点使用全天事件，结束日期取最后一天的次日。下载文件保留生成时的日程。
 
 ## 团队、招生与投稿方向
 
-团队目录收录主编提供的 34 位研究者，以公开论文、作者项目和教师页补充研究资料。52 条招生及报考信息区分招募说明、方向咨询和已截止，独立招生条目直接链接校方原文。个人资料的核对入口见[团队目录维护说明](TEAMS.md)。社区成员名称、顺序与展示状态按主编要求维护。
+团队目录收录主编提供的 34 位研究者，以公开论文、作者项目和教师页补充研究资料。81 条招生及报考信息区分招募说明、方向咨询和已截止，独立招生条目直接链接校方原文。个人资料的核对入口见[团队目录维护说明](TEAMS.md)。社区成员名称、顺序与展示状态按主编要求维护。
 
+- [闵超波](https://jszy.hhu.edu.cn/mcb/)、[张明亮](https://teacher.qlu.edu.cn/slx/zml/main.htm)、[万敏杰](https://jszy.njust.edu.cn/dzgd/wmj1/list.psp)分别提供多光谱融合、红外可见光融合、红外夜视方向的培养与申请信息。
+- [杨超群](https://automation.seu.edu.cn/ycq/list.htm)、[肖晶](https://jszy.whu.edu.cn/xiaojing2/zh_CN/index.htm)、[王瀚](https://faculty-cn.tju.edu.cn/wang_han/zh_CN/index.htm)的教师页列有信息融合、遥感和多模态成像方向及申请说明。
+- [李晋江](https://jsj.sdtbu.edu.cn/info/2183/3562.htm)和[富容国](https://jszy.njust.edu.cn/dzgd/frg/list.psp)的页面提供论文指导记录与研究方向，按方向咨询收录。每张卡片均附原文、核对日期和具体申请渠道。
 - [马佳义官方主页](https://jiayi-ma.github.io/index.html)：武汉大学，图像匹配 / 配准、信息融合与视觉感知等研究方向。未据此推定当前招生名额。
 - [刘日升 / VLOG 官方主页](https://rsliu.tech/)：大连理工大学，视觉、学习与优化。
 - [刘日升的大连理工大学教师主页](https://faculty.dlut.edu.cn/rsliu/zh_CN/index/949563/list/index.htm)：明确欢迎博士后、博士、硕士及本科生科研助理，并注明长期有效。本站只转述公开招募性质，具体批次和名额由申请者向团队确认。
@@ -55,7 +58,9 @@ LABF、NABF 和互补边缘增益使用归一化 Sobel 梯度，对图像边界�
 
 ## 下载模板
 
-色板与双模态框架 SVG 为本站原创，CC BY 4.0；绘图与评估 Python 代码采用 MIT License。绘图脚本的数值和框架图仅为演示，需替换成自己的方法与实验。原公众号文章和头像不因模板许可而改变其权属。
+明度等阶按 [CIELAB 明度](https://cie.co.at/eilvterm/17-23-076)采样，近似色检索按 [OKLab](https://bottosson.github.io/posts/oklab/) 空间距离排序。白底曲线逐色检查相对白底的[非文本对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)。相对背景的对比度不能保证多条曲线彼此可辨，建议同时设置线型或标记。
+
+色板与双模态框架 SVG 为本站原创，采用 CC BY 4.0。绘图与评估 Python 代码采用 MIT License。绘图脚本的数值和框架图仅为演示，需替换成自己的方法与实验。原公众号文章和头像不因模板许可而改变其权属。
 
 
 ## 视觉改版资源（2026-11-11）

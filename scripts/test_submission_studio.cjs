@@ -145,7 +145,7 @@ async function studio(browser,base,width) {
     await preview();
     await click('#sub-open-gallery');
     await loc('#sub-gallery[open]').waitFor();
-    assert.equal(await loc('#sub-theme option').count(),78);
+    assert.equal(await loc('#sub-theme option').count(),96);
     assert.equal(await loc('#sub-gallery-body > h3').first().textContent(),'汐萌DIY');
     assert.equal(await loc('#sub-gallery-category option').nth(1).textContent(),'汐萌DIY');
     const find=loc('#sub-gallery-search');
@@ -180,6 +180,19 @@ async function studio(browser,base,width) {
     assert.equal(mixed.h2.style,'bookend');assert.equal(mixed.body.leading,'2.1');
     assert.equal(mixed.paper.pattern,'wash');assert.equal(mixed.image.look,'album');
     assert.equal(mixed.qa.look,'bubble');assert.equal(mixed.divider.look,'points');assert.equal(mixed.quote.look,'ticket');
+    for(const [group,key,look] of [['body','emphasis','wash'],['body','code','night'],['image','caption','ticket'],['image','table','three-lines']]){
+      await click('#sub-tab-'+group);await click('#sub-tab-'+key);
+      await click('#sub-settings-'+key+' [data-piece="'+look+'"]');
+      await ready();
+      assert.equal(await loc('#sub-preview article').evaluate((el,k)=>JSON.parse(el.dataset.submissionLayout).headingStyles[k]?.look,key),look);
+    }
+    await click('#sub-piece-preview');
+    await loc('#sub-proof-sheet article').waitFor({state:'attached'});
+    assert.ok(await loc('#sub-proof-apply').isHidden());
+    assert.match(await loc('#sub-proof-sheet article').textContent(),/多模态信息融合/);
+    await close('#sub-proof');
+    assert.ok(await loc('#sub-settings-table').isVisible());
+    await click('#sub-tab-body');await click('#sub-level-body');
     await click('#sub-reset-heading-styles');await ready();
     assert.equal(await field.inputValue(),sample);
     const color=loc('#sub-color-code'),swatches=loc('#sub-color-rack button');

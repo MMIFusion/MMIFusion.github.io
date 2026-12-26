@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:kdd2027-workshop-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会论文建议提交日
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+DESCRIPTION:2027-04-22 · 组织方建议日期，请以具体研讨会的
+ 通知为准。\n官方来源：https://kdd2027.kdd.org/call-for-workshop-
+ proposals/\n核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
+END:VEVENT
+END:VCALENDAR

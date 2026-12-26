@@ -1,0 +1,86 @@
+{
+  "id": "malachite-muted",
+  "name": "孔雀绿 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#E8F0ED",
+    "#BDD2CA",
+    "#8BB1A2",
+    "#598473",
+    "#344D43"
+  ],
+  "family": "孔雀绿",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E8F0ED",
+      "rgb": [
+        232,
+        240,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.12
+    },
+    {
+      "hex": "#BDD2CA",
+      "rgb": [
+        189,
+        210,
+        202
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.24
+    },
+    {
+      "hex": "#8BB1A2",
+      "rgb": [
+        139,
+        177,
+        162
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 8.91
+    },
+    {
+      "hex": "#598473",
+      "rgb": [
+        89,
+        132,
+        115
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.97
+    },
+    {
+      "hex": "#344D43",
+      "rgb": [
+        52,
+        77,
+        67
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.18
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

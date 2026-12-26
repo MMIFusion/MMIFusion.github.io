@@ -41,6 +41,36 @@
   const uploads={single:{},fusion:{}}, selected={}, renders={};
   const category=$('#metric-category'), subcategory=$('#metric-subcategory'), find=$('#metric-find');
   const fusedStats=$('.measure-fused-stats');
+  const pairs=$('#metric-source-pairs'),pairExport=$('#metric-pair-export');
+  const pairRows=[
+    ['MI','求和'],['NMI','均值'],['VIF','求和'],['VIFp','均值'],
+    ['Qabf','按源图梯度加权'],['SSIM','均值'],['MS-SSIM','均值'],['CC','均值'],
+    ['MAE','均值'],['MSE','均值'],['RMSE','汇总 MSE 开方'],['PSNR','汇总 MSE 换算为 dB']
+  ];
+  function sourceRows({bySource,values}){
+    return pairRows.map(([id,rule])=>{
+      const key=id.toLowerCase(),parts=bySource[key==='vifp'?'vif':key];
+      return {id,rule,scores:[...parts,values[key]]};
+    });
+  }
+  function showSourceRows(result){
+    const rows=sourceRows(result).map(({id,rule,scores})=>{
+      const row=document.createElement('tr'),label=document.createElement('th'),link=document.createElement('a');
+      label.scope='row';link.href='#definition-'+id;link.textContent=id;
+      link.setAttribute('aria-label',id+'，查看计算说明');
+      label.append(link);row.append(label);
+      scores.forEach((value,i)=>{
+        const cell=row.insertCell();
+        cell.dataset.label=['IR 与 F','VIS 与 F','双源汇总'][i];
+        cell.textContent=resultValue(value).text;
+        if(Number.isFinite(value))cell.title=String(value);
+      });
+      row.insertCell().textContent=rule;
+      return row;
+    });
+    pairs.querySelector('tbody').replaceChildren(...rows);
+    pairs.hidden=false;pairExport.disabled=false;
+  }
   const extraCards=[...fusedStats.querySelectorAll('.measure-value')];
   const resultCards=activeMode=>all('[data-result-group="'+activeMode+'"],[data-result-extra="'+activeMode+'"]');
   const catalog=all('.measure-result-section').map(node=>({
@@ -217,21 +247,24 @@
   for(const [exampleName,{prefix}] of Object.entries(realSamples)){
     const single=sampleData.samples?.[prefix+'/single'], fusion=sampleData.samples?.[prefix+'/fusion'];
     if(!single || !fusion) continue;
+    const number=v=>v==='Infinity' ? Infinity : v==='-Infinity' ? -Infinity : v;
     const asScores=values=>Object.fromEntries(Object.entries(values).map(([id,v])=>[id,
-      v==='Infinity' ? Infinity : v==='-Infinity' ? -Infinity : v]));
+      Array.isArray(v) ? v.map(number) : number(v)]));
     builtInResults.set('single/'+exampleName+'/',{values:asScores(single)});
     for(const method of methodChoices(exampleName)){
       const original=method===(exampleName==='farm'?'mean':'supplied');
-      const scores=original ? {...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag}
-        : sampleData.samples[prefix+'-'+method+'/fusion'];
+      const sampleKey=prefix+(original?'':'-'+method)+'/fusion';
+      const parts=sampleData.sources?.[sampleKey];
+      const scores=original ? {...fusion,en:single.en,sd:single.sd,sf:single.sf,ag:single.ag} : sampleData.samples[sampleKey];
       // Only the original F can reuse single-image fixtures. A different
       // method has its own four statistics, checked against its own pixels.
-      if(scores && ['fmi-dct','fmi-wavelet','qcb','qcv','fsim','qp','en','sd','sf','ag'].every(key=>Number.isFinite(scores[key])))
-        builtInResults.set('fusion/'+exampleName+'/'+method,{values:asScores(scores)});
+      if(parts && scores && ['fmi-dct','fmi-wavelet','qcb','qcv','fsim','qp','en','sd','sf','ag'].every(key=>Number.isFinite(scores[key])))
+        builtInResults.set('fusion/'+exampleName+'/'+method,{values:asScores(scores),bySource:asScores(parts)});
     }
   }
   function clearResults() {
     latest=null;exporter.disabled=true;info.textContent='';
+    pairs.hidden=true;pairExport.disabled=true;pairs.querySelector('tbody').replaceChildren();
     for(const el of all('.measure-value strong')){
       el.textContent='—';el.removeAttribute('title');el.style.removeProperty('--value-chars');
     }
@@ -336,7 +369,7 @@
     const combine=fusionOperator(method);
     return grayFrame(w,h,(_x,_y,i)=>combine(planes[0][i],planes[1][i]));
   }
-  async function calculate(images,width,height,signal,onPartial) {
+  async function calculate(images,width,height,signal,onPartial,bySource) {
     const readPlanes=()=>images.map(image=>{
       const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
       return window.FusionMetrics.readGray(canvas,image);
@@ -362,7 +395,9 @@
             if(signal.aborted) return;
             if(data.partial){onPartial(data.partial);return;}
             signal.removeEventListener('abort',abort);
-            if(data.error){evaluationFailed=true;reject(Error(data.error));}else resolve(data.values);
+            if(data.error){evaluationFailed=true;reject(Error(data.error));return;}
+            if(data.bySource) Object.assign(bySource,data.bySource);
+            resolve(data.values);
           };
           worker.onerror=e=>{e.preventDefault();signal.removeEventListener('abort',abort);reject(Error('后台计算不可用'));};
           worker.postMessage(payload,transfer);
@@ -370,7 +405,7 @@
       }catch(error){if(signal.aborted || evaluationFailed) throw error;}
       finally{worker?.terminate();bitmaps.forEach(b=>b.close());}
     }
-    const planes=readPlanes(), basic=window.FusionMetrics.measureBase(planes,width,height);
+    const planes=readPlanes(), basic=window.FusionMetrics.measureBase(planes,width,height,bySource);
     if(planes.length===3) Object.assign(basic,window.FusionMetrics.fusedStatistics(planes[2],width,height));
     onPartial(basic);
     await new Promise(resolve=>setTimeout(resolve,0));
@@ -431,19 +466,21 @@
         }
       };
       // Built-in pixels are deterministic. Revisiting a sample can reuse its scores.
+      const bySource=cached?.bySource ?? {};
       const values=cached?.values ?? await calculate(inputs,w,h,signal,partial=>{
         if(signal.aborted) return;
         renderValues(partial,true);
         const count=Object.keys(partial).length;
         const detail=fields.length-count===1 ? (mode==='fusion' ? '正在计算相位一致性（QP）' : '正在评估自然图像质量（BRISQUE）') : '正在计算其余指标';
         message.textContent='已计算 '+count+' / '+fields.length+' 项，'+detail+'…';
-      });
+      },bySource);
       if(signal.aborted) return;
       renderValues(values);
       const modelUnavailable=values.brisque==='model-unavailable';
-      if(cacheKey && !cached && !modelUnavailable) builtInResults.set(cacheKey,{values,skipped});
+      if(cacheKey && !cached && !modelUnavailable) builtInResults.set(cacheKey,{values,bySource,skipped});
       $('#metric-retry').hidden=!modelUnavailable;
-      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,skipped};
+      latest={mode,example,method:methodField.hidden?'':methodSelect.value,width:w,height:h,inputs:Object.fromEntries(slots.map(key=>[key,inputName(example,key)])),values,bySource,skipped};
+      if(mode==='fusion')showSourceRows(latest);
       exporter.disabled=false;
       const missing=fields.filter(([,k])=>values[k]===null && !skipped.has(k)).length;
       const obtained=fields.filter(([,k])=>resultValue(values[k],skipped.has(k)).numeric).length;
@@ -658,6 +695,14 @@
     const cols=['mode','IR','VIS','F','width','height',...ids];
     const row=[mode,safe(inputs.ir||''),safe(inputs.vis||''),safe(inputs.fused),width,height,...ids.map(id=>resultValue(values[id.toLowerCase()],skipped.has(id.toLowerCase())).csv)];
     downloadCSV([cols,row],['mmifusion',mode,...(method?[example,method]:[]),'metrics'].join('-'));
+  });
+  pairExport.addEventListener('click',()=>{
+    if(latest?.mode!=='fusion')return;
+    const {inputs,width,height,example,method}=latest;
+    const cols=['metric','IR_F','VIS_F','combined','aggregation','IR','VIS','F','width','height'];
+    const rows=sourceRows(latest).map(({id,rule,scores})=>[id,...scores.map(v=>resultValue(v).csv),rule,
+      safe(inputs.ir),safe(inputs.vis),safe(inputs.fused),width,height]);
+    downloadCSV([cols,...rows],['mmifusion',example,method,'source-pairs'].filter(Boolean).join('-'));
   });
 
   // Bookmarks to a formula can open without fetching the engine and sample images.

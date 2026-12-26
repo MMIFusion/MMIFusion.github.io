@@ -1,0 +1,86 @@
+{
+  "id": "azure-delta",
+  "family": "蔚蓝",
+  "style": "正负偏差",
+  "name": "蔚蓝 · 正负偏差",
+  "note": "差值热图 · 残差分析",
+  "colors": [
+    "#165985",
+    "#73B2DB",
+    "#F8F8F7",
+    "#DF9B80",
+    "#8F3B18"
+  ],
+  "uses": [
+    "差值热图",
+    "残差分析"
+  ],
+  "roles": [
+    "负向极值",
+    "负向偏差",
+    "零点",
+    "正向偏差",
+    "正向极值"
+  ],
+  "tips": "中间浅色对应零点，两侧等幅偏差使用相近明度。适合带符号的差值图，绘图时以零为中心设置对称范围。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#165985",
+      "rgb": [
+        22,
+        89,
+        133
+      ],
+      "role": "负向极值",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.5
+    },
+    {
+      "hex": "#73B2DB",
+      "rgb": [
+        115,
+        178,
+        219
+      ],
+      "role": "负向偏差",
+      "textColor": "#000000",
+      "textContrast": 9.12
+    },
+    {
+      "hex": "#F8F8F7",
+      "rgb": [
+        248,
+        248,
+        247
+      ],
+      "role": "零点",
+      "textColor": "#000000",
+      "textContrast": 19.76
+    },
+    {
+      "hex": "#DF9B80",
+      "rgb": [
+        223,
+        155,
+        128
+      ],
+      "role": "正向偏差",
+      "textColor": "#000000",
+      "textContrast": 9.14
+    },
+    {
+      "hex": "#8F3B18",
+      "rgb": [
+        143,
+        59,
+        24
+      ],
+      "role": "正向极值",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.48
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

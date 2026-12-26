@@ -149,7 +149,78 @@ ADDITIONAL_FAMILIES = [
     ('orchid', '兰花紫', '#B863B2'), ('fuchsia', '绛紫', '#873963'),
     ('sakura', '樱花粉', '#F4B7C8'), ('dusty-rose', '豆沙粉', '#BD8587'),
     ('slate', '石板灰', '#566779'), ('graphite', '石墨灰', '#42404B'),
+    ('persian-red', '石榴红', '#BC292D'), ('clay', '杏陶橙', '#CB7343'),
+    ('citron', '香柚黄', '#C6C845'), ('sprout', '嫩芽绿', '#71B456'),
+    ('fern', '蕨叶绿', '#3B8949'), ('malachite', '孔雀绿', '#177F53'),
+    ('lake', '湖水蓝', '#3689A9'), ('lapis', '群青', '#354CA7'),
+    ('lilac', '丁香紫', '#AC7AC0'), ('amethyst', '紫晶', '#9643A2'),
+    ('mulberry', '桑葚紫', '#923378'), ('camellia', '山茶粉', '#CD578D'),
 ]
+
+def tone(hue, saturation, lightness):
+    """固定色相，从 sRGB 相对亮度反求目标 CIELAB L*（本库的 L* 均高于 8）。"""
+    target = ((lightness+16)/116)**3
+    low, high = 0., 1.
+    for _ in range(13):
+        middle = (low+high)/2
+        if luminance(hex_color(hue, saturation, middle)) < target:
+            low = middle
+        else:
+            high = middle
+    return min((hex_color(hue, saturation, v) for v in (low, high)),
+               key=lambda c:abs(luminance(c)-target))
+
+
+def add_research_styles(data):
+    """逐组追加，保留既有锚点、色值和下载编号。"""
+    library = data['paletteLibrary']
+    present = {key:{p['id'] for p in data[key]} for key in ('basicPalettes','palettes')}
+    scales = [
+        ('even','明度等阶', [94,76,58,40,22], ['连续量热图','区域分级'],
+         '沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。'),
+        ('print','灰阶印刷', [96,78,57,34,12], ['灰度打印','消融实验'],
+         '降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。'),
+    ]
+    combinations = [
+        ('curves','白底曲线',['白底折线','方法对比'],['主方法','对照一','对照二','对照三','对照四'],
+         '五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。'),
+        ('delta','正负偏差',['差值热图','残差分析'],['负向极值','负向偏差','零点','正向偏差','正向极值'],
+         '中间浅色对应零点，两侧等幅偏差使用相近明度。适合带符号的差值图，绘图时以零为中心设置对称范围。')
+    ]
+    for field, styles in [('basicStyles',scales),('meetingStyles',combinations)]:
+        for _, name, *_ in styles:
+            if name not in library[field]:
+                library[field].append(name)
+    for p in data['basicPalettes'].copy():
+        if p['style']!='经典':
+            continue
+        key, name=p['id'],p['family']
+        hue, _, sat=colorsys.rgb_to_hls(*(c/255 for c in color_detail(p['colors'][2],'')['rgb']))
+        hue*=360
+        # 无彩色仍按中性色处理，三个系列调整色阶起点以保持不同的印刷深度。
+        bias={'素白':2,'墨黑':-2}.get(name,0)
+        for suffix, style, levels, uses, tips in scales:
+            new_id=key+'-'+suffix
+            if new_id in present['basicPalettes']:continue
+            saturation=sat if suffix=='even' else sat*.32
+            colors=[tone(hue,saturation,L+bias) for L in levels]
+            data['basicPalettes'].append(dict(id=new_id, family=name,style=style,
+                name=name+' · '+style,note='浅 → 深 · '+' · '.join(uses),colors=colors,uses=uses,
+                roles=['极浅底色','浅色填充','中间主色','深色强调','极深轮廓'],tips=tips,background='浅色背景'))
+        for suffix,style,uses,roles,tips in combinations:
+            new_id=key+'-'+suffix
+            if new_id in present['palettes']:continue
+            # 两端明度相同的发散色阶；中性色以邻近的冷、暖色区分两侧。
+            angle={'素白':33,'墨黑':222,'中性灰':194}.get(name,hue)
+            if suffix=='delta':
+                strength=.32+.44*sat
+                colors=[tone(angle,strength,36),tone(angle,strength*.83,70),'#F8F8F7',
+                        tone(angle+174,strength*.83,70),tone(angle+174,strength,36)]
+            else:
+                colors=[tone(angle,sat,36+bias),tone(angle+148,.72,52),tone(angle+65,.65,43),
+                        tone(angle+227,.76,59),tone(angle+292,.52,28)]
+            data['palettes'].append(dict(id=new_id, family=name,style=style,name=name+' · '+style,
+                note=' · '.join(uses), colors=colors,uses=uses,roles=roles,tips=tips,background='浅色背景'))
 
 def expand_families():
     path = ROOT / 'data/community.json'
@@ -199,13 +270,14 @@ def expand_families():
                 colors=colors, family=name, style=style, uses=uses, roles=roles,
                 tips=tips, background=background))
         library['families'].append(name)
+    add_research_styles(data)
     for records in (data['basicPalettes'], data['palettes']):
-        assert len(records) == len(library['families']) * 6
+        assert len(records) == len(library['families']) * 8
         assert len({tuple(p['colors']) for p in records}) == len(records)
         assert all(len(set(p['colors'])) == 5 for p in records)
     for record in data['basicPalettes']:
         assert all(luminance(a) > luminance(b) for a, b in zip(record['colors'], record['colors'][1:]))
-    library.update(version=3, updatedAt='2026-12-26')
+    library.update(version=4, updatedAt='2026-12-26')
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 def write_archives(target,entries):

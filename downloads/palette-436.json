@@ -1,0 +1,86 @@
+{
+  "id": "persian-red-4",
+  "name": "石榴红 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#BC292D",
+    "#BFC738",
+    "#309246",
+    "#4C90CD",
+    "#8A2CBF"
+  ],
+  "family": "石榴红",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BC292D",
+      "rgb": [
+        188,
+        41,
+        45
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#BFC738",
+      "rgb": [
+        191,
+        199,
+        56
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 11.44
+    },
+    {
+      "hex": "#309246",
+      "rgb": [
+        48,
+        146,
+        70
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.33
+    },
+    {
+      "hex": "#4C90CD",
+      "rgb": [
+        76,
+        144,
+        205
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 6.18
+    },
+    {
+      "hex": "#8A2CBF",
+      "rgb": [
+        138,
+        44,
+        191
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.58
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

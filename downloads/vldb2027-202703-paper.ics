@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vldb2027-202703-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 3 月批次全文截止
+DTSTART:20270302T010000Z
+DTEND:20270302T010100Z
+DESCRIPTION:2027-03-01 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+END:VCALENDAR

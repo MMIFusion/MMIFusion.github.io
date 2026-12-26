@@ -1,0 +1,86 @@
+{
+  "id": "mulberry-muted",
+  "name": "桑葚紫 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F0EBEE",
+    "#D2C4CE",
+    "#B098A9",
+    "#86667C",
+    "#513E4B"
+  ],
+  "family": "桑葚紫",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F0EBEE",
+      "rgb": [
+        240,
+        235,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.82
+    },
+    {
+      "hex": "#D2C4CE",
+      "rgb": [
+        210,
+        196,
+        206
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.53
+    },
+    {
+      "hex": "#B098A9",
+      "rgb": [
+        176,
+        152,
+        169
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.91
+    },
+    {
+      "hex": "#86667C",
+      "rgb": [
+        134,
+        102,
+        124
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.99
+    },
+    {
+      "hex": "#513E4B",
+      "rgb": [
+        81,
+        62,
+        75
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.81
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "ivory-print",
+  "family": "象牙白",
+  "style": "灰阶印刷",
+  "name": "象牙白 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F4F4EF",
+    "#C6C1AC",
+    "#918964",
+    "#55503A",
+    "#212017"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F4F4EF",
+      "rgb": [
+        244,
+        244,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.03
+    },
+    {
+      "hex": "#C6C1AC",
+      "rgb": [
+        198,
+        193,
+        172
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.62
+    },
+    {
+      "hex": "#918964",
+      "rgb": [
+        145,
+        137,
+        100
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.97
+    },
+    {
+      "hex": "#55503A",
+      "rgb": [
+        85,
+        80,
+        58
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.09
+    },
+    {
+      "hex": "#212017",
+      "rgb": [
+        33,
+        32,
+        23
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.36
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

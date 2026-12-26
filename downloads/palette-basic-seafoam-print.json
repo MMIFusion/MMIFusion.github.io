@@ -1,0 +1,86 @@
+{
+  "id": "seafoam-print",
+  "family": "海沫绿",
+  "style": "灰阶印刷",
+  "name": "海沫绿 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F2F4F3",
+    "#B4C5BE",
+    "#709084",
+    "#41544D",
+    "#1A211F"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F2F4F3",
+      "rgb": [
+        242,
+        244,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.01
+    },
+    {
+      "hex": "#B4C5BE",
+      "rgb": [
+        180,
+        197,
+        190
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.67
+    },
+    {
+      "hex": "#709084",
+      "rgb": [
+        112,
+        144,
+        132
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#41544D",
+      "rgb": [
+        65,
+        84,
+        77
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.08
+    },
+    {
+      "hex": "#1A211F",
+      "rgb": [
+        26,
+        33,
+        31
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.39
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

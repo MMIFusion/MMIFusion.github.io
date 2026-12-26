@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ubicomp2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:UbiComp 2027 · 大会举办
+DTSTART;VALUE=DATE:20271003
+DTEND;VALUE=DATE:20271008
+DESCRIPTION:2027-10-03 至 2027-10-07 · 官方日期，具体时刻未列
+ 明\n官方来源：https://www.ubicomp.org/ubicomp-iswc-2027/\n核对日
+ 期：2026-12-26
+URL:https://www.ubicomp.org/ubicomp-iswc-2027/
+END:VEVENT
+END:VCALENDAR

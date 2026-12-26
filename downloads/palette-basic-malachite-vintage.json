@@ -1,0 +1,86 @@
+{
+  "id": "malachite-vintage",
+  "name": "孔雀绿 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#DCF3E6",
+    "#9ADDB6",
+    "#50C482",
+    "#2D8653",
+    "#17462B"
+  ],
+  "family": "孔雀绿",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#DCF3E6",
+      "rgb": [
+        220,
+        243,
+        230
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.01
+    },
+    {
+      "hex": "#9ADDB6",
+      "rgb": [
+        154,
+        221,
+        182
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.39
+    },
+    {
+      "hex": "#50C482",
+      "rgb": [
+        80,
+        196,
+        130
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.56
+    },
+    {
+      "hex": "#2D8653",
+      "rgb": [
+        45,
+        134,
+        83
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 4.65
+    },
+    {
+      "hex": "#17462B",
+      "rgb": [
+        23,
+        70,
+        43
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.78
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

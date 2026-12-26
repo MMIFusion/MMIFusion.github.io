@@ -1,0 +1,86 @@
+{
+  "id": "sprout-4",
+  "name": "嫩芽绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#71B456",
+    "#4CB39E",
+    "#3D4084",
+    "#BB5EA7",
+    "#AB6840"
+  ],
+  "family": "嫩芽绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#71B456",
+      "rgb": [
+        113,
+        180,
+        86
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 8.37
+    },
+    {
+      "hex": "#4CB39E",
+      "rgb": [
+        76,
+        179,
+        158
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 8.25
+    },
+    {
+      "hex": "#3D4084",
+      "rgb": [
+        61,
+        64,
+        132
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.27
+    },
+    {
+      "hex": "#BB5EA7",
+      "rgb": [
+        187,
+        94,
+        167
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 5.27
+    },
+    {
+      "hex": "#AB6840",
+      "rgb": [
+        171,
+        104,
+        64
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 4.79
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

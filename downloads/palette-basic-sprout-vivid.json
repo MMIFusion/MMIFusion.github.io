@@ -1,0 +1,86 @@
+{
+  "id": "sprout-vivid",
+  "name": "嫩芽绿 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#EFF9EC",
+    "#C8E9BE",
+    "#8DD279",
+    "#57B33D",
+    "#377227"
+  ],
+  "family": "嫩芽绿",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFF9EC",
+      "rgb": [
+        239,
+        249,
+        236
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.43
+    },
+    {
+      "hex": "#C8E9BE",
+      "rgb": [
+        200,
+        233,
+        190
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.85
+    },
+    {
+      "hex": "#8DD279",
+      "rgb": [
+        141,
+        210,
+        121
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.63
+    },
+    {
+      "hex": "#57B33D",
+      "rgb": [
+        87,
+        179,
+        61
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.92
+    },
+    {
+      "hex": "#377227",
+      "rgb": [
+        55,
+        114,
+        39
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.84
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

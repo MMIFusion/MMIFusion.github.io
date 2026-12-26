@@ -1,0 +1,86 @@
+{
+  "id": "terracotta-print",
+  "family": "陶土红",
+  "style": "灰阶印刷",
+  "name": "陶土红 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F5F3F2",
+    "#CCBEBA",
+    "#9D837D",
+    "#5E4C47",
+    "#251E1C"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F5F3F2",
+      "rgb": [
+        245,
+        243,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.98
+    },
+    {
+      "hex": "#CCBEBA",
+      "rgb": [
+        204,
+        190,
+        186
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.64
+    },
+    {
+      "hex": "#9D837D",
+      "rgb": [
+        157,
+        131,
+        125
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.98
+    },
+    {
+      "hex": "#5E4C47",
+      "rgb": [
+        94,
+        76,
+        71
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.07
+    },
+    {
+      "hex": "#251E1C",
+      "rgb": [
+        37,
+        30,
+        28
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.39
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

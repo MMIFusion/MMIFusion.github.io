@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vldb2027-tutorial-slides@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 教程幻灯片提交截止
+DTSTART:20270821T000000Z
+DTEND:20270821T000100Z
+DESCRIPTION:2027-08-20 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/call-for-tutorials.html\n核对日期：2026-12-2
+ 6
+URL:https://vldb.org/2027/call-for-tutorials.html
+END:VEVENT
+END:VCALENDAR

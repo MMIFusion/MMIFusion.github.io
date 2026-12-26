@@ -1,0 +1,86 @@
+{
+  "id": "malachite-4",
+  "name": "孔雀绿 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#177F53",
+    "#3668C9",
+    "#822F93",
+    "#CE544A",
+    "#9CC12A"
+  ],
+  "family": "孔雀绿",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#177F53",
+      "rgb": [
+        23,
+        127,
+        83
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.0
+    },
+    {
+      "hex": "#3668C9",
+      "rgb": [
+        54,
+        104,
+        201
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.28
+    },
+    {
+      "hex": "#822F93",
+      "rgb": [
+        130,
+        47,
+        147
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.56
+    },
+    {
+      "hex": "#CE544A",
+      "rgb": [
+        206,
+        84,
+        74
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 4.99
+    },
+    {
+      "hex": "#9CC12A",
+      "rgb": [
+        156,
+        193,
+        42
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 10.08
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

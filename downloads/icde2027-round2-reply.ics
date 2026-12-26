@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:icde2027-round2-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第二轮作者回复
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270116
+DESCRIPTION:2027-01-08 至 2027-01-15 · 官方日期，具体时刻未列
+ 明\n官方来源：https://icde2027.github.io/cf-research-papers.html\n
+ 核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+END:VCALENDAR

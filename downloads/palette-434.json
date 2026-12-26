@@ -1,0 +1,86 @@
+{
+  "id": "persian-red-2",
+  "name": "石榴红 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#BC292D",
+    "#BE8385",
+    "#E1CEC2",
+    "#ADDCBF",
+    "#53B6AB"
+  ],
+  "family": "石榴红",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BC292D",
+      "rgb": [
+        188,
+        41,
+        45
+      ],
+      "role": "主模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#BE8385",
+      "rgb": [
+        190,
+        131,
+        133
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 6.77
+    },
+    {
+      "hex": "#E1CEC2",
+      "rgb": [
+        225,
+        206,
+        194
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 13.81
+    },
+    {
+      "hex": "#ADDCBF",
+      "rgb": [
+        173,
+        220,
+        191
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.77
+    },
+    {
+      "hex": "#53B6AB",
+      "rgb": [
+        83,
+        182,
+        171
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 8.65
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

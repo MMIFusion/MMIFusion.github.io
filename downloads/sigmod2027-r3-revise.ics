@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sigmod2027-r3-revise@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮修订稿提交截止
+DTSTART:20261120T115900Z
+DTEND:20261120T120000Z
+DESCRIPTION:2026-11-19 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+END:VCALENDAR

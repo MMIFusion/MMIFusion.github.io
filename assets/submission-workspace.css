@@ -652,7 +652,45 @@ html:has(#sub-deliver:target):has(#submission-studio[data-opening]) { scroll-beh
 .sub-pieces [data-piece=band] i {border-top-width:5px}
 .sub-pieces [data-piece=stitch] i {width:34%;border-top-style:dashed}
 #sub-style-sample svg {display:block;width:100%;max-width:100%;height:auto}
-#sub-style-sample p:has(>svg)+p {text-align:center!important;font-size:14px;margin:5px 0!important}
+#sub-style-sample[data-level=image] p:has(>svg)+p {text-align:center!important;font-size:14px;margin:5px 0!important}
+#sub-style-sample[data-level=caption] svg {max-height:84px}
+#sub-style-sample[data-level=caption] p:has(>svg){margin:0!important}
+.sub-specimen>h3 {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sub-piece-preview{color:#5735ac;font:600 14px var(--font);padding:6px 7px;border:1px solid #dbd3ef;border-radius:7px;background:white}
+#sub-piece-preview:is(:hover,:focus-visible){color:white;background:#5f41b6}
+.sub-heading-levels button:has(>span:empty){min-height:42px}
+.sub-pieces button:is([data-piece=foot],[data-piece=ground],[data-piece=memo],[data-piece=reply],[data-piece=caption-rule]) i {border-bottom:3px solid}
+.sub-pieces button[data-piece=margin] i {border-left:5px double}
+.sub-pieces button:is([data-piece=reverse],[data-piece=slide],[data-piece=night],[data-piece=shell]) i {border:4px solid #292b48;background-color:#d1cff5;border-radius:4px}
+.sub-pieces button[data-piece=shell] i {border-color:#14583f;background-color:#bbebd7}
+.sub-pieces button:is([data-piece=fold],[data-piece=rim],[data-piece=top],[data-piece=faq]) i {border-top:3px solid}
+.sub-pieces button:is([data-piece=proof],[data-piece=stitch],[data-piece=dashed],[data-piece=dash]) i {border-bottom:2px dashed}
+.sub-pieces button:is([data-piece=dialog],[data-piece=seminar],[data-piece=bracket]) i {border-inline:3px solid}
+.sub-pieces button:is([data-piece=outline],[data-piece=paper],[data-piece=tag]) i {border:1px solid}
+.sub-pieces button:is([data-piece=backdrop],[data-piece=soft],[data-piece=wash],[data-piece=label]) i {background-color:#e7e2f6;border-radius:4px}
+.sub-pieces button[data-piece=left] i {align-self:start;justify-self:start;margin-left:8%}
+.sub-pieces button[data-piece=right] i {justify-self:end;margin-right:8%}
+.sub-pieces button:is([data-piece=lines],[data-piece=three-lines],[data-piece=double]) i {border-block:2px solid}
+.sub-pieces button:is([data-piece=accent],[data-piece=pencil],[data-piece=mark],[data-piece=dotted]) i {border-bottom:2px solid}
+.sub-pieces button[data-piece=mark] i {border-bottom-width:6px}
+.sub-pieces button[data-piece=dotted] i {border-bottom-style:dotted}
+[data-style-panel=table] .sub-pieces i {background:repeating-linear-gradient(#d6d0e4 0 1px,transparent 1px 7px);height:22px}
+[data-style-panel=table] [data-piece=stripe] i {background:repeating-linear-gradient(#dcd8ed 0 7px,transparent 7px 14px)}
+[data-style-panel=table] [data-piece=header] i {border-top:6px solid}
+[data-style-panel=table] [data-piece=grid] i {background:repeating-linear-gradient(#c6bdda 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,#c6bdda 0 1px,transparent 1px 14px);border-right:1px solid #c6bdda}
+[data-style-panel=table] [data-piece=first] i {border-left:10px solid}
+[data-style-panel=table] [data-piece=compact] i {background-size:100% 4px}
+[data-style-panel=code] [data-piece=stripe] i {border-left:4px solid}
+.sub-pieces button:is([data-piece=rule],[data-piece=dotline],[data-piece=pair],[data-piece=block]) i {background:none}
+.sub-pieces button[data-piece=dotline] i {border-top-style:dotted}
+.sub-pieces button[data-piece=pair] i {height:6px;border-bottom:1px solid}
+.sub-pieces button[data-piece=block] i {width:14%;height:6px;border-radius:3px;background:currentColor}
+.sub-pieces button[data-piece=phone] i {width:38%;border:1px solid;border-radius:3px}
+.sub-pieces button[data-piece=column] i {width:45%}
+.sub-pieces button[data-piece=large] i {height:27px;background-size:100% 12px}
+.sub-pieces button[data-piece=quiet] i {opacity:.7}
+.sub-pieces button:is([data-piece=abstract],[data-piece=memo]) i {width:64%;background-size:100% 6px}
+@media(min-width:690px){[data-style-panel=body] .sub-pieces,[data-style-panel=paper] .sub-pieces{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sub-heading-body [data-style-panel]:has(select[data-heading-property=look])>.sub-style-fields {grid-template-columns:minmax(0,1fr)}
 @media(min-width:920px) {
   .sub-heading-levels~[data-style-panel] .sub-style-field:last-child {grid-column:1/-1}

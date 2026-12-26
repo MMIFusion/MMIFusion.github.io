@@ -79,6 +79,16 @@ textarea{font:inherit;resize:vertical;outline-offset:4px}input[type=checkbox]{ac
 .opportunity-list{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .opportunity-list .opportunity-card{display:flex;flex-direction:column}
 .opportunity-list .opportunity-card>p{flex:1}
+.page-opportunities .directory-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end}
+.page-opportunities .directory-toolbar .directory-search{grid-column:1/-2;min-width:0}
+.page-opportunities .directory-toolbar label:not(.directory-search){flex-direction:column;align-items:stretch;min-width:0;gap:5px}
+.page-opportunities .directory-toolbar select{width:100%;min-width:0;max-width:none}
+.page-opportunities .directory-toolbar .directory-count{grid-column:-2/-1;grid-row:1;align-self:center;justify-self:end;white-space:nowrap}
+@media(max-width:980px){
+  .page-opportunities .directory-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page-opportunities .directory-toolbar .directory-count{grid-column:2;grid-row:auto}
+  .page-opportunities .directory-toolbar .directory-search,.page-opportunities .directory-toolbar label:has([data-card-filter="topic"]){grid-column:1/-1}
+}
 .opportunity-list .opportunity-card .card-actions{margin-top:18px}
 .opportunity-list .opportunity-header h2{font-size:clamp(20px,1.8vw,25px);line-height:1.45}
 .opportunity-list .opportunity-header{flex-wrap:wrap;gap:8px 16px}

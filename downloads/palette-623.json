@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-curves",
+  "family": "潟湖青",
+  "style": "白底曲线",
+  "name": "潟湖青 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#0D5E64",
+    "#DF3785",
+    "#634EDA",
+    "#A28E16",
+    "#1B4C18"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#0D5E64",
+      "rgb": [
+        13,
+        94,
+        100
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.49
+    },
+    {
+      "hex": "#DF3785",
+      "rgb": [
+        223,
+        55,
+        133
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.02
+    },
+    {
+      "hex": "#634EDA",
+      "rgb": [
+        99,
+        78,
+        218
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.78
+    },
+    {
+      "hex": "#A28E16",
+      "rgb": [
+        162,
+        142,
+        22
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.42
+    },
+    {
+      "hex": "#1B4C18",
+      "rgb": [
+        27,
+        76,
+        24
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "sakura-delta",
+  "family": "樱花粉",
+  "style": "正负偏差",
+  "name": "樱花粉 · 正负偏差",
+  "note": "差值热图 · 残差分析",
+  "colors": [
+    "#A02245",
+    "#DF97AB",
+    "#F8F8F7",
+    "#3AC08E",
+    "#156044"
+  ],
+  "uses": [
+    "差值热图",
+    "残差分析"
+  ],
+  "roles": [
+    "负向极值",
+    "负向偏差",
+    "零点",
+    "正向偏差",
+    "正向极值"
+  ],
+  "tips": "中间浅色对应零点，两侧等幅偏差使用相近明度。适合带符号的差值图，绘图时以零为中心设置对称范围。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#A02245",
+      "rgb": [
+        160,
+        34,
+        69
+      ],
+      "role": "负向极值",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.47
+    },
+    {
+      "hex": "#DF97AB",
+      "rgb": [
+        223,
+        151,
+        171
+      ],
+      "role": "负向偏差",
+      "textColor": "#000000",
+      "textContrast": 9.15
+    },
+    {
+      "hex": "#F8F8F7",
+      "rgb": [
+        248,
+        248,
+        247
+      ],
+      "role": "零点",
+      "textColor": "#000000",
+      "textContrast": 19.76
+    },
+    {
+      "hex": "#3AC08E",
+      "rgb": [
+        58,
+        192,
+        142
+      ],
+      "role": "正向偏差",
+      "textColor": "#000000",
+      "textContrast": 9.11
+    },
+    {
+      "hex": "#156044",
+      "rgb": [
+        21,
+        96,
+        68
+      ],
+      "role": "正向极值",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.53
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

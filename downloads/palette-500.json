@@ -1,0 +1,86 @@
+{
+  "id": "camellia-2",
+  "name": "山茶粉 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#CD578D",
+    "#BB869E",
+    "#DFC3C4",
+    "#B1D9AF",
+    "#59B181"
+  ],
+  "family": "山茶粉",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#CD578D",
+      "rgb": [
+        205,
+        87,
+        141
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 5.34
+    },
+    {
+      "hex": "#BB869E",
+      "rgb": [
+        187,
+        134,
+        158
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 7.02
+    },
+    {
+      "hex": "#DFC3C4",
+      "rgb": [
+        223,
+        195,
+        196
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 12.74
+    },
+    {
+      "hex": "#B1D9AF",
+      "rgb": [
+        177,
+        217,
+        175
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.41
+    },
+    {
+      "hex": "#59B181",
+      "rgb": [
+        89,
+        177,
+        129
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 8.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

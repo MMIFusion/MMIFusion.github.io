@@ -1,0 +1,86 @@
+{
+  "id": "peach-delta",
+  "family": "蜜桃",
+  "style": "正负偏差",
+  "name": "蜜桃 · 正负偏差",
+  "note": "差值热图 · 残差分析",
+  "colors": [
+    "#8B3E1B",
+    "#DB9D81",
+    "#F8F8F7",
+    "#59B7D0",
+    "#165C6F"
+  ],
+  "uses": [
+    "差值热图",
+    "残差分析"
+  ],
+  "roles": [
+    "负向极值",
+    "负向偏差",
+    "零点",
+    "正向偏差",
+    "正向极值"
+  ],
+  "tips": "中间浅色对应零点，两侧等幅偏差使用相近明度。适合带符号的差值图，绘图时以零为中心设置对称范围。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#8B3E1B",
+      "rgb": [
+        139,
+        62,
+        27
+      ],
+      "role": "负向极值",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.49
+    },
+    {
+      "hex": "#DB9D81",
+      "rgb": [
+        219,
+        157,
+        129
+      ],
+      "role": "负向偏差",
+      "textColor": "#000000",
+      "textContrast": 9.15
+    },
+    {
+      "hex": "#F8F8F7",
+      "rgb": [
+        248,
+        248,
+        247
+      ],
+      "role": "零点",
+      "textColor": "#000000",
+      "textContrast": 19.76
+    },
+    {
+      "hex": "#59B7D0",
+      "rgb": [
+        89,
+        183,
+        208
+      ],
+      "role": "正向偏差",
+      "textColor": "#000000",
+      "textContrast": 9.11
+    },
+    {
+      "hex": "#165C6F",
+      "rgb": [
+        22,
+        92,
+        111
+      ],
+      "role": "正向极值",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.51
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

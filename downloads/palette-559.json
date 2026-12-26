@@ -1,0 +1,86 @@
+{
+  "id": "ochre-curves",
+  "family": "赭石",
+  "style": "白底曲线",
+  "name": "赭石 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#764B28",
+    "#178B81",
+    "#427218",
+    "#967CED",
+    "#712458"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#764B28",
+      "rgb": [
+        118,
+        75,
+        40
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.48
+    },
+    {
+      "hex": "#178B81",
+      "rgb": [
+        23,
+        139,
+        129
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.05
+    },
+    {
+      "hex": "#427218",
+      "rgb": [
+        66,
+        114,
+        24
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.75
+    },
+    {
+      "hex": "#967CED",
+      "rgb": [
+        150,
+        124,
+        237
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.4
+    },
+    {
+      "hex": "#712458",
+      "rgb": [
+        113,
+        36,
+        88
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

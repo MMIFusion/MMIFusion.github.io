@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vldb2027-workshop-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研讨会提案通知
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DESCRIPTION:2027-02-01 · 官方日期，具体时刻未列明\n官方来
+ 源：https://vldb.org/2027/call-for-workshops.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/call-for-workshops.html
+END:VEVENT
+END:VCALENDAR

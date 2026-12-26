@@ -171,6 +171,24 @@ async function checkEmptyReset(page,base) {
     assert.deepEqual(await admissionIds(),['xiaodan-zhang-admissions']);
     assert.equal(await admissionCards.locator('a[href^="teams.html#"]').count(),0);
     await page.locator('[data-card-reset]').first().click();
+    const topic=page.locator('[data-card-filter=topic]');
+    await topic.selectOption('图像融合');
+    const imageIds=await admissionIds();
+    for(const id of ['yafei-zhang-enquiry','shuguang-li-enquiry','chaobo-min-admissions','jinjiang-li-enquiry']){
+      assert.ok(imageIds.includes(id),'image fusion in tags or in headline: '+id);
+    }
+    await topic.selectOption('光学与光电');
+    assert.ok((await admissionIds()).includes('xiaosong-li-enquiry'));
+    await topic.selectOption('视觉与机器学习');
+    assert.ok((await admissionIds()).includes('vlog-open'));
+    await topic.selectOption('红外与可见光');
+    const focusIds=await admissionIds();
+    assert.ok(focusIds.includes('mingliang-zhang-admissions') && focusIds.includes('huibin-li-admissions'));
+    await admissionType.selectOption('方向咨询');
+    assert.ok(await admissionCards.count()>0 && !(await admissionIds()).includes('huibin-li-admissions'));
+    await page.reload();
+    assert.equal(await topic.inputValue(),'红外与可见光');
+    await page.locator('[data-card-reset]').first().click();
     await page.locator('[data-card-search]').fill('招募说明 刘日升');
     assert.equal(await admissionCards.getAttribute('id'),'vlog-open');
     await goto('resources.html?q='+encodeURIComponent('刘日升 招募说明'));

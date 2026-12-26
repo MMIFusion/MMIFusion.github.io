@@ -1,0 +1,86 @@
+{
+  "id": "lapis-vivid",
+  "name": "群青 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E8EAFA",
+    "#B1B9EF",
+    "#5F70DF",
+    "#2639B9",
+    "#172371"
+  ],
+  "family": "群青",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E8EAFA",
+      "rgb": [
+        232,
+        234,
+        250
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.58
+    },
+    {
+      "hex": "#B1B9EF",
+      "rgb": [
+        177,
+        185,
+        239
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.06
+    },
+    {
+      "hex": "#5F70DF",
+      "rgb": [
+        95,
+        112,
+        223
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 4.87
+    },
+    {
+      "hex": "#2639B9",
+      "rgb": [
+        38,
+        57,
+        185
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.87
+    },
+    {
+      "hex": "#172371",
+      "rgb": [
+        23,
+        35,
+        113
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.86
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

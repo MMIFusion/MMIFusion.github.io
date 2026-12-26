@@ -1,0 +1,86 @@
+{
+  "id": "peach-print",
+  "family": "蜜桃",
+  "style": "灰阶印刷",
+  "name": "蜜桃 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F7F3F1",
+    "#D2BDB3",
+    "#A9806D",
+    "#67493D",
+    "#291D18"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F7F3F1",
+      "rgb": [
+        247,
+        243,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.05
+    },
+    {
+      "hex": "#D2BDB3",
+      "rgb": [
+        210,
+        189,
+        179
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.67
+    },
+    {
+      "hex": "#A9806D",
+      "rgb": [
+        169,
+        128,
+        109
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.0
+    },
+    {
+      "hex": "#67493D",
+      "rgb": [
+        103,
+        73,
+        61
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.09
+    },
+    {
+      "hex": "#291D18",
+      "rgb": [
+        41,
+        29,
+        24
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.37
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

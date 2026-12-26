@@ -1,0 +1,86 @@
+{
+  "id": "lapis-mist",
+  "name": "群青 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F2F4F8",
+    "#D0D6E6",
+    "#A5B1CF",
+    "#7183B2",
+    "#455680"
+  ],
+  "family": "群青",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F2F4F8",
+      "rgb": [
+        242,
+        244,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.07
+    },
+    {
+      "hex": "#D0D6E6",
+      "rgb": [
+        208,
+        214,
+        230
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.44
+    },
+    {
+      "hex": "#A5B1CF",
+      "rgb": [
+        165,
+        177,
+        207
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.79
+    },
+    {
+      "hex": "#7183B2",
+      "rgb": [
+        113,
+        131,
+        178
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.59
+    },
+    {
+      "hex": "#455680",
+      "rgb": [
+        69,
+        86,
+        128
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.25
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

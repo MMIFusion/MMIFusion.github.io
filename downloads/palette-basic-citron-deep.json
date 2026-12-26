@@ -1,0 +1,86 @@
+{
+  "id": "citron-deep",
+  "name": "香柚黄 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#EFF2D9",
+    "#D5DD9D",
+    "#B7C658",
+    "#7F8B30",
+    "#424919"
+  ],
+  "family": "香柚黄",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFF2D9",
+      "rgb": [
+        239,
+        242,
+        217
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.37
+    },
+    {
+      "hex": "#D5DD9D",
+      "rgb": [
+        213,
+        221,
+        157
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.66
+    },
+    {
+      "hex": "#B7C658",
+      "rgb": [
+        183,
+        198,
+        88
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.23
+    },
+    {
+      "hex": "#7F8B30",
+      "rgb": [
+        127,
+        139,
+        48
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.64
+    },
+    {
+      "hex": "#424919",
+      "rgb": [
+        66,
+        73,
+        25
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.55
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

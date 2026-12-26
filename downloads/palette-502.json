@@ -1,0 +1,86 @@
+{
+  "id": "camellia-4",
+  "name": "山茶粉 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#CD578D",
+    "#BF9040",
+    "#478C35",
+    "#53C1C6",
+    "#4F34B7"
+  ],
+  "family": "山茶粉",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#CD578D",
+      "rgb": [
+        205,
+        87,
+        141
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 5.34
+    },
+    {
+      "hex": "#BF9040",
+      "rgb": [
+        191,
+        144,
+        64
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 7.28
+    },
+    {
+      "hex": "#478C35",
+      "rgb": [
+        71,
+        140,
+        53
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.07
+    },
+    {
+      "hex": "#53C1C6",
+      "rgb": [
+        83,
+        193,
+        198
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 9.81
+    },
+    {
+      "hex": "#4F34B7",
+      "rgb": [
+        79,
+        52,
+        183
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.38
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

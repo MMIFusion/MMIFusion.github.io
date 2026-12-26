@@ -1,0 +1,86 @@
+{
+  "id": "malachite-5",
+  "name": "孔雀绿 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#177F53",
+    "#57C194",
+    "#A2B1DD",
+    "#D17BCA",
+    "#9E2E2E"
+  ],
+  "family": "孔雀绿",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#177F53",
+      "rgb": [
+        23,
+        127,
+        83
+      ],
+      "role": "输入分支",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.0
+    },
+    {
+      "hex": "#57C194",
+      "rgb": [
+        87,
+        193,
+        148
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 9.46
+    },
+    {
+      "hex": "#A2B1DD",
+      "rgb": [
+        162,
+        177,
+        221
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 9.87
+    },
+    {
+      "hex": "#D17BCA",
+      "rgb": [
+        209,
+        123,
+        202
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 7.4
+    },
+    {
+      "hex": "#9E2E2E",
+      "rgb": [
+        158,
+        46,
+        46
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.28
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

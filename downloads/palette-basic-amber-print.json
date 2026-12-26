@@ -1,0 +1,86 @@
+{
+  "id": "amber-print",
+  "family": "琥珀",
+  "style": "灰阶印刷",
+  "name": "琥珀 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F6F3F0",
+    "#CBC0AA",
+    "#9B8660",
+    "#5A4F38",
+    "#241F16"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F6F3F0",
+      "rgb": [
+        246,
+        243,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.0
+    },
+    {
+      "hex": "#CBC0AA",
+      "rgb": [
+        203,
+        192,
+        170
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.66
+    },
+    {
+      "hex": "#9B8660",
+      "rgb": [
+        155,
+        134,
+        96
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.97
+    },
+    {
+      "hex": "#5A4F38",
+      "rgb": [
+        90,
+        79,
+        56
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.05
+    },
+    {
+      "hex": "#241F16",
+      "rgb": [
+        36,
+        31,
+        22
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.37
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

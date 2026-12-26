@@ -9,11 +9,32 @@
     if (/^[a-f\d]{3}$/i.test(digits)) return '#' + [...digits].map(c => c + c).join('').toUpperCase();
     return /^[a-f\d]{6}$/i.test(digits) ? '#' + digits.toUpperCase() : null;
   }
-  function textContrast(channels) {
-    const linear = channels.map(c => {
+  function linearRGB(channels) {
+    return channels.map(c => {
       const v = c / 255;
       return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
     });
+  }
+  // 只在色号未精确命中时计算 Oklab 距离，缓存的键仅来自本地色库。
+  const labCache=new Map();
+  function oklab(color){
+    const [r,g,b]=linearRGB(rgb(color));
+    const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+    const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+    const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+    return [.2104542553*l+.793617785*m-.0040720468*s,
+      1.9779984951*l-2.428592205*m+.4505937099*s,
+      .0259040371*l+.7827717662*m-.808675766*s];
+  }
+  function searchColor(text){
+    if(text.startsWith('#')||/^[a-f\d]{6}$/i.test(text))return parseHex(text);
+    const raw=text.startsWith('rgb(')&&text.endsWith(')')?text.slice(4,-1).trim():text;
+    if(!/^\d{1,3}(?:\s*,\s*\d{1,3}){2}$/.test(raw))return null;
+    const values=raw.split(',').map(Number);
+    return values.every(v=>v<=255)?hex(values):null;
+  }
+  function textContrast(channels) {
+    const linear=linearRGB(channels);
     const y = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
     const black = (y + .05) / .05, white = 1.05 / (y + .05);
     return {ink:black >= white ? '#000000' : '#FFFFFF', ratio:Math.max(black, white)};
@@ -58,8 +79,9 @@
     const initialCards = new Map(Array.from(grid.children, card => [card.id, card]));
     const cardTemplate = grid.firstElementChild.cloneNode(true);
     cardTemplate.querySelector('noscript')?.remove();
-    const records = entries.map(entry => {
-      const guide = guides[entry.guide];
+    const records = entries.map(([id,family,name,colors,guideID]) => {
+      const guide = guides[guideID];
+      const entry = {id,family,name,colors,style:guide.style,background:guide.background,note:guide.note};
       const search = norm([entry.name, entry.note, entry.family, entry.style, guide.tips, ...guide.uses, ...entry.colors].join(' '));
       return {...entry, guide, search, card:initialCards.get(entry.id), ready:false};
     });
@@ -68,8 +90,12 @@
     const selects = [...section.querySelectorAll('[data-palette-filter]')];
     const pagers = [...section.querySelectorAll('[data-palette-pagination]')];
     const pageSize = 12;
+    const styleFilter=section.querySelector('[data-palette-filter=style]');
+    const picks=[...section.querySelectorAll('[data-palette-style]')];
     const prefix = section.id.replace('-palettes','') + '-';
     let page = 1;
+    let active = records.slice(0,initialCards.size);
+    initialCards.clear();
     function createCard(record) {
       const card = cardTemplate.cloneNode(true);
       card.id = record.id;
@@ -103,6 +129,7 @@
         button.setAttribute('aria-label', record.guide.roles[i] + '，复制色值 ' + color);
       });
       const detail = record.card.querySelector('.palette-details');
+      detail.open=!!record.expanded;
       const show = () => {
         if (!detail.open) return;
         detail.removeEventListener('toggle',show);
@@ -112,43 +139,73 @@
       show();
       return record.card;
     }
+    function markColor(record,target,label){
+      const card=enhance(record);
+      if(!target&&!card.querySelector('[data-match-color]'))return card;
+      card.querySelectorAll('.swatches button').forEach((button,i)=>{
+        const hit=button.dataset.copy===target;
+        if(hit)button.dataset.matchColor=label;
+        else delete button.dataset.matchColor;
+        button.setAttribute('aria-label',(hit?label+'，':'')+record.guide.roles[i]+'，复制色值 '+record.colors[i]);
+      });
+      return card;
+    }
     function render(targetCard) {
-      const terms = norm(input.value).split(/\s+/).filter(Boolean);
+      const query=norm(input.value),terms=query.split(/\s+/).filter(Boolean);
       // Require # for three-digit shorthand so normal short words still work.
-      const candidate = terms.length === 1 && (/^#/.test(terms[0]) || terms[0].length === 6) ? parseHex(terms[0]) : null;
-      const pool = records.filter(record => selects.every(select => {
-        const key = select.dataset.paletteFilter;
-        return !select.value || (key === 'use' ? record.guide.uses.includes(select.value) : record[key] === select.value);
-      }));
+      let candidate = searchColor(query);
+      const filters=selects.filter(s=>s.value).map(s=>[s.dataset.paletteFilter,s.value]);
+      const pool=filters.length ? records.filter(record=>filters.every(([key,value])=>
+        key==='use'?record.guide.uses.includes(value):record[key]===value)) : records;
       let matches = candidate ? pool.filter(record => record.colors.includes(candidate))
                               : pool.filter(record => terms.every(term => record.search.includes(term)));
-      let nearby = false;
+      const nearest=new Map();
       if (candidate && !matches.length && pool.length) {
-        const target = rgb(candidate);
-        const distance = color => rgb(color).reduce((sum, c, i) => sum + (c - target[i]) ** 2, 0);
-        matches = pool.map(record => ({record, d:Math.min(...record.colors.map(distance))}))
-          .sort((a,b) => a.d - b.d).slice(0, pageSize).map(v => v.record);
-        nearby = true;
+        const target = oklab(candidate);
+        const distance = color => {
+          if(!labCache.has(color))labCache.set(color,oklab(color));
+          const lab=labCache.get(color);
+          return (lab[0]-target[0])**2+(lab[1]-target[1])**2+(lab[2]-target[2])**2;
+        };
+        const ranked=pool.map(record=>{
+          let d=Infinity,best;
+          for(const color of record.colors){
+            const diff=distance(color);
+            if(diff<d){d=diff;best=color;}
+          }
+          return {record,d,best};
+        }).sort((a,b)=>a.d-b.d).slice(0,pageSize);
+        for(const {record,best} of ranked)nearest.set(record,best);
+        matches=ranked.map(item=>item.record);
       }
       if (targetCard) {
         let index = matches.indexOf(targetCard);
         if (index < 0) {
           reset();
           matches = records;
-          nearby = false;
+          nearest.clear();candidate=null;
           index = byId.get(targetCard.id);
         }
         page = Math.floor(index / pageSize) + 1;
       }
       const pages = Math.max(1, Math.ceil(matches.length / pageSize));
       page = Math.max(1, Math.min(page, pages));
-      const visible = matches.slice((page - 1) * pageSize, page * pageSize).map(enhance);
+      const current=matches.slice((page-1)*pageSize,page*pageSize);
+      // 只为当前页保留 DOM。记住用户展开的详情，翻回时再按需还原。
+      for(const record of active){
+        if(current.includes(record))continue;
+        record.expanded=record.card.querySelector('.palette-details').open;
+        record.card=null;record.ready=false;
+      }
+      active=current;
+      const visible=current.map(record=>markColor(record,nearest.get(record)||candidate,nearest.size?'最近色':'相同色'));
       const previous = [...grid.children];
       if (previous.length !== visible.length || previous.some((node,i) => node !== visible[i])) grid.replaceChildren(...visible);
-      section.querySelector('[data-palette-count]').textContent = nearby
-        ? '没有完全相同的色值，按 RGB 距离显示最接近 ' + candidate + ' 的 ' + matches.length + ' 组'
+      section.querySelector('[data-palette-count]').textContent = nearest.size
+        ? '按感知色差显示最接近 ' + candidate + ' 的 ' + matches.length + ' 组'
         : '匹配 ' + matches.length + ' / ' + records.length + ' 组';
       section.querySelector('[data-palette-empty]').hidden = matches.length > 0;
+      for(const pick of picks)pick.setAttribute('aria-pressed',String(pick.dataset.paletteStyle===styleFilter.value));
       pagers.forEach(pager => {
         pager.hidden = matches.length <= pageSize;
         pager.querySelector('[data-palette-page-label]').textContent = '第 ' + page + ' / ' + pages + ' 页 · 每页 ' + pageSize + ' 组';
@@ -175,6 +232,10 @@
       else history.replaceState(history.state,'',url);
     }
     const filter = () => {page = 1;render();remember();};
+    for(const pick of picks)pick.addEventListener('click',()=>{
+      styleFilter.value=styleFilter.value===pick.dataset.paletteStyle?'':pick.dataset.paletteStyle;
+      filter();
+    });
     if (window.MMIFusionUI?.bindSearchInput) window.MMIFusionUI.bindSearchInput(input,filter);
     else input.addEventListener('input',filter);
     selects.forEach(select => select.addEventListener('change', filter));

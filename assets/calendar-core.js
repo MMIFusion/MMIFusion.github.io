@@ -3,10 +3,10 @@
   'use strict';
   function status(event, now = new Date()) {
     const timestamp = +now;
-    if (event.kind === 'deadline') {
-      const remaining = Date.parse(event.at) - timestamp;
-      return {ended:remaining <= 0, imminent:remaining > 0 && remaining <= 72 * 3600000,
-        remaining, order:Date.parse(event.at)};
+    if (event.kind !== 'date') {
+      const order = Date.parse(event.at), remaining = order - timestamp;
+      return {ended:remaining <= 0, imminent:event.kind==='deadline' && remaining > 0 && remaining <= 72 * 3600000,
+        remaining, order};
     }
     // Retain floating dates until they have ended even in UTC−12. This is only
     // an archive/display boundary, never a precise submission cutoff or ICS time.

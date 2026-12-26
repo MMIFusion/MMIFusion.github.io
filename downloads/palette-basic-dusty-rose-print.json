@@ -1,0 +1,86 @@
+{
+  "id": "dusty-rose-print",
+  "family": "豆沙粉",
+  "style": "灰阶印刷",
+  "name": "豆沙粉 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F5F3F3",
+    "#CABEBF",
+    "#998484",
+    "#5C4C4D",
+    "#241E1E"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F5F3F3",
+      "rgb": [
+        245,
+        243,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.0
+    },
+    {
+      "hex": "#CABEBF",
+      "rgb": [
+        202,
+        190,
+        191
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.63
+    },
+    {
+      "hex": "#998484",
+      "rgb": [
+        153,
+        132,
+        132
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.99
+    },
+    {
+      "hex": "#5C4C4D",
+      "rgb": [
+        92,
+        76,
+        77
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.09
+    },
+    {
+      "hex": "#241E1E",
+      "rgb": [
+        36,
+        30,
+        30
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.41
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

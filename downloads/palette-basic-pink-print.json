@@ -1,0 +1,86 @@
+{
+  "id": "pink-print",
+  "family": "粉色",
+  "style": "灰阶印刷",
+  "name": "粉色 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F6F3F3",
+    "#D0BCC1",
+    "#A47F89",
+    "#66484F",
+    "#281C20"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F6F3F3",
+      "rgb": [
+        246,
+        243,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.03
+    },
+    {
+      "hex": "#D0BCC1",
+      "rgb": [
+        208,
+        188,
+        193
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.65
+    },
+    {
+      "hex": "#A47F89",
+      "rgb": [
+        164,
+        127,
+        137
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.98
+    },
+    {
+      "hex": "#66484F",
+      "rgb": [
+        102,
+        72,
+        79
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.06
+    },
+    {
+      "hex": "#281C20",
+      "rgb": [
+        40,
+        28,
+        32
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.44
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

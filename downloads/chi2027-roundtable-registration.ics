@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-roundtable-registration@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 学位论文圆桌参会注册截止
+DTSTART:20270319T120000Z
+DTEND:20270319T120100Z
+DESCRIPTION:2027-03-18 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/student-mentoring-p
+ rogram-dissertation-research-roundtable/\n核对日期：2026-12-26
+URL:https://chi2027.acm.org/authors/student-mentoring-program-dissertation-
+ research-roundtable/
+END:VEVENT
+END:VCALENDAR

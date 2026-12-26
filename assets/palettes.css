@@ -1,6 +1,23 @@
 /* Palette cards keep the shared site design; the library adds navigation and details. */
 .palette-showcase + .palette-library-intro { margin-top: clamp(24px, 3vw, 38px); }
 figure.palette-gallery-card { margin: 0; }
+.palette-picks {display:flex;align-items:center;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.palette-picks button {font:550 14px/1.4 var(--font);min-height:39px;padding:7px 14px;border-radius:24px;background:#fff;border:1px solid #dedbed;color:#584679}
+.palette-picks button[aria-pressed=true]{color:#fff;background:#6446b8;border-color:#6446b8}
+.swatches [data-match-color]{position:relative}
+.palette-card .swatches button:focus-visible{outline:2px solid white;outline-offset:-5px;box-shadow:inset 0 0 0 7px #292342}
+.swatches [data-match-color]::before{
+  content:attr(data-match-color);position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:#fff;color:#332556;font-weight:650;font-size:12px;line-height:1.5;white-space:nowrap;
+  padding:3px 6px;border-radius:7px;box-shadow:0 1px 6px #15133430,0 0 0 1px #34255829
+}
+@media(max-width:420px){.palette-card .swatches button:hover{width:20%}}
+@media(hover:hover){.palette-picks button:hover{border-color:#7151c5;box-shadow:0 3px 9px #6844a21c}}
+@media(max-width:640px){
+  .palette-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .palette-picks button{font-size:14px;padding-inline:2px;border-radius:9px;min-height:42px}
+}
+@media(max-width:375px){.palette-picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .palette-gallery-legend { padding: 12px clamp(10px, 1.1vw, 17px) 14px; }
 .palette-gallery-legend strong { display: block; font-size: clamp(15px, 1.25vw, 19px); line-height: 1.5; }
 .palette-gallery-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }

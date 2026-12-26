@@ -1,0 +1,86 @@
+{
+  "id": "camellia-deep",
+  "name": "山茶粉 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F3DBE3",
+    "#DFA1B6",
+    "#C85F82",
+    "#923253",
+    "#4E1B2D"
+  ],
+  "family": "山茶粉",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F3DBE3",
+      "rgb": [
+        243,
+        219,
+        227
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.05
+    },
+    {
+      "hex": "#DFA1B6",
+      "rgb": [
+        223,
+        161,
+        182
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.91
+    },
+    {
+      "hex": "#C85F82",
+      "rgb": [
+        200,
+        95,
+        130
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.42
+    },
+    {
+      "hex": "#923253",
+      "rgb": [
+        146,
+        50,
+        83
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.49
+    },
+    {
+      "hex": "#4E1B2D",
+      "rgb": [
+        78,
+        27,
+        45
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 13.83
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

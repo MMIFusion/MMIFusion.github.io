@@ -1,0 +1,86 @@
+{
+  "id": "persian-red-5",
+  "name": "石榴红 · 模块流程",
+  "note": "模块示意 · 双模态示意",
+  "colors": [
+    "#BC292D",
+    "#C0595C",
+    "#D4DCA3",
+    "#7CD0A3",
+    "#2F729D"
+  ],
+  "family": "石榴红",
+  "style": "模块流程",
+  "uses": [
+    "模块示意",
+    "双模态示意"
+  ],
+  "roles": [
+    "输入分支",
+    "特征提取",
+    "融合模块",
+    "任务模块",
+    "输出结果"
+  ],
+  "tips": "按流程给模块分配固定颜色；同类模块保持同色，箭头和文字使用统一深色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#BC292D",
+      "rgb": [
+        188,
+        41,
+        45
+      ],
+      "role": "输入分支",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#C0595C",
+      "rgb": [
+        192,
+        89,
+        92
+      ],
+      "role": "特征提取",
+      "textColor": "#000000",
+      "textContrast": 4.82
+    },
+    {
+      "hex": "#D4DCA3",
+      "rgb": [
+        212,
+        220,
+        163
+      ],
+      "role": "融合模块",
+      "textColor": "#000000",
+      "textContrast": 14.57
+    },
+    {
+      "hex": "#7CD0A3",
+      "rgb": [
+        124,
+        208,
+        163
+      ],
+      "role": "任务模块",
+      "textColor": "#000000",
+      "textContrast": 11.41
+    },
+    {
+      "hex": "#2F729D",
+      "rgb": [
+        47,
+        114,
+        157
+      ],
+      "role": "输出结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.23
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

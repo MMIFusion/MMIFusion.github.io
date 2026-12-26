@@ -4,6 +4,11 @@ import html
 
 # Line drawings use the same stroke treatment as the site's navigation icons.
 MARKS = {
+    'UbiComp': ('#185975', 'M12 9V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v4M12 23v5h8v-5 M11 9h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3 M11 16h3l2-4 2 7 1-3h2'),
+    'CSCW': ('#77426b', 'M4 6h17v12H11l-5 4v-4H4z M21 12h7v13h-3v3l-5-3h-6v-7 M8 10h9m-9 4h5'),
+    'ICDE': ('#236049', 'M4 8h8v6H4z M20 18h8v6h-8z M4 21h8v6H4z M12 11h4v10h4 M16 21v3h-4 M20 5h8v6h-8z M20 8h-4v3'),
+    'SIGMOD': ('#984524', 'M5 9h6m3 0h13M5 16h13m4 0h5M5 23h4m4 0h14 M11 6h3v6h-3z M18 13h4v6h-4z M9 20h4v6H9z'),
+    'VLDB': ('#514894', 'M5 9a11 4 0 0 0 22 0 11 4 0 0 0-22 0 M5 9v14a11 4 0 0 0 22 0V9 M5 16a11 4 0 0 0 22 0'),
     'CVPR': ('#32549b', 'M10 5H5v5m17-5h5v5M5 22v5h5m17-5v5h-5 M8 16q8-12 16 0-8 12-16 0Z M19 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'),
     'ICCV': ('#176868', 'M26.5 16a10.5 10.5 0 1 1-21 0 10.5 10.5 0 1 1 21 0Z M12 6l7 10m6-6-7 11m6 2-12-1m1 4-6-11m0-4 11-1'),
     'ECCV': ('#76578b', 'm4 13 12-7 12 7-12 7z M5 18l11 6 11-6 M8 23l8 4 8-4'),

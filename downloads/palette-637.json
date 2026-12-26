@@ -1,0 +1,86 @@
+{
+  "id": "orchid-curves",
+  "family": "兰花紫",
+  "style": "白底曲线",
+  "name": "兰花紫 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#803A7A",
+    "#4C8B17",
+    "#B43D26",
+    "#169F8C",
+    "#303696"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#803A7A",
+      "rgb": [
+        128,
+        58,
+        122
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.49
+    },
+    {
+      "hex": "#4C8B17",
+      "rgb": [
+        76,
+        139,
+        23
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.01
+    },
+    {
+      "hex": "#B43D26",
+      "rgb": [
+        180,
+        61,
+        38
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.78
+    },
+    {
+      "hex": "#169F8C",
+      "rgb": [
+        22,
+        159,
+        140
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.37
+    },
+    {
+      "hex": "#303696",
+      "rgb": [
+        48,
+        54,
+        150
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

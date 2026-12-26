@@ -1,0 +1,86 @@
+{
+  "id": "clay-4",
+  "name": "杏陶橙 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#CB7343",
+    "#88C13E",
+    "#348E6A",
+    "#5163C7",
+    "#B932B6"
+  ],
+  "family": "杏陶橙",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#CB7343",
+      "rgb": [
+        203,
+        115,
+        67
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 6.07
+    },
+    {
+      "hex": "#88C13E",
+      "rgb": [
+        136,
+        193,
+        62
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 9.74
+    },
+    {
+      "hex": "#348E6A",
+      "rgb": [
+        52,
+        142,
+        106
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.22
+    },
+    {
+      "hex": "#5163C7",
+      "rgb": [
+        81,
+        99,
+        199
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.3
+    },
+    {
+      "hex": "#B932B6",
+      "rgb": [
+        185,
+        50,
+        182
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.01
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

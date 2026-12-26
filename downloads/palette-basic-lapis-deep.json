@@ -1,0 +1,86 @@
+{
+  "id": "lapis-deep",
+  "name": "群青 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#D6D8F0",
+    "#969CD9",
+    "#4F59BF",
+    "#2D347C",
+    "#16193C"
+  ],
+  "family": "群青",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#D6D8F0",
+      "rgb": [
+        214,
+        216,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 14.94
+    },
+    {
+      "hex": "#969CD9",
+      "rgb": [
+        150,
+        156,
+        217
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 8.05
+    },
+    {
+      "hex": "#4F59BF",
+      "rgb": [
+        79,
+        89,
+        191
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.98
+    },
+    {
+      "hex": "#2D347C",
+      "rgb": [
+        45,
+        52,
+        124
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 11.09
+    },
+    {
+      "hex": "#16193C",
+      "rgb": [
+        22,
+        25,
+        60
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.96
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

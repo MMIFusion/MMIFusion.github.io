@@ -1,0 +1,86 @@
+{
+  "id": "wisteria-even",
+  "family": "藤紫",
+  "style": "明度等阶",
+  "name": "藤紫 · 明度等阶",
+  "note": "浅 → 深 · 连续量热图 · 区域分级",
+  "colors": [
+    "#F0ECF4",
+    "#C4B6D3",
+    "#9B81B4",
+    "#6F528B",
+    "#3E2E4D"
+  ],
+  "uses": [
+    "连续量热图",
+    "区域分级"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F0ECF4",
+      "rgb": [
+        240,
+        236,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.01
+    },
+    {
+      "hex": "#C4B6D3",
+      "rgb": [
+        196,
+        182,
+        211
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.98
+    },
+    {
+      "hex": "#9B81B4",
+      "rgb": [
+        155,
+        129,
+        180
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.19
+    },
+    {
+      "hex": "#6F528B",
+      "rgb": [
+        111,
+        82,
+        139
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.45
+    },
+    {
+      "hex": "#3E2E4D",
+      "rgb": [
+        62,
+        46,
+        77
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.33
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

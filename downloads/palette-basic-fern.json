@@ -1,0 +1,86 @@
+{
+  "id": "fern",
+  "name": "蕨叶绿 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#EBF6ED",
+    "#B2DEBA",
+    "#70C27F",
+    "#3D8F4C",
+    "#224F2A"
+  ],
+  "family": "蕨叶绿",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EBF6ED",
+      "rgb": [
+        235,
+        246,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.94
+    },
+    {
+      "hex": "#B2DEBA",
+      "rgb": [
+        178,
+        222,
+        186
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.05
+    },
+    {
+      "hex": "#70C27F",
+      "rgb": [
+        112,
+        194,
+        127
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.71
+    },
+    {
+      "hex": "#3D8F4C",
+      "rgb": [
+        61,
+        143,
+        76
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.23
+    },
+    {
+      "hex": "#224F2A",
+      "rgb": [
+        34,
+        79,
+        42
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.46
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "citron-4",
+  "name": "香柚黄 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#C6C845",
+    "#40BF4C",
+    "#35758D",
+    "#8E53C6",
+    "#B7335D"
+  ],
+  "family": "香柚黄",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#C6C845",
+      "rgb": [
+        198,
+        200,
+        69
+      ],
+      "role": "方法一",
+      "textColor": "#000000",
+      "textContrast": 11.75
+    },
+    {
+      "hex": "#40BF4C",
+      "rgb": [
+        64,
+        191,
+        76
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 8.77
+    },
+    {
+      "hex": "#35758D",
+      "rgb": [
+        53,
+        117,
+        141
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.15
+    },
+    {
+      "hex": "#8E53C6",
+      "rgb": [
+        142,
+        83,
+        198
+      ],
+      "role": "方法四",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.0
+    },
+    {
+      "hex": "#B7335D",
+      "rgb": [
+        183,
+        51,
+        93
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.76
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

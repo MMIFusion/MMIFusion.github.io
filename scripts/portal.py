@@ -73,10 +73,17 @@ def calendar():
         for e in c['events']:
             last=(date.fromisoformat(e['endExclusive'])-timedelta(days=1)).isoformat() if e['kind']=='date' else ''
             span=e.get('start','')+(' 至 '+last if last and last!=e['start'] else '')
-            time=f'<time data-local-time="{e["at"]}">{E(e["original"])}</time>' if e['kind']=='deadline' else f'<time datetime="{e["start"]}">{E(span)}</time>'
-            countdown=f'<span class="countdown" data-countdown="{e["at"]}">{E(e["original"])}</span>' if e['kind']=='deadline' else '<span class="date-only">按官方日期显示</span>'
+            time=f'<time data-local-time="{e["at"]}">{E(e["original"])}</time>' if e['kind']!='date' else f'<time datetime="{e["start"]}">{E(span)}</time>'
+            if e['kind']=='deadline':
+                countdown=f'<span class="countdown" data-countdown="{e["at"]}">{E(e["original"])}</span>'
+            else:
+                note = '官方公布时刻' if e['kind']=='instant' else '按官方日期显示'
+                countdown=f'<span class="date-only">{note}</span>'
             eventsource=link(e.get('source',c['source']),'节点来源')
-            events.append(f'<div class="event-row" id="{e["id"]}" data-calendar-event="{E(json.dumps(e))}"><div><h3>{E(e["label"])}</h3>{time}<small>{E(e["original"])}</small></div><div class="event-actions">{countdown}<a href="downloads/{e["id"]}.ics" download>加入日历 ↓</a>{eventsource}</div></div>')
+            # 时间线只需要筛选和排序字段，来源和时间注释已经在正文中。
+            event = {k:e[k] for k in ('id','label','stage','primary','kind','start','endExclusive','at') if k in e}
+            payload = json.dumps(event,ensure_ascii=False,separators=(',',':'))
+            events.append(f'<div class="event-row" id="{e["id"]}" data-calendar-event="{E(payload)}"><div><h3>{E(e["label"])}</h3>{time}<small>{E(e["original"])}</small></div><div class="event-actions">{countdown}<a href="downloads/{e["id"]}.ics" download>加入日历 ↓</a>{eventsource}</div></div>')
         reference=c.get('referenceOnly',False)
         status=['届次说明'] if reference else (['已公布日程'] if c['events'] else [])+(['待补充日程'] if c.get('pending') else [])
         attrs=filterattrs(c,' '.join([c['name'],c['field'],c['description'],c['location'],'CCF:'+c['ccf'],*c.get('aliases',[])]),field=[c['field']],status=status)
@@ -126,7 +133,7 @@ def calendar():
 <section class="agenda-panel" id="agenda" aria-labelledby="agenda-title" hidden>
 <div class="agenda-heading"><h2 id="agenda-title">日程时间线</h2><label>时间范围 <select id="agenda-month"><option value="upcoming">近期与进行中</option></select></label></div>
 <div class="agenda-filters" role="group" aria-label="时间线节点筛选">
-<button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button>
+<button type="button" value="all" aria-pressed="true">全部节点</button><button type="button" value="primary" aria-pressed="false" title="主会研究论文的首次登记、摘要、全文与确认投稿">主会初投</button><button type="button" value="submission" aria-pressed="false">投稿与注册</button><button type="button" value="review" aria-pressed="false">评审与通知</button><button type="button" value="meeting" aria-pressed="false">会议活动</button>
 <input type="search" id="agenda-keyword" aria-label="检索时间线中的会议或节点" placeholder="查节点，如摘要、终稿或资源" maxlength="90" autocomplete="off"></div>
 <details class="agenda-meetings"><summary>选择会议 <span id="agenda-scope">全部会议</span></summary>
 <div class="agenda-choices" role="group" aria-label="选择时间线中的会议，可多选">{choices}</div>
@@ -192,16 +199,35 @@ def teams(articles):
 
 def opportunities():
     entries = P['opportunities']
+    # 只看标题和已核对的研究标签，不从专业背景或申请建议推断方向。
+    subjects = {
+        '红外与可见光': ('红外与可见光',),
+        '图像融合': ('图像融合','图像信息融合','遥感融合','视觉信息融合'),
+        '多源信息融合': ('信息融合','多模态融合','多传感器融合','多源数据融合','多模态特征融合','雷达视觉融合'),
+        '红外成像与感知': ('红外','微光成像'),
+        '遥感与高光谱': ('遥感','光谱','SAR'),
+        '感知与检测': ('感知','检测','跟踪','识别','机器人','无人机','SLAM'),
+        '图像处理与质量': ('图像处理','图像增强','复原','恢复','超分辨率','质量评价','光电成像','图像配准'),
+        '医学影像': ('医学',),
+        '多模态学习': ('多模态学习','跨模态学习','多模态大模型','视觉语言'),
+        '光学与光电': ('光学','光电','微光成像','计算成像','紫外成像'),
+        '视觉与机器学习': ('计算机视觉','机器学习','机器视觉','视觉计算','底层视觉','模式识别'),
+    }
     filters = [
         ('listing', '资料', ['招募说明','方向咨询','已截止']),
         ('type', '类别', list(dict.fromkeys(kind for entry in entries for kind in entry['types']))),
+        ('topic', '研究方向', subjects),
         ('institution', '院校', list(dict.fromkeys(entry['institution'] for entry in entries))),
         ('city', '城市', list(dict.fromkeys(entry['city'] for entry in entries))),
     ]
     cards = []
     for o in entries:
         words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['description'], *o['types'], *o['tags']])
-        attrs = filterattrs(o, words, listing=[o['listing']], city=[o['city']], institution=[o['institution']], type=o['types'])
+        research=' '.join([o['title'],*o['tags']])
+        topics=[name for name,terms in subjects.items() if any(term in research for term in terms)]
+        if not topics:
+            raise ValueError(f"请为招生条目 {o['id']} 核对研究方向与标签")
+        attrs = filterattrs(o, words, listing=[o['listing']], city=[o['city']], institution=[o['institution']], type=o['types'], topic=topics)
         extra_links = ''.join(link(item['url'], item['label']) for item in o.get('links', []))
         profile = f'<a href="teams.html#{E(o["teamId"])}" class="text-link">了解团队 →</a>' if o.get('teamId') else ''
         expiry = f' data-admission-expires="{E(o["expires"])}"' if o.get('expires') else ''
@@ -353,6 +379,13 @@ def metrics():
       <nav class="measure-quick" aria-labelledby="metric-quick-title"><h3 id="metric-quick-title">图像融合常用 32 项</h3><p>选择指标跳到本次结果。EN、SD、SF、AG 直接取自当前融合图。</p><div class="measure-quick-legend" aria-label="指标方向"><span class="direction-higher">↑ 越大越好</span><span class="direction-lower">↓ 越小越好</span><span class="direction-proxy">↗ 通常看高值，也受噪声或反差影响</span></div><div class="measure-quick-grid">{''.join(common_links)}</div></nav>
       <div class="measure-result-head"><div><h3>计算结果</h3><p id="metric-image-info"></p><p id="metric-message" role="status"></p><button type="button" class="text-link" hidden id="metric-retry">重新计算</button></div>
       <button class="button secondary" type="button" id="metric-export" disabled>导出结果 CSV ↓</button></div>
+      <details id="metric-source-pairs" class="measure-pairs" hidden>
+        <summary><b>双源对照</b><span>分别查看红外、可见光与融合图的 12 项得分</span></summary>
+        <p>IR 是红外图，VIS 是可见光图，F 是融合图。单路相似度高，可能只是更接近该输入。对照两路得分时，请同时查看目标与背景纹理。</p>
+        <table aria-label="分源得分与双源汇总"><thead><tr><th scope="col">指标</th><th scope="col">IR 与 F</th><th scope="col">VIS 与 F</th><th scope="col">双源汇总</th><th scope="col">汇总方式</th></tr></thead><tbody></tbody></table>
+        <div><p>VIF 与 VIFp 使用相同的两路分量。无边缘的输入不参与 Qabf 加权。无定义的分量记作 NA，零误差时 PSNR 为 +∞。</p>
+          <button type="button" class="text-link" id="metric-pair-export" disabled>导出双源对照 CSV ↓</button></div>
+      </details>
       <div class="measure-result-tools" hidden><label>查找结果<input type="search" id="metric-find" placeholder="如 MI、VIF 或边缘" autocomplete="off" maxlength="180"></label><label>指标大类<select id="metric-category"><option value="">全部大类</option></select></label><label>细分用途<select id="metric-subcategory"><option value="">全部用途</option></select></label><a class="text-link" href="#metric-guide">查看对应公式 ↓</a></div>
       <div class="measure-matches" hidden><p role="status" id="metric-found"></p><button class="text-link" id="metric-show-all" type="button">清除筛选</button></div>
       <section class="measure-fused-stats"><h4>当前融合图的单图统计</h4><div class="measure-values">{''.join(fused_cards)}</div></section>
@@ -434,7 +467,7 @@ def build_downloads(palettes, basic_palettes=()):
             lines+=['BEGIN:VEVENT','UID:'+e['id']+'@mmifusion.github.io','DTSTAMP:'+date.fromisoformat(verified).strftime('%Y%m%d')+'T000000Z','SUMMARY:'+escape(c['name']+' · '+e['label'])]
             if e.get('sequence'):
                 lines.append('SEQUENCE:'+str(e['sequence']))
-            if e['kind']=='deadline':
+            if e['kind']!='date':
                 dt=datetime.fromisoformat(e['at']).astimezone(timezone.utc)
                 lines+=['DTSTART:'+dt.strftime('%Y%m%dT%H%M%SZ'),'DTEND:'+(dt+timedelta(minutes=1)).strftime('%Y%m%dT%H%M%SZ')]
             else:

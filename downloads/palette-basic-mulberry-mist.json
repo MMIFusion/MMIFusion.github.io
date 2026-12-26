@@ -1,0 +1,86 @@
+{
+  "id": "mulberry-mist",
+  "name": "桑葚紫 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F8F2F7",
+    "#E4CFE0",
+    "#CBA3C4",
+    "#AE6FA2",
+    "#79446F"
+  ],
+  "family": "桑葚紫",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F8F2F7",
+      "rgb": [
+        248,
+        242,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.04
+    },
+    {
+      "hex": "#E4CFE0",
+      "rgb": [
+        228,
+        207,
+        224
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.3
+    },
+    {
+      "hex": "#CBA3C4",
+      "rgb": [
+        203,
+        163,
+        196
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.58
+    },
+    {
+      "hex": "#AE6FA2",
+      "rgb": [
+        174,
+        111,
+        162
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.6
+    },
+    {
+      "hex": "#79446F",
+      "rgb": [
+        121,
+        68,
+        111
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.32
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

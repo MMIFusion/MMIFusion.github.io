@@ -1,0 +1,86 @@
+{
+  "id": "persian-red-deep",
+  "name": "石榴红 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#F3D7D4",
+    "#E1978F",
+    "#CD5044",
+    "#882D24",
+    "#431612"
+  ],
+  "family": "石榴红",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F3D7D4",
+      "rgb": [
+        243,
+        215,
+        212
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.48
+    },
+    {
+      "hex": "#E1978F",
+      "rgb": [
+        225,
+        151,
+        143
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 9.02
+    },
+    {
+      "hex": "#CD5044",
+      "rgb": [
+        205,
+        80,
+        68
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 4.83
+    },
+    {
+      "hex": "#882D24",
+      "rgb": [
+        136,
+        45,
+        36
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.58
+    },
+    {
+      "hex": "#431612",
+      "rgb": [
+        67,
+        22,
+        18
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.42
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

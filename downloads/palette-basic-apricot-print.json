@@ -1,0 +1,86 @@
+{
+  "id": "apricot-print",
+  "family": "杏黄",
+  "style": "灰阶印刷",
+  "name": "杏黄 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F6F3F0",
+    "#CDBFAA",
+    "#A0855D",
+    "#5D4E36",
+    "#251F15"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F6F3F0",
+      "rgb": [
+        246,
+        243,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.0
+    },
+    {
+      "hex": "#CDBFAA",
+      "rgb": [
+        205,
+        191,
+        170
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.63
+    },
+    {
+      "hex": "#A0855D",
+      "rgb": [
+        160,
+        133,
+        93
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#5D4E36",
+      "rgb": [
+        93,
+        78,
+        54
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.05
+    },
+    {
+      "hex": "#251F15",
+      "rgb": [
+        37,
+        31,
+        21
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.34
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

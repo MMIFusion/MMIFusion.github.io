@@ -1,0 +1,86 @@
+{
+  "id": "carmine-even",
+  "family": "胭脂红",
+  "style": "明度等阶",
+  "name": "胭脂红 · 明度等阶",
+  "note": "浅 → 深 · 连续量热图 · 区域分级",
+  "colors": [
+    "#FCE9EE",
+    "#F1A7BA",
+    "#E55C81",
+    "#B61D46",
+    "#681128"
+  ],
+  "uses": [
+    "连续量热图",
+    "区域分级"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#FCE9EE",
+      "rgb": [
+        252,
+        233,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.03
+    },
+    {
+      "hex": "#F1A7BA",
+      "rgb": [
+        241,
+        167,
+        186
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.98
+    },
+    {
+      "hex": "#E55C81",
+      "rgb": [
+        229,
+        92,
+        129
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.18
+    },
+    {
+      "hex": "#B61D46",
+      "rgb": [
+        182,
+        29,
+        70
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.46
+    },
+    {
+      "hex": "#681128",
+      "rgb": [
+        104,
+        17,
+        40
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.36
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

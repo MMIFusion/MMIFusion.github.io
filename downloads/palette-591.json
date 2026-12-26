@@ -1,0 +1,86 @@
+{
+  "id": "blush-curves",
+  "family": "浅粉",
+  "style": "白底曲线",
+  "name": "浅粉 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#982D47",
+    "#178F32",
+    "#746519",
+    "#4790E6",
+    "#5E2880"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#982D47",
+      "rgb": [
+        152,
+        45,
+        71
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.5
+    },
+    {
+      "hex": "#178F32",
+      "rgb": [
+        23,
+        143,
+        50
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.01
+    },
+    {
+      "hex": "#746519",
+      "rgb": [
+        116,
+        101,
+        25
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.8
+    },
+    {
+      "hex": "#4790E6",
+      "rgb": [
+        71,
+        144,
+        230
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.4
+    },
+    {
+      "hex": "#5E2880",
+      "rgb": [
+        94,
+        40,
+        128
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "lake-curves",
+  "family": "湖水蓝",
+  "style": "白底曲线",
+  "name": "湖水蓝 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#245B6F",
+    "#E03E67",
+    "#7944D7",
+    "#8D9414",
+    "#184C1F"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#245B6F",
+      "rgb": [
+        36,
+        91,
+        111
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.5
+    },
+    {
+      "hex": "#E03E67",
+      "rgb": [
+        224,
+        62,
+        103
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.05
+    },
+    {
+      "hex": "#7944D7",
+      "rgb": [
+        121,
+        68,
+        215
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.8
+    },
+    {
+      "hex": "#8D9414",
+      "rgb": [
+        141,
+        148,
+        20
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.38
+    },
+    {
+      "hex": "#184C1F",
+      "rgb": [
+        24,
+        76,
+        31
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

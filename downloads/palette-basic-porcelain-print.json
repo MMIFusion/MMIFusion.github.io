@@ -1,0 +1,86 @@
+{
+  "id": "porcelain-print",
+  "family": "素白",
+  "style": "灰阶印刷",
+  "name": "素白 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F9F9F9",
+    "#C6C6C6",
+    "#8E8E8E",
+    "#555555",
+    "#242424"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F9F9F9",
+      "rgb": [
+        249,
+        249,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.95
+    },
+    {
+      "hex": "#C6C6C6",
+      "rgb": [
+        198,
+        198,
+        198
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.29
+    },
+    {
+      "hex": "#8E8E8E",
+      "rgb": [
+        142,
+        142,
+        142
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.41
+    },
+    {
+      "hex": "#555555",
+      "rgb": [
+        85,
+        85,
+        85
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.46
+    },
+    {
+      "hex": "#242424",
+      "rgb": [
+        36,
+        36,
+        36
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 15.52
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

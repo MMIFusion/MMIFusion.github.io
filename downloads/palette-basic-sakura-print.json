@@ -1,0 +1,86 @@
+{
+  "id": "sakura-print",
+  "family": "樱花粉",
+  "style": "灰阶印刷",
+  "name": "樱花粉 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#F7F2F4",
+    "#D5BAC2",
+    "#AE7B89",
+    "#6E444F",
+    "#2B1B1F"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F7F2F4",
+      "rgb": [
+        247,
+        242,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.96
+    },
+    {
+      "hex": "#D5BAC2",
+      "rgb": [
+        213,
+        186,
+        194
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.63
+    },
+    {
+      "hex": "#AE7B89",
+      "rgb": [
+        174,
+        123,
+        137
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.99
+    },
+    {
+      "hex": "#6E444F",
+      "rgb": [
+        110,
+        68,
+        79
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.07
+    },
+    {
+      "hex": "#2B1B1F",
+      "rgb": [
+        43,
+        27,
+        31
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.42
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "mulberry-deep",
+  "name": "桑葚紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#EFD5E5",
+    "#D594BC",
+    "#B94E8F",
+    "#732E58",
+    "#37162A"
+  ],
+  "family": "桑葚紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EFD5E5",
+      "rgb": [
+        239,
+        213,
+        229
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 15.32
+    },
+    {
+      "hex": "#D594BC",
+      "rgb": [
+        213,
+        148,
+        188
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 8.79
+    },
+    {
+      "hex": "#B94E8F",
+      "rgb": [
+        185,
+        78,
+        143
+      ],
+      "role": "中间主色",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.62
+    },
+    {
+      "hex": "#732E58",
+      "rgb": [
+        115,
+        46,
+        88
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.29
+    },
+    {
+      "hex": "#37162A",
+      "rgb": [
+        55,
+        22,
+        42
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,86 @@
+{
+  "id": "amethyst-mist",
+  "name": "紫晶 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F7F3F8",
+    "#E0D3E4",
+    "#C4ABCB",
+    "#A279AD",
+    "#724C7C"
+  ],
+  "family": "紫晶",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7F3F8",
+      "rgb": [
+        247,
+        243,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.13
+    },
+    {
+      "hex": "#E0D3E4",
+      "rgb": [
+        224,
+        211,
+        228
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 14.61
+    },
+    {
+      "hex": "#C4ABCB",
+      "rgb": [
+        196,
+        171,
+        203
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.03
+    },
+    {
+      "hex": "#A279AD",
+      "rgb": [
+        162,
+        121,
+        173
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.87
+    },
+    {
+      "hex": "#724C7C",
+      "rgb": [
+        114,
+        76,
+        124
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.91
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

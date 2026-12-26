@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vldb2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 大会举办
+DTSTART;VALUE=DATE:20270823
+DTEND;VALUE=DATE:20270828
+DESCRIPTION:2027-08-23 至 2027-08-27 · 官方日期，具体时刻未列
+ 明\n官方来源：https://vldb.org/2027/important-dates.html\n核对日
+ 期：2026-12-26
+URL:https://vldb.org/2027/important-dates.html
+END:VEVENT
+END:VCALENDAR

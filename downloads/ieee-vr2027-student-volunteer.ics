@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vr2027-student-volunteer@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 学生志愿者申请截止
+DTSTART:20270110T115959Z
+DTEND:20270110T120059Z
+DESCRIPTION:2027-01-09 23:59:59 AoE（UTC−12）\n官方来源：https://i
+ eeevr.org/2027/contribute/student-volunteers/\n核对日期：2026-12-26
+URL:https://ieeevr.org/2027/contribute/student-volunteers/
+END:VEVENT
+END:VCALENDAR

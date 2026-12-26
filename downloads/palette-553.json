@@ -1,0 +1,86 @@
+{
+  "id": "coral-curves",
+  "family": "珊瑚",
+  "style": "白底曲线",
+  "name": "珊瑚 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#9E2A18",
+    "#178D5E",
+    "#5A6D17",
+    "#7B85ED",
+    "#6D226D"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#9E2A18",
+      "rgb": [
+        158,
+        42,
+        24
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.5
+    },
+    {
+      "hex": "#178D5E",
+      "rgb": [
+        23,
+        141,
+        94
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.01
+    },
+    {
+      "hex": "#5A6D17",
+      "rgb": [
+        90,
+        109,
+        23
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.78
+    },
+    {
+      "hex": "#7B85ED",
+      "rgb": [
+        123,
+        133,
+        237
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.42
+    },
+    {
+      "hex": "#6D226D",
+      "rgb": [
+        109,
+        34,
+        109
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.0
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

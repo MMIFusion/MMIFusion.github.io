@@ -68,4 +68,5 @@ def sample_payload():
     version = sample_fingerprint()
     cache = json.loads(SAMPLE_SCORES.read_text()) if SAMPLE_SCORES.exists() else {}
     samples = cache.get('samples', {}) if cache.get('version') == version else {}
-    return json.dumps({'version': version[:12], 'samples': samples}, separators=(',', ':'), allow_nan=False)
+    sources = cache.get('sources', {}) if samples else {}
+    return json.dumps({'version': version[:12], 'samples': samples, 'sources': sources}, separators=(',', ':'), allow_nan=False)

@@ -1,0 +1,86 @@
+{
+  "id": "camellia-mist",
+  "name": "山茶粉 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F9F4F7",
+    "#E9D6E0",
+    "#D5AFC4",
+    "#BC7EA0",
+    "#934D73"
+  ],
+  "family": "山茶粉",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F9F4F7",
+      "rgb": [
+        249,
+        244,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.31
+    },
+    {
+      "hex": "#E9D6E0",
+      "rgb": [
+        233,
+        214,
+        224
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.16
+    },
+    {
+      "hex": "#D5AFC4",
+      "rgb": [
+        213,
+        175,
+        196
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.76
+    },
+    {
+      "hex": "#BC7EA0",
+      "rgb": [
+        188,
+        126,
+        160
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.63
+    },
+    {
+      "hex": "#934D73",
+      "rgb": [
+        147,
+        77,
+        115
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.92
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

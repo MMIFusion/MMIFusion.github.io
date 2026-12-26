@@ -1,0 +1,86 @@
+{
+  "id": "mulberry-6",
+  "name": "桑葚紫 · 深色演示",
+  "note": "深色幻灯 · 组会封面",
+  "colors": [
+    "#D17BB9",
+    "#DDA69D",
+    "#B7D08B",
+    "#A5E3C6",
+    "#8E9AE1"
+  ],
+  "family": "桑葚紫",
+  "style": "深色演示",
+  "uses": [
+    "深色幻灯",
+    "组会封面"
+  ],
+  "roles": [
+    "主曲线",
+    "辅助曲线",
+    "参考曲线",
+    "次要强调",
+    "核心强调"
+  ],
+  "tips": "建议搭配 #111827 深色画布；这些颜色用于图形与强调，正文使用白色或浅灰。",
+  "background": "深色背景",
+  "colorDetails": [
+    {
+      "hex": "#D17BB9",
+      "rgb": [
+        209,
+        123,
+        185
+      ],
+      "role": "主曲线",
+      "textColor": "#000000",
+      "textContrast": 7.24
+    },
+    {
+      "hex": "#DDA69D",
+      "rgb": [
+        221,
+        166,
+        157
+      ],
+      "role": "辅助曲线",
+      "textColor": "#000000",
+      "textContrast": 10.02
+    },
+    {
+      "hex": "#B7D08B",
+      "rgb": [
+        183,
+        208,
+        139
+      ],
+      "role": "参考曲线",
+      "textColor": "#000000",
+      "textContrast": 12.41
+    },
+    {
+      "hex": "#A5E3C6",
+      "rgb": [
+        165,
+        227,
+        198
+      ],
+      "role": "次要强调",
+      "textColor": "#000000",
+      "textContrast": 14.4
+    },
+    {
+      "hex": "#8E9AE1",
+      "rgb": [
+        142,
+        154,
+        225
+      ],
+      "role": "核心强调",
+      "textColor": "#000000",
+      "textContrast": 7.86
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

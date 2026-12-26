@@ -1,0 +1,86 @@
+{
+  "id": "lapis-vintage",
+  "name": "群青 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#E2E8F2",
+    "#ABBBD9",
+    "#6C88BC",
+    "#3F5A8B",
+    "#24334E"
+  ],
+  "family": "群青",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E2E8F2",
+      "rgb": [
+        226,
+        232,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.06
+    },
+    {
+      "hex": "#ABBBD9",
+      "rgb": [
+        171,
+        187,
+        217
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.84
+    },
+    {
+      "hex": "#6C88BC",
+      "rgb": [
+        108,
+        136,
+        188
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.89
+    },
+    {
+      "hex": "#3F5A8B",
+      "rgb": [
+        63,
+        90,
+        139
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.89
+    },
+    {
+      "hex": "#24334E",
+      "rgb": [
+        36,
+        51,
+        78
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.66
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

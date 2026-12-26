@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vr2027-standard@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 常规注册开放
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+DESCRIPTION:2027-01-13 · 官方日期，具体时刻未列明\n官方来
+ 源：https://ieeevr.org/2027/attend/registration/\n核对日期：2026-12
+ -26
+URL:https://ieeevr.org/2027/attend/registration/
+END:VEVENT
+END:VCALENDAR

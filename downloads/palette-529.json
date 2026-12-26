@@ -1,0 +1,86 @@
+{
+  "id": "periwinkle-curves",
+  "family": "蓝紫",
+  "style": "白底曲线",
+  "name": "蓝紫 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#593DBB",
+    "#9F751A",
+    "#B6278A",
+    "#16A517",
+    "#18494D"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#593DBB",
+      "rgb": [
+        89,
+        61,
+        187
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.47
+    },
+    {
+      "hex": "#9F751A",
+      "rgb": [
+        159,
+        117,
+        26
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.03
+    },
+    {
+      "hex": "#B6278A",
+      "rgb": [
+        182,
+        39,
+        138
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.76
+    },
+    {
+      "hex": "#16A517",
+      "rgb": [
+        22,
+        165,
+        23
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.43
+    },
+    {
+      "hex": "#18494D",
+      "rgb": [
+        24,
+        73,
+        77
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.0
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

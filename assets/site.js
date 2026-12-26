@@ -548,10 +548,10 @@
   'use strict';
   function status(event, now = new Date()) {
     const timestamp = +now;
-    if (event.kind === 'deadline') {
-      const remaining = Date.parse(event.at) - timestamp;
-      return {ended:remaining <= 0, imminent:remaining > 0 && remaining <= 72 * 3600000,
-        remaining, order:Date.parse(event.at)};
+    if (event.kind !== 'date') {
+      const order = Date.parse(event.at), remaining = order - timestamp;
+      return {ended:remaining <= 0, imminent:event.kind==='deadline' && remaining > 0 && remaining <= 72 * 3600000,
+        remaining, order};
     }
     // Retain floating dates until they have ended even in UTC−12. This is only
     // an archive/display boundary, never a precise submission cutoff or ICS time.
@@ -657,7 +657,8 @@
         counter.classList.toggle('expired',status.ended);
       }
       const dateLabel = node.querySelector('.date-only');
-      if (dateLabel) setText(dateLabel, status.ended ? '日期已过' : '按官方日期显示');
+      if (dateLabel) setText(dateLabel, status.ended ? '日期已过' :
+        record.event.kind==='instant' ? '官方公布时刻' : '按官方日期显示');
     });
     if (!teaserData) return;
     const today = beijingTime(now).date;
@@ -673,6 +674,11 @@
       card.classList.toggle('event-imminent',status.imminent);
       setText(card.querySelector('span'),event.title);
       const deadline = event.kind === 'deadline';
+      if(event.kind==='instant'){
+        setText(card.querySelector('strong'),record.start.replaceAll('-','.'));
+        setText(card.querySelector('small'),record.clock+' · 北京时间');
+        return;
+      }
       setText(card.querySelector('strong'),deadline ? countdown(status) : event.start.replaceAll('-','.'));
       const dateNote = event.start < today ? '进行中 · 官方日期' : (event.start === today ? '今日 · 官方日期' : '官方日期 · 具体时刻未列明');
       const note = deadline ? (status.imminent ? '72 小时内截止 · 请留足上传时间' : '距离截止 · 实时更新') : dateNote;
@@ -1281,7 +1287,9 @@
   enableHomeTabs('reading','reading',280,10);
   enableHomeTabs('popular','rank',350,12);
 
-  // 两张卡片共用 600 ms 的单项时长和 320 ms 的错峰，首尾同时起落。
+  // 并排时两张图共用相同的可见区域，避免高矮不同导致色卡先动。
+  const pairedArt=matchMedia('(min-width:761px)');
+  const sticks=$('.chart-sticks');
   for (const chart of $$('.chart-sticks, .palette-fan')) {
     if (!chart.animate) continue;
     const card=chart.closest('.workbench-card'), fan=chart.classList.contains('palette-fan');
@@ -1290,7 +1298,7 @@
     const pulse = () => {
       if (!motion || !inView || document.hidden || chart.getAnimations({subtree:true}).length) return;
       parts.forEach((part,index) => {
-        const tilt=(index-2)*5;
+        const tilt=(index-(parts.length-1)/2)*5;
         const animation = part.animate(fan ? [
           {rotate:'0deg',translate:'0 0',easing:'ease-in-out'},
           {rotate:-tilt*.3+'deg',translate:'0 2px',offset:.14,easing:'cubic-bezier(.18,.72,.32,1)'},
@@ -1305,14 +1313,14 @@
           {scale:'1 .96', offset:.69, easing:'ease-out'},
           {scale:'1 1.04', offset:.84, easing:'ease-in-out'},
           {scale:'1 1', opacity:.78}
-        ], {duration:600,delay:320*index/(parts.length-1)});
+        ], {duration:600,delay:320*index/Math.max(1,parts.length-1)});
         running.add(animation);
         animation.onfinish = animation.oncancel = () => running.delete(animation);
       });
     };
     if ('IntersectionObserver' in window) {
-      // Observe the drawing itself. The top of the card enters much earlier on phones.
-      new IntersectionObserver(entries => {
+      // 竖排时跟随色卡中央的色片，短横屏也无需看到整个图框才触发。
+      const visibility=new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting) {
             inView = false;
@@ -1322,7 +1330,14 @@
             pulse();
           }
         }
-      }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'}).observe(chart);
+      }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'});
+      const observeArt=()=>{
+        visibility.disconnect();
+        inView=false;
+        visibility.observe(fan && !pairedArt.matches?parts[Math.floor(parts.length/2)]:sticks||chart);
+      };
+      observeArt();
+      if(fan)pairedArt.addEventListener('change',observeArt);
     }
     card.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') pulse();

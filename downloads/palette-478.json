@@ -1,0 +1,86 @@
+{
+  "id": "lapis-4",
+  "name": "群青 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#354CA7",
+    "#AF42BD",
+    "#8B3B37",
+    "#A3C454",
+    "#35B571"
+  ],
+  "family": "群青",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#354CA7",
+      "rgb": [
+        53,
+        76,
+        167
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.66
+    },
+    {
+      "hex": "#AF42BD",
+      "rgb": [
+        175,
+        66,
+        189
+      ],
+      "role": "方法二",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.84
+    },
+    {
+      "hex": "#8B3B37",
+      "rgb": [
+        139,
+        59,
+        55
+      ],
+      "role": "方法三",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.56
+    },
+    {
+      "hex": "#A3C454",
+      "rgb": [
+        163,
+        196,
+        84
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 10.58
+    },
+    {
+      "hex": "#35B571",
+      "rgb": [
+        53,
+        181,
+        113
+      ],
+      "role": "方法五",
+      "textColor": "#000000",
+      "textContrast": 8.0
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

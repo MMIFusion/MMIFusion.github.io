@@ -1,0 +1,86 @@
+{
+  "id": "citron-curves",
+  "family": "香柚黄",
+  "style": "白底曲线",
+  "name": "香柚黄 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#57581A",
+    "#227FD3",
+    "#197522",
+    "#CD5FE9",
+    "#77252F"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#57581A",
+      "rgb": [
+        87,
+        88,
+        26
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.46
+    },
+    {
+      "hex": "#227FD3",
+      "rgb": [
+        34,
+        127,
+        211
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.04
+    },
+    {
+      "hex": "#197522",
+      "rgb": [
+        25,
+        117,
+        34
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.82
+    },
+    {
+      "hex": "#CD5FE9",
+      "rgb": [
+        205,
+        95,
+        233
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.41
+    },
+    {
+      "hex": "#77252F",
+      "rgb": [
+        119,
+        37,
+        47
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.05
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

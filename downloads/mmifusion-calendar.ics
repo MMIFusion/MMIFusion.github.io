@@ -54,9 +54,10 @@ END:VEVENT
 BEGIN:VEVENT
 UID:cvpr2027-workshop-notice@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CVPR 2027 · 研讨会提案通知（西雅图日期）
-DTSTART;VALUE=DATE:20261222
-DTEND;VALUE=DATE:20261223
+SUMMARY:CVPR 2027 · 研讨会提案通知
+SEQUENCE:1
+DTSTART:20261223T020000Z
+DTEND:20261223T020100Z
 DESCRIPTION:研讨会征集页列 2026-12-22。总日程为 12 月 23 日 0
  2:00 UTC，即西雅图 12 月 22 日 18:00、北京 12 月 23 日 10:00
  。\n官方来源：https://cvpr.thecvf.com/Conferences/2027/Dates\n核对
@@ -485,8 +486,9 @@ BEGIN:VEVENT
 UID:iclr2027-registration-open@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:ICLR 2027 · 大会注册开放
-DTSTART;VALUE=DATE:20261223
-DTEND;VALUE=DATE:20261224
+SEQUENCE:1
+DTSTART:20261223T180000Z
+DTEND:20261223T180100Z
 DESCRIPTION:2026-12-23 · 官网列出 10:00 PST（北京时间 12 月 24
   日 02:00）\n官方来源：https://iclr.cc/Conferences/2027/Dates\n核
  对日期：2026-12-26
@@ -1048,6 +1050,17 @@ DESCRIPTION:2026-11-14 · 官方日期，具体时刻未列明\n官方来
 URL:https://kdd2027.kdd.org/research-track-call-for-papers/#july_cycle
 END:VEVENT
 BEGIN:VEVENT
+UID:kdd2027-artifact@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 第一轮录用论文研究产物徽章申请截止
+DTSTART:20270105T120000Z
+DTEND:20270105T120100Z
+DESCRIPTION:2027-01-04 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。第一轮录用论文随终稿提交申请。\n官方来源：https:
+ //kdd2027.kdd.org/call-for-artifact-badging/\n核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-artifact-badging/
+END:VEVENT
+BEGIN:VEVENT
 UID:kdd2027-cycle2-abstract@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:KDD 2027 · 第二轮（研究、数据集与基准、应用）摘
@@ -1073,6 +1086,27 @@ DESCRIPTION:2027-01-25 AoE（UTC−12）当日结束，日历以次日 00:0
 URL:https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycle
 END:VEVENT
 BEGIN:VEVENT
+UID:kdd2027-workshop-proposal@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会提案截止
+DTSTART:20270202T115900Z
+DTEND:20270202T120000Z
+DESCRIPTION:2027-02-01 23:59 AoE（UTC−12）\n官方来源：https://kdd2
+ 027.kdd.org/call-for-workshop-proposals/\n核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
+END:VEVENT
+BEGIN:VEVENT
+UID:kdd2027-workshop-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会提案通知
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+DESCRIPTION:2027-02-26 · 官方日期，具体时刻未列明\n官方来
+ 源：https://kdd2027.kdd.org/call-for-workshop-proposals/\n核对日期
+ ：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
+END:VEVENT
+BEGIN:VEVENT
 UID:kdd2027-cycle2-rebuttal@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:KDD 2027 · 第二轮（研究、数据集与基准、应用）作
@@ -1083,6 +1117,28 @@ DESCRIPTION:2027-03-22 至 2027-04-04 · 官方日期，具体时刻未列
  明\n官方来源：https://kdd2027.kdd.org/research-track-call-for-papers
  /#january_cycle\n核对日期：2026-12-26
 URL:https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycle
+END:VEVENT
+BEGIN:VEVENT
+UID:kdd2027-workshop-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会论文建议提交日
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+DESCRIPTION:2027-04-22 · 组织方建议日期，请以具体研讨会的
+ 通知为准。\n官方来源：https://kdd2027.kdd.org/call-for-workshop-
+ proposals/\n核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
+END:VEVENT
+BEGIN:VEVENT
+UID:kdd2027-undergrad@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 本科生论坛提交截止
+DTSTART:20270426T115959Z
+DTEND:20270426T120059Z
+DESCRIPTION:2027-04-25 23:59:59 AoE（UTC−12）\n官方来源：https://k
+ dd2027.kdd.org/call-for-undergraduate-consortium/\n核对日期：2026-12-
+ 26
+URL:https://kdd2027.kdd.org/call-for-undergraduate-consortium/
 END:VEVENT
 BEGIN:VEVENT
 UID:kdd2027-cycle2-decision@mmifusion.github.io
@@ -1109,6 +1165,38 @@ DESCRIPTION:2027-05-17 AoE（UTC−12）当日结束，日历以次日 00:0
 URL:https://kdd2027.kdd.org/research-track-call-for-papers/#january_cycle
 END:VEVENT
 BEGIN:VEVENT
+UID:kdd2027-workshop-summary@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会组织者摘要终稿截止
+DTSTART:20270522T115900Z
+DTEND:20270522T120000Z
+DESCRIPTION:2027-05-21 23:59 AoE（UTC−12）\n官方来源：https://kdd2
+ 027.kdd.org/call-for-workshop-proposals/\n核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
+END:VEVENT
+BEGIN:VEVENT
+UID:kdd2027-workshop-paper-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会论文建议通知日
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270528
+DESCRIPTION:2027-05-27 · 组织方建议日期，各场自行确定。\n
+ 官方来源：https://kdd2027.kdd.org/call-for-workshop-proposals/\n核
+ 对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
+END:VEVENT
+BEGIN:VEVENT
+UID:kdd2027-undergrad-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 本科生论坛录取通知
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+DESCRIPTION:2027-06-04 · 官方日期，具体时刻未列明\n官方来
+ 源：https://kdd2027.kdd.org/call-for-undergraduate-consortium/\n核对
+ 日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-undergraduate-consortium/
+END:VEVENT
+BEGIN:VEVENT
 UID:kdd2027-main@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:KDD 2027 · 大会举办
@@ -1117,6 +1205,17 @@ DTEND;VALUE=DATE:20270806
 DESCRIPTION:2027-08-01 至 2027-08-05 · 官方日期，具体时刻未列
  明\n官方来源：https://kdd2027.kdd.org/\n核对日期：2026-12-26
 URL:https://kdd2027.kdd.org/
+END:VEVENT
+BEGIN:VEVENT
+UID:kdd2027-workshops@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 研讨会举办
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270803
+DESCRIPTION:2027-08-01 至 2027-08-02 · 官方日期，具体时刻未列
+ 明\n官方来源：https://kdd2027.kdd.org/call-for-workshop-proposals/\n
+ 核对日期：2026-12-26
+URL:https://kdd2027.kdd.org/call-for-workshop-proposals/
 END:VEVENT
 BEGIN:VEVENT
 UID:sigir2027-abstract@mmifusion.github.io
@@ -1887,6 +1986,36 @@ DESCRIPTION:2027-01-29 22:00 UTC\n官方来源：https://s2027.siggraph.org
 URL:https://s2027.siggraph.org/program/technical-papers/
 END:VEVENT
 BEGIN:VEVENT
+UID:siggraph2027-emerging-technologies-submission@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 新兴技术展提案提交截止
+DTSTART:20270223T220000Z
+DTEND:20270223T220100Z
+DESCRIPTION:2027-02-23 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/emerging-technologies/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/emerging-technologies/
+END:VEVENT
+BEGIN:VEVENT
+UID:siggraph2027-courses-submission@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 课程提案提交截止
+DTSTART:20270223T220000Z
+DTEND:20270223T220100Z
+DESCRIPTION:2027-02-23 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/courses/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/courses/
+END:VEVENT
+BEGIN:VEVENT
+UID:siggraph2027-real-time-live@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 实时演示 Real-Time Live! 投稿截止
+DTSTART:20270223T220000Z
+DTEND:20270223T220100Z
+DESCRIPTION:2027-02-23 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/real-time-live/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/real-time-live/
+END:VEVENT
+BEGIN:VEVENT
 UID:siggraph2027-reviews@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:SIGGRAPH 2027 · 评审公布、作者回复开始
@@ -1919,6 +2048,16 @@ DESCRIPTION:2027-04-05 · 官方日期，具体时刻未列明\n官方来
 URL:https://s2027.siggraph.org/program/technical-papers/
 END:VEVENT
 BEGIN:VEVENT
+UID:siggraph2027-poster@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 海报投稿截止
+DTSTART:20270427T220000Z
+DTEND:20270427T220100Z
+DESCRIPTION:2027-04-27 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/posters/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/posters/
+END:VEVENT
+BEGIN:VEVENT
 UID:siggraph2027-revision@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:SIGGRAPH 2027 · 修订稿提交截止
@@ -1929,6 +2068,26 @@ DESCRIPTION:2027-05-04 22:00 UTC\n官方来源：https://s2027.siggraph.org
 URL:https://s2027.siggraph.org/program/technical-papers/
 END:VEVENT
 BEGIN:VEVENT
+UID:siggraph2027-emerging-technologies-materials@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 新兴技术展展示资料截止
+DTSTART:20270504T220000Z
+DTEND:20270504T220100Z
+DESCRIPTION:2027-05-04 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/emerging-technologies/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/emerging-technologies/
+END:VEVENT
+BEGIN:VEVENT
+UID:siggraph2027-courses-materials@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 课程展示资料截止
+DTSTART:20270504T220000Z
+DTEND:20270504T220100Z
+DESCRIPTION:2027-05-04 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/courses/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/courses/
+END:VEVENT
+BEGIN:VEVENT
 UID:siggraph2027-camera@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:SIGGRAPH 2027 · 最终版本截止
@@ -1937,6 +2096,36 @@ DTEND:20270511T220100Z
 DESCRIPTION:2027-05-11 22:00 UTC\n官方来源：https://s2027.siggraph.org
  /program/technical-papers/\n核对日期：2026-12-26
 URL:https://s2027.siggraph.org/program/technical-papers/
+END:VEVENT
+BEGIN:VEVENT
+UID:siggraph2027-emerging-technologies-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 新兴技术展出版摘要截止
+DTSTART:20270527T220000Z
+DTEND:20270527T220100Z
+DESCRIPTION:2027-05-27 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/emerging-technologies/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/emerging-technologies/
+END:VEVENT
+BEGIN:VEVENT
+UID:siggraph2027-courses-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 课程出版摘要截止
+DTSTART:20270527T220000Z
+DTEND:20270527T220100Z
+DESCRIPTION:2027-05-27 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/courses/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/courses/
+END:VEVENT
+BEGIN:VEVENT
+UID:siggraph2027-course-supp@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGGRAPH 2027 · 课程补充资料提交截止
+DTSTART:20270615T220000Z
+DTEND:20270615T220100Z
+DESCRIPTION:2027-06-15 22:00 UTC\n官方来源：https://s2027.siggraph.org
+ /program/courses/\n核对日期：2026-12-26
+URL:https://s2027.siggraph.org/program/courses/
 END:VEVENT
 BEGIN:VEVENT
 UID:siggraph2027-main@mmifusion.github.io
@@ -2001,6 +2190,16 @@ DESCRIPTION:2027-01-06 · 官方仅列日期\n官方来源：https://ieeevr
 URL:https://ieeevr.org/2027/contribute/posters/
 END:VEVENT
 BEGIN:VEVENT
+UID:ieee-vr2027-doctoral-camera@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 博士生论坛终稿截止
+DTSTART:20270106T115959Z
+DTEND:20270106T120059Z
+DESCRIPTION:2027-01-05 23:59:59 AoE（UTC−12）\n官方来源：https://i
+ eeevr.org/2027/contribute/doctoral-consortium/\n核对日期：2026-12-26
+URL:https://ieeevr.org/2027/contribute/doctoral-consortium/
+END:VEVENT
+BEGIN:VEVENT
 UID:ieee-vr2027-decision@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:IEEE VR 2027 · 最终结果通知
@@ -2020,6 +2219,49 @@ DTEND;VALUE=DATE:20270108
 DESCRIPTION:2027-01-07 · 官方仅列日期\n官方来源：https://ieeevr
  .org/2027/contribute/demos/\n核对日期：2026-12-26
 URL:https://ieeevr.org/2027/contribute/demos/
+END:VEVENT
+BEGIN:VEVENT
+UID:ieee-vr2027-student-volunteer@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 学生志愿者申请截止
+DTSTART:20270110T115959Z
+DTEND:20270110T120059Z
+DESCRIPTION:2027-01-09 23:59:59 AoE（UTC−12）\n官方来源：https://i
+ eeevr.org/2027/contribute/student-volunteers/\n核对日期：2026-12-26
+URL:https://ieeevr.org/2027/contribute/student-volunteers/
+END:VEVENT
+BEGIN:VEVENT
+UID:ieee-vr2027-3dui-camera@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 3DUI 竞赛终稿截止
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+DESCRIPTION:2027-01-12 · 官网标注 AoE 日期，具体时刻未列明
+ 。\n官方来源：https://ieeevr.org/2027/contribute/3dui-contest/\n核
+ 对日期：2026-12-26
+URL:https://ieeevr.org/2027/contribute/3dui-contest/
+END:VEVENT
+BEGIN:VEVENT
+UID:ieee-vr2027-early@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 参会早鸟注册截止
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+DESCRIPTION:2027-01-12 · 官方日期，具体时刻未列明\n官方来
+ 源：https://ieeevr.org/2027/attend/registration/\n核对日期：2026-12
+ -26
+URL:https://ieeevr.org/2027/attend/registration/
+END:VEVENT
+BEGIN:VEVENT
+UID:ieee-vr2027-standard@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 常规注册开放
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+DESCRIPTION:2027-01-13 · 官方日期，具体时刻未列明\n官方来
+ 源：https://ieeevr.org/2027/attend/registration/\n核对日期：2026-12
+ -26
+URL:https://ieeevr.org/2027/attend/registration/
 END:VEVENT
 BEGIN:VEVENT
 UID:ieee-vr2027-camera@mmifusion.github.io
@@ -2050,6 +2292,17 @@ DTEND:20270113T120059Z
 DESCRIPTION:2027-01-12 23:59:59 AoE（UTC−12）\n官方来源：https://i
  eeevr.org/2027/contribute/demos/\n核对日期：2026-12-26
 URL:https://ieeevr.org/2027/contribute/demos/
+END:VEVENT
+BEGIN:VEVENT
+UID:ieee-vr2027-student-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 学生志愿者录取通知
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+DESCRIPTION:2027-01-30 · 官方日期，具体时刻未列明\n官方来
+ 源：https://ieeevr.org/2027/contribute/student-volunteers/\n核对日期
+ ：2026-12-26
+URL:https://ieeevr.org/2027/contribute/student-volunteers/
 END:VEVENT
 BEGIN:VEVENT
 UID:ieee-vr2027-main@mmifusion.github.io
@@ -2193,10 +2446,12 @@ BEGIN:VEVENT
 UID:chi2027-paper@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 全文提交截止
-DTSTART:20260911T115900Z
-DTEND:20260911T120000Z
-DESCRIPTION:2026-09-10 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20260911T120000Z
+DTEND:20260911T120100Z
+DESCRIPTION:2026-09-10 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
@@ -2213,10 +2468,12 @@ BEGIN:VEVENT
 UID:chi2027-revision@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 修订稿提交截止
-DTSTART:20261204T115900Z
-DTEND:20261204T120000Z
-DESCRIPTION:2026-12-03 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20261204T120000Z
+DTEND:20261204T120100Z
+DESCRIPTION:2026-12-03 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
@@ -2233,42 +2490,71 @@ BEGIN:VEVENT
 UID:chi2027-rights@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 出版权利确认截止
-DTSTART:20270108T115900Z
-DTEND:20270108T120000Z
-DESCRIPTION:2027-01-07 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20270108T120000Z
+DTEND:20270108T120100Z
+DESCRIPTION:2027-01-07 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-journals@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 期刊成果展示申请截止
+SEQUENCE:1
+DTSTART:20270115T120000Z
+DTEND:20270115T120100Z
+DESCRIPTION:2027-01-14 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/journals/\n核对
+ 日期：2026-12-26
+URL:https://chi2027.acm.org/authors/journals/
+END:VEVENT
+BEGIN:VEVENT
+UID:chi2027-panel-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 专题讨论提案通知
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
-DESCRIPTION:2027-01-14 AoE（UTC−12） · 官方仅列日期\n官方来
- 源：https://chi2027.acm.org/authors/journals/\n核对日期：2026-12-26
-URL:https://chi2027.acm.org/authors/journals/
+DESCRIPTION:2027-01-14 · 官方日期，具体时刻未列明\n官方来
+ 源：https://chi2027.acm.org/authors/panels/\n核对日期：2026-12-26
+URL:https://chi2027.acm.org/authors/panels/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-taps@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · TAPS 源文件提交截止
-DTSTART:20270115T115900Z
-DTEND:20270115T120000Z
-DESCRIPTION:2027-01-14 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20270115T120000Z
+DTEND:20270115T120100Z
+DESCRIPTION:2027-01-14 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-poster-submission@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CHI 2027 · 海报论文提交截止
-DTSTART;VALUE=DATE:20270121
-DTEND;VALUE=DATE:20270122
-DESCRIPTION:2027-01-21 AoE（UTC−12） · 官网按 AoE 当日结束计
+SUMMARY:CHI 2027 · 海报、学生竞赛、交互演示与论文圆桌提
+ 交截止
+SEQUENCE:1
+DTSTART:20270122T120000Z
+DTEND:20270122T120100Z
+DESCRIPTION:2027-01-21 AoE（UTC−12）当日结束，按次日 00:00 换
  算。\n官方来源：https://chi2027.acm.org/authors/posters/\n核对日
  期：2026-12-26
 URL:https://chi2027.acm.org/authors/posters/
+END:VEVENT
+BEGIN:VEVENT
+UID:chi2027-panel-rights@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 专题讨论版权手续截止
+DTSTART:20270122T120000Z
+DTEND:20270122T120100Z
+DESCRIPTION:2027-01-21 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/panels/\n核对日
+ 期：2026-12-26
+URL:https://chi2027.acm.org/authors/panels/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-journals-notice@mmifusion.github.io
@@ -2281,9 +2567,33 @@ DESCRIPTION:2027-01-28 · 官方仅列日期\n官方来源：https://chi202
 URL:https://chi2027.acm.org/authors/journals/
 END:VEVENT
 BEGIN:VEVENT
+UID:chi2027-panel-taps@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 专题讨论 TAPS 上传截止
+DTSTART:20270129T120000Z
+DTEND:20270129T120100Z
+DESCRIPTION:2027-01-28 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/panels/\n核对日
+ 期：2026-12-26
+URL:https://chi2027.acm.org/authors/panels/
+END:VEVENT
+BEGIN:VEVENT
+UID:chi2027-panel-camera@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 专题讨论出版终稿截止
+DTSTART:20270212T120000Z
+DTEND:20270212T120100Z
+DESCRIPTION:2027-02-11 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/panels/\n核对日
+ 期：2026-12-26
+URL:https://chi2027.acm.org/authors/panels/
+END:VEVENT
+BEGIN:VEVENT
 UID:chi2027-poster-notice@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CHI 2027 · 海报录用通知
+SUMMARY:CHI 2027 · 海报、学生竞赛、交互演示与论文圆桌录
+ 用通知
+SEQUENCE:1
 DTSTART;VALUE=DATE:20270218
 DTEND;VALUE=DATE:20270219
 DESCRIPTION:2027-02-18 · 官方仅列日期\n官方来源：https://chi202
@@ -2294,19 +2604,23 @@ BEGIN:VEVENT
 UID:chi2027-camera@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 可出版版本提交截止
-DTSTART:20270219T115900Z
-DTEND:20270219T120000Z
-DESCRIPTION:2027-02-18 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20270219T120000Z
+DTEND:20270219T120100Z
+DESCRIPTION:2027-02-18 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-poster-rights@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CHI 2027 · 海报版权手续截止
-DTSTART;VALUE=DATE:20270225
-DTEND;VALUE=DATE:20270226
-DESCRIPTION:2027-02-25 AoE（UTC−12） · 官网按 AoE 当日结束计
+SUMMARY:CHI 2027 · 海报、学生竞赛、交互演示与论文圆桌版
+ 权手续截止
+SEQUENCE:1
+DTSTART:20270226T120000Z
+DTEND:20270226T120100Z
+DESCRIPTION:2027-02-25 AoE（UTC−12）当日结束，按次日 00:00 换
  算。\n官方来源：https://chi2027.acm.org/authors/posters/\n核对日
  期：2026-12-26
 URL:https://chi2027.acm.org/authors/posters/
@@ -2314,44 +2628,75 @@ END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-poster-taps@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CHI 2027 · 海报 TAPS 源文件上传截止
-DTSTART;VALUE=DATE:20270304
-DTEND;VALUE=DATE:20270305
-DESCRIPTION:2027-03-04 AoE（UTC−12） · 官网按 AoE 当日结束计
+SUMMARY:CHI 2027 · 海报、学生竞赛、交互演示与论文圆桌 TAP
+ S 源文件上传截止
+SEQUENCE:1
+DTSTART:20270305T120000Z
+DTEND:20270305T120100Z
+DESCRIPTION:2027-03-04 AoE（UTC−12）当日结束，按次日 00:00 换
  算。\n官方来源：https://chi2027.acm.org/authors/posters/\n核对日
  期：2026-12-26
 URL:https://chi2027.acm.org/authors/posters/
 END:VEVENT
 BEGIN:VEVENT
+UID:chi2027-panel-registration@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 专题讨论参会注册截止
+DTSTART:20270305T120000Z
+DTEND:20270305T120100Z
+DESCRIPTION:2027-03-04 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/panels/\n核对日
+ 期：2026-12-26
+URL:https://chi2027.acm.org/authors/panels/
+END:VEVENT
+BEGIN:VEVENT
 UID:chi2027-registration@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 论文作者参会注册截止
-DTSTART:20270305T115900Z
-DTEND:20270305T120000Z
-DESCRIPTION:2027-03-04 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20270305T120000Z
+DTEND:20270305T120100Z
+DESCRIPTION:2027-03-04 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-video@mmifusion.github.io
 DTSTAMP:20261226T000000Z
 SUMMARY:CHI 2027 · 视频报告提交截止
-DTSTART:20270305T115900Z
-DTEND:20270305T120000Z
-DESCRIPTION:2027-03-04 23:59 AoE (UTC−12)\n官方来源：https://chi2027
- .acm.org/authors/papers/\n核对日期：2026-12-26
+SEQUENCE:1
+DTSTART:20270305T120000Z
+DTEND:20270305T120100Z
+DESCRIPTION:2027-03-04 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/papers/\n核对日
+ 期：2026-12-26
 URL:https://chi2027.acm.org/authors/papers/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-poster-camera@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CHI 2027 · 海报出版终版与视频截止
-DTSTART;VALUE=DATE:20270318
-DTEND;VALUE=DATE:20270319
-DESCRIPTION:2027-03-18 AoE（UTC−12） · 官网按 AoE 当日结束计
- 算。\n官方来源：https://chi2027.acm.org/authors/posters/\n核对日
- 期：2026-12-26
+SUMMARY:CHI 2027 · 海报、学生竞赛、交互演示与论文圆桌出
+ 版终稿截止
+SEQUENCE:1
+DTSTART:20270319T120000Z
+DTEND:20270319T120100Z
+DESCRIPTION:2027-03-18 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。请按赛道核对视频要求。\n官方来源：https://chi2027.ac
+ m.org/authors/posters/\n核对日期：2026-12-26
 URL:https://chi2027.acm.org/authors/posters/
+END:VEVENT
+BEGIN:VEVENT
+UID:chi2027-roundtable-registration@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 学位论文圆桌参会注册截止
+DTSTART:20270319T120000Z
+DTEND:20270319T120100Z
+DESCRIPTION:2027-03-18 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/student-mentoring-p
+ rogram-dissertation-research-roundtable/\n核对日期：2026-12-26
+URL:https://chi2027.acm.org/authors/student-mentoring-program-dissertation-
+ research-roundtable/
 END:VEVENT
 BEGIN:VEVENT
 UID:chi2027-main@mmifusion.github.io
@@ -2416,5 +2761,1058 @@ DTEND;VALUE=DATE:20271030
 DESCRIPTION:2027-10-27 至 2027-10-29 · 官方日期，具体时刻未列
  明\n官方来源：https://uist.acm.org/2027/\n核对日期：2026-12-26
 URL:https://uist.acm.org/2027/
+END:VEVENT
+BEGIN:VEVENT
+UID:ubicomp2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:UbiComp 2027 · 大会举办
+DTSTART;VALUE=DATE:20271003
+DTEND;VALUE=DATE:20271008
+DESCRIPTION:2027-10-03 至 2027-10-07 · 官方日期，具体时刻未列
+ 明\n官方来源：https://www.ubicomp.org/ubicomp-iswc-2027/\n核对日
+ 期：2026-12-26
+URL:https://www.ubicomp.org/ubicomp-iswc-2027/
+END:VEVENT
+BEGIN:VEVENT
+UID:cscw2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CSCW 2027 · 大会举办
+DTSTART;VALUE=DATE:20271016
+DTEND;VALUE=DATE:20271021
+DESCRIPTION:2027-10-16 至 2027-10-20 · 官方日期，具体时刻未列
+ 明\n官方来源：https://cscw.acm.org/2027/\n核对日期：2026-12-26
+URL:https://cscw.acm.org/2027/
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round1-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第一轮提交截止
+DTSTART:20260612T000000Z
+DTEND:20260612T000100Z
+DESCRIPTION:2026-06-11 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://icde2027.github.io/cf-research-papers.html\n核对日期：2026
+ -12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round1-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第一轮作者回复
+DTSTART;VALUE=DATE:20260808
+DTEND;VALUE=DATE:20260816
+DESCRIPTION:2026-08-08 至 2026-08-15 · 官方日期，具体时刻未列
+ 明\n官方来源：https://icde2027.github.io/cf-research-papers.html\n
+ 核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round1-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第一轮录用通知
+DTSTART;VALUE=DATE:20260910
+DTEND;VALUE=DATE:20260911
+DESCRIPTION:2026-09-10 · 官方日期，具体时刻未列明\n官方来
+ 源：https://icde2027.github.io/cf-research-papers.html\n核对日期：2
+ 026-12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round1-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第一轮终稿截止
+DTSTART:20261011T000000Z
+DTEND:20261011T000100Z
+DESCRIPTION:2026-10-10 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://icde2027.github.io/cf-research-papers.html\n核对日期：2026
+ -12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round2-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第二轮提交截止
+DTSTART:20261112T010000Z
+DTEND:20261112T010100Z
+DESCRIPTION:2026-11-11 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://icde2027.github.io/cf-research-papers.html\n核对日期：2026
+ -12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-industry-submit@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 产业与应用提交截止
+DTSTART:20261202T075900Z
+DTEND:20261202T080000Z
+DESCRIPTION:2026-12-01 23:59 PST（美国太平洋时间）\n官方来源
+ ：https://icde2027.github.io/cf-industry-track.html\n核对日期：2026-
+ 12-26
+URL:https://icde2027.github.io/cf-industry-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-demo-submit@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 演示赛道提交截止
+DTSTART:20261208T115900Z
+DTEND:20261208T120000Z
+DESCRIPTION:2026-12-07 23:59 AoE（UTC−12）\n官方来源：https://icde
+ 2027.github.io/cf-demonstrations.html\n核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-demonstrations.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round2-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第二轮作者回复
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270116
+DESCRIPTION:2027-01-08 至 2027-01-15 · 官方日期，具体时刻未列
+ 明\n官方来源：https://icde2027.github.io/cf-research-papers.html\n
+ 核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round2-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第二轮录用通知
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+DESCRIPTION:2027-02-10 · 官方日期，具体时刻未列明\n官方来
+ 源：https://icde2027.github.io/cf-research-papers.html\n核对日期：2
+ 026-12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-industry-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 产业与应用录用通知
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+DESCRIPTION:2027-02-15 · 官方日期，具体时刻未列明\n官方来
+ 源：https://icde2027.github.io/cf-industry-track.html\n核对日期：20
+ 26-12-26
+URL:https://icde2027.github.io/cf-industry-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-demo-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 演示赛道录用通知
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+DESCRIPTION:2027-02-19 · 官方日期，具体时刻未列明\n官方来
+ 源：https://icde2027.github.io/cf-demonstrations.html\n核对日期：20
+ 26-12-26
+URL:https://icde2027.github.io/cf-demonstrations.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-doctoral-submit@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 博士生论坛提交截止
+DTSTART:20270225T115900Z
+DTEND:20270225T120000Z
+DESCRIPTION:2027-02-24 23:59 AoE（UTC−12）\n官方来源：https://icde
+ 2027.github.io/cf-phd-symposium.html\n核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-phd-symposium.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-doctoral-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 博士生论坛录用通知
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+DESCRIPTION:2027-03-01 · 官方日期，具体时刻未列明\n官方来
+ 源：https://icde2027.github.io/cf-phd-symposium.html\n核对日期：202
+ 6-12-26
+URL:https://icde2027.github.io/cf-phd-symposium.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-tutorials-camera@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 教程终稿截止
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+DESCRIPTION:2027-03-01 · AoE 日期，征稿页未列具体时刻\n官方
+ 来源：https://icde2027.github.io/cf-tutorials.html\n核对日期：2026
+ -12-26
+URL:https://icde2027.github.io/cf-tutorials.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-industry-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 产业与应用终稿截止
+DTSTART:20270304T075900Z
+DTEND:20270304T080000Z
+DESCRIPTION:2027-03-03 23:59 PST（美国太平洋时间）\n官方来源
+ ：https://icde2027.github.io/cf-industry-track.html\n核对日期：2026-
+ 12-26
+URL:https://icde2027.github.io/cf-industry-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-round2-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 研究论文第二轮终稿截止
+DTSTART:20270311T010000Z
+DTEND:20270311T010100Z
+DESCRIPTION:2027-03-10 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://icde2027.github.io/cf-research-papers.html\n核对日期：2026
+ -12-26
+URL:https://icde2027.github.io/cf-research-papers.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-doctoral-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 博士生论坛终稿截止
+DTSTART:20270311T115900Z
+DTEND:20270311T120000Z
+DESCRIPTION:2027-03-10 23:59 AoE（UTC−12）\n官方来源：https://icde
+ 2027.github.io/cf-phd-symposium.html\n核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-phd-symposium.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-demo-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 演示赛道终稿截止
+DTSTART:20270311T115900Z
+DTEND:20270311T120000Z
+DESCRIPTION:2027-03-10 23:59 AoE（UTC−12）\n官方来源：https://icde
+ 2027.github.io/cf-demonstrations.html\n核对日期：2026-12-26
+URL:https://icde2027.github.io/cf-demonstrations.html
+END:VEVENT
+BEGIN:VEVENT
+UID:icde2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 大会举办
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270522
+DESCRIPTION:2027-05-17 至 2027-05-21 · 官方日期，具体时刻未列
+ 明\n官方来源：https://icde2027.github.io/important-dates.html\n核
+ 对日期：2026-12-26
+URL:https://icde2027.github.io/important-dates.html
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r1-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第一轮摘要与利益冲突申报截
+ 止
+DTSTART:20260111T115900Z
+DTEND:20260111T120000Z
+DESCRIPTION:2026-01-10 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r1-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第一轮全文截止
+DTSTART:20260118T115900Z
+DTEND:20260118T120000Z
+DESCRIPTION:2026-01-17 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r1-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第一轮作者反馈
+DTSTART;VALUE=DATE:20260310
+DTEND;VALUE=DATE:20260318
+DESCRIPTION:2026-03-10 至 2026-03-17 · 官方日期，具体时刻未列
+ 明\n官方来源：https://2027.sigmod.org/calls_papers_important_dates.s
+ html\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r2-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第二轮摘要与利益冲突申报截
+ 止
+DTSTART:20260411T115900Z
+DTEND:20260411T120000Z
+DESCRIPTION:2026-04-10 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r2-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第二轮全文截止
+DTSTART:20260418T115900Z
+DTEND:20260418T120000Z
+DESCRIPTION:2026-04-17 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r1-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第一轮初次决定通知
+DTSTART;VALUE=DATE:20260419
+DTEND;VALUE=DATE:20260420
+DESCRIPTION:2026-04-19 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r1-revise@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第一轮修订稿提交截止
+DTSTART:20260520T115900Z
+DTEND:20260520T120000Z
+DESCRIPTION:2026-05-19 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r2-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第二轮作者反馈
+DTSTART;VALUE=DATE:20260610
+DTEND;VALUE=DATE:20260618
+DESCRIPTION:2026-06-10 至 2026-06-17 · 官方日期，具体时刻未列
+ 明\n官方来源：https://2027.sigmod.org/calls_papers_important_dates.s
+ html\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r1-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第一轮最终结果通知
+DTSTART;VALUE=DATE:20260612
+DTEND;VALUE=DATE:20260613
+DESCRIPTION:2026-06-12 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r3-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮摘要与利益冲突申报截
+ 止
+DTSTART:20260711T115900Z
+DTEND:20260711T120000Z
+DESCRIPTION:2026-07-10 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r3-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮全文截止
+DTSTART:20260718T115900Z
+DTEND:20260718T120000Z
+DESCRIPTION:2026-07-17 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r2-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第二轮初次决定通知
+DTSTART;VALUE=DATE:20260719
+DTEND;VALUE=DATE:20260720
+DESCRIPTION:2026-07-19 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r2-revise@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第二轮修订稿提交截止
+DTSTART:20260820T115900Z
+DTEND:20260820T120000Z
+DESCRIPTION:2026-08-19 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r3-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮作者反馈
+DTSTART;VALUE=DATE:20260910
+DTEND;VALUE=DATE:20260918
+DESCRIPTION:2026-09-10 至 2026-09-17 · 官方日期，具体时刻未列
+ 明\n官方来源：https://2027.sigmod.org/calls_papers_important_dates.s
+ html\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r2-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第二轮最终结果通知
+DTSTART;VALUE=DATE:20260912
+DTEND;VALUE=DATE:20260913
+DESCRIPTION:2026-09-12 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r4-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第四轮摘要与利益冲突申报截
+ 止
+DTSTART:20261011T115900Z
+DTEND:20261011T120000Z
+DESCRIPTION:2026-10-10 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r4-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第四轮全文截止
+DTSTART:20261018T115900Z
+DTEND:20261018T120000Z
+DESCRIPTION:2026-10-17 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r3-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮初次决定通知
+DTSTART;VALUE=DATE:20261019
+DTEND;VALUE=DATE:20261020
+DESCRIPTION:2026-10-19 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r3-revise@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮修订稿提交截止
+DTSTART:20261120T115900Z
+DTEND:20261120T120000Z
+DESCRIPTION:2026-11-19 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r4-reply@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第四轮作者反馈
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261218
+DESCRIPTION:2026-12-10 至 2026-12-17 · 官方日期，具体时刻未列
+ 明\n官方来源：https://2027.sigmod.org/calls_papers_important_dates.s
+ html\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r3-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第三轮最终结果通知
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+DESCRIPTION:2026-12-12 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-workshop-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 常规研讨会提案通知
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+DESCRIPTION:2027-01-05 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_workshops.shtml\n核对日期：2026-1
+ 2-26
+URL:https://2027.sigmod.org/calls_workshops.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-demo@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 演示赛道提交截止（改期后）
+DTSTART:20270112T115900Z
+DTEND:20270112T120000Z
+DESCRIPTION:2027-01-11 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_sigmod_demos.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_sigmod_demos.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-demo-coi@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 演示利益冲突申报截止（改期后）
+DTSTART:20270113T115900Z
+DTEND:20270113T120000Z
+DESCRIPTION:2027-01-12 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_sigmod_demos.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_sigmod_demos.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r4-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第四轮初次决定通知
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+DESCRIPTION:2027-01-19 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-industrial-reviews@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 产业论文评审意见公布
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+DESCRIPTION:2027-01-26 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-tutorial-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 教程提案通知
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DESCRIPTION:2027-02-01 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-future@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 前沿主题研讨会提案截止
+DTSTART:20270202T115900Z
+DTEND:20270202T120000Z
+DESCRIPTION:2027-02-01 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_workshops.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_workshops.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r4-revise@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第四轮修订稿提交截止
+DTSTART:20270220T115900Z
+DTEND:20270220T120000Z
+DESCRIPTION:2027-02-19 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-industrial-revision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 产业论文修订截止
+DTSTART:20270224T115900Z
+DTEND:20270224T120000Z
+DESCRIPTION:2027-02-23 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-future-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 前沿主题研讨会提案通知
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+DESCRIPTION:2027-03-01 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_workshops.shtml\n核对日期：2026-1
+ 2-26
+URL:https://2027.sigmod.org/calls_workshops.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-industrial-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 产业论文通知
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+DESCRIPTION:2027-03-04 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-demo-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 演示录用通知
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+DESCRIPTION:2027-03-08 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_sigmod_demos.shtml\n核对日期：202
+ 6-12-26
+URL:https://2027.sigmod.org/calls_sigmod_demos.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-r4-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 研究论文第四轮最终结果通知
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+DESCRIPTION:2027-03-12 · 官方日期，具体时刻未列明\n官方来
+ 源：https://2027.sigmod.org/calls_papers_important_dates.shtml\n核对
+ 日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-industrial-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 产业论文终稿截止
+DTSTART:20270319T115900Z
+DTEND:20270319T120000Z
+DESCRIPTION:2027-03-18 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_papers_important_dates.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-demo-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 演示终稿截止（改期后）
+DTSTART:20270402T115900Z
+DTEND:20270402T120000Z
+DESCRIPTION:2027-04-01 23:59 AoE（UTC−12）\n官方来源：https://2027
+ .sigmod.org/calls_sigmod_demos.shtml\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_sigmod_demos.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:sigmod2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:SIGMOD 2027 · 大会举办
+DTSTART;VALUE=DATE:20270613
+DTEND;VALUE=DATE:20270619
+DESCRIPTION:2027-06-13 至 2027-06-18 · 官方日期，具体时刻未列
+ 明\n官方来源：https://2027.sigmod.org/calls_papers_important_dates.s
+ html\n核对日期：2026-12-26
+URL:https://2027.sigmod.org/calls_papers_important_dates.shtml
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202604-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 4 月批次摘要截止
+DTSTART:20260326T000000Z
+DTEND:20260326T000100Z
+DESCRIPTION:2026-03-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202604-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 4 月批次全文截止
+DTSTART:20260402T000000Z
+DTEND:20260402T000100Z
+DESCRIPTION:2026-04-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202605-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 5 月批次摘要截止
+DTSTART:20260426T000000Z
+DTEND:20260426T000100Z
+DESCRIPTION:2026-04-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202605-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 5 月批次全文截止
+DTSTART:20260502T000000Z
+DTEND:20260502T000100Z
+DESCRIPTION:2026-05-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202606-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 6 月批次摘要截止
+DTSTART:20260526T000000Z
+DTEND:20260526T000100Z
+DESCRIPTION:2026-05-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202606-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 6 月批次全文截止
+DTSTART:20260602T000000Z
+DTEND:20260602T000100Z
+DESCRIPTION:2026-06-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202607-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 7 月批次摘要截止
+DTSTART:20260626T000000Z
+DTEND:20260626T000100Z
+DESCRIPTION:2026-06-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202607-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 7 月批次全文截止
+DTSTART:20260702T000000Z
+DTEND:20260702T000100Z
+DESCRIPTION:2026-07-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202608-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 8 月批次摘要截止
+DTSTART:20260726T000000Z
+DTEND:20260726T000100Z
+DESCRIPTION:2026-07-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202608-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 8 月批次全文截止
+DTSTART:20260802T000000Z
+DTEND:20260802T000100Z
+DESCRIPTION:2026-08-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202609-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 9 月批次摘要截止
+DTSTART:20260826T000000Z
+DTEND:20260826T000100Z
+DESCRIPTION:2026-08-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202609-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 9 月批次全文截止
+DTSTART:20260902T000000Z
+DTEND:20260902T000100Z
+DESCRIPTION:2026-09-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202610-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 10 月批次摘要截止
+DTSTART:20260926T000000Z
+DTEND:20260926T000100Z
+DESCRIPTION:2026-09-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202610-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 10 月批次全文截止
+DTSTART:20261002T000000Z
+DTEND:20261002T000100Z
+DESCRIPTION:2026-10-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202611-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 11 月批次摘要截止
+DTSTART:20261026T000000Z
+DTEND:20261026T000100Z
+DESCRIPTION:2026-10-25 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202611-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 11 月批次全文截止
+DTSTART:20261102T010000Z
+DTEND:20261102T010100Z
+DESCRIPTION:2026-11-01 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202612-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 12 月批次摘要截止
+DTSTART:20261126T010000Z
+DTEND:20261126T010100Z
+DESCRIPTION:2026-11-25 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202612-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2026 年 12 月批次全文截止
+DTSTART:20261202T010000Z
+DTEND:20261202T010100Z
+DESCRIPTION:2026-12-01 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202701-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 1 月批次摘要截止
+DTSTART:20261226T010000Z
+DTEND:20261226T010100Z
+DESCRIPTION:2026-12-25 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202701-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 1 月批次全文截止
+DTSTART:20270102T010000Z
+DTEND:20270102T010100Z
+DESCRIPTION:2027-01-01 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-workshop@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研讨会提案提交截止
+DTSTART:20270123T010000Z
+DTEND:20270123T010100Z
+DESCRIPTION:2027-01-22 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/call-for-workshops.html\n核对日期：2026-12-2
+ 6
+URL:https://vldb.org/2027/call-for-workshops.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202702-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 2 月批次摘要截止
+DTSTART:20270126T010000Z
+DTEND:20270126T010100Z
+DESCRIPTION:2027-01-25 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-workshop-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研讨会提案通知
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DESCRIPTION:2027-02-01 · 官方日期，具体时刻未列明\n官方来
+ 源：https://vldb.org/2027/call-for-workshops.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/call-for-workshops.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202702-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 2 月批次全文截止
+DTSTART:20270202T010000Z
+DTEND:20270202T010100Z
+DESCRIPTION:2027-02-01 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202703-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 3 月批次摘要截止
+DTSTART:20270226T010000Z
+DTEND:20270226T010100Z
+DESCRIPTION:2027-02-25 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-demo-abstract@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 演示摘要截止
+DTSTART:20270301T115900Z
+DTEND:20270301T120000Z
+DESCRIPTION:2027-02-28 23:59 AoE（UTC−12）\n官方来源：https://vldb
+ .org/2027/call-for-demos.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-demos.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-202703-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 研究论文 2027 年 3 月批次全文截止
+DTSTART:20270302T010000Z
+DTEND:20270302T010100Z
+DESCRIPTION:2027-03-01 17:00 PST（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/submission-guidelines.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-demo-paper@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 演示提案截止
+DTSTART:20270308T115900Z
+DTEND:20270308T120000Z
+DESCRIPTION:2027-03-07 23:59 AoE（UTC−12）\n官方来源：https://vldb
+ .org/2027/call-for-demos.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-demos.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-industry@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 产业论文提交截止
+DTSTART:20270316T115900Z
+DTEND:20270316T120000Z
+DESCRIPTION:2027-03-15 23:59 AoE（UTC−12）\n官方来源：https://vldb
+ .org/2027/call-for-industrial-track.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-industrial-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-tutorial@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 教程提案提交截止
+DTSTART:20270416T000000Z
+DTEND:20270416T000100Z
+DESCRIPTION:2027-04-15 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/call-for-tutorials.html\n核对日期：2026-12-2
+ 6
+URL:https://vldb.org/2027/call-for-tutorials.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-demo-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 演示录用通知
+DTSTART:20270504T115900Z
+DTEND:20270504T120000Z
+DESCRIPTION:2027-05-03 · 官网列出 23:59 AoE。\n官方来源：https:/
+ /vldb.org/2027/call-for-demos.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-demos.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-industry-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 产业论文初次通知与反馈开始
+DTSTART;VALUE=DATE:20270512
+DTEND;VALUE=DATE:20270513
+DESCRIPTION:2027-05-12 · 官方日期，具体时刻未列明\n官方来
+ 源：https://vldb.org/2027/call-for-industrial-track.html\n核对日期
+ ：2026-12-26
+URL:https://vldb.org/2027/call-for-industrial-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-industry-feedback@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 产业论文反馈截止
+DTSTART:20270520T115900Z
+DTEND:20270520T120000Z
+DESCRIPTION:2027-05-19 23:59 AoE（UTC−12）\n官方来源：https://vldb
+ .org/2027/call-for-industrial-track.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-industrial-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-tutorial-notice@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 教程提案通知
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+DESCRIPTION:2027-05-30 · 官方日期，具体时刻未列明\n官方来
+ 源：https://vldb.org/2027/call-for-tutorials.html\n核对日期：2026-1
+ 2-26
+URL:https://vldb.org/2027/call-for-tutorials.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-industry-decision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 产业论文最终通知
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+DESCRIPTION:2027-06-01 · 官方日期，具体时刻未列明\n官方来
+ 源：https://vldb.org/2027/call-for-industrial-track.html\n核对日期
+ ：2026-12-26
+URL:https://vldb.org/2027/call-for-industrial-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-last-revision@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 本届研究论文最后修订截止
+DTSTART:20270602T000000Z
+DTEND:20270602T000100Z
+DESCRIPTION:2027-06-01 17:00 PDT（美国太平洋时间） · 在此之后
+ 提交的修订稿转入下一届报告安排。\n官方来源：https://v
+ ldb.org/2027/submission-guidelines.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/submission-guidelines.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-industry-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 产业论文终稿截止
+DTSTART:20270616T115900Z
+DTEND:20270616T120000Z
+DESCRIPTION:2027-06-15 23:59 AoE（UTC−12）\n官方来源：https://vldb
+ .org/2027/call-for-industrial-track.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-industrial-track.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-tutorial-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 教程终稿截止
+DTSTART:20270702T000000Z
+DTEND:20270702T000100Z
+DESCRIPTION:2027-07-01 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/call-for-tutorials.html\n核对日期：2026-12-2
+ 6
+URL:https://vldb.org/2027/call-for-tutorials.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-tutorial-slides@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 教程幻灯片提交截止
+DTSTART:20270821T000000Z
+DTEND:20270821T000100Z
+DESCRIPTION:2027-08-20 17:00 PDT（美国太平洋时间）\n官方来源
+ ：https://vldb.org/2027/call-for-tutorials.html\n核对日期：2026-12-2
+ 6
+URL:https://vldb.org/2027/call-for-tutorials.html
+END:VEVENT
+BEGIN:VEVENT
+UID:vldb2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 大会举办
+DTSTART;VALUE=DATE:20270823
+DTEND;VALUE=DATE:20270828
+DESCRIPTION:2027-08-23 至 2027-08-27 · 官方日期，具体时刻未列
+ 明\n官方来源：https://vldb.org/2027/important-dates.html\n核对日
+ 期：2026-12-26
+URL:https://vldb.org/2027/important-dates.html
 END:VEVENT
 END:VCALENDAR

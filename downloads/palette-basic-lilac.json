@@ -1,0 +1,86 @@
+{
+  "id": "lilac",
+  "name": "丁香紫 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#F5EFF8",
+    "#DAC3E3",
+    "#B78CC9",
+    "#8F50A8",
+    "#5A326A"
+  ],
+  "family": "丁香紫",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F5EFF8",
+      "rgb": [
+        245,
+        239,
+        248
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.58
+    },
+    {
+      "hex": "#DAC3E3",
+      "rgb": [
+        218,
+        195,
+        227
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 12.9
+    },
+    {
+      "hex": "#B78CC9",
+      "rgb": [
+        183,
+        140,
+        201
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.61
+    },
+    {
+      "hex": "#8F50A8",
+      "rgb": [
+        143,
+        80,
+        168
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.41
+    },
+    {
+      "hex": "#5A326A",
+      "rgb": [
+        90,
+        50,
+        106
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.0
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

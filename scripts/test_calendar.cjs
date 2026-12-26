@@ -1,5 +1,10 @@
 const assert = require('node:assert/strict');
 const {status} = require('../assets/calendar-core.js');
+const opening = {kind:'instant',at:'2026-12-23T10:00:00-08:00'};
+const nearOpening = status(opening,new Date('2026-12-23T17:59:59Z'));
+assert.equal(nearOpening.remaining,1000);
+assert.equal(nearOpening.imminent,false,'a registration opening is never an urgent deadline');
+assert.ok(status(opening,new Date('2026-12-23T18:00:00Z')).ended);
 const deadline = {kind:'deadline',at:'2026-11-16T23:59:00-12:00'};
 assert.equal(status(deadline,new Date('2026-11-17T11:58:59Z')).ended,false);
 assert.equal(status(deadline,new Date('2026-11-17T11:59:00Z')).ended,true);

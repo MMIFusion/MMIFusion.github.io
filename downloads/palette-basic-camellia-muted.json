@@ -1,0 +1,86 @@
+{
+  "id": "camellia-muted",
+  "name": "山茶粉 · 灰调",
+  "note": "浅 → 深 · 灰调渐阶",
+  "colors": [
+    "#F3EEF0",
+    "#DACDD2",
+    "#BDA5AF",
+    "#997484",
+    "#674C57"
+  ],
+  "family": "山茶粉",
+  "style": "灰调",
+  "uses": [
+    "辅助信息",
+    "消融实验"
+  ],
+  "tips": "适合背景方法、辅助区域与消融层级；关键方法可另外使用一组强调色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F3EEF0",
+      "rgb": [
+        243,
+        238,
+        240
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.3
+    },
+    {
+      "hex": "#DACDD2",
+      "rgb": [
+        218,
+        205,
+        210
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.64
+    },
+    {
+      "hex": "#BDA5AF",
+      "rgb": [
+        189,
+        165,
+        175
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 9.16
+    },
+    {
+      "hex": "#997484",
+      "rgb": [
+        153,
+        116,
+        132
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 5.19
+    },
+    {
+      "hex": "#674C57",
+      "rgb": [
+        103,
+        76,
+        87
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.64
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

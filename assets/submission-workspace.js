@@ -414,6 +414,10 @@
   // 模板名称在白底上使用深金色，正文预览保留原稿的亮黄色。
   const labelInk=(id,color)=>id==='ximengyellow'?'#865b08':color;
   const samples = {
+    emphasis:'先观察**高温目标的边缘**，再对照可见光中的**道路纹理**。',
+    code:'~~~python\n# 均值基线\nir = ir.astype(float)\nfused = (ir + vis) / 2\n~~~',
+    caption:'![两路输入和融合结果](https://mmifusion.github.io/downloads/fusion-diagram.svg)\n\n图 1　红外与可见光的特征融合',
+    table:'| 对比项 | 原图 | 融合图 |\n|:---|:---:|:---:|\n| 热目标 | 清晰 | 清晰 |\n| 路牌 | 模糊 | 可辨 |',
     image:'![两路输入和融合结果](https://mmifusion.github.io/downloads/fusion-diagram.svg)\n\n图 1　融合模型结构',
     quote:'> 两种传感器看到的细节有何不同？先对照行人的轮廓，再看远处的路牌。',
     divider:'先看全图中的目标和背景。\n\n---\n\n再放大局部，比较边缘和纹理。',
@@ -431,7 +435,13 @@
     book:['serif',17,'2','12','0.025','justify','2'],
     letter:['kai',18,'1.9','18','0.05','justify','2'],
     lecture:['sans',17,'2.1','21','0.025','justify','0'],
-    mono:['mono',15,'1.75','12','0','left','0']
+    mono:['mono',15,'1.75','12','0','left','0'],
+    phone:['sans',17,'1.8','18','0.025','justify','0'],
+    abstract:['serif',16,'1.75','9','0','justify','0'],
+    large:['sans',19,'1.95','21','0.025','justify','0'],
+    quiet:['serif',18,'1.9','15','0.05','justify','0'],
+    memo:['sans',16,'1.7','12','0','left','0'],
+    column:['optima',17,'2','15','0.025','justify','2']
   };
   const bodyProps=['font','size','leading','gap','tracking','align','indent'];
   function modelDiagram(studio,id){
@@ -547,16 +557,17 @@
     const onlyStars=()=>stars.getAttribute('aria-pressed')==='true';
     function filterSections(reset=true) {
       const terms=query.value.trim().split(/[\s、，,]+/).map(compact).filter(Boolean);
+      const starred=onlyStars(),category=filter.value;
       let shown=0;
       for (const {label,heading,grid,items} of sections) {
-        const include=!filter.value || filter.value===label;
+        const include=!category || category===label;
         let count=0;
-        for(const item of items){
-          const visible=include && (!onlyStars()||favorites.has(item.id)) && terms.every(term=>item.text.includes(term));
-          item.card.hidden=!visible;
+        if(include)for(const item of items){
+          const visible=(!starred||favorites.has(item.id)) && terms.every(term=>item.text.includes(term));
+          if(item.card.hidden===visible)item.card.hidden=!visible;
           if(visible)count++;
         }
-        heading.hidden = grid.hidden = !count;
+        if(grid.hidden!==!count)heading.hidden=grid.hidden=!count;
         shown+=count;
       }
       if(reset)body.scrollTop=0;
@@ -644,7 +655,8 @@
           const preset=window.SubmissionRender.themeDefaults(option.value);
           const accent=preset.h2.color,note=option.dataset.note||notes[option.value]||'';
           const example=option.dataset.example;
-          const source=example?'## '+(example==='image'?'方法图解':'研究问答')+'\n\n'+samples[example]:specimens[option.value]||defaultText;
+          const topics={image:'方法图解',qa:'研究问答',table:'实验对比',code:'均值基线',emphasis:'细节观察'};
+          const source=example?'## '+topics[example]+'\n\n'+samples[example]:specimens[option.value]||defaultText;
           const tags=[group.label,option.text,note,source,colorTerms(accent),accent];
           if(note.includes('表')||note.includes('图'))tags.push('图表');
           if(note.includes('图'))tags.push('图片 插图 图文');
@@ -802,8 +814,9 @@
     const pasted=menu.querySelector('[value=pasted]');
     const family=$('family'), labels=family.dataset.labels.split('|');
     const favorites=Array.from(menu.options).filter(o=>o!==pasted);
-    const names={body:'正文',paper:'背景',image:'图文',quote:'引导',divider:'分割',qa:'问答',h1:'一级标题',h2:'二级标题',h3:'三级标题'};
-    let level='h1',adjustment=null;
+    const names={body:'正文',paper:'背景',image:'插图',quote:'引导',divider:'分割',qa:'问答',h1:'一级标题',h2:'二级标题',h3:'三级标题',
+      emphasis:'强调',code:'代码块',table:'表格',caption:'图表题注'};
+    let level='h1',adjustment=null,fixTarget;
     function hex(rgb){
       return '#'+rgb.map(c=>Math.round(c).toString(16).padStart(2,'0')).join('').toUpperCase();
     }
@@ -875,7 +888,7 @@
     });
     menu.addEventListener('change',()=>{hint.textContent='';showColors();});
     rack.addEventListener('click',e=>{if(e.target.matches('button'))choose(e.target.value);});
-    fix.addEventListener('click',()=>{if(adjustment)choose(adjustment,level==='paper'?'body':level);});
+    fix.addEventListener('click',()=>{if(adjustment)choose(adjustment,fixTarget);});
     showColors();
 
     // Estimate contrast on the sample's solid base, not a screenshot of the
@@ -888,7 +901,7 @@
     function contrast(){
       ratio.textContent='';fix.hidden=true;adjustment=null;
       const key=level==='paper'?'body':level;
-      const main=sample.querySelector(key==='body'?'p':key);
+      const main=sample.querySelector(({body:'p',emphasis:'strong',code:'pre code',caption:'p+p',table:'th'})[key]||key);
       if(!main)return;
       const label=main.querySelector('[data-heading-badge]')||main;
       const style=getComputedStyle(label);
@@ -907,12 +920,18 @@
       ratio.textContent=names[key]+'对比度约 '+value.toFixed(2)+'∶1'+(low?'，偏低':'');
       ratio.parentElement.classList.toggle('sub-low-contrast',low);
       if(!low)return;
+      // 模块色有时只画边线，继承正文颜色的内容需要调整正文。
+      fixTarget=key;
+      if(['table','code','emphasis','caption'].includes(key)){
+        if(!label.style.color||label.style.color==='inherit')fixTarget='body';
+        else if(hex(foreground.slice(0,3)).toLowerCase()!==colors.get(key).value)return;
+      }
       for(let step=1;step<=32;step++){
         const next=foreground.slice(0,3).map(c=>Math.round(c*(32-step)/32));
         if(score(next)>=target+.12){adjustment=hex(next);break;}
       }
       if(!adjustment)return;
-      fix.hidden=false;fix.textContent=level==='paper'?'加深正文':'加深字色';
+      fix.hidden=false;fix.textContent=fixTarget!==level?'加深正文':'加深字色';
       fix.title='使用 '+adjustment;
     }
     return {
@@ -951,10 +970,17 @@
     const dock=initColorDock(dialog,colors,sample);
     const tabs = Array.from(dialog.querySelectorAll('[data-style-tab]'));
     const panels = Array.from(dialog.querySelectorAll('[data-style-panel]'));
+    const groups=Array.from(dialog.querySelectorAll('[data-style-group]'));
+    const selectedChild=new Map(), parentKey=new Map();
+    for(const group of groups){
+      const name=group.dataset.styleGroup,children=group.querySelectorAll('[data-style-tab]');
+      selectedChild.set(name,children[0].dataset.styleTab);
+      for(const child of children)parentKey.set(child.dataset.styleTab,name);
+    }
     const pieces=Array.from(dialog.querySelectorAll('[data-piece]'));
     const pieceField=level=>level==='paper'?'pattern':level.startsWith('h')?'style':'look';
     const resetCurrent = dialog.querySelector('#sub-reset-current-style');
-    let selected = 'h1', headingLevel = 'h1', sampleVersion = 0, legacyH4;
+    let selected = 'h1', sampleVersion = 0, legacyH4;
 
     // Both rows share one sticky box. Its size also follows zoom and mobile layout.
     const navigation = document.querySelector('.site-navigation');
@@ -986,17 +1012,24 @@
         if (option.label !== label) option.label = label;
       }
     }
-    function markSettings() {
-      markOptions(theme);
-      currentName.textContent = themeName.textContent = theme.selectedOptions[0].text;
-      const custom = fields.some(field => field.value !== 'theme') || Boolean(legacyH4 && Object.values(legacyH4).some(v=>v!=='theme'));
-      opener.dataset.custom = String(custom);
-      opener.title = custom ? '编辑已自定义的样式' : '分模块设置标题、正文、图文与背景等样式';
+    function markSettings(changedLevel) {
       const defaults = window.SubmissionRender.themeDefaults(theme.value);
-      dialog.style.setProperty('--piece-ink',labelInk(theme.value,defaults.h2.color));
-      galleryOpener.style.setProperty('--sub-theme-ink',labelInk(theme.value,defaults.h2.color));
+      // 拖动取色器时只刷新本模块，避免反复重绘其余模块和模板列表。
+      if(!changedLevel){
+        markOptions(theme);
+        currentName.textContent = themeName.textContent = theme.selectedOptions[0].text;
+        const ink=labelInk(theme.value,defaults.h2.color);
+        dialog.style.setProperty('--piece-ink',ink);
+        galleryOpener.style.setProperty('--sub-theme-ink',ink);
+      }
+      const custom = fields.some(field => field.value !== 'theme') || Boolean(legacyH4 && Object.values(legacyH4).some(v=>v!=='theme'));
+      if(opener.dataset.custom!==String(custom)){
+        opener.dataset.custom = String(custom);
+        opener.title = custom ? '编辑已自定义的样式' : '分模块设置标题、正文、图文与背景等样式';
+      }
       for (const field of fields) {
         const {headingLevel: level, headingProperty: prop} = field.dataset;
+        if(changedLevel && level!==changedLevel)continue;
         const inherited = String(defaults[level][prop]);
         const followsTheme = field.value === 'theme';
         let name;
@@ -1011,7 +1044,8 @@
             (prop==='leading'?inherited+' 倍':prop==='gap'?inherited+' px':inherited);
         }
         const caption = document.getElementById(field.getAttribute('aria-describedby'));
-        caption.textContent = (followsTheme || prop === 'color') ? name : '已自选';
+        const state=(followsTheme || prop === 'color') ? name : '已自选';
+        if(caption.textContent!==state)caption.textContent=state;
         // The closed native select stays short even when a swatch shares its row.
         // The caption exposes the effective value without clipping on small phones.
         const themeLabel = followsTheme ? '跟随主题' : '跟随主题 · ' + (prop === 'color' ? inherited.toUpperCase() : name);
@@ -1019,25 +1053,26 @@
         field.closest('.sub-style-field').classList.toggle('is-custom',!followsTheme);
       }
       const values=get();
-      for(const chip of dialog.querySelectorAll('[data-style-panel="paper"] [data-piece]')){
-        const paper={pattern:chip.dataset.piece,color:values.paper.color};
-        Object.assign(chip.firstElementChild.style,SubmissionRender.paperPaint({paper},theme.value));
-      }
       const customized=key=>Object.values(values[key]).some(v=>v!=='theme');
       for(const tab of tabs){
         const key=tab.dataset.styleTab;
-        tab.classList.toggle('customized',key==='title'?['h1','h2','h3'].some(customized):customized(key));
+        const active=selectedChild.has(key)?[...parentKey].some(([child,group])=>key===group&&customized(child)):customized(key);
+        tab.classList.toggle('customized',active);
       }
       for(const panel of panels){
         const key=panel.dataset.stylePanel;
-        if(key!=='title')panel.style.setProperty('--piece-ink',labelInk(theme.value,colors.get(key).value));
-      }
-      for(const piece of pieces){
-        const key=piece.closest('[data-style-panel]').dataset.stylePanel, prop=pieceField(key);
-        const effective=values[key][prop]==='theme'?defaults[key][prop]:values[key][prop];
-        const active=key==='body'?bodyProps.every((prop,i)=>values.body[prop]===bodyPresets[piece.dataset.piece][i]):
-          effective===piece.dataset.piece;
-        piece.setAttribute('aria-pressed',String(active));
+        if(changedLevel && key!==changedLevel)continue;
+        panel.style.setProperty('--piece-ink',labelInk(theme.value,colors.get(key).value));
+        const prop=pieceField(key),effective=values[key][prop]==='theme'?defaults[key][prop]:values[key][prop];
+        for(const piece of panel.querySelectorAll('[data-piece]')){
+          const id=piece.dataset.piece;
+          if(key==='paper'){
+            const paper={pattern:id,color:values.paper.color};
+            Object.assign(piece.firstElementChild.style,SubmissionRender.paperPaint({paper},theme.value));
+          }
+          const active=key==='body'?bodyProps.every((prop,i)=>values.body[prop]===bodyPresets[id][i]):effective===id;
+          if(piece.getAttribute('aria-pressed')!==String(active))piece.setAttribute('aria-pressed',String(active));
+        }
       }
     }
     function set(values) {
@@ -1070,10 +1105,11 @@
         Object.assign(sample.style,window.SubmissionRender.paperPaint(headingStyles,theme.value));
         const result = await window.SubmissionRender.render({
           mode:'markdown', source:samples[selected], theme:theme.value, headingStyles,
-          retainImage:selected==='image'?()=>true:undefined
+          retainImage:['image','caption'].includes(selected)?()=>true:undefined
         });
         if (version === sampleVersion && dialog.open) {
-          if(selected==='image')result.element.querySelector('img')?.replaceWith(modelDiagram(studio,'preview'));
+          if(['image','caption'].includes(selected))result.element.querySelector('img')?.replaceWith(modelDiagram(studio,'preview'));
+          sample.dataset.level=selected;
           sample.replaceChildren(result.element);sample.scrollTop=0;dock.contrast();
         }
       } catch {
@@ -1091,19 +1127,20 @@
       const current = pattern.value === 'theme' ? window.SubmissionRender.themeDefaults(theme.value).paper.pattern : pattern.value;
       if (current === 'plain') pattern.value = 'tint';
     }
-    function changed() {
-      markSettings();
+    function changed(level) {
+      markSettings(level);
       onChange?.();
       paintSample();
     }
     function showTab(level, focus = false) {
-      if(level.startsWith('h'))headingLevel=level;
-      selected = level==='title'?headingLevel:level;
-      const group=selected.startsWith('h')?'title':selected;
-      for(const panel of panels)panel.hidden=![group,selected].includes(panel.dataset.stylePanel);
+      selected = selectedChild.get(level)||level;
+      const group=parentKey.get(selected)||selected;
+      if(group!==selected)selectedChild.set(group,selected);
+      for(const box of groups)box.hidden=box.dataset.styleGroup!==group;
+      for(const panel of panels)panel.hidden=panel.dataset.stylePanel!==selected;
       for (const tab of tabs) {
         const key=tab.dataset.styleTab;
-        const active = key.startsWith('h')?key===headingLevel:key===group;
+        const active = parentKey.has(key)?selectedChild.get(parentKey.get(key))===key:key===group;
         tab.tabIndex = active ? 0 : -1;
         tab.setAttribute('aria-selected',String(active));
         if(key===selected)resetCurrent.textContent = '重置' + tab.getAttribute('aria-label');
@@ -1121,7 +1158,7 @@
       }else{
         const field=dialog.querySelector('#sub-setting-'+selected+'-'+pieceField(selected));
         field.value=id;
-        changed();
+        changed(selected);
       }
     });
     for (const tab of tabs) {
@@ -1144,13 +1181,13 @@
           applyDecorationColor(level);
         } else lastColors.set(level,picker.value);
       }
-      changed();
+      changed(level);
     });
     for (const [level,picker] of colors) {
       picker.addEventListener('input', () => {
         dialog.querySelector('[data-heading-level="'+level+'"][data-heading-property="color"]').value = 'custom';
         applyDecorationColor(level);
-        changed();
+        changed(level);
       });
     }
     resetCurrent.addEventListener('click', () => {
@@ -1184,6 +1221,9 @@
       }
       if (dialog.open && request===workspaceRequest) dialog.close();
     }
+    dialog.querySelector('#sub-piece-preview').addEventListener('click',event=>{
+      openTrial(null,null,event.currentTarget);
+    });
     const showSaved=savedStyles(savedPanel,theme,get,applyChoice);
     bodyPanel.addEventListener('click',event=>{
       const trial=event.target.closest('[data-try-theme]');
@@ -1443,7 +1483,7 @@
       sheet.replaceChildren(make('p','正在排版…','sub-help'));
       dialog.showModal();observer.observe(canvas);switchView('read');
       let draftArticle=api.article();
-      if(id&&(!draftArticle||id!==draft.theme)){
+      if((id&&id!==draft.theme)||(!draftArticle&&draft.source.trim())){
         const result=await SubmissionRender.render({...draft,theme:id,resolveImage:api.resolveImage});
         draftArticle=result.element;
       }else if(draftArticle){
@@ -1485,7 +1525,9 @@
     });
     edit.addEventListener('click',()=>{
       if(!selection||trialAction)return;
+      const settings=backTo?.closest('#sub-gallery[open]');
       const {jump,line,range}=selection;backTo=null;dialog.close();
+      settings?.close();
       api.visit(jump,line,range);
     });
     opener.addEventListener('click',()=>launch());

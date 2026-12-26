@@ -1,0 +1,86 @@
+{
+  "id": "citron-1",
+  "name": "香柚黄 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#535327",
+    "#C6C845",
+    "#D7D8B6",
+    "#A4A8DA",
+    "#3841BD"
+  ],
+  "family": "香柚黄",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#535327",
+      "rgb": [
+        83,
+        83,
+        39
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.97
+    },
+    {
+      "hex": "#C6C845",
+      "rgb": [
+        198,
+        200,
+        69
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 11.75
+    },
+    {
+      "hex": "#D7D8B6",
+      "rgb": [
+        215,
+        216,
+        182
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 14.39
+    },
+    {
+      "hex": "#A4A8DA",
+      "rgb": [
+        164,
+        168,
+        218
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 9.19
+    },
+    {
+      "hex": "#3841BD",
+      "rgb": [
+        56,
+        65,
+        189
+      ],
+      "role": "对照强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.9
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

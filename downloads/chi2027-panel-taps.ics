@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chi2027-panel-taps@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:CHI 2027 · 专题讨论 TAPS 上传截止
+DTSTART:20270129T120000Z
+DTEND:20270129T120100Z
+DESCRIPTION:2027-01-28 AoE（UTC−12）当日结束，按次日 00:00 换
+ 算。\n官方来源：https://chi2027.acm.org/authors/panels/\n核对日
+ 期：2026-12-26
+URL:https://chi2027.acm.org/authors/panels/
+END:VEVENT
+END:VCALENDAR

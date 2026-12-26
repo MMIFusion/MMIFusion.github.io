@@ -28,7 +28,9 @@ NIQE 自然图像模型随计算模块提供，原作者声明见[模型文件�
 | IBSI 纹理特征 | 分别核对矩阵定义与特征公式；GLSZM、GLDZM、NGLDM、NGTDM 中的 47 项还对照了 IBSI 官方公开体模的二维分层参考值。全幅灰度图的分级、方向合并方式与体模的 ROI 输入可在条目中核对。[IBSI 体模](https://ibsi.readthedocs.io/en/latest/06_Digital_phantom_texture_matrices.html) · [数值测试](../scripts/test_metrics_matrix.cjs) |
 | 自然图像模型与感知质量 | BRISQUE 对照 OpenCV 4.11 的三个实测参考结果，NIQE 检查公开模型、裁剪尺寸和常量区域。MEF-SSIM、FSIM、FMI 等使用对应的数值样例、恒等或边界测试。不同算法的模型、窗口和聚合方式分别注明。[BRISQUE](../scripts/test_metrics_brisque.cjs) · [NIQE](../scripts/test_metrics_natural.cjs) · [MEF-SSIM](../scripts/test_metrics_exposure.cjs) · [FSIM](../scripts/test_metrics_visual.cjs) · [FMI](../scripts/test_metrics_perceptual.cjs) |
 
-另外使用 [scikit-image 官方指标库](https://scikit-image.org/docs/stable/api/skimage.metrics.html)、NumPy 和 SciPy 重新计算了 8 组输入的 27 项结果，共 216 次比较。新增核对灰度分布、分位数、梯度、相关系数、SCD、NMI、QMI 以及 VIF 和 VIFp。VIF 的参照计算用完整二维卷积，独立检查前端逐行卷积和下采样相位。SSIM 使用原始分辨率、11 × 11 高斯窗、总体协方差及 255 的动态范围。两源分别计算 SSIM 后取均值；MI 按 bit 相加；PSNR 使用两源的合并均方误差。[独立比对脚本](../scripts/test_metric_library_reference.py)
+另外使用 [scikit-image 官方指标库](https://scikit-image.org/docs/stable/api/skimage.metrics.html)、NumPy 和 SciPy 重新计算了 10 组输入，每组 29 项单图或汇总值以及 22 个分源值，共 510 次比较。新增核对灰度分布、分位数、梯度、相关系数、SCD、NMI、QMI 以及 VIF 和 VIFp。VIF 参照计算用完整二维卷积和中心化窗口，独立检查前端逐行卷积和下采样相位。新测试覆盖低纹理亮区、单侧无边缘和奇数尺寸的五尺度下采样。浏览器在降采样后的低方差窗口直接求方差与协方差，减少两个相近大数相减的损失。SSIM 使用原始分辨率、11 × 11 高斯窗、总体协方差及 255 的动态范围。两源分别计算 SSIM 后取均值；MI 按 bit 相加；PSNR 使用两源的合并均方误差。[独立比对脚本](../scripts/test_metric_library_reference.py)
+
+双源对照展示 12 行，复用 11 对分量。VIF 对分量求和，VIFp 对同一对分量取均值。MI 求和，NMI、CC、SSIM、MS-SSIM、MAE、MSE 取均值。Qabf 按两源的梯度幅值总量加权，某路无梯度时该路无定义，另一端仍可贡献得分。RMSE 和 PSNR 由两路合并后的 MSE 换算。分源文件与原有 CSV 分开，固定样例与上传图像使用相同口径。
 
 2026 年 12 月 9 日重核了常用融合指标的参考图顺序、窗口和求和或求均值的约定。当两张大图的直方图只差一个像素时，JS-D 与 VIFB 口径交叉熵 CE 改用计数直接计算，减少很小的差值在浮点相减时丢失。指标的定义、单位以及 CE 对非共有灰度的处理保持原样。[高精度回归算例](../scripts/test_metrics_fusion_extra.cjs)
 

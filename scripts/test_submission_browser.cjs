@@ -271,6 +271,7 @@ $$
     const selector=(level,field)=>headingDialog.locator('select[data-heading-level="'+level+'"][data-heading-property="'+field+'"]');
     const section=async key=>{
       if(key.startsWith('h'))await headingDialog.locator('#sub-tab-title').click();
+      if(key==='body'||key==='image')await headingDialog.locator('#sub-tab-'+key).click();
       await headingDialog.locator('[data-style-tab="'+key+'"]').click();
     };
     async function marked(select,value,label,caption){
@@ -289,7 +290,7 @@ $$
     assert.equal(await loc('#sub-style-theme-name').textContent(),'莓红述评');
     await section('h2');
     assert.equal(await headingDialog.locator('.sub-style-tabs [aria-selected=true]').getAttribute('data-style-tab'),'title');
-    assert.equal(await headingDialog.locator('.sub-heading-levels [aria-selected=true]').getAttribute('data-style-tab'),'h2');
+    assert.equal(await headingDialog.locator('.sub-heading-levels [aria-selected=true]:visible').getAttribute('data-style-tab'),'h2');
     await marked(selector('h2','style'),'theme',/跟随主题/,'下划线');
     assert.equal(await headingDialog.locator('[data-heading-level="h4"]').count(),0);
     const customH2={style:'sidebar',align:'center',numbering:'chinese',font:'serif',size:'24'};

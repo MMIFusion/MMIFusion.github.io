@@ -1,0 +1,86 @@
+{
+  "id": "iris-curves",
+  "family": "鸢尾紫",
+  "style": "白底曲线",
+  "name": "鸢尾紫 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#5845A3",
+    "#A1741A",
+    "#B5268D",
+    "#18A516",
+    "#18494C"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#5845A3",
+      "rgb": [
+        88,
+        69,
+        163
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.51
+    },
+    {
+      "hex": "#A1741A",
+      "rgb": [
+        161,
+        116,
+        26
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.03
+    },
+    {
+      "hex": "#B5268D",
+      "rgb": [
+        181,
+        38,
+        141
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.79
+    },
+    {
+      "hex": "#18A516",
+      "rgb": [
+        24,
+        165,
+        22
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.43
+    },
+    {
+      "hex": "#18494C",
+      "rgb": [
+        24,
+        73,
+        76
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.02
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

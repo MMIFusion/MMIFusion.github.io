@@ -185,7 +185,7 @@
       sheet.replaceChildren(make('p','正在排版…','sub-help'));
       dialog.showModal();observer.observe(canvas);switchView('read');
       let draftArticle=api.article();
-      if(id&&(!draftArticle||id!==draft.theme)){
+      if((id&&id!==draft.theme)||(!draftArticle&&draft.source.trim())){
         const result=await SubmissionRender.render({...draft,theme:id,resolveImage:api.resolveImage});
         draftArticle=result.element;
       }else if(draftArticle){
@@ -227,7 +227,9 @@
     });
     edit.addEventListener('click',()=>{
       if(!selection||trialAction)return;
+      const settings=backTo?.closest('#sub-gallery[open]');
       const {jump,line,range}=selection;backTo=null;dialog.close();
+      settings?.close();
       api.visit(jump,line,range);
     });
     opener.addEventListener('click',()=>launch());

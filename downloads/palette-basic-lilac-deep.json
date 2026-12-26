@@ -1,0 +1,86 @@
+{
+  "id": "lilac-deep",
+  "name": "丁香紫 · 深邃",
+  "note": "浅 → 深 · 深邃渐阶",
+  "colors": [
+    "#EDE0EF",
+    "#CFAFD6",
+    "#AD76B8",
+    "#7C4688",
+    "#45274B"
+  ],
+  "family": "丁香紫",
+  "style": "深邃",
+  "uses": [
+    "强调层级",
+    "区域标注"
+  ],
+  "tips": "深色适合重点块、标题或细线；大面积深色填充时参考各色位的建议字色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#EDE0EF",
+      "rgb": [
+        237,
+        224,
+        239
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 16.51
+    },
+    {
+      "hex": "#CFAFD6",
+      "rgb": [
+        207,
+        175,
+        214
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.76
+    },
+    {
+      "hex": "#AD76B8",
+      "rgb": [
+        173,
+        118,
+        184
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.06
+    },
+    {
+      "hex": "#7C4688",
+      "rgb": [
+        124,
+        70,
+        136
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.8
+    },
+    {
+      "hex": "#45274B",
+      "rgb": [
+        69,
+        39,
+        75
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.77
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

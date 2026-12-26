@@ -1,0 +1,86 @@
+{
+  "id": "camellia-vintage",
+  "name": "山茶粉 · 复古",
+  "note": "浅 → 深 · 复古渐阶",
+  "colors": [
+    "#F4E6EE",
+    "#DEB5CE",
+    "#C57AA8",
+    "#9F467C",
+    "#612B4C"
+  ],
+  "family": "山茶粉",
+  "style": "复古",
+  "uses": [
+    "学术海报",
+    "组会封面"
+  ],
+  "tips": "适合低饱和的海报与章节页；用最浅色作底，最深色建立标题层级。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F4E6EE",
+      "rgb": [
+        244,
+        230,
+        238
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.4
+    },
+    {
+      "hex": "#DEB5CE",
+      "rgb": [
+        222,
+        181,
+        206
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.61
+    },
+    {
+      "hex": "#C57AA8",
+      "rgb": [
+        197,
+        122,
+        168
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.72
+    },
+    {
+      "hex": "#9F467C",
+      "rgb": [
+        159,
+        70,
+        124
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.77
+    },
+    {
+      "hex": "#612B4C",
+      "rgb": [
+        97,
+        43,
+        76
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.72
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

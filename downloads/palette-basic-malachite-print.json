@@ -1,0 +1,86 @@
+{
+  "id": "malachite-print",
+  "family": "孔雀绿",
+  "style": "灰阶印刷",
+  "name": "孔雀绿 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#EFF5F2",
+    "#A8C8BB",
+    "#5E947D",
+    "#375649",
+    "#16221D"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#EFF5F2",
+      "rgb": [
+        239,
+        245,
+        242
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.01
+    },
+    {
+      "hex": "#A8C8BB",
+      "rgb": [
+        168,
+        200,
+        187
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.64
+    },
+    {
+      "hex": "#5E947D",
+      "rgb": [
+        94,
+        148,
+        125
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.01
+    },
+    {
+      "hex": "#375649",
+      "rgb": [
+        55,
+        86,
+        73
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.11
+    },
+    {
+      "hex": "#16221D",
+      "rgb": [
+        22,
+        34,
+        29
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.4
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

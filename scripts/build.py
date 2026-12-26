@@ -245,12 +245,12 @@ def palette_cards(records, basic=False):
     cards, archive = [], []
     for index, record in enumerate(records, 1):
         stem = 'palette-basic-' + record['id'] if basic else f'palette-{index}'
-        signature = (record['tips'], tuple(record['roles']), tuple(record['uses']))
+        signature = (record['tips'], tuple(record['roles']), tuple(record['uses']), record['style'], record['background'], record['note'])
         if signature not in guide_ids:
             guide_ids[signature] = len(guides)
-            guides.append({key: record[key] for key in ('tips', 'roles', 'uses')})
-        entries.append({key: record[key] for key in ('name', 'note', 'family', 'style', 'background', 'colors')} |
-                       {'id': stem, 'guide': guide_ids[signature]})
+            guides.append({key: record[key] for key in ('tips', 'roles', 'uses','style','background','note')})
+        # 同一风格的说明共用一份，保留手工命名、色号与原始下载编号。
+        entries.append([stem, record['family'], record['name'], record['colors'], guide_ids[signature]])
         colors = ', '.join(record['colors'])
         meta = E(record['family']) + ' · ' + E(record['style'])
         if index <= 12:
@@ -323,7 +323,9 @@ def palette_section(basic=False):
     for key,label,values in [('family','色系',COMMUNITY['paletteLibrary']['families']),('style','风格',COMMUNITY['paletteLibrary']['basicStyles' if basic else 'meetingStyles']),('use','用途',list(dict.fromkeys(u for p in records for u in p['uses'])))]:
         opts=''.join(f'<option value="{E(v)}">{E(v)}</option>' for v in values)
         filters.append(f'<label>{label}<select data-palette-filter="{key}"><option value="">全部{label}</option>{opts}</select></label>')
-    toolbar=f'<div class="palette-toolbar" data-palette-controls><label class="palette-search"><span>搜索配色</span><input type="search" data-palette-search-input placeholder="搜索名称、用途或近似 HEX" aria-label="搜索{title[:4]}"></label>{"".join(filters)}<button type="button" data-palette-reset class="text-link">重置</button><p data-palette-count aria-live="polite"></p></div>'
+    picks=['明度等阶','灰阶印刷','柔雾','深邃'] if basic else ['白底曲线','正负偏差','模块流程','深色演示']
+    quick=''.join(f'<button type="button" data-palette-style="{s}" aria-pressed="false">{s}</button>' for s in picks)
+    toolbar=f'<div class="palette-toolbar" data-palette-controls><label class="palette-search"><span>搜索配色</span><input type="search" data-palette-search-input placeholder="名称、用途、HEX 或 RGB" aria-label="搜索{title[:4]}"></label>{"".join(filters)}<button type="button" data-palette-reset class="text-link">重置</button><div class="palette-picks" role="group" aria-label="常用风格">{quick}</div><p data-palette-count aria-live="polite"></p></div>'
     pagination='<nav class="palette-pagination" aria-label="'+('基础色系' if basic else '组会配色')+'分页" data-palette-pagination tabindex="-1" hidden><button class="button secondary" data-palette-prev>← 上一页</button><span data-palette-page-label aria-live="polite"></span><button class="button secondary" data-palette-next>下一页 →</button></nav>'
     empty='<div class="empty-state" data-palette-empty hidden><h3>没有匹配的配色</h3><p>试试其他色系、用途或关键词。</p><button class="button secondary" data-palette-reset>清除筛选</button></div>'
     return f'<section class="wrap section compact-top palette-series" id="{section_id}" data-palette-library><div class="section-heading"><div><p class="eyebrow">{len(records)} COLOR SETS</p><h2>{title}</h2><p>{subtitle}</p></div><a class="button secondary" href="downloads/palettes-{kind}.zip" download>下载本系列 ↓</a></div>{toolbar}{pagination}{palette_cards(records,basic)}{empty}{pagination}</section>'
@@ -442,7 +444,7 @@ def main():
     page('palettes.html','配色模板',palettes(),extras=palette_assets())
     page('about.html','关于我们',about(),'about',extras='<link rel="stylesheet" href="assets/people.css"><script defer src="assets/update-log.js"></script>')
     page('submission.html','我要投稿',submission.submission(),'submission',
-         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、78 套排版模板、分模块搭配、手机预览、图片公式与完整投稿包。',
+         description='为公众号多模态信息融合编排稿件，支持 Markdown、公众号 HTML、96 套排版模板、分模块搭配、手机预览、图片公式与完整投稿包。',
          extras=('<link rel="stylesheet" href="assets/submission-vendor/codemirror-5.65.21.css">'
                  '<link rel="stylesheet" href="assets/submission-workspace.css">'
                  '<script defer src="assets/submission-vendor/codemirror-5.65.21.min.js"></script>'

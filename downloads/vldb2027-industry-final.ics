@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vldb2027-industry-final@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:VLDB 2027 · 产业论文终稿截止
+DTSTART:20270616T115900Z
+DTEND:20270616T120000Z
+DESCRIPTION:2027-06-15 23:59 AoE（UTC−12）\n官方来源：https://vldb
+ .org/2027/call-for-industrial-track.html\n核对日期：2026-12-26
+URL:https://vldb.org/2027/call-for-industrial-track.html
+END:VEVENT
+END:VCALENDAR

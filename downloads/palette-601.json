@@ -1,0 +1,86 @@
+{
+  "id": "carmine-curves",
+  "family": "胭脂红",
+  "style": "白底曲线",
+  "name": "胭脂红 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#A41A3F",
+    "#178F2F",
+    "#766519",
+    "#4191E5",
+    "#5D2980"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#A41A3F",
+      "rgb": [
+        164,
+        26,
+        63
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.51
+    },
+    {
+      "hex": "#178F2F",
+      "rgb": [
+        23,
+        143,
+        47
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.01
+    },
+    {
+      "hex": "#766519",
+      "rgb": [
+        118,
+        101,
+        25
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.76
+    },
+    {
+      "hex": "#4191E5",
+      "rgb": [
+        65,
+        145,
+        229
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.41
+    },
+    {
+      "hex": "#5D2980",
+      "rgb": [
+        93,
+        41,
+        128
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.03
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

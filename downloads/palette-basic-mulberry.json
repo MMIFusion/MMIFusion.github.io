@@ -1,0 +1,86 @@
+{
+  "id": "mulberry",
+  "name": "桑葚紫 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#F7E9F4",
+    "#E3AED4",
+    "#CA68AF",
+    "#98357D",
+    "#541E45"
+  ],
+  "family": "桑葚紫",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7E9F4",
+      "rgb": [
+        247,
+        233,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 17.92
+    },
+    {
+      "hex": "#E3AED4",
+      "rgb": [
+        227,
+        174,
+        212
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.27
+    },
+    {
+      "hex": "#CA68AF",
+      "rgb": [
+        202,
+        104,
+        175
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.11
+    },
+    {
+      "hex": "#98357D",
+      "rgb": [
+        152,
+        53,
+        125
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.69
+    },
+    {
+      "hex": "#541E45",
+      "rgb": [
+        84,
+        30,
+        69
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.74
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

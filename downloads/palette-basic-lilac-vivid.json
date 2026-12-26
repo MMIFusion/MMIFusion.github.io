@@ -1,0 +1,86 @@
+{
+  "id": "lilac-vivid",
+  "name": "丁香紫 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#F6EEF9",
+    "#E2C5EA",
+    "#C287D2",
+    "#A147BB",
+    "#6C2F7D"
+  ],
+  "family": "丁香紫",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F6EEF9",
+      "rgb": [
+        246,
+        238,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.52
+    },
+    {
+      "hex": "#E2C5EA",
+      "rgb": [
+        226,
+        197,
+        234
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 13.41
+    },
+    {
+      "hex": "#C287D2",
+      "rgb": [
+        194,
+        135,
+        210
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 7.69
+    },
+    {
+      "hex": "#A147BB",
+      "rgb": [
+        161,
+        71,
+        187
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.08
+    },
+    {
+      "hex": "#6C2F7D",
+      "rgb": [
+        108,
+        47,
+        125
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.97
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -175,6 +175,13 @@ async function checkWorkbench(browser,base,width) {
     const stopped=()=>page.waitForFunction(()=>!document.querySelector('.chart-sticks').getAnimations({subtree:true}).length,null,{timeout:3000});
     const show=()=>card.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     await show();await pulse();
+    if(width>760){
+      const active=await page.evaluate(()=>['.chart-sticks','.palette-fan'].map(sel=>{
+        const items=document.querySelector(sel).getAnimations({subtree:true});
+        return Math.round(Math.max(...items.map(m=>m.effect.getComputedTiming().endTime)));
+      }));
+      assert.deepEqual(active,[920,920],'both drawings play together');
+    }
     const metrics=await chart.evaluate(el=>{
       const art=el.parentElement, bars=[...el.children],motion=bars.map(b=>b.getAnimations()[0]);
       const timings=motion.map(a=>a.effect.getTiming());

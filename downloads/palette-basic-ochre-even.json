@@ -1,0 +1,86 @@
+{
+  "id": "ochre-even",
+  "family": "赭石",
+  "style": "明度等阶",
+  "name": "赭石 · 明度等阶",
+  "note": "浅 → 深 · 连续量热图 · 区域分级",
+  "colors": [
+    "#F6ECE5",
+    "#DBB495",
+    "#BF7C46",
+    "#83532D",
+    "#492F19"
+  ],
+  "uses": [
+    "连续量热图",
+    "区域分级"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#F6ECE5",
+      "rgb": [
+        246,
+        236,
+        229
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.05
+    },
+    {
+      "hex": "#DBB495",
+      "rgb": [
+        219,
+        180,
+        149
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.97
+    },
+    {
+      "hex": "#BF7C46",
+      "rgb": [
+        191,
+        124,
+        70
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.19
+    },
+    {
+      "hex": "#83532D",
+      "rgb": [
+        131,
+        83,
+        45
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.48
+    },
+    {
+      "hex": "#492F19",
+      "rgb": [
+        73,
+        47,
+        25
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.32
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

@@ -6,10 +6,12 @@ METHOD:PUBLISH
 BEGIN:VEVENT
 UID:chi2027-poster-submission@mmifusion.github.io
 DTSTAMP:20261226T000000Z
-SUMMARY:CHI 2027 · 海报论文提交截止
-DTSTART;VALUE=DATE:20270121
-DTEND;VALUE=DATE:20270122
-DESCRIPTION:2027-01-21 AoE（UTC−12） · 官网按 AoE 当日结束计
+SUMMARY:CHI 2027 · 海报、学生竞赛、交互演示与论文圆桌提
+ 交截止
+SEQUENCE:1
+DTSTART:20270122T120000Z
+DTEND:20270122T120100Z
+DESCRIPTION:2027-01-21 AoE（UTC−12）当日结束，按次日 00:00 换
  算。\n官方来源：https://chi2027.acm.org/authors/posters/\n核对日
  期：2026-12-26
 URL:https://chi2027.acm.org/authors/posters/

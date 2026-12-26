@@ -1,0 +1,86 @@
+{
+  "id": "lapis-3",
+  "name": "群青 · 重点强调",
+  "note": "结果强调 · 消融实验",
+  "colors": [
+    "#43454C",
+    "#777A88",
+    "#C3C4CB",
+    "#6D76CF",
+    "#354CA7"
+  ],
+  "family": "群青",
+  "style": "重点强调",
+  "uses": [
+    "结果强调",
+    "消融实验"
+  ],
+  "roles": [
+    "正文辅助",
+    "基线方法",
+    "背景区域",
+    "次要结果",
+    "核心结果"
+  ],
+  "tips": "前三色弱化背景信息，后两色突出结果；将核心方法固定使用最后一色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#43454C",
+      "rgb": [
+        67,
+        69,
+        76
+      ],
+      "role": "正文辅助",
+      "textColor": "#FFFFFF",
+      "textContrast": 9.57
+    },
+    {
+      "hex": "#777A88",
+      "rgb": [
+        119,
+        122,
+        136
+      ],
+      "role": "基线方法",
+      "textColor": "#000000",
+      "textContrast": 4.92
+    },
+    {
+      "hex": "#C3C4CB",
+      "rgb": [
+        195,
+        196,
+        203
+      ],
+      "role": "背景区域",
+      "textColor": "#000000",
+      "textContrast": 12.08
+    },
+    {
+      "hex": "#6D76CF",
+      "rgb": [
+        109,
+        118,
+        207
+      ],
+      "role": "次要结果",
+      "textColor": "#000000",
+      "textContrast": 5.14
+    },
+    {
+      "hex": "#354CA7",
+      "rgb": [
+        53,
+        76,
+        167
+      ],
+      "role": "核心结果",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.66
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

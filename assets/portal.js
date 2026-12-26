@@ -63,7 +63,8 @@
         counter.classList.toggle('expired',status.ended);
       }
       const dateLabel = node.querySelector('.date-only');
-      if (dateLabel) setText(dateLabel, status.ended ? '日期已过' : '按官方日期显示');
+      if (dateLabel) setText(dateLabel, status.ended ? '日期已过' :
+        record.event.kind==='instant' ? '官方公布时刻' : '按官方日期显示');
     });
     if (!teaserData) return;
     const today = beijingTime(now).date;
@@ -79,6 +80,11 @@
       card.classList.toggle('event-imminent',status.imminent);
       setText(card.querySelector('span'),event.title);
       const deadline = event.kind === 'deadline';
+      if(event.kind==='instant'){
+        setText(card.querySelector('strong'),record.start.replaceAll('-','.'));
+        setText(card.querySelector('small'),record.clock+' · 北京时间');
+        return;
+      }
       setText(card.querySelector('strong'),deadline ? countdown(status) : event.start.replaceAll('-','.'));
       const dateNote = event.start < today ? '进行中 · 官方日期' : (event.start === today ? '今日 · 官方日期' : '官方日期 · 具体时刻未列明');
       const note = deadline ? (status.imminent ? '72 小时内截止 · 请留足上传时间' : '距离截止 · 实时更新') : dateNote;

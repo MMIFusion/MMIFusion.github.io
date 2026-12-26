@@ -1,0 +1,86 @@
+{
+  "id": "lilac-mist",
+  "name": "丁香紫 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F7F5F9",
+    "#E2DBE7",
+    "#C8B9D1",
+    "#A68DB4",
+    "#7B5C8D"
+  ],
+  "family": "丁香紫",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F7F5F9",
+      "rgb": [
+        247,
+        245,
+        249
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.38
+    },
+    {
+      "hex": "#E2DBE7",
+      "rgb": [
+        226,
+        219,
+        231
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.52
+    },
+    {
+      "hex": "#C8B9D1",
+      "rgb": [
+        200,
+        185,
+        209
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 11.32
+    },
+    {
+      "hex": "#A68DB4",
+      "rgb": [
+        166,
+        141,
+        180
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 7.09
+    },
+    {
+      "hex": "#7B5C8D",
+      "rgb": [
+        123,
+        92,
+        141
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.59
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

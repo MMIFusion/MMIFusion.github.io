@@ -102,7 +102,7 @@
     }
   }
 
-  function pixelMetrics(a,b,f,n,includeBase) {
+  function pixelMetrics(a,b,f,n,includeBase,bySource) {
     const [ha,hb,hf,errors]=Array.from({length:4},()=>counts(256));
     const [jab,jaf,jbf]=Array.from({length:3},()=>counts(65536));
     let sa=0,sb=0,sf=0,aa=0,bb=0,ff=0,af=0,bf=0,maxae=0;
@@ -118,6 +118,10 @@
     const ia=pairA.mi, ib=pairB.mi, iab=pairInformation(jab,ha,hb,n,false).mi;
     // 两个方向的条件熵都为零时，非恒定图的灰度一一对应，归一化比值精确为 1。
     const fraction=(pair,denominator)=>pair.vi===0 ? 1 : Math.min(1,pair.mi/denominator);
+    if(bySource) {
+      bySource.mi=[ia,ib];
+      bySource.nmi=[pairA,pairB].map(pair=>pair.jointEntropy ? 1+fraction(pair,pair.jointEntropy) : null);
+    }
     const base=includeBase ? {mi:ia+ib,nmi:pairA.jointEntropy && pairB.jointEntropy
       ? 1+(fraction(pairA,pairA.jointEntropy)+fraction(pairB,pairB.jointEntropy))/2 : null} : {};
     const distances=distribution(ha,hf,n), second=distribution(hb,hf,n);
@@ -329,9 +333,9 @@
     return (Math.sqrt(Math.max(0,m2[0])/(n-1))+Math.sqrt(Math.max(0,m2[1])/(n-1)))/2;
   }
 
-  function measure(a,b,f,w,h,includeBase=false) {
+  function measure(a,b,f,w,h,includeBase=false,bySource) {
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||[a,b,f].some(x=>x.length!==w*h)) throw Error('三张图像必须具有相同尺寸');
-    return {...pixelMetrics(a,b,f,w*h,includeBase),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
+    return {...pixelMetrics(a,b,f,w*h,includeBase,bySource),...spatial(a,b,f,w,h),qy:yangQuality(a,b,f,w,h),qsf:relativeFrequency(a,b,f,w,h),gmsd:gmsd(a,b,f,w,h)};
   }
   root.MMIFusionFusionExtra={measure,klMass,centeredProduct};
   if(typeof module==='object'&&module.exports) module.exports=root.MMIFusionFusionExtra;

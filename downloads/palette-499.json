@@ -1,0 +1,86 @@
+{
+  "id": "camellia-1",
+  "name": "山茶粉 · 冷暖对照",
+  "note": "方法对比 · 双模态示意",
+  "colors": [
+    "#53273B",
+    "#CD578D",
+    "#D8B6C5",
+    "#A4DABD",
+    "#38BC75"
+  ],
+  "family": "山茶粉",
+  "style": "冷暖对照",
+  "uses": [
+    "方法对比",
+    "双模态示意"
+  ],
+  "roles": [
+    "主端深色",
+    "主端主色",
+    "过渡浅色",
+    "对照浅色",
+    "对照强调"
+  ],
+  "tips": "前三色组织一侧信息，后两色组织另一侧；例如可见光与红外、基线与改进。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#53273B",
+      "rgb": [
+        83,
+        39,
+        59
+      ],
+      "role": "主端深色",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.2
+    },
+    {
+      "hex": "#CD578D",
+      "rgb": [
+        205,
+        87,
+        141
+      ],
+      "role": "主端主色",
+      "textColor": "#000000",
+      "textContrast": 5.34
+    },
+    {
+      "hex": "#D8B6C5",
+      "rgb": [
+        216,
+        182,
+        197
+      ],
+      "role": "过渡浅色",
+      "textColor": "#000000",
+      "textContrast": 11.42
+    },
+    {
+      "hex": "#A4DABD",
+      "rgb": [
+        164,
+        218,
+        189
+      ],
+      "role": "对照浅色",
+      "textColor": "#000000",
+      "textContrast": 13.34
+    },
+    {
+      "hex": "#38BC75",
+      "rgb": [
+        56,
+        188,
+        117
+      ],
+      "role": "对照强调",
+      "textColor": "#000000",
+      "textContrast": 8.62
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

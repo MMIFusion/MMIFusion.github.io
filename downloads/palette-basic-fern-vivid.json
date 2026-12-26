@@ -1,0 +1,86 @@
+{
+  "id": "fern-vivid",
+  "name": "蕨叶绿 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E9F8ED",
+    "#B5E7C1",
+    "#69CE82",
+    "#35A250",
+    "#1F6130"
+  ],
+  "family": "蕨叶绿",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E9F8ED",
+      "rgb": [
+        233,
+        248,
+        237
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.11
+    },
+    {
+      "hex": "#B5E7C1",
+      "rgb": [
+        181,
+        231,
+        193
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.17
+    },
+    {
+      "hex": "#69CE82",
+      "rgb": [
+        105,
+        206,
+        130
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 10.75
+    },
+    {
+      "hex": "#35A250",
+      "rgb": [
+        53,
+        162,
+        80
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.44
+    },
+    {
+      "hex": "#1F6130",
+      "rgb": [
+        31,
+        97,
+        48
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.47
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

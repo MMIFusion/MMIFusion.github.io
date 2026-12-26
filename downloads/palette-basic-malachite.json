@@ -1,0 +1,86 @@
+{
+  "id": "malachite",
+  "name": "孔雀绿 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#E4FAF1",
+    "#9CEDCB",
+    "#47DE9E",
+    "#1DA069",
+    "#0F5538"
+  ],
+  "family": "孔雀绿",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E4FAF1",
+      "rgb": [
+        228,
+        250,
+        241
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.24
+    },
+    {
+      "hex": "#9CEDCB",
+      "rgb": [
+        156,
+        237,
+        203
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.39
+    },
+    {
+      "hex": "#47DE9E",
+      "rgb": [
+        71,
+        222,
+        158
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.21
+    },
+    {
+      "hex": "#1DA069",
+      "rgb": [
+        29,
+        160,
+        105
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 6.28
+    },
+    {
+      "hex": "#0F5538",
+      "rgb": [
+        15,
+        85,
+        56
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.84
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

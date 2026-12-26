@@ -1,0 +1,86 @@
+{
+  "id": "camellia-curves",
+  "family": "山茶粉",
+  "style": "白底曲线",
+  "name": "山茶粉 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#952C5C",
+    "#179018",
+    "#865E1C",
+    "#1D97D2",
+    "#522C8B"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#952C5C",
+      "rgb": [
+        149,
+        44,
+        92
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.52
+    },
+    {
+      "hex": "#179018",
+      "rgb": [
+        23,
+        144,
+        24
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.04
+    },
+    {
+      "hex": "#865E1C",
+      "rgb": [
+        134,
+        94,
+        28
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.78
+    },
+    {
+      "hex": "#1D97D2",
+      "rgb": [
+        29,
+        151,
+        210
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.41
+    },
+    {
+      "hex": "#522C8B",
+      "rgb": [
+        82,
+        44,
+        139
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

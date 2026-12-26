@@ -1,0 +1,86 @@
+{
+  "id": "lagoon-print",
+  "family": "潟湖青",
+  "style": "灰阶印刷",
+  "name": "潟湖青 · 灰阶印刷",
+  "note": "浅 → 深 · 灰度打印 · 消融实验",
+  "colors": [
+    "#EEF5F5",
+    "#A6C7CA",
+    "#5A9296",
+    "#355558",
+    "#152222"
+  ],
+  "uses": [
+    "灰度打印",
+    "消融实验"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "降低色彩饱和度，用较大的明度差区分实验组。打印前请再检查线型、标记与纸张效果。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#EEF5F5",
+      "rgb": [
+        238,
+        245,
+        245
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.01
+    },
+    {
+      "hex": "#A6C7CA",
+      "rgb": [
+        166,
+        199,
+        202
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.64
+    },
+    {
+      "hex": "#5A9296",
+      "rgb": [
+        90,
+        146,
+        150
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 5.99
+    },
+    {
+      "hex": "#355558",
+      "rgb": [
+        53,
+        85,
+        88
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.1
+    },
+    {
+      "hex": "#152222",
+      "rgb": [
+        21,
+        34,
+        34
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 16.36
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

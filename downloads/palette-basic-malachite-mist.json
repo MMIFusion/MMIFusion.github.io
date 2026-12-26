@@ -1,0 +1,86 @@
+{
+  "id": "malachite-mist",
+  "name": "孔雀绿 · 柔雾",
+  "note": "浅 → 深 · 柔雾渐阶",
+  "colors": [
+    "#F0F8F4",
+    "#C6E7D6",
+    "#94D1B2",
+    "#57B787",
+    "#347A56"
+  ],
+  "family": "孔雀绿",
+  "style": "柔雾",
+  "uses": [
+    "模块示意",
+    "浅色背景"
+  ],
+  "tips": "适合大面积模块填充；浅色块之间增加留白或深色边框，避免投影时边界消失。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F0F8F4",
+      "rgb": [
+        240,
+        248,
+        244
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.44
+    },
+    {
+      "hex": "#C6E7D6",
+      "rgb": [
+        198,
+        231,
+        214
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 15.8
+    },
+    {
+      "hex": "#94D1B2",
+      "rgb": [
+        148,
+        209,
+        178
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 12.02
+    },
+    {
+      "hex": "#57B787",
+      "rgb": [
+        87,
+        183,
+        135
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.53
+    },
+    {
+      "hex": "#347A56",
+      "rgb": [
+        52,
+        122,
+        86
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.17
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

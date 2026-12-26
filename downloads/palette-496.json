@@ -1,0 +1,86 @@
+{
+  "id": "mulberry-4",
+  "name": "桑葚紫 · 多组对比",
+  "note": "方法对比 · 多组实验",
+  "colors": [
+    "#923378",
+    "#BB6F44",
+    "#5F8938",
+    "#57C2A9",
+    "#3840B2"
+  ],
+  "family": "桑葚紫",
+  "style": "多组对比",
+  "uses": [
+    "方法对比",
+    "多组实验"
+  ],
+  "roles": [
+    "方法一",
+    "方法二",
+    "方法三",
+    "方法四",
+    "方法五"
+  ],
+  "tips": "五种颜色用于不同方法或实验组；曲线配合线型、标记和图例，不依赖颜色单独区分。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#923378",
+      "rgb": [
+        146,
+        51,
+        120
+      ],
+      "role": "方法一",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.08
+    },
+    {
+      "hex": "#BB6F44",
+      "rgb": [
+        187,
+        111,
+        68
+      ],
+      "role": "方法二",
+      "textColor": "#000000",
+      "textContrast": 5.47
+    },
+    {
+      "hex": "#5F8938",
+      "rgb": [
+        95,
+        137,
+        56
+      ],
+      "role": "方法三",
+      "textColor": "#000000",
+      "textContrast": 5.12
+    },
+    {
+      "hex": "#57C2A9",
+      "rgb": [
+        87,
+        194,
+        169
+      ],
+      "role": "方法四",
+      "textColor": "#000000",
+      "textContrast": 9.69
+    },
+    {
+      "hex": "#3840B2",
+      "rgb": [
+        56,
+        64,
+        178
+      ],
+      "role": "方法五",
+      "textColor": "#FFFFFF",
+      "textContrast": 8.25
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

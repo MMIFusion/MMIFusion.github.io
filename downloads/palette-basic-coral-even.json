@@ -1,0 +1,86 @@
+{
+  "id": "coral-even",
+  "family": "珊瑚",
+  "style": "明度等阶",
+  "name": "珊瑚 · 明度等阶",
+  "note": "浅 → 深 · 连续量热图 · 区域分级",
+  "colors": [
+    "#FCEAE8",
+    "#F1AA9F",
+    "#E5624E",
+    "#B02E1A",
+    "#651A0F"
+  ],
+  "uses": [
+    "连续量热图",
+    "区域分级"
+  ],
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "tips": "沿 CIELAB 明度轴等间隔取样，浅色对应低值，深色对应高值。不同子图共用同一范围和图例。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#FCEAE8",
+      "rgb": [
+        252,
+        234,
+        232
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.07
+    },
+    {
+      "hex": "#F1AA9F",
+      "rgb": [
+        241,
+        170,
+        159
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 10.99
+    },
+    {
+      "hex": "#E5624E",
+      "rgb": [
+        229,
+        98,
+        78
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.19
+    },
+    {
+      "hex": "#B02E1A",
+      "rgb": [
+        176,
+        46,
+        26
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.46
+    },
+    {
+      "hex": "#651A0F",
+      "rgb": [
+        101,
+        26,
+        15
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.3
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

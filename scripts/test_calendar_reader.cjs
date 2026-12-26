@@ -56,7 +56,8 @@ async function exercise(browser, base, width) {
     assert.ok(await download.isEnabled());
     let requests = 0;
     await page.route(fullPath,route=>{requests++;return route.continue();});
-    assert.deepEqual(await savedCalendar(),['revision','camera','posters-camera','demos-camera'].map(id=>master.get('ieee-vr2027-'+id)));
+    assert.deepEqual(await savedCalendar(),['revision','doctoral-camera','student-volunteer','3dui-camera','early','standard',
+      'camera','posters-camera','demos-camera'].map(id=>master.get('ieee-vr2027-'+id)));
     assert.equal(requests,1);
 
     const query = page.locator('[data-card-search]');
@@ -147,7 +148,7 @@ async function exercise(browser, base, width) {
       return [link.style.getPropertyValue('--meeting-ink'),card.style.getPropertyValue('--meeting-ink'),
         link.querySelector('path').getAttribute('d'),card.querySelector('.conference-mark path').getAttribute('d')];
     }));
-    assert.equal(identities.length,17);
+    assert.equal(identities.length,22);
     assert.equal(new Set(identities.map(([ink])=>ink)).size,identities.length);
     assert.equal(new Set(identities.map(([, , mark])=>mark)).size,identities.length);
     assert.ok(identities.every(([ink,cardInk,mark,cardMark])=>ink === cardInk && mark === cardMark));
@@ -313,14 +314,34 @@ async function exercise(browser, base, width) {
     assert.equal(await month.inputValue(),'week');
     await month.selectOption('next30');await page.reload();
     assert.equal(await month.inputValue(),'next30');
-    assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),['#kdd2027-cycle2-rebuttal']);
+    assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),
+      ['#kdd2027-cycle2-rebuttal','#kdd2027-workshop-paper','#kdd2027-undergrad']);
     await page.clock.setFixedTime(new Date('2027-01-19T11:59:59Z'));
     await page.goto(base+'calendar.html?q=KDD&month=week#agenda');
     assert.deepEqual(await expanded.evaluateAll(links=>links.map(a=>a.hash)),['#kdd2027-cycle2-abstract']); // Jan 26 in Beijing is outside Jan 19–25.
     await page.clock.setFixedTime(new Date('2027-01-19T12:00:00Z'));await page.reload();
     assert.equal(await expanded.count(),0);assert.ok(await download.isDisabled());
     await month.selectOption('next30');
+    assert.deepEqual(await savedCalendar(),[master.get('kdd2027-cycle2-paper'),master.get('kdd2027-workshop-proposal')]);
+    await page.locator('.agenda-filters [value="primary"]').click();
     assert.deepEqual(await savedCalendar(),[master.get('kdd2027-cycle2-paper')]);
+    await page.reload();
+    assert.equal(await page.locator('.agenda-filters [value="primary"]').getAttribute('aria-pressed'),'true');
+    await page.goto(base+'calendar.html?q=VLDB&month=2027-02&kind=primary#agenda');
+    assert.deepEqual(await savedCalendar(),[master.get('vldb2027-202702-paper'),master.get('vldb2027-202703-abstract')]);
+    assert.equal(await page.locator('#vldb2027-202702-paper time').textContent().then(s=>s.split(' · ')[0]),'2027/02/02 09:00');
+    await page.goto(base+'calendar.html?q=CHI&month=2027-01&kind=submission&node=专题讨论#agenda');
+    assert.deepEqual(await savedCalendar(),[master.get('chi2027-panel-rights'),master.get('chi2027-panel-taps')]);
+    await page.locator('.agenda-filters [value="review"]').click();
+    assert.deepEqual(await savedCalendar(),[master.get('chi2027-panel-notice')]);
+    await page.goto(base+'calendar.html?q=ICLR&month=2026-12&kind=submission&node=注册#agenda');
+    assert.deepEqual(await savedCalendar(),[master.get('iclr2027-registration-open')]);
+    assert.match(await page.locator('#iclr2027-registration-open time').textContent(),/2026.12.24 02:00/);
+    assert.equal(await page.locator('#iclr2027-registration-open .countdown').count(),0);
+    await page.goto(base+'calendar.html?q=VLDB&month=2027-05&kind=review&node=演示#agenda');
+    await alarm.selectOption('1');
+    assert.deepEqual(await savedCalendar(),[master.get('vldb2027-demo-notice')]);
+    assert.match(await page.locator('#vldb2027-demo-notice time').textContent(),/2027.05.04 19:59/);
     await page.goto(base+'calendar.html#sigir2027-tutorials'); // Previously published tutorial day now explicitly pending.
     await page.waitForFunction(()=>document.activeElement.id==='sigir2027-tutorials');
     assert.match(await page.locator('#sigir2027-tutorials').innerText(),/待定/);

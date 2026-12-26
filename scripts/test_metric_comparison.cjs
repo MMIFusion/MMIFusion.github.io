@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {readFile}=require('node:fs/promises');
 const {chromium}=require('playwright');
 const serve=require('./browser_test_server.cjs');
-const {samples}=require('./fixtures/metric-samples.json');
+const {samples,sources}=require('./fixtures/metric-samples.json');
 
 async function csv(page,selector) {
   const [file]=await Promise.all([page.waitForEvent('download'),page.locator(selector).click()]);
@@ -23,6 +23,17 @@ async function check(browser,url,width) {
     await page.goto(url+'metrics.html#metric-lab');await ready();
     assert.equal(await p('#metric-pin, #metric-table, .measure-comparison, #metric-compare-export').count(),0);
     assert.deepEqual(await p('.measure-result-head button:visible').allTextContents(),['导出结果 CSV ↓']);
+    const pairs=p('#metric-source-pairs');
+    await pairs.locator('summary').click();
+    assert.equal(await pairs.locator('tbody tr').count(),12);
+    assert.ok(await pairs.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const pairCSV=async()=>{
+      const [header,...rows]=await csv(page,'#metric-pair-export');
+      assert.deepEqual(header.slice(0,4),['metric','IR_F','VIS_F','combined']);
+      assert.equal(rows.length,12);
+      assert.ok(rows.every(row=>row.length===header.length));
+      return Object.fromEntries(rows.map(([id,...row])=>[id.toLowerCase(),row]));
+    };
     for(const [sample,method,key] of [['farm','max','tno-max'],['entrance','mean','entrance-mean'],['entrance','max','entrance-max']]){
       if(await p('#metric-example').inputValue()!==sample) await p('#metric-example').selectOption(sample);
       await p('#metric-fusion-method').selectOption(method);await ready();
@@ -31,6 +42,11 @@ async function check(browser,url,width) {
         return [card.dataset.metricId.toLowerCase(), el.title ? Number(el.title) : ({'+∞':'Infinity','−∞':'-Infinity','无定义':null})[el.textContent]];
       })));
       assert.deepEqual(values,samples[key+'/fusion'],key+' actual browser values');
+      const results=await pairCSV();
+      for(const [id,row] of Object.entries(results)){
+        const parts=sources[key+'/fusion'][id==='vifp'?'vif':id];
+        assert.deepEqual(row.slice(0,3).map(Number),[...parts,values[id]],key+' '+id);
+      }
     }
     assert.equal(engine,0,'every TNO method has its own verified sample without a worker download');
     await page.goto(url+'metrics.html?sample=gradient#metric-lab');await ready();
@@ -38,6 +54,11 @@ async function check(browser,url,width) {
     await p('#metric-fusion-method').selectOption('max');await ready();
     const max=await score('fused-sd');
     assert.ok(Math.abs(max-mean)>.1);
+    await pairs.locator('summary').click();
+    const breakdown=await pairCSV();
+    assert.equal(+breakdown.mse[2],(+breakdown.mse[0]+ +breakdown.mse[1])/2);
+    assert.ok(Math.abs(+breakdown.psnr[2]-10*Math.log10(255**2/+breakdown.mse[2]))<1e-10);
+    await pairs.locator('summary').click();
     assert.equal(await p('.measure-value:visible').count(),77);
     // Broad terms, short codes and the four auxiliary metrics should all
     // resolve to the same definitions as the exact results a reader sees.
@@ -72,6 +93,8 @@ async function check(browser,url,width) {
     await p('#metric-example').selectOption('gradient');await ready();
     assert.equal(await score('fused-sd'),max,'remember the last method for this sample');
     await p('[data-metric-mode=single]').click();await ready();
+    assert.ok(await pairs.isHidden());
+    assert.ok(await p('#metric-pair-export').isDisabled());
     assert.equal(await p('.measure-value:visible').count(),128);
     await p('#metric-example').selectOption('black');await ready();
     assert.equal(await score('mean'),0);
@@ -104,8 +127,17 @@ async function check(browser,url,width) {
     });
     for(const [key,i] of [['ir',0],['vis',1],['fused',1]]) await upload(key,i);
     await ready();
+    await pairs.locator('summary').click();
+    const uploaded=await pairCSV();
+    assert.equal(uploaded.psnr[1],'Infinity','VIS is identical to F');
+    assert.equal(uploaded.cc[0],'NA','IR is constant');
+    assert.equal(uploaded.qabf[0],'NA','IR has no edges');
+    assert.equal(uploaded.qabf[1],uploaded.qabf[2],'only VIS contributes');
+    assert.equal(uploaded.mse[6],"'=test.png");
+    assert.ok(await pairs.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     const firstSD=await score('fused-sd');
     await upload('fused',2);await ready();
+    assert.notEqual((await pairCSV()).psnr[1],'Infinity');
     const nextSD=await score('fused-sd');
     assert.notEqual(firstSD,nextSD,'update after replacing F with a file of the same name');
     const [customHeaders,customValues]=await csv(page,'#metric-export');

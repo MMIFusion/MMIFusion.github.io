@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ieee-vr2027-3dui-camera@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:IEEE VR 2027 · 3DUI 竞赛终稿截止
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+DESCRIPTION:2027-01-12 · 官网标注 AoE 日期，具体时刻未列明
+ 。\n官方来源：https://ieeevr.org/2027/contribute/3dui-contest/\n核
+ 对日期：2026-12-26
+URL:https://ieeevr.org/2027/contribute/3dui-contest/
+END:VEVENT
+END:VCALENDAR

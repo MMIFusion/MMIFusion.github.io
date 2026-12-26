@@ -122,6 +122,15 @@ for key,styles in [('basicPalettes',library['basicStyles']),('palettes',library[
     assert Counter((p['family'],p['style']) for p in rows)==Counter((f,s) for f in library['families'] for s in styles)
     assert len({p['id'] for p in rows})==len(rows)
     assert len({tuple(p['colors']) for p in rows})==len(rows)
+    for row in rows:
+        levels=[116*luminance(c)**(1/3)-16 for c in row['colors']]
+        if row['style']=='白底曲线':
+            assert all(1.05/(luminance(c)+.05)>=3 for c in row['colors']),row['id']
+        if row['style']=='正负偏差':
+            assert levels[0]<levels[1]<levels[2]>levels[3]>levels[4]
+            assert all(abs(levels[i]-levels[4-i])<.6 for i in (0,1)),row['id']
+        if row['style']=='明度等阶':
+            assert all(abs(x-y-18)<.6 for x,y in zip(levels,levels[1:])),row['id']
     for p in rows:
         assert len(p['colors'])==len(p['roles'])==len(set(p['colors']))==5
         assert all(re.fullmatch(r'#[0-9A-F]{6}',c) for c in p['colors'])
@@ -203,16 +212,21 @@ for conference in portal['conferences']:
     if not conference['events']: assert conference.get('pending'), 'Unpublished dates need an explicit notice'
     for event in conference['events']:
         event_ids.append(event['id'])
+        assert event['stage'] in {'submission','meeting','review'}, event['id']
+        if event.get('primary'):
+            assert event['stage']=='submission' and event.get('primary') is True, event['id']
         raw=(OUT/'downloads'/(event['id']+'.ics')).read_bytes()
         assert raw.endswith(b'\r\n') and not raw.replace(b'\r\n',b'').count(b'\n')
         assert all(len(line)<=75 for line in raw.split(b'\r\n'))
         content=raw.decode().replace('\r\n ','')
         assert 'URL:'+event.get('source',conference['source']) in content
-        if event['kind']=='deadline':
+        assert event['kind'] in {'instant','deadline','date'}, event['id']
+        if event['kind']!='date':
+            assert datetime.fromisoformat(event['at']).utcoffset() is not None and 'start' not in event
             expected=datetime.fromisoformat(event['at']).astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
             assert 'DTSTART:'+expected in content
         else:
-            assert event['start'] < event['endExclusive']
+            assert event['start'] < event['endExclusive'] and 'at' not in event
             assert 'DTSTART;VALUE=DATE:'+event['start'].replace('-','') in content
             assert 'DTEND;VALUE=DATE:'+event['endExclusive'].replace('-','') in content
 assert len(event_ids)==len(set(event_ids))
@@ -279,9 +293,10 @@ for v in portal['venues']:
 for identity,grade in {'tmm':'A','iclr':'A','ijcai':'B','prcv':'C','tgrs':'B','tmi':'B','proc-ieee':'A','media':'C','information-fusion':'未收录'}.items():
     assert venue_by_id[identity]['ccf']==grade, identity+' classification mismatch'
 for c in portal['conferences']:
-    identity=c['id'].removesuffix('2027')
+    identity=c.get('venueId',c['id'].removesuffix('2027'))
     if identity in venue_by_id:
         assert venue_by_id[identity]['ccf']=='A'
+        assert venue_by_id[identity]['type']=='会议'
     else:
         # Additional calendar venues are checked against the supplied formal PDF.
         assert c['ccfPage']=={'kdd':35,'sigir':35,'www':70,'chi':64,'uist':64}[identity]
@@ -293,6 +308,11 @@ for note in portal.get('calendarNotes',[]):
     assert note['ccf']==venue_by_id[note['id']]['ccf']
     assert note['id']+'2027@mmifusion.github.io' not in combined
 assert 'DTSTART:20270123T115959Z' in (OUT/'downloads/icml2027-paper.ics').read_text()
+assert 'DTSTART:20260702T000000Z' in (OUT/'downloads/vldb2027-202607-paper.ics').read_text()
+assert 'DTSTART:20270202T010000Z' in (OUT/'downloads/vldb2027-202702-paper.ics').read_text()
+assert 'DTSTART:20270225T115900Z' in (OUT/'downloads/icde2027-doctoral-submit.ics').read_text()
+assert 'DTSTART:20270311T010000Z' in (OUT/'downloads/icde2027-round2-final.ics').read_text()
+assert 'DTSTART:20270112T115900Z' in (OUT/'downloads/sigmod2027-demo.ics').read_text()
 assert 'DTSTART:20270128T220000Z' in (OUT/'downloads/siggraph2027-paper.ics').read_text()
 assert 'DTSTART:20270101T115959Z' in (OUT/'downloads/ieee-vr2027-revision.ics').read_text()
 assert 'DTSTART:20270407T150000Z' in (OUT/'downloads/uist2027-paper.ics').read_text()
@@ -309,7 +329,12 @@ assert 'DTEND;VALUE=DATE:20270219' in (OUT/'downloads/acl2027-response.ics').rea
 assert 'DTEND;VALUE=DATE:20271113' in (OUT/'downloads/ieee-vis2027-main.ics').read_text()
 assert 'DTSTART:20261218T115900Z' in (OUT/'downloads/www2027-resource-paper.ics').read_text()
 assert 'DTSTART:20270212T115900Z' in (OUT/'downloads/sigir2027-resource-repro-paper.ics').read_text()
-assert 'DTSTART:20270305T115900Z' in (OUT/'downloads/chi2027-video.ics').read_text()
+# CHI 和 KDD 采用 AoE 当日结束的边界；VLDB 演示赛道明确写了 23:59。
+assert 'DTSTART:20270305T120000Z' in (OUT/'downloads/chi2027-video.ics').read_text()
+assert 'DTSTART:20270105T120000Z' in (OUT/'downloads/kdd2027-artifact.ics').read_text()
+assert 'DTSTART:20270504T115900Z' in (OUT/'downloads/vldb2027-demo-notice.ics').read_text()
+assert 'DTSTART:20261223T180000Z' in (OUT/'downloads/iclr2027-registration-open.ics').read_text()
+assert 'DTSTART:20261223T020000Z' in (OUT/'downloads/cvpr2027-workshop-notice.ics').read_text()
 assert 'DTEND;VALUE=DATE:20270625' in (OUT/'downloads/cvpr2027-main.ics').read_text()
 # Generated search links may point to deferred cards or native detail elements.
 # Their target IDs must exist in the complete, server-rendered page.

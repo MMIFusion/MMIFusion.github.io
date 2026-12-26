@@ -1,0 +1,86 @@
+{
+  "id": "malachite-vivid",
+  "name": "孔雀绿 · 明亮",
+  "note": "浅 → 深 · 明亮渐阶",
+  "colors": [
+    "#E1FDF3",
+    "#9CF9D8",
+    "#38F3B0",
+    "#0BBD7D",
+    "#066C48"
+  ],
+  "family": "孔雀绿",
+  "style": "明亮",
+  "uses": [
+    "重点标注",
+    "结果强调"
+  ],
+  "tips": "选择中间色突出关键结果；高纯度颜色控制面积，图中正文优先使用深色。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#E1FDF3",
+      "rgb": [
+        225,
+        253,
+        243
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 19.55
+    },
+    {
+      "hex": "#9CF9D8",
+      "rgb": [
+        156,
+        249,
+        216
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 16.96
+    },
+    {
+      "hex": "#38F3B0",
+      "rgb": [
+        56,
+        243,
+        176
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 14.62
+    },
+    {
+      "hex": "#0BBD7D",
+      "rgb": [
+        11,
+        189,
+        125
+      ],
+      "role": "深色强调",
+      "textColor": "#000000",
+      "textContrast": 8.59
+    },
+    {
+      "hex": "#066C48",
+      "rgb": [
+        6,
+        108,
+        72
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.47
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

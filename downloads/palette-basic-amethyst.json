@@ -1,0 +1,86 @@
+{
+  "id": "amethyst",
+  "name": "紫晶 · 经典",
+  "note": "浅 → 深 · 经典渐阶",
+  "colors": [
+    "#F6ECF7",
+    "#DBB6E1",
+    "#BC75C6",
+    "#8D3F98",
+    "#512458"
+  ],
+  "family": "紫晶",
+  "style": "经典",
+  "uses": [
+    "量级热图",
+    "区域标注"
+  ],
+  "tips": "按浅至深表达递增量级；浅色铺底，中间色填充，深色用于轮廓和重点。",
+  "background": "浅色背景",
+  "roles": [
+    "极浅底色",
+    "浅色填充",
+    "中间主色",
+    "深色强调",
+    "极深轮廓"
+  ],
+  "colorDetails": [
+    {
+      "hex": "#F6ECF7",
+      "rgb": [
+        246,
+        236,
+        247
+      ],
+      "role": "极浅底色",
+      "textColor": "#000000",
+      "textContrast": 18.26
+    },
+    {
+      "hex": "#DBB6E1",
+      "rgb": [
+        219,
+        182,
+        225
+      ],
+      "role": "浅色填充",
+      "textColor": "#000000",
+      "textContrast": 11.79
+    },
+    {
+      "hex": "#BC75C6",
+      "rgb": [
+        188,
+        117,
+        198
+      ],
+      "role": "中间主色",
+      "textColor": "#000000",
+      "textContrast": 6.5
+    },
+    {
+      "hex": "#8D3F98",
+      "rgb": [
+        141,
+        63,
+        152
+      ],
+      "role": "深色强调",
+      "textColor": "#FFFFFF",
+      "textContrast": 6.37
+    },
+    {
+      "hex": "#512458",
+      "rgb": [
+        81,
+        36,
+        88
+      ],
+      "role": "极深轮廓",
+      "textColor": "#FFFFFF",
+      "textContrast": 12.05
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

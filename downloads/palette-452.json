@@ -1,0 +1,86 @@
+{
+  "id": "sprout-2",
+  "name": "嫩芽绿 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#71B456",
+    "#98B68B",
+    "#C6DCC9",
+    "#B8B3D6",
+    "#8E61A8"
+  ],
+  "family": "嫩芽绿",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#71B456",
+      "rgb": [
+        113,
+        180,
+        86
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 8.37
+    },
+    {
+      "hex": "#98B68B",
+      "rgb": [
+        152,
+        182,
+        139
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 9.4
+    },
+    {
+      "hex": "#C6DCC9",
+      "rgb": [
+        198,
+        220,
+        201
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.48
+    },
+    {
+      "hex": "#B8B3D6",
+      "rgb": [
+        184,
+        179,
+        214
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 10.46
+    },
+    {
+      "hex": "#8E61A8",
+      "rgb": [
+        142,
+        97,
+        168
+      ],
+      "role": "强调模块",
+      "textColor": "#FFFFFF",
+      "textContrast": 4.75
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

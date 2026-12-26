@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:icde2027-main@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:ICDE 2027 · 大会举办
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270522
+DESCRIPTION:2027-05-17 至 2027-05-21 · 官方日期，具体时刻未列
+ 明\n官方来源：https://icde2027.github.io/important-dates.html\n核
+ 对日期：2026-12-26
+URL:https://icde2027.github.io/important-dates.html
+END:VEVENT
+END:VCALENDAR

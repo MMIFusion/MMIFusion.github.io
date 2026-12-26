@@ -1,0 +1,86 @@
+{
+  "id": "clay-2",
+  "name": "杏陶橙 · 柔和分组",
+  "note": "模块示意 · 组会封面",
+  "colors": [
+    "#CB7343",
+    "#BC9985",
+    "#DFD9C3",
+    "#AFDAD0",
+    "#579AB2"
+  ],
+  "family": "杏陶橙",
+  "style": "柔和分组",
+  "uses": [
+    "模块示意",
+    "组会封面"
+  ],
+  "roles": [
+    "主模块",
+    "次模块",
+    "留白底色",
+    "辅助模块",
+    "强调模块"
+  ],
+  "tips": "适合框架图的大色块与章节页；用深色描边或编号补充分组。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#CB7343",
+      "rgb": [
+        203,
+        115,
+        67
+      ],
+      "role": "主模块",
+      "textColor": "#000000",
+      "textContrast": 6.07
+    },
+    {
+      "hex": "#BC9985",
+      "rgb": [
+        188,
+        153,
+        133
+      ],
+      "role": "次模块",
+      "textColor": "#000000",
+      "textContrast": 8.03
+    },
+    {
+      "hex": "#DFD9C3",
+      "rgb": [
+        223,
+        217,
+        195
+      ],
+      "role": "留白底色",
+      "textColor": "#000000",
+      "textContrast": 14.85
+    },
+    {
+      "hex": "#AFDAD0",
+      "rgb": [
+        175,
+        218,
+        208
+      ],
+      "role": "辅助模块",
+      "textColor": "#000000",
+      "textContrast": 13.76
+    },
+    {
+      "hex": "#579AB2",
+      "rgb": [
+        87,
+        154,
+        178
+      ],
+      "role": "强调模块",
+      "textColor": "#000000",
+      "textContrast": 6.67
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

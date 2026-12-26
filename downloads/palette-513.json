@@ -1,0 +1,86 @@
+{
+  "id": "lime-curves",
+  "family": "黄绿",
+  "style": "白底曲线",
+  "name": "黄绿 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#485B1A",
+    "#5475E3",
+    "#19753D",
+    "#E74BD9",
+    "#6D3023"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#485B1A",
+      "rgb": [
+        72,
+        91,
+        26
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.54
+    },
+    {
+      "hex": "#5475E3",
+      "rgb": [
+        84,
+        117,
+        227
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.03
+    },
+    {
+      "hex": "#19753D",
+      "rgb": [
+        25,
+        117,
+        61
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.75
+    },
+    {
+      "hex": "#E74BD9",
+      "rgb": [
+        231,
+        75,
+        217
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.41
+    },
+    {
+      "hex": "#6D3023",
+      "rgb": [
+        109,
+        48,
+        35
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.01
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

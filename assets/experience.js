@@ -145,7 +145,9 @@
   enableHomeTabs('reading','reading',280,10);
   enableHomeTabs('popular','rank',350,12);
 
-  // 两张卡片共用 600 ms 的单项时长和 320 ms 的错峰，首尾同时起落。
+  // 并排时两张图共用相同的可见区域，避免高矮不同导致色卡先动。
+  const pairedArt=matchMedia('(min-width:761px)');
+  const sticks=$('.chart-sticks');
   for (const chart of $$('.chart-sticks, .palette-fan')) {
     if (!chart.animate) continue;
     const card=chart.closest('.workbench-card'), fan=chart.classList.contains('palette-fan');
@@ -154,7 +156,7 @@
     const pulse = () => {
       if (!motion || !inView || document.hidden || chart.getAnimations({subtree:true}).length) return;
       parts.forEach((part,index) => {
-        const tilt=(index-2)*5;
+        const tilt=(index-(parts.length-1)/2)*5;
         const animation = part.animate(fan ? [
           {rotate:'0deg',translate:'0 0',easing:'ease-in-out'},
           {rotate:-tilt*.3+'deg',translate:'0 2px',offset:.14,easing:'cubic-bezier(.18,.72,.32,1)'},
@@ -169,14 +171,14 @@
           {scale:'1 .96', offset:.69, easing:'ease-out'},
           {scale:'1 1.04', offset:.84, easing:'ease-in-out'},
           {scale:'1 1', opacity:.78}
-        ], {duration:600,delay:320*index/(parts.length-1)});
+        ], {duration:600,delay:320*index/Math.max(1,parts.length-1)});
         running.add(animation);
         animation.onfinish = animation.oncancel = () => running.delete(animation);
       });
     };
     if ('IntersectionObserver' in window) {
-      // Observe the drawing itself. The top of the card enters much earlier on phones.
-      new IntersectionObserver(entries => {
+      // 竖排时跟随色卡中央的色片，短横屏也无需看到整个图框才触发。
+      const visibility=new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting) {
             inView = false;
@@ -186,7 +188,14 @@
             pulse();
           }
         }
-      }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'}).observe(chart);
+      }, {threshold:[0,.8],rootMargin:'-140px 0px 0px 0px'});
+      const observeArt=()=>{
+        visibility.disconnect();
+        inView=false;
+        visibility.observe(fan && !pairedArt.matches?parts[Math.floor(parts.length/2)]:sticks||chart);
+      };
+      observeArt();
+      if(fan)pairedArt.addEventListener('change',observeArt);
     }
     card.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') pulse();

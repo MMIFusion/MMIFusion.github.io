@@ -1,0 +1,86 @@
+{
+  "id": "jade-curves",
+  "family": "翡翠",
+  "style": "白底曲线",
+  "name": "翡翠 · 白底曲线",
+  "note": "白底折线 · 方法对比",
+  "colors": [
+    "#1B6046",
+    "#D923C8",
+    "#2D5ED2",
+    "#E06E1F",
+    "#304917"
+  ],
+  "uses": [
+    "白底折线",
+    "方法对比"
+  ],
+  "roles": [
+    "主方法",
+    "对照一",
+    "对照二",
+    "对照三",
+    "对照四"
+  ],
+  "tips": "五色分别与白底的对比度均达到 3∶1。叠线时仍需用不同点形和虚实线区分，勿只依赖颜色。",
+  "background": "浅色背景",
+  "colorDetails": [
+    {
+      "hex": "#1B6046",
+      "rgb": [
+        27,
+        96,
+        70
+      ],
+      "role": "主方法",
+      "textColor": "#FFFFFF",
+      "textContrast": 7.48
+    },
+    {
+      "hex": "#D923C8",
+      "rgb": [
+        217,
+        35,
+        200
+      ],
+      "role": "对照一",
+      "textColor": "#000000",
+      "textContrast": 5.02
+    },
+    {
+      "hex": "#2D5ED2",
+      "rgb": [
+        45,
+        94,
+        210
+      ],
+      "role": "对照二",
+      "textColor": "#FFFFFF",
+      "textContrast": 5.76
+    },
+    {
+      "hex": "#E06E1F",
+      "rgb": [
+        224,
+        110,
+        31
+      ],
+      "role": "对照三",
+      "textColor": "#000000",
+      "textContrast": 6.42
+    },
+    {
+      "hex": "#304917",
+      "rgb": [
+        48,
+        73,
+        23
+      ],
+      "role": "对照四",
+      "textColor": "#FFFFFF",
+      "textContrast": 10.04
+    }
+  ],
+  "creator": "多模态信息融合",
+  "license": "CC BY 4.0"
+}

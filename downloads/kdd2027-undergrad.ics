@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MMIFusion//Research Calendar//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:kdd2027-undergrad@mmifusion.github.io
+DTSTAMP:20261226T000000Z
+SUMMARY:KDD 2027 · 本科生论坛提交截止
+DTSTART:20270426T115959Z
+DTEND:20270426T120059Z
+DESCRIPTION:2027-04-25 23:59:59 AoE（UTC−12）\n官方来源：https://k
+ dd2027.kdd.org/call-for-undergraduate-consortium/\n核对日期：2026-12-
+ 26
+URL:https://kdd2027.kdd.org/call-for-undergraduate-consortium/
+END:VEVENT
+END:VCALENDAR

@@ -6,18 +6,36 @@ from pathlib import Path
 
 
 def style_controls():
+    groups = {
+        'title': ('标题', ['h1','h2','h3']),
+        'text': ('正文', ['body','emphasis','code']),
+        'media': ('图文', ['image','caption','table']),
+    }
     levels = [('h1', 'H1', '一级标题'), ('h2', 'H2', '二级标题'), ('h3', 'H3', '三级标题'),
-              ('body', '正文', '正文'), ('image', '图文', '图文'), ('quote', '引导', '引导'),
+              ('body', '', '段落'), ('emphasis', '', '强调'), ('code', '', '代码块'),
+              ('image', '', '插图'), ('caption', '', '图表题注'), ('table', '', '表格'), ('quote', '引导', '引导'),
               ('divider', '分割', '分割'), ('paper', '背景', '背景'), ('qa', '问答', '问答')]
     modules = {
         'image': [('mat','留白画框'),('soft','柔和圆角'),('edge','细线图版'),('gallery','深色展台'),
-                  ('film','上下胶片'),('offset','错位衬底'),('polaroid','拍立得'),('album','相册双线')],
+                  ('film','上下胶片'),('offset','错位衬底'),('polaroid','拍立得'),('album','相册双线'),
+                  ('rim','顶边标记'),('proof','校样虚线'),('ground','底部色条'),('slide','幻灯底片')],
         'quote': [('note','侧边引言'),('ticket','虚线便笺'),('bracket','左右夹注'),('lead','顶部导语'),
-                  ('card','圆角提示'),('aside','右侧批注'),('rules','双线摘要'),('alert','重点提醒')],
+                  ('card','圆角提示'),('aside','右侧批注'),('rules','双线摘要'),('alert','重点提醒'),
+                  ('fold','页角批注'),('memo','手记底纹'),('dash','上下虚线'),('outline','线框提要')],
         'divider': [('short','居中短线'),('dashed','细虚线'),('double','双道横线'),('points','间隔圆点'),
-                    ('start','左侧短线'),('band','浅色宽带'),('end','右侧短线'),('stitch','缝线分隔')],
+                    ('start','左侧短线'),('band','浅色宽带'),('end','右侧短线'),('stitch','缝线分隔'),
+                    ('dotline','细点长线'),('rule','通栏实线'),('pair','粗细双线'),('block','居中色块')],
         'qa': [('bubble','对话气泡'),('rail','双色侧栏'),('underline','问题下划线'),('box','答疑卡片'),
-               ('indent','递进问答'),('interview','访谈手记'),('brief','重点答复'),('thread','连续问答')],
+               ('indent','递进问答'),('interview','访谈手记'),('brief','重点答复'),('thread','连续问答'),
+               ('dialog','双侧对话'),('faq','读者答疑'),('reply','回信底线'),('seminar','研讨提纲')],
+        'emphasis': [('accent','主题字色'),('wash','柔和衬底'),('pencil','细下划线'),('mark','荧光笔触'),
+                     ('double','双下划线'),('dotted','点状强调'),('label','小标签'),('tag','描边重点')],
+        'code': [('night','夜间终端'),('paper','白纸边框'),('stripe','左侧标记'),('soft','柔和底色'),
+                 ('shell','墨绿窗口'),('top','顶部色条'),('dashed','虚线示例'),('lines','双横线')],
+        'caption': [('center','居中小字'),('left','左侧说明'),('right','右侧图注'),('caption-rule','题注横线'),
+                    ('ticket','左签图注'),('backdrop','衬底说明'),('bracket','双侧标记'),('serif','宋体图注')],
+        'table': [('three-lines','学术三线'),('stripe','隔行底色'),('header','反白表头'),('grid','细框表格'),
+                  ('first','首列标注'),('open','简洁横线'),('compact','紧凑数据'),('dash','虚线分行')],
     }
     names = dict(font='字体', size='字号', color='颜色', align='对齐方式', style='装饰样式',
                  numbering='标题编号', pattern='纸面纹理', leading='行距', gap='段后间距', indent='首行缩进',
@@ -28,22 +46,25 @@ def style_controls():
         'style': [('plain', '素标题'), ('underline', '下划线'), ('sidebar', '侧边线'), ('band', '色带'), ('badge', '标签'),
                   ('frame', '描边框'), ('rules', '上下横线'), ('corner', '左下折线'), ('index', '索引横线'),
                   ('stamp', '双线印章'), ('marker', '短下划线'), ('rail', '侧栏色签'), ('capsule', '圆角题签'), ('cap', '顶边色带'),
-                  ('bookend', '两侧书挡'), ('docket', '虚线题签'), ('step', '阶梯下沿'), ('folio', '页眉双线')],
+                  ('bookend', '两侧书挡'), ('docket', '虚线题签'), ('step', '阶梯下沿'), ('folio', '页眉双线'),
+                  ('foot', '底部色带'), ('margin', '双线旁注'), ('reverse', '反白标题'), ('stitch', '缝线题头')],
         'numbering': [('none', '无编号'), ('decimal', '阿拉伯数字'), ('padded', '两位数字 01'), ('chinese', '中文序号')],
         'leading': [(v, v+' 倍') for v in ('1.5','1.6','1.7','1.75','1.8','1.85','1.9','1.95','2','2.1','2.2')],
         'gap': [(str(v), f'{v} px') for v in (0,6,9,12,15,18,21,24)],
         'tracking': [('0','标准'),('0.025','0.025 em'),('0.05','0.05 em'),('0.1','0.1 em')],
         'indent': [('0','不缩进'),('1','1 字符'),('2','2 字符')],
         'pattern': [('plain', '白纸'), ('tint', '浅色'), ('grid', '方格'), ('dots', '点阵'), ('ruled', '横线'),
-                    ('diagonal', '斜纹纸'), ('squares', '细网纸'), ('margin', '左页线'), ('wash', '渐淡纸')],
+                    ('diagonal', '斜纹纸'), ('squares', '细网纸'), ('margin', '左页线'), ('wash', '渐淡纸'),
+                    ('cross', '交织纸'), ('notebook','双线纸'), ('edges','上下浅色')],
         'color': [('custom', '自定义')],
     }
-    tabs, panels = [], []
+    tabs, panels = {}, {}
     for level, code, name in levels:
-        first = level == 'h1'
-        tab_id, panel_id = 'sub-tab-' + level, 'sub-settings-' + level
+        first = level in ('h1','body','image')
+        tab_id = ('sub-level-' if level in ('body','image') else 'sub-tab-') + level
+        panel_id = 'sub-settings-' + level
         tab_text = f'<b>{code}</b><span>{name}</span>' if level.startswith('h') else name
-        tabs.append(f'<button type="button" id="{tab_id}" role="tab" data-style-tab="{level}" aria-label="{name}" aria-selected="{str(first).lower()}" aria-controls="{panel_id}" tabindex="{0 if first else -1}">{tab_text}</button>')
+        tabs[level]=f'<button type="button" id="{tab_id}" role="tab" data-style-tab="{level}" aria-label="{name}" aria-selected="{str(first).lower()}" aria-controls="{panel_id}" tabindex="{0 if first else -1}">{tab_text}</button>'
         props = ('font', 'size', 'color', 'align', 'style', 'numbering')
         if level == 'body':
             props = ('font', 'size', 'color', 'leading', 'gap', 'tracking', 'align', 'indent')
@@ -68,29 +89,38 @@ def style_controls():
         hint_text = {'image':'为独立插图添加图框，行内图标和公式保持原样。Markdown 写法为 ![图注](图片路径)。',
                      'quote':'在段首输入 > 和空格即可排成引导段，适合写一句话总结或阅读提示。',
                      'divider':'在空行之间单独输入 ---，即可在两段之间插入分割线。',
-                     'qa':'以「问：」「答：」或「Q:」「A:」开头，每个问题和回答之间留一个空行。',
+                     'qa':'每行以「问：」「答：」或「Q1:」「A1:」开头，可连续换行，也可隔行书写。',
+                     'caption':'识别独立插图后、表格前后的编号题注，如「图 1 融合结构」或「表 2 消融结果」。',
+                     'table':'支持 Markdown 表格和 HTML 数据表。保留每列原有对齐方式，避开排版用的布局表格。',
+                     'code':'适用于三反引号或三波浪线包裹的多行代码，行内代码保持原样。',
+                     'emphasis':'应用于正文中的 **加粗文字**。论文信息标签、链接、公式和手工标色保持原样。',
                      'paper': '纸面配色用于浅色背景和纹理线条。白纸选色后会切换为浅色纸面。',
                      'body': '间距与缩进只调整正文段落。文章信息保持左齐，图表、引用和公式沿用原排版。',
                      'h1': '跟随主题时，稿件顶部的文章标题为 27 px；自选字号同时应用到文章标题和正文中的一级标题。'}.get(level)
         hint = f'<p class="sub-style-hint">{hint_text}</p>' if hint_text else ''
         hidden = '' if first else ' hidden'
         if level == 'body':
-            picks=[('standard','舒展阅读'),('compact','紧凑简报'),('book','宋体长文'),('letter','楷体手记'),('lecture','讲义留白'),('mono','代码笔记')]
+            picks=[('standard','舒展阅读'),('compact','紧凑简报'),('book','宋体长文'),('letter','楷体手记'),('lecture','讲义留白'),('mono','代码笔记'),
+                   ('phone','手机精读'),('abstract','摘要导读'),('large','大字阅读'),('quiet','清雅宋体'),('memo','组会纪要'),('column','专栏随笔')]
         elif level in modules:
             picks=modules[level]
         elif level=='paper':
             picks=choices['pattern']
         else:
-            picks=[item for item in choices['style'] if item[0] in ('sidebar','band','marker','capsule','bookend','docket','step','folio')]
+            picks=[item for item in choices['style'] if item[0] in ('sidebar','band','marker','capsule','bookend','docket','step','folio','foot','margin','reverse','stitch')]
         buttons=''.join(f'<button type="button" data-piece="{value}" aria-pressed="false"><i aria-hidden="true"></i>{label}</button>' for value,label in picks)
-        panels.append(f'<section role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" data-style-panel="{level}"{hidden}><div class="sub-pieces" role="group" aria-label="{name}常用样式">{buttons}</div><div class="sub-style-fields">{"".join(fields)}</div>{hint}</section>')
-    # 标题共用一个入口，内部的三级设置仍可分别保存与重置。
-    title_tab = '<button type="button" role="tab" id="sub-tab-title" data-style-tab="title" aria-controls="sub-settings-title" aria-selected="true">标题</button>'
-    headings = ('<section role="tabpanel" id="sub-settings-title" aria-labelledby="sub-tab-title" data-style-panel="title">'
-                '<div class="sub-heading-levels" role="tablist" aria-label="标题级别">' + ''.join(tabs[:3]) + '</div>'
-                + ''.join(panels[:3]) + '</section>')
-    return ('<div class="sub-style-tabs" role="tablist" aria-label="设置对象">' + title_tab + ''.join(tabs[3:])
-            + '</div><div class="sub-style-panels">' + headings + ''.join(panels[3:]) + '</div>')
+        panels[level]=f'<section role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" data-style-panel="{level}"{hidden}><div class="sub-pieces" role="group" aria-label="{name}常用样式">{buttons}</div><div class="sub-style-fields">{"".join(fields)}</div>{hint}</section>'
+    for key,(name,sections) in groups.items():
+        first=key=='title'
+        tab_id='sub-tab-'+(key if first else sections[0])
+        tabs[key]=f'<button type="button" role="tab" id="{tab_id}" data-style-tab="{key}" aria-controls="sub-settings-{key}" aria-selected="{str(first).lower()}" tabindex="{0 if first else -1}">{name}</button>'
+        hidden='' if first else ' hidden'
+        panels[key]=(f'<section role="tabpanel" id="sub-settings-{key}" aria-labelledby="{tab_id}" data-style-group="{key}"{hidden}>'
+                     f'<div class="sub-heading-levels" role="tablist" aria-label="{name}选项">' + ''.join(tabs[k] for k in sections) + '</div>'
+                     + ''.join(panels[k] for k in sections) + '</section>')
+    order=['title','text','media','quote','divider','paper','qa']
+    return ('<div class="sub-style-tabs" role="tablist" aria-label="设置对象">' + ''.join(tabs[k] for k in order)
+            + '</div><div class="sub-style-panels">' + ''.join(panels[k] for k in order) + '</div>')
 
 
 def color_dock():
@@ -98,7 +128,7 @@ def color_dock():
     library, palettes = data['paletteLibrary'], data['palettes']
     choices = ''.join(f'<option value="{escape(p["id"])}" data-colors="{escape(",".join(p["colors"]))}">{escape(p["name"])}</option>'
                       for p in palettes[:4])
-    # 只收录色号，按色系读取 12 组，不在稿件编辑页重复加载全部色卡和图例。
+    # 只收录色号，按色系读取，不在稿件编辑页重复加载全部色卡和图例。
     entries={(key,p['family'],p['style']):','.join(p['colors'])
              for key in ('basicPalettes','palettes') for p in data[key]}
     basic,meeting=library['basicStyles'],library['meetingStyles']
@@ -240,6 +270,30 @@ def submission():
     </div>
     <select id="sub-theme" aria-label="基础模板" hidden>
                 <optgroup label="汐萌DIY"><option value="ximengblue">汐萌·蓝</option><option value="ximengyellow">汐萌·黄</option></optgroup>
+                <optgroup label="实验与表格">
+                  <option value="cedar-table" data-example="table" data-note="三线表 · 靛青书眉">青杉三线</option>
+                  <option value="quartz-table" data-example="table" data-note="隔行表 · 紫色侧栏">方格测评</option>
+                  <option value="contrast-table" data-example="table" data-note="深红表头 · 居中图注">红蓝对照</option>
+                  <option value="atlas-table" data-example="table" data-note="首列底色 · 数据索引">测绘档案</option>
+                  <option value="delta-table" data-example="table" data-note="紧凑表格 · 暖色折角">残差清单</option>
+                  <option value="coast-table" data-example="table" data-note="虚线分行 · 上下留白">海岸记录</option>
+                </optgroup>
+                <optgroup label="算法与代码">
+                  <option value="torch-lab" data-example="code" data-note="暗底代码 · 反白题头">深蓝终端</option>
+                  <option value="pine-lab" data-example="code" data-note="墨绿窗口 · 双线旁注">松林脚本</option>
+                  <option value="orange-lab" data-example="code" data-note="色条代码 · 手记引导">橙色注释</option>
+                  <option value="lilac-lab" data-example="code" data-note="柔紫代码 · 题签编号">丁香复现</option>
+                  <option value="ash-lab" data-example="code" data-note="纸面代码 · 横线步骤">铅笔算法</option>
+                  <option value="berry-lab" data-example="code" data-note="虚线样例 · 编号贴签">莓果实验</option>
+                </optgroup>
+                <optgroup label="精读与批注">
+                  <option value="persimmon-note" data-example="emphasis" data-note="醒目词签 · 章末短线">柿红精读</option>
+                  <option value="sage-note" data-example="emphasis" data-note="词语衬底 · 绿色方签">草木摘记</option>
+                  <option value="night-note" data-example="emphasis" data-note="双下划线 · 章节书眉">藏蓝读本</option>
+                  <option value="aurora-note" data-example="emphasis" data-note="低位高亮 · 双侧题头">极光批读</option>
+                  <option value="ocean-note" data-example="emphasis" data-note="蓝色描边 · 分级编号">潮汐专栏</option>
+                  <option value="petal-note" data-example="emphasis" data-note="粉色点线 · 细框提要">樱粉文摘</option>
+                </optgroup>
                 <optgroup label="影像与实验">
                   <option value="thermalgrid" data-example="image" data-note="暗底图版 · 双侧题头">红外图谱</option>
                   <option value="prismatics" data-example="image" data-note="虚线题签 · 留白画框">分光手册</option>
@@ -294,7 +348,7 @@ def submission():
     <div class="sub-heading-body">
       <p id="sub-heading-note">分模块搭配样式，紫点标记已自定义的模块。选「跟随主题」可恢复该项默认设置。</p>
       ''' + style_controls() + '''
-      <div class="sub-specimen"><h3>排版示例</h3><div id="sub-style-sample"></div>''' + color_dock() + '''</div>
+      <div class="sub-specimen"><h3>排版示例<button type="button" id="sub-piece-preview" aria-haspopup="dialog" aria-controls="sub-proof">试排全文 ↗</button></h3><div id="sub-style-sample"></div>''' + color_dock() + '''</div>
     </div>
     <footer><button id="sub-reset-current-style" class="sub-button" type="button">重置一级标题</button><button id="sub-reset-heading-styles" class="sub-button" type="button">全部恢复默认</button></footer>
     </section>
