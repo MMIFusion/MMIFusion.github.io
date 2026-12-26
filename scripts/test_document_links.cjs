@@ -81,15 +81,21 @@ async function checkDirectory(browser, base) {
       assert.equal(await card.locator('button').getAttribute('data-copy'),account.name);
       assert.deepEqual(await card.locator('a').evaluateAll(links=>links.map(a=>a.href)),account.website?[account.website]:[]);
     }
-    for(const width of [320,370,371,390,620,621,768,820,821,980,1160,1161,1440]){
+    for(const width of [320,375,376,390,420,421,620,621,768,820,821,980,1160,1161,1440]){
       await page.setViewportSize({width,height:840});
-      assert.ok(await cards.evaluateAll(items=>items.every(card=>{
-        const rect=card.getBoundingClientRect(),image=card.querySelector('img');
-        const link=card.querySelector('a')?.getBoundingClientRect(),copy=card.querySelector('button').getBoundingClientRect();
-        return image.naturalWidth>0 && image.naturalWidth===image.naturalHeight &&
-          rect.left>=0 && rect.right<=innerWidth && card.scrollWidth<=card.clientWidth+1 &&
-          (!link || copy.left>=link.right-1 || copy.top>=link.bottom-1);
-      })),'推荐卡片的头像、官网和复制入口可完整显示 '+width);
+      assert.ok(await cards.evaluateAll(items=>{
+        const baseline=items[0].querySelector('button').getBoundingClientRect().bottom;
+        return items.every(card=>{
+          const rect=card.getBoundingClientRect(),image=card.querySelector('img');
+          const heading=card.querySelector('h3').getBoundingClientRect();
+          const link=card.querySelector('a')?.getBoundingClientRect(),copy=card.querySelector('button').getBoundingClientRect();
+          const separate=box=>box.right<=copy.left+1 || box.bottom<=copy.top+1 || box.top>=copy.bottom-1;
+          return image.naturalWidth>0 && image.naturalWidth===image.naturalHeight &&
+            rect.left>=0 && rect.right<=innerWidth && card.scrollWidth<=card.clientWidth+1 &&
+            copy.width>=40 && copy.height>=40 && separate(heading) && (!link || separate(link)) &&
+            (innerWidth<=1160 || Math.abs(copy.bottom-baseline)<1);
+        });
+      }),'推荐卡片头像可见，名称、官网与复制按钮互不遮挡，宽屏操作区对齐 '+width);
       assert.ok(await names.evaluateAll(items=>{
         const rects=items.map(i=>i.getBoundingClientRect());
         return rects.every((r,i)=>r.width>0 && r.left>=0 && r.right<=innerWidth &&

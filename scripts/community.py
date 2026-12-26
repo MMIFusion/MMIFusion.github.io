@@ -110,25 +110,52 @@ def fortune_teaser():
 def fortune_page():
     return '''<div class="wrap fortune-page section compact-top"><div class="fortune-intro"><span>科研版黄历</span><p>好日子是个好心情，认真准备才是底气。这里是趣味日签，不是传统黄历或录用预测；实际提交以<a href="calendar.html">会议截止时间</a>为准。</p></div><div class="fortune-layout"><section class="fortune-calendar" aria-label="趣味投稿日历"><div class="fortune-calendar-top"><div><p class="eyebrow">PICK YOUR DAY</p><h2 data-fortune-month>投稿日历</h2></div><div class="month-controls"><button type="button" data-month-step="-1" aria-label="上个月">←</button><button type="button" data-month-today>今天</button><button type="button" data-month-step="1" aria-label="下个月">→</button></div></div><div class="fortune-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="fortune-days" data-fortune-days role="group" aria-label="选择日期"></div><p class="calendar-key"><span class="key-lucky"></span>大吉 / 宜投 · 点击日期或用方向键查看日签</p><noscript><p>启用 JavaScript 可翻阅趣味日历；真实会议日期可在会议日历中直接查看。</p></noscript></section><aside class="fortune-detail" aria-labelledby="fortune-detail-title"><div class="fortune-detail-top"><time data-fortune-date>选个好日子</time><span>科研日签</span></div><div class="fortune-verdict" data-fortune-verdict>宜投</div><h2 id="fortune-detail-title" data-fortune-title>认真准备的今天，就是好日子。</h2><p data-fortune-note>整理好文件，再按下提交键。</p><dl class="fortune-advice"><div><dt>宜</dt><dd data-fortune-do>检查格式 · 核对附件 · 从容提交</dd></div><div><dt>忌</dt><dd data-fortune-avoid>压哨赶稿 · 忘记匿名</dd></div></dl><button type="button" class="button luck-claim" data-luck-open>接住这份好运 ✦</button><p class="fortune-detail-note">同一天的日签保持一致 · 仅作趣味祝福</p></aside></div><section class="submission-checklist"><div><p class="eyebrow">GOOD PREPARATION, GOOD BEGINNING</p><h2>把好运，交给充分准备。</h2><p>提交前的小检查，勾选状态仅保存在当前浏览器。</p></div><div class="submission-checks"><label><input type="checkbox" data-submission-check="format">核对模板、页数与匿名要求</label><label><input type="checkbox" data-submission-check="files">检查主文、补充材料与附件</label><label><input type="checkbox" data-submission-check="authors">确认作者信息与投稿信息</label><label><input type="checkbox" data-submission-check="deadline">确认截止时区，预留上传时间</label></div></section><a class="text-link" href="calendar.html">查看真实会议截止日期 →</a></div>'''
 
+# 每个方向一幅装饰线稿，头像仍直接引用原图。
+ACCOUNT_SKETCHES = {
+    'arxivdaily': '''<g transform="translate(19 17) rotate(-12 16 16)">
+      <rect x="7" y="3" width="20" height="26" rx="2"/><path d="M4 8H2v24a2 2 0 0 0 2 2h18v-2M11 10h11M11 15h11M11 20h7"/></g>
+      <path d="m185 32 31-13-9 28-8-10-5 5v-8l16-11-13 13Z" stroke-linejoin="round"/>
+      <path d="M145 55q27 11 45-11" stroke-dasharray="2 5"/>''',
+    'aerial': '''<g transform="translate(35 33) rotate(-30)"><rect x="-6" y="-9" width="12" height="18" rx="2"/>
+      <path d="M-18-5h9V5h-9zM9-5h9V5H9zM-9 0h3M6 0h3M-4-12q4-5 8 0M-7-15q7-8 14 0M0 9v4"/></g>
+      <path d="M177 40h39a6 6 0 0 0-3-11 11 11 0 0 0-21 2 6 6 0 0 0-9 5h-6M192 46h14M185 46h2"/>
+      <path d="m20 62 52-27" stroke-dasharray="2 6"/>''',
+    'rsdl': '''<path d="M-5 38Q13 40 18 24T48-3M-4 46q22 0 29-19T62-2M-4 54q27 1 36-22T81-3M-3 63q34 0 44-26T94 0"/>
+      <path d="M189 51q-21 7-2 11t30-2q14-5-6-9M210 31a10 10 0 1 0-20 0q0 8 10 20 10-12 10-20Z"/><circle cx="200" cy="31" r="3.5"/>''',
+    'lowlevelcv': '''<path d="M20 26v-7h8m13 0h8v7M20 40v7h8m13 0h8v-7M23 41l8-10 7 8 4-4 5 6"/><circle cx="39" cy="26" r="2.5"/>
+      <path d="M186 27h8v8h-8zM198 39h8v8h-8zM198 15h8v8h-8zM210 27h8v8h-8z"/>
+      <path d="M188 41h4v4h-4zM200 29h4v4h-4zM223 18h5v5h-5z" fill="currentColor" stroke="none"/>''',
+    'xiaobai': '''<path d="m28 22-10 10 10 10m16-20 10 10-10 10m-4-23-8 26"/>
+      <path d="m202 17 14 8v16l-14 8-14-8V25zm0 32V33l14-8m-14 8-14-8M181 52h10m4 4h15" stroke-linejoin="round"/>''',
+}
+
+
 def account_recommendations(accounts):
     cards = []
     for account in accounts:
         key, name = E(account['id']), E(account['name'])
+        sketch = ACCOUNT_SKETCHES.get(account['id'], '')
         website = ''
         if url := account.get('website'):
             domain = url.removeprefix('https://').rstrip('/')
             website = f'<a class="account-website" href="{E(url)}" target="_blank" rel="noopener noreferrer" aria-label="{name}官网，{E(domain)}">{E(domain)} <span aria-hidden="true">↗</span></a>'
         cards.append(f'''<article class="account-card" id="account-{key}" aria-labelledby="account-{key}-name">
-  <div class="account-art"><div class="account-avatar"><img src="assets/recommended-accounts/{E(account['avatar'])}" width="96" height="96" loading="lazy" alt=""></div></div>
+  <div class="account-art">
+    <svg viewBox="0 0 240 78" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true">{sketch}</svg>
+    <div class="account-avatar"><img src="assets/recommended-accounts/{E(account['avatar'])}" width="96" height="96" loading="lazy" alt=""></div>
+  </div>
   <h3 id="account-{key}-name">{name}</h3>
   <p>{E(account['description'])}</p>
   <div class="account-actions">{website}
-  <button type="button" class="account-copy" data-copy="{name}" data-copy-feedback="已复制「{name}」，可在微信中搜索" aria-label="复制公众号名：{name}">
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg>复制公众号名
+  <button type="button" class="account-copy" title="复制公众号名" data-copy="{name}" data-copy-feedback="已复制「{name}」，可在微信中搜索" aria-label="复制公众号名：{name}">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg><span>复制<span>公众号名</span></span>
   </button></div>
 </article>''')
     return f'''<section class="account-recommendations" id="recommended-accounts" aria-labelledby="recommended-title">
-  <div class="account-heading"><h2 id="recommended-title">优质公众号推荐</h2><p>复制公众号名，在微信中搜索并关注。</p></div>
+  <div class="account-heading">
+    <div><p class="eyebrow" lang="en">RECOMMENDED ACCOUNTS</p><h2 id="recommended-title">优质公众号推荐</h2></div>
+    <p class="account-tip"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15 4 17l1-4A7 7 0 0 1 3 8c0-4 4-6 8-6 3 0 6 2 7 5"/><path d="M22 15c0 2-1 3-2 4l1 3-4-1h-2c-4 0-7-3-7-6s3-6 7-6 7 3 7 6Z"/><path d="M13 15h.2m3.6 0h.2" stroke-width="2.4"/></svg>复制名称，在微信中搜索关注</p>
+  </div>
   <div class="account-grid">{''.join(cards)}</div>
 </section>'''
 
