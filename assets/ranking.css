@@ -18,21 +18,31 @@
   box-shadow:0 12px 40px #32226608;overflow:hidden
 }
 .rank-card{
+  --metal:var(--base);--light:var(--tip);--wash:var(--tint);--accent:var(--ink-color);
   display:grid;align-items:center;grid-template-columns:var(--rail) minmax(0,1fr) clamp(242px,20vw,282px) calc(145px + var(--gap));
   min-height:118px;padding-right:var(--gap);position:relative;
   background:linear-gradient(100deg,var(--wash),transparent 26%)
 }
-.rank-card:first-child{--metal:#f09a19;--light:#ffda78;--accent:#945306;--wash:#fff3d4}
-.rank-card:nth-child(2){--metal:#849fca;--light:#c2d9f8;--accent:#405d91;--wash:#eaf2ff}
-.rank-card:nth-child(3){--metal:#e88357;--light:#ffbf98;--accent:#a04425;--wash:#fff0e8}
+.rank-card:first-child{--base:#f09a19;--tip:#ffda78;--ink-color:#945306;--tint:#fff3d4}
+.rank-card:nth-child(2){--base:#849fca;--tip:#c2d9f8;--ink-color:#405d91;--tint:#eaf2ff}
+.rank-card:nth-child(3){--base:#e88357;--tip:#ffbf98;--ink-color:#a04425;--tint:#fff0e8}
 /* 飘带用饱和度较高的靛蓝、青绿、玫红，后四名依次呼应 A–D 字卡。 */
-.rank-card:nth-child(4){--metal:#6762d8;--light:#aca3ff;--accent:#4945a3;--wash:#eeedff}
-.rank-card:nth-child(5){--metal:#159b98;--light:#67cfc4;--accent:#096b6a;--wash:#e0f7f4}
-.rank-card:nth-child(6){--metal:#d55783;--light:#f8a6bc;--accent:#a2305b;--wash:#ffebf2}
-.rank-card:nth-child(7){--metal:#cd8d50;--light:#f2bf85;--accent:#875126;--wash:#fff3e2}
-.rank-card:nth-child(8){--metal:#529cd6;--light:#9dcff4;--accent:#276394;--wash:#e8f5ff}
-.rank-card:nth-child(9){--metal:#ab7bcf;--light:#d5b2ed;--accent:#77499b;--wash:#f5ecff}
-.rank-card:nth-child(10){--metal:#59a976;--light:#9cdbaf;--accent:#286848;--wash:#e7f8ee}
+.rank-card:nth-child(4){--base:#6762d8;--tip:#aca3ff;--ink-color:#4945a3;--tint:#eeedff}
+.rank-card:nth-child(5){--base:#159b98;--tip:#67cfc4;--ink-color:#096b6a;--tint:#e0f7f4}
+.rank-card:nth-child(6){--base:#d55783;--tip:#f8a6bc;--ink-color:#a2305b;--tint:#ffebf2}
+.rank-card:nth-child(7){--base:#cd8d50;--tip:#f2bf85;--ink-color:#875126;--tint:#fff3e2}
+.rank-card:nth-child(8){--base:#529cd6;--tip:#9dcff4;--ink-color:#276394;--tint:#e8f5ff}
+.rank-card:nth-child(9){--base:#ab7bcf;--tip:#d5b2ed;--ink-color:#77499b;--tint:#f5ecff}
+.rank-card:nth-child(10){--base:#59a976;--tip:#9cdbaf;--ink-color:#286848;--tint:#e7f8ee}
+/* 阅读榜仅淡化第 4–10 名的装饰色。文字单独调色，保持可读性。 */
+@supports (color:color-mix(in srgb,black,white)){
+  #rank-reads .rank-card:nth-child(n+4){
+    --metal:color-mix(in srgb,var(--base) 56%,white);
+    --light:color-mix(in srgb,var(--tip) 60%,white);
+    --wash:color-mix(in srgb,var(--tint) 47%,white);
+    --accent:color-mix(in srgb,var(--ink-color) 79%,#8689a1)
+  }
+}
 .rank-card+.rank-card:before{content:"";position:absolute;top:0;left:var(--rail);right:var(--gap);height:1px;background:#e9e9f3}
 .rank-number{align-self:stretch;display:grid;place-items:center;position:relative;color:var(--metal)}
 .rank-number:before,.rank-number:after{position:absolute;content:"";left:50%;transform:translateX(-50%)}

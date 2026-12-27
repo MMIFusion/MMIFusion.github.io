@@ -24,6 +24,7 @@ class PageCharacters(html.parser.HTMLParser):
         self.folded = 0
         self.summary = False
         self.counts = {}
+        self.article_limit = None
 
     def handle_starttag(self, tag, attrs):
         if self.skip:
@@ -33,12 +34,14 @@ class PageCharacters(html.parser.HTMLParser):
             self.skip = tag
             return
         if self.first_page:
+            if tag == 'section' and 'data-page-size' in fields:
+                self.article_limit = int(fields['data-page-size'])
             if tag in ('dialog', 'template', 'noscript', 'svg'):
                 self.skip = tag
                 return
             if tag == 'article':
                 label = fields.get('class')
-                cap = {'article-row': 12, 'catalog-card': 12, 'venue-card': 30}.get(label)
+                cap = {'article-row': self.article_limit, 'catalog-card': 12, 'venue-card': 30}.get(label)
                 if cap:
                     self.counts[label] = self.counts.get(label, 0) + 1
                     if self.counts[label] > cap:
@@ -152,7 +155,9 @@ def main():
     codes = set(latin)
     for directory in ('scripts', 'assets', 'data'):
         for p in (ROOT/directory).rglob('*'):
-            if p.suffix not in ('.py','.js','.css','.json') or any('vendor' in part for part in p.parts):
+            # 试排字库索引包含几千个可输入字符，不属于站点界面文字。
+            if p.suffix not in ('.py','.js','.css','.json') or any(
+                    'vendor' in part or part == 'typefaces' for part in p.parts):
                 continue
             codes.update(map(ord, p.read_text()))
     chinese = source('NotoSansSC','notosanssc')

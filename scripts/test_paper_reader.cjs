@@ -3,6 +3,7 @@ const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 const {syncedAt,articles} = require('../data/articles.json');
 const {records} = require('../data/article-stats.json');
+const archiveSize = 50;
 
 // The archive sync time belongs to the dataset. Changing the visible articles
 // or the reader's time zone must leave this Beijing time unchanged.
@@ -51,6 +52,7 @@ async function checkStaticSummary(browser,base) {
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:740},timezoneId:'America/Los_Angeles'});
   try {
     await page.goto(new URL('papers.html',base).href);
+    assert.equal(await page.locator('#article-list article:visible').count(),articles.length);
     const summary=page.locator('#article-results');
     const stamp=await checkSyncTime(summary);
     for(const width of [320,768,1024,1440]) {
@@ -59,6 +61,59 @@ async function checkStaticSummary(browser,base) {
       await checkSummaryLayout(summary);
     }
   } finally {await page.close();}
+}
+
+async function checkLoadingArchive(browser,base) {
+  const page=await browser.newPage();
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  try {
+    await page.route('**/assets/site.js*',async route=>{await pending;await route.abort();});
+    await page.goto(base+'papers.html',{waitUntil:'commit'});
+    await page.locator('#site-footer').waitFor({state:'attached'});
+    const visible=()=>page.locator('#article-list article:visible').count();
+    const initial=await visible();
+    release();
+    await page.waitForLoadState('load');
+    assert.equal(initial,archiveSize,'等待脚本时只排版第一页');
+    assert.equal(await visible(),articles.length,'脚本加载失败后仍可阅读完整目录');
+  } finally {release();await page.close();}
+}
+
+async function checkAllPages(page,base) {
+  const top=page.locator('#archive-page'), bottom=page.locator('#page-info');
+  const pages=Math.ceil(articles.length/archiveSize);
+  const rows=page.locator('#article-list article');
+  const ids=()=>rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.articleId));
+  const ordered=[];
+  for(let i=1;i<=pages;i++){
+    if(i>1)await top.selectOption(String(i));
+    assert.ok((await page.locator('#result-count').innerText()).includes('每页 '+archiveSize+' 篇'));
+    assert.equal(await top.inputValue(),String(i));
+    assert.equal(await bottom.inputValue(),String(i));
+    const selection=articles.slice((i-1)*archiveSize,i*archiveSize);
+    assert.deepEqual(await rows.locator('h3 a').evaluateAll(links=>links.map(a=>a.href)),selection.map(a=>a.url));
+    ordered.push(...await ids());
+    assert.equal(await page.locator('#next-page').isDisabled(),i===pages);
+  }
+  assert.deepEqual(ordered,articles.map(a=>a.id));
+  await page.goto(base+'papers.html?page=999#article-results');
+  assert.equal(await top.inputValue(),String(pages));
+  assert.equal(new URL(page.url()).searchParams.get('page'),String(pages));
+  await bottom.selectOption('1');
+  assert.equal(await top.inputValue(),'1');
+  assert.ok(!new URL(page.url()).searchParams.has('page'));
+  await page.locator('#topic-filter').selectOption('图像恢复');
+  assert.ok(await rows.evaluateAll(items=>items.length>0&&items.every(n=>
+    [...n.querySelectorAll('.article-tags span')].some(tag=>tag.textContent==='图像恢复'))));
+  await page.locator('#reset-filters').click();
+  for(const [short,full] of [['武大','武汉大学'],['浙大','浙江大学'],['大连理工','大连理工大学']]){
+    const expected=articles.filter(a=>a.title.includes(short)||a.title.includes(full)).slice(0,archiveSize).map(a=>a.id);
+    for(const query of [short,full]){
+      await page.locator('#article-search').fill(query);
+      assert.deepEqual(await ids(),expected,query);
+    }
+  }
 }
 
 async function readArchive(browser, base, mobile) {
@@ -129,27 +184,31 @@ async function readArchive(browser, base, mobile) {
 
     await page.locator('#saved-only').check();
     await page.locator('#article-search').fill('a-no-match-keyword');
+    assert.ok(await page.locator('#archive-page').isDisabled());
+    assert.equal(await page.locator('#archive-page option:checked').innerText(),'—');
     await checkSyncTime(summary,stamp);
     await page.getByRole('button',{name:'查看本栏收藏'}).click();
     assert.equal(await page.locator('#saved-only').isChecked(),true);
     assert.equal(await page.locator('#article-search').inputValue(),'');
     assert.equal(await list.locator('article').count(),1);
+    assert.equal(await page.locator('#archive-page option:checked').innerText(),'1 / 1');
     assert.equal(await firstId(),first);
     await list.locator('[data-bookmark]').click();
     await page.getByRole('button',{name:'浏览本栏文章'}).click();
     assert.equal(await page.locator('#saved-only').isChecked(),false);
-    assert.equal(await list.locator('article').count(),12);
+    assert.equal(await list.locator('article').count(),archiveSize);
     await page.locator('#saved-only').check();
     await page.locator('#reset-filters').click();
     await checkSyncTime(summary,stamp);
     assert.equal(await page.locator('#saved-only').isChecked(),false);
+    await checkAllPages(page,base);
   } finally {await page.close();}
 }
 
 // 以导出记录为准，核对名次、横条和文章链接。桌面和手机都应是一篇一行。
 async function checkRankings(page) {
   const byId=new Map(articles.map(article=>[article.id,article]));
-  let colors;
+  let colors,readingColors;
   for (const key of ['reads','likes','shares','watching']) {
     await page.locator('[data-rank-tab="'+key+'"]').click();
     const expected=records.filter(r=>r[key]!=null).sort((a,b)=>
@@ -174,8 +233,13 @@ async function checkRankings(page) {
     assert.equal(rows.length,expected.length,key);
     const palette=rows.map(row=>row.medal);
     assert.equal(new Set(palette).size,rows.length,'不同名次使用不同颜色');
-    if(colors)assert.deepEqual(palette,colors,'切换榜单时保持名次配色');
-    colors=palette;
+    if(key==='reads')readingColors=palette;
+    else {
+      if(colors)assert.deepEqual(palette,colors,'其他三榜保留原配色');
+      colors=palette;
+      assert.deepEqual(readingColors.slice(0,3),colors.slice(0,3),'阅读榜前三名不变');
+      assert.ok(readingColors.slice(3).every((color,i)=>color!==colors[i+3]),'阅读榜第 4 至 10 名单独调色');
+    }
     rows.forEach((row,i)=>{
       const record=expected[i], article=byId.get(record.id);
       assert.equal(row.rank,i+1);
@@ -265,6 +329,7 @@ async function checkHomeReading(browser, base, mobile) {
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
     await checkStaticSummary(browser,local.url);
+    await checkLoadingArchive(browser,local.url);
     for (const mobile of [false,true]) {
       await readArchive(browser,local.url,mobile);
       await checkHomeReading(browser,local.url,mobile);

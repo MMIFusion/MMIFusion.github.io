@@ -173,9 +173,13 @@ def article_statistics(a):
     title=ext(a['url'],E(a['title']),'article-title-link').replace(' target=',f' aria-describedby="{panel_id}" target=',1)
     return panel,title
 
-def row(a):
+def row(a, *, first_page_end=False):
     panel,title=article_statistics(a)
-    return f'''<article class="article-row" data-article-id="{a['id']}" data-article-venue="{E(a['venue'])}" data-article-topics="{E(json.dumps(a['topics'],ensure_ascii=False,separators=(',',':')))}"><div class="article-date"><time datetime="{a['date']}">{a['date'].replace('-','.')}</time><span>{E(a['section'])}</span></div><div class="article-body"><div class="article-tags">{''.join('<span>'+E(t)+'</span>' for t in a['topics'][:3])}</div><div class="article-stat-wrap"><h3>{title}</h3>{panel}</div></div><button class="bookmark-button" data-bookmark="{a['id']}" aria-pressed="false" aria-label="收藏文章">☆<span>收藏</span></button></article>'''
+    extra = ' data-first-page-end' if first_page_end else ''
+    aliases = resource_search.paper_school_aliases(a['title'])
+    if aliases:
+        extra += f' data-article-aliases="{E(aliases)}"'
+    return f'''<article class="article-row" data-article-id="{a['id']}"{extra} data-article-venue="{E(a['venue'])}" data-article-topics="{E(json.dumps(a['topics'],ensure_ascii=False,separators=(',',':')))}"><div class="article-date"><time datetime="{a['date']}">{a['date'].replace('-','.')}</time><span>{E(a['section'])}</span></div><div class="article-body"><div class="article-tags">{''.join('<span>'+E(t)+'</span>' for t in a['topics'])}</div><div class="article-stat-wrap"><h3>{title}</h3>{panel}</div></div><button class="bookmark-button" data-bookmark="{a['id']}" aria-pressed="false" aria-label="收藏文章">☆<span>收藏</span></button></article>'''
 
 def reading_list_dialog():
     return '''<dialog class="reading-list-dialog" id="reading-list" aria-labelledby="reading-list-title">
@@ -193,6 +197,8 @@ def reading_list_dialog():
 
 
 def collection(items, scope='all', filterable=True):
+    page_size = 50 if scope == 'all' else 12
+    rows = ''.join(row(a, first_page_end=(index == page_size)) for index, a in enumerate(items, 1))
     sections=Counter(a['section'] for a in items)
     topic_counts=Counter(t for a in items for t in a['topics'])
     # Use the same journal and conference labels as the resource index.
@@ -205,7 +211,8 @@ def collection(items, scope='all', filterable=True):
         options=lambda entries: ''.join(f'<option value="{E(s)}">{E(s)}</option>' for s in entries)
         tabs=''.join(f'<button type="button" data-section="{E(s)}" aria-pressed="false">{E(s)} <span>{n}</span></button>' for s,n in sections.items())
         manage = '<button type="button" id="reading-list-open" aria-haspopup="dialog" aria-controls="reading-list" hidden>收藏管理 <span>0</span></button>' if scope=='all' else ''
-        controls=f'''<div class="collection-controls"><div class="search-and-sort"><label class="search-input">{icon('search')}<input type="search" id="article-search" placeholder="搜论文、方法或学校" autocomplete="off" aria-label="搜索文章"><kbd>/</kbd></label><label class="select-label">排序<select id="sort-order"><option value="newest">最新发布</option><option value="oldest">最早发布</option></select></label></div><div class="filter-line"><label>研究方向<select id="topic-filter"><option value="">全部方向</option>{options(sorted(topic_counts))}</select></label><label>会议 / 期刊<select id="venue-filter"><option value="">全部会议期刊</option>{venue_options}</select></label><div class="saved-actions"><label class="saved-filter"><input type="checkbox" id="saved-only">只看收藏</label>{manage}<button class="reset-button" type="button" id="reset-filters">重置筛选 ↺</button></div></div><div class="section-tabs" aria-label="文章类型"><button type="button" data-section="" class="active" aria-pressed="true">全部 <span>{len(items)}</span></button>{tabs}</div></div>'''
+        jump = '<label class="select-label archive-jump">页码<select id="archive-page" aria-label="选择文章页码" disabled></select></label>' if scope == 'all' else ''
+        controls=f'''<div class="collection-controls"><div class="search-and-sort"><label class="search-input">{icon('search')}<input type="search" id="article-search" placeholder="搜论文、方法或学校" autocomplete="off" aria-label="搜索文章"><kbd>/</kbd></label><label class="select-label">排序<select id="sort-order"><option value="newest">最新发布</option><option value="oldest">最早发布</option></select></label>{jump}</div><div class="filter-line"><label>研究方向<select id="topic-filter"><option value="">全部方向</option>{options(sorted(topic_counts))}</select></label><label>会议 / 期刊<select id="venue-filter"><option value="">全部会议期刊</option>{venue_options}</select></label><div class="saved-actions"><label class="saved-filter"><input type="checkbox" id="saved-only">只看收藏</label>{manage}<button class="reset-button" type="button" id="reset-filters">重置筛选 ↺</button></div></div><div class="section-tabs" aria-label="文章类型"><button type="button" data-section="" class="active" aria-pressed="true">全部 <span>{len(items)}</span></button>{tabs}</div></div>'''
     heading = '<h2 class="sr-only">文章列表</h2>' if scope == 'all' else ''
     summary = f'<p id="result-count" role="status" aria-live="polite">共 {len(items)} 篇文章</p>'
     if scope == 'all':
@@ -217,7 +224,7 @@ def collection(items, scope='all', filterable=True):
                    f'<p class="archive-sync">{icon("clock")}最近同步 '
                    f'<time data-article-sync datetime="{beijing.isoformat()}">{beijing:%Y.%m.%d %H:%M}</time>'
                    f'<small>（北京时间）</small></p></div>')
-    return f'''<section class="collection" data-scope="{scope}" data-page-size="12">{heading}{controls}<div class="result-summary" id="article-results" tabindex="-1">{summary}<span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{''.join(row(a) for a in items)}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button><a class="text-link archive-global" href="resources.html#resource-search" hidden>在全站检索 →</a></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><select id="page-info" aria-label="跳转到文章页"></select><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
+    return f'''<section class="collection" data-scope="{scope}" data-page-size="{page_size}">{heading}{controls}<div class="result-summary" id="article-results" tabindex="-1">{summary}<span>标题直达公众号 · 右侧星标仅保存在当前浏览器</span></div><div id="article-list">{rows}</div><div id="empty-results" class="empty-state" hidden>{icon('search')}<h3>没有找到匹配的文章</h3><p>试试方法名、研究方向，或缩短关键词。</p><button type="button" class="button secondary" data-reset>清除筛选</button><a class="text-link archive-global" href="resources.html#resource-search" hidden>在全站检索 →</a></div><div class="pagination" id="pagination" hidden><button class="button secondary" id="prev-page">← 上一页</button><select id="page-info" aria-label="跳转到文章页"></select><button class="button secondary" id="next-page">下一页 →</button></div></section>'''
 
 def title_block(en, title, desc, current=None):
     current = current or title

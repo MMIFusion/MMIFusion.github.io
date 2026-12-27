@@ -40,6 +40,8 @@
 
 旧格式的 `import_articles.py` 读取 B 标题、C 发布时间、F 微信链接。两格式合并使用 `scripts/merge_articles.py`：壹伴标题在 A 列，链接必须从 A 单元格的 hyperlink relationship 读取，不能从显示文字猜测。新表 C/D/E 为日期/小时/分钟。每篇保存 `sourceFile`、`sourceSheet`、`sourceRow`；发布日期不是论文发表日期。完整原始字段保存在本机合并工作簿的各批来源表，不发布到网站。
 
+论文阅读每页 50 篇，配色模板和评估指标的相关文章列表每页 12 篇。容量由 `scripts/build.py` 的 `collection()` 定义，首批显示范围和字体分包也使用这个数值。改动后运行 `scripts/test_paper_reader.cjs` 和 `scripts/test_reading_list.cjs`，核对首末页、搜索、前进后退和跨页收藏。校名与简称的对应关系在 `scripts/resource_search.py` 的 `PAPER_SCHOOLS` 中维护，检索只补充标题中明确出现的校名写法。
+
 论文阅读摘要中的最近同步时间读取 `data/articles.json` 的 `syncedAt`，精确到分钟，使用北京时间。文章导入、表格合并或独立导入互动统计时，只要归档内容发生变化，脚本就会记录本次同步时间。重复导入相同内容和重新构建页面均不改动时间。直接手工修订归档时同步填写带 `+08:00` 的 ISO 时间。
 
 `snapshotDate` 表示来源表快照日期，`latestArticleDate` 表示最新文章发布日期。此前 285 篇的首次时间回填采用「内容更新日志」中 2026-11-30 15:32 的文章更新记录。

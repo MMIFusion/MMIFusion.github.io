@@ -376,6 +376,8 @@
   const buttons = [...collection.querySelectorAll('[data-section]')];
   let records, state, filtered;
   const pageSize = Number(collection.dataset.pageSize);
+  const pageJumps = collection.querySelectorAll('#archive-page, #page-info');
+  const pageSizeLabel = collection.dataset.scope === 'all' ? ` · 每页 ${pageSize} 篇` : '';
   const norm = (text) => String(text).normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
 
   const loadState = () => {
@@ -452,12 +454,15 @@
       if(!wider.hidden) wider.href='resources.html?'+new URLSearchParams({q:state.query.trim()})+'#resource-search';
     }
     $('#result-count').textContent = totalPages > 1
-      ? `共 ${filtered.length} 篇文章 · 第 ${state.page} / ${totalPages} 页` : `共 ${filtered.length} 篇文章`;
+      ? `共 ${filtered.length} 篇文章${pageSizeLabel} · 第 ${state.page} / ${totalPages} 页` : `共 ${filtered.length} 篇文章`;
     $('#pagination').hidden = filtered.length <= pageSize;
-    const jump = $('#page-info');
-    if (jump.options.length!==totalPages) jump.replaceChildren(...Array.from({length:totalPages},(_,i)=>
-      new Option(`${i+1} / ${totalPages}`,String(i+1))));
-    jump.value=String(state.page);
+    for (const jump of pageJumps) {
+      if (jump.options.length!==totalPages) jump.replaceChildren(...Array.from({length:totalPages},(_,i)=>
+        new Option(`${i+1} / ${totalPages}`,String(i+1))));
+      if (totalPages===1) jump.options[0].text=filtered.length?'1 / 1':'—';
+      jump.value=String(state.page);
+      jump.disabled=totalPages===1;
+    }
     $('#prev-page').disabled = state.page === 1;
     $('#next-page').disabled = state.page === totalPages;
     syncControls();
@@ -476,7 +481,7 @@
         topics:JSON.parse(node.dataset.articleTopics),date:node.querySelector('time').dateTime,
         section:node.querySelector('.article-date>span').textContent,
         title:node.querySelector('h3 a').firstChild.textContent};
-      const searchable=norm([article.title,article.section,...(journal?.labels || [article.venue]),...article.topics].join(' '));
+      const searchable=norm([article.title,article.section,...(journal?.labels || [article.venue]),...article.topics,node.dataset.articleAliases].join(' '));
       return {node,article,searchable,identifiers:paperKey(searchable)};
     });
     state = loadState();
@@ -524,14 +529,17 @@
       summary.focus();
     });
     const turnPage=next=>{
+      // 长列表从底部翻页时直接定位，避免快速扫过刚替换的几十行文章。
+      const nearTop=Math.abs(summary.getBoundingClientRect().top)<innerHeight;
       state.page=next;
       render('push');
       summary.focus({preventScroll:true});
-      summary.scrollIntoView({behavior:document.documentElement.dataset.motion === 'off'?'instant':'smooth',block:'start'});
+      const smooth=nearTop && document.documentElement.dataset.motion!=='off';
+      summary.scrollIntoView({behavior:smooth?'smooth':'instant',block:'start'});
     };
     $('#prev-page').addEventListener('click',()=>turnPage(state.page-1));
     $('#next-page').addEventListener('click',()=>turnPage(state.page+1));
-    $('#page-info').addEventListener('change',event=>turnPage(Number(event.target.value)));
+    for (const jump of pageJumps) jump.addEventListener('change',event=>turnPage(Number(event.target.value)));
     addEventListener('popstate', () => { state = loadState(); render(null); });
     document.addEventListener('keydown', (event) => {
       if (event.key === '/' && !event.isComposing && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {

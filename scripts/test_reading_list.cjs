@@ -56,8 +56,10 @@ async function check(browser,base,width) {
     const star=page.locator('#article-list [data-bookmark]').first();
     await star.click();
     const first=await star.getAttribute('data-bookmark');
-    await page.locator('#page-info').selectOption('12');
-    assert.equal(new URL(page.url()).searchParams.get('page'),'12');
+    const last=await page.locator('#page-info option').last().getAttribute('value');
+    assert.ok(Number(last)>1);
+    await page.locator('#page-info').selectOption(last);
+    assert.equal(new URL(page.url()).searchParams.get('page'),last);
     const second=await star.getAttribute('data-bookmark');
     assert.notEqual(first,second);
     await star.click();

@@ -5,6 +5,26 @@ from metric_reading import BENCHMARK_NAMES
 from site_links import check_search_destination
 
 
+# 只按标题中出现的校名补检索词，不从作者姓名推断单位。
+PAPER_SCHOOLS = {
+    '武大': '武汉大学', '浙大': '浙江大学', '北航': '北京航空航天大学',
+    '合工大': '合肥工业大学', '哈工大': '哈尔滨工业大学', '北理工': '北京理工大学',
+    '北邮': '北京邮电大学', '西工大': '西北工业大学', '西南科大': '西南科技大学',
+    '大连理工': '大连理工大学', '昆明理工': '昆明理工大学', '厦大': '厦门大学',
+    '北科大': '北京科技大学', '西电': '西安电子科技大学',
+}
+
+
+def paper_school_aliases(title):
+    aliases = []
+    for short, full in PAPER_SCHOOLS.items():
+        if short in title and full not in title:
+            aliases.append(full)
+        elif full in title and short not in title:
+            aliases.append(short)
+    return ' '.join(aliases)
+
+
 def article_venue_aliases(venues):
     """Keep the archive filter and the search index on the same published labels."""
     aliases = {}
@@ -36,7 +56,7 @@ def write_index(path, articles, datasets, portal, community, modules):
             by_label[label] = [name, *aliases]
     for entry in articles:
         labels = by_label.get(entry['venue'], [entry['venue']])
-        add('论文阅读', entry['title'], entry['url'], entry['section'], *labels, *entry['topics'])
+        add('论文阅读', entry['title'], entry['url'], entry['section'], *labels, *entry['topics'], paper_school_aliases(entry['title']))
     for entry in datasets:
         add('数据资源', entry['name'], 'datasets.html#dataset='+entry['id'],
             entry['title'], entry['category'], entry['task'], entry['paper'], entry['team'])
