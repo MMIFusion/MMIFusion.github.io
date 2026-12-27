@@ -114,7 +114,7 @@
 
 ## 构建与发布
 
-页面模板：`scripts/build.py`、`scripts/portal.py`；样式：`assets/style.css`、`assets/portal.css`；交互：`assets/app.js`、`assets/portal.js`；指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。独立 Python 实现保存在官网仓库之外，当前下载入口显示“敬请期待”。
+页面模板见 `scripts/build.py`、`scripts/portal.py`，样式见 `assets/style.css`、`assets/portal.css`，交互见 `assets/app.js`、`assets/portal.js`。指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。评估台顶部的代码库卡片和“下载 Python 实现”共用 [MMIF Metrics](https://mmifusion.github.io/Metrics/index.html#main) 链接。独立 Python 实现保存在官网仓库之外。
 
 构建输出 `dist/` 供本地预览，同时将生成的 HTML、robots.txt、sitemap.xml 和 `.nojekyll` 同步到仓库根目录，复用根目录的 `assets/` 与 `data/`。请修改源文件后重新构建，不要直接编辑生成页面。
 

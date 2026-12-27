@@ -372,15 +372,16 @@ def metrics():
       <script type="application/json" id="metric-sample-scores">{sample_payload()}</script>
       <header class="measure-head">
         <div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div>
-        <div class="measure-links">
-          <a class="measure-library" href="https://mmifusion.github.io/Metrics/index.html#main" target="_blank" rel="noopener noreferrer">
-            <img src="assets/metric-library.svg" width="64" height="48" alt="">
-            <span><strong>指标代码库 <span lang="en">MMIF Metrics</span></strong><small>查阅源码、公式与参考文献</small></span>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M5 1h10v10h-2V5h-2v2H9v2H7v2H5v2H3v2H1v-2h2v-2h2V9h2V7h2V5h2V3H5z"/></svg>
-            <span class="sr-only">在新标签页打开</span>
-          </a>
-          <details class="measure-code-release"><summary>下载 Python 实现</summary><p>敬请期待</p></details>
-        </div>
+        <a class="measure-library" href="https://mmifusion.github.io/Metrics/index.html#main" target="_blank" rel="noopener noreferrer">
+          <img src="assets/metric-library.svg" width="88" height="66" alt="">
+          <span class="measure-library-copy">
+            <strong>指标代码库 <span lang="en">MMIF Metrics</span></strong>
+            <small>查阅源码、公式与参考文献</small>
+            <span class="measure-code-release">下载 Python 实现</span>
+          </span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M5 1h10v10h-2V5h-2v2H9v2H7v2H5v2H3v2H1v-2h2v-2h2V9h2V7h2V5h2V3H5z"/></svg>
+          <span class="sr-only">在新标签页打开</span>
+        </a>
       </header>
       <div class="measure-content"><div class="measure-modes" role="group" aria-label="评估模式">{buttons}</div>
       <div class="measure-toolbar"><label>实例图<select id="metric-example"><option value="farm">TNO · 农场</option><option value="entrance">TNO · 行人</option></select></label><label>融合方式<select id="metric-fusion-method"><option value="mean">逐像素均值</option><option value="max">逐像素最大值</option></select></label><small>本地上传支持 PNG、JPEG、WebP、BMP，每张最多 20 MB。</small></div>

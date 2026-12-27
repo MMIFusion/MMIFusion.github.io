@@ -119,10 +119,9 @@ async function checkWeakNetwork(browser,base){
     assert.match(await library.getAttribute('rel'),/\bnoopener\b/);
     await library.locator('img').evaluate(image=>image.decode());
     assert.match(await library.innerText(),/指标代码库/);
-    const pythonInfo = page.locator('details.measure-code-release');
-    await pythonInfo.locator('summary').click();
-    assert.equal(await pythonInfo.locator('p:visible').innerText(),'敬请期待');
-    assert.equal(await pythonInfo.locator('a, [download]').count(),0);
+    assert.equal(await page.locator('.measure-head a, .measure-head button, .measure-head summary').count(),1);
+    assert.equal(await library.locator('.measure-code-release').innerText(),'下载 Python 实现');
+    assert.equal(await library.getAttribute('download'),null);
     const links = page.locator('.measure-quick-grid a');
     const targets = await links.evaluateAll(items=>items.map(item=>item.hash));
     assert.equal(new Set(targets).size,32);
