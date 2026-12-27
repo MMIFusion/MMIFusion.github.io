@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 36" shape-rendering="crispEdges">
+  <!-- MMIF Metrics 双筒望远镜，主站紫色与薄荷色。 -->
+  <g transform="translate(6 5)">
+    <path fill="#362869" d="M5 2h10v2h6V2h10v2h2v5h1v3h2v10h-2v3h-3v2H21v-2h-2v-3h-2v3h-2v2H5v-2H2v-3H0V12h2V9h1V4h2z"/>
+    <path fill="#a391ea" d="M5 5h8v2H5zm18 0h8v2h-8zM15 7h6v3h-6z"/>
+    <path fill="#f6f4ff" d="M5 10h9v2h2v9h-2v2H5v-2H3v-9h2zm17 0h9v2h2v9h-2v2h-9v-2h-2v-9h2z"/>
+    <path fill="#453576" d="M6 12h7v1h1v7h-1v1H6v-1H5v-7h1zm17 0h7v1h1v7h-1v1h-7v-1h-1v-7h1z"/>
+    <path fill="#8056ef" d="M7 13h5v2h1v4h-2v1H7v-1H6v-5h1z"/>
+    <path fill="#29999d" d="M24 13h5v2h1v4h-2v1h-4v-1h-1v-5h1z"/>
+    <path fill="#c9adff" d="M8 18h3v-2h2v3H8z"/>
+    <path fill="#78f3d1" d="M25 18h3v-2h2v3h-5z"/>
+    <path fill="white" d="M7 13h3v3H7zm17 0h3v3h-3zM5 4h5v1H5zm18 0h5v1h-5z"/>
+  </g>
+  <path fill="#8765e6" d="M41 0h2v3h3v2h-3v3h-2V5h-3V3h3zM2 23h2v2H2z"/>
+  <path fill="#3eb5a8" d="M3 8h2v2h2v2H5v2H3v-2H1v-2h2zM45 28h2v2h-2z"/>
+</svg>
