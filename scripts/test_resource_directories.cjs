@@ -3,6 +3,42 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+// 慢网下读者可以先编辑已显示的筛选项。首次加载不应把输入重置成旧链接的值。
+async function checkEarlyFilters(browser,base){
+  for(const [path,selector,term,expected] of [
+    ['papers.html?page=2&q=old&venue=TIP','#article-search','图像',{q:'图像',venue:'TIP',sort:'oldest',saved:'1'}],
+    ['venues.html?page=2','[data-card-search]','CVPR',{q:'CVPR'}],
+    ['calendar.html','[data-card-search]','CVPR',{q:'CVPR',upcoming:'1'}],
+    ['palettes.html?basic-page=2&color=FF88CC','[data-palette-search-input]','红',{'basic-q':'红',color:'FF88CC'}]
+  ]){
+    const page=await browser.newPage({reducedMotion:'reduce'});
+    let release;
+    const pending=new Promise(resolve=>{release=resolve;});
+    try{
+      await page.route('**/assets/site.js*',async route=>{await pending;await route.continue();});
+      await page.goto(base+path,{waitUntil:'commit'});
+      await page.locator('#site-footer').waitFor({state:'attached'});
+      const input=page.locator(selector).first();
+      await input.fill(term);
+      if(expected.sort){
+        await page.selectOption('#sort-order',expected.sort);
+        await page.check('#saved-only');
+      }
+      if(expected.upcoming)await page.check('#calendar-upcoming');
+      const length=await page.evaluate(()=>history.length);
+      release();
+      await page.waitForLoadState('load');
+      assert.equal(await input.inputValue(),term,path);
+      assert.equal(await page.evaluate(()=>history.length),length);
+      assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),expected,path);
+      if(expected.sort){
+        assert.equal(await page.inputValue('#venue-filter'),expected.venue);
+        assert.ok(await page.isChecked('#saved-only'));
+      }
+    }finally{release();await page.close();}
+  }
+}
+
 async function checkChineseInput(page,base) {
   // 模拟拼音输入、取消候选、选字上屏，未确认时不应改变结果和页码。
   for(const [path,field,result,word] of [
@@ -76,6 +112,7 @@ async function checkEmptyReset(page,base) {
   try {
     const base = process.env.BASE_URL || local.url;
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+    if(local)await checkEarlyFilters(browser,base);
     const page = await browser.newPage({viewport:{width:390,height:844}, reducedMotion:'reduce'});
     const goto = file=>page.goto(new URL(file,base).href);
     const errors = [];

@@ -147,7 +147,22 @@
     const channels=raw.split(/\s*,\s*|\s+/).map(Number);
     return channels.every(n=>n<=255)?'#'+channels.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase():null;
   }
-  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, paperKey, modalityQuery, rgbHex};
+  // 初始化前合并一次早于脚本的输入，避免覆盖链接中的其他条件或污染后退历史。
+  function applyEarlyFilters(fields, prefix='', hash=location.hash) {
+    const edits=fields.filter(([,field])=>field?.hasAttribute('data-early-edit'));
+    if(!edits.length)return;
+    const url=new URL(location.href);
+    for(const [key,field] of edits){
+      field.removeAttribute('data-early-edit');
+      const value=field.type==='checkbox' ? (field.checked?'1':'') : field.value;
+      if(value)url.searchParams.set(prefix+key,value);
+      else url.searchParams.delete(prefix+key);
+    }
+    url.searchParams.delete(prefix+'page');
+    url.hash=hash;
+    history.replaceState(history.state,'',url);
+  }
+  window.MMIFusionUI = {notify: toast, restoreDialogFocus, bindComparisonDismiss, bindSearchInput, applyEarlyFilters, paperKey, modalityQuery, rgbHex};
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
     if (!dialog.open && dialog.contains($('#toast'))) {
       clearTimeout(toastTimer);
@@ -486,6 +501,7 @@
       const searchable=norm([article.title,article.section,...(journal?.labels || [article.venue]),...article.topics,node.dataset.articleAliases].join(' '));
       return {node,article,searchable,identifiers:paperKey(searchable)};
     });
+    applyEarlyFilters([['q',search],['topic',topic],['venue',venue],['sort',sort],['saved',savedOnly]]);
     state = loadState();
     render();
     if ($('#reading-list')) {
@@ -648,6 +664,10 @@
   });
 
   const upcoming = $('#calendar-upcoming'), refreshDirectories = [];
+  if ($('[data-directory]')) window.MMIFusionUI.applyEarlyFilters([
+    ['q',$('[data-card-search]')],['upcoming',upcoming],
+    ...$$('[data-card-filter]').map(field=>[field.dataset.cardFilter,field])
+  ],'','');
   if (upcoming) upcoming.checked = new URLSearchParams(location.search).get('upcoming') === '1';
   const calendarEvents = $$('[data-calendar-event]').map(node => ({node,event:JSON.parse(node.dataset.calendarEvent)}));
   const teaserCards = $$('.deadline-teaser');

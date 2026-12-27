@@ -8,6 +8,11 @@ figure.palette-gallery-card { margin: 0; }
 .palette-picks button[aria-pressed=true]{color:#fff;background:#6446b8;border-color:#6446b8}
 .swatches [data-match-color]{position:relative}
 .palette-card .swatches button:focus-visible{outline:2px solid white;outline-offset:-5px;box-shadow:inset 0 0 0 7px #292342}
+/* 单列小屏和双列窄屏的卡片宽度接近，按色卡自身宽度给七位色号留出间距。 */
+.palette-card .swatches{container-type:inline-size}
+@container (max-width:400px){
+  .palette-card .swatches span{font-family:ui-monospace,monospace;font-size:clamp(11px,3.4cqi,13px);letter-spacing:0;padding-inline:2px}
+}
 .swatches [data-match-color]::before{
   content:attr(data-match-color);position:absolute;top:10px;left:50%;transform:translateX(-50%);
   background:#fff;color:#332556;font-weight:650;font-size:12px;line-height:1.5;white-space:nowrap;

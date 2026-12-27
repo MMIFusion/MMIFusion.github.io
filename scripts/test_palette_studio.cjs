@@ -26,6 +26,14 @@ async function checkStudioSpace(browser,base) {
     assert.ok(await studio.evaluate(n=>!n.inert));
     assert.equal(await studio.locator('.studio-swatches button[data-copy]').count(),15);
     for(const [width,top] of positions)assert.ok(Math.abs(await galleryTop(width)-top)<2,'色盘占位 '+width);
+    for(const width of [320,375,641,700,768,820,1024]){
+      await page.setViewportSize({width,height:820});
+      const cropped=await page.locator('.palette-card .swatches button').evaluateAll(buttons=>buttons.filter(button=>{
+        const box=button.getBoundingClientRect(),label=button.querySelector('span').getBoundingClientRect();
+        return label.left<box.left-.5 || label.right>box.right+.5;
+      }).map(button=>button.textContent));
+      assert.deepEqual(cropped,[],'色号超出色块 '+width);
+    }
   }finally{release();await page.close();}
 }
 
@@ -38,6 +46,13 @@ async function checkStudio(browser, base, width) {
     const field = page.locator('[data-studio-hex]');
     const share = page.getByRole('button',{name:'复制配色链接'});
     await page.goto(file+'?ref=library#palette-studio');
+    // 色值相同时，「原色」标记也会随色阶位置变化。
+    const last=page.locator('.studio-swatches').first().locator('button').last();
+    for(const hex of ['#202020','#070707','#202020']){
+      await field.fill(hex);
+      assert.equal(await last.getAttribute('data-copy'),'#070707');
+      assert.equal((await last.getAttribute('aria-label')).includes('，原色，'),hex==='#070707');
+    }
     await field.fill('#f8c');
     await field.press('Tab');
     assert.equal(await field.inputValue(),'#FF88CC');

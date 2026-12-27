@@ -249,7 +249,18 @@ async function checkFormatRoundTrip(page){
     const convertedTitle=await render('html',S.toEditableBody(markedArticle).innerHTML,label);
     const oldTitle=await render('html',S.toEditableBody(markedArticle).innerHTML,marked.slice(2));
     const emphasis=await render('markdown',S.toMarkdown(body(await render('html','<p><strong> A </strong><b>B</b></p>'))));
-    return {titleLabel:label,titleRuns:[markedArticle,convertedTitle,oldTitle].map(n=>[n.querySelectorAll('h1').length,n.querySelector('h1').textContent,n.querySelectorAll('h1 strong,h1 code').length]),
+    const sourceHtml='<h2>更新 ###</h2><h3>上一行<br>下一行</h3><p><code>p_1</code><code>a*b*c</code>，<b></b><code></code>'+
+      '<span style="color:red">a*b*c</span>，<kbd>Ctrl</kbd><kbd>K</kbd>，<code>甲<br>乙</code>。</p>';
+    const element=await render('html',sourceHtml);
+    const zip=await JSZip.loadAsync((await SubmissionExport.run('bridge',{mode:'html',source:sourceHtml,element,theme:'iris',title:''})).blob);
+    const richRuns=[];
+    for(const draft of [S.toMarkdown(S.toEditableBody(element)),await zip.file('article.md').async('string')]){
+      const restored=body(await render('markdown',draft));
+      richRuns.push([restored.querySelector('h2').textContent,restored.querySelector('h3').innerHTML,
+        restored.querySelector('p').textContent,restored.querySelectorAll('code,kbd').length,
+        restored.querySelectorAll('code br').length,restored.querySelectorAll('em').length]);
+    }
+    return {richRuns,titleLabel:label,titleRuns:[markedArticle,convertedTitle,oldTitle].map(n=>[n.querySelectorAll('h1').length,n.querySelector('h1').textContent,n.querySelectorAll('h1 strong,h1 code').length]),
       emphasis:body(emphasis).textContent.trim(),title:one.querySelectorAll('h1').length,tab:one.textContent.includes('浏览器页签'),shapes:[one,two,three].map(counts),
       nested:S.toMarkdown(body(await render('html','<ol start="3"><li>先<ul><li>后</li></ul></li></ol>'))),
       mixedAnchors:two.querySelectorAll('[data-source-start]').length,ordinaryAnchors:ordinary.querySelectorAll('[data-source-start]').length,
@@ -263,6 +274,12 @@ async function checkFormatRoundTrip(page){
   assert.equal(results.title,1);assert.equal(results.tab,false);assert.deepEqual(results.titles,['','真实标题','真实标题']);
   assert.equal(results.titleLabel,'论文与 code');for(const info of results.titleRuns)assert.deepEqual(info,[1,'论文与 code',2]);
   assert.equal(results.emphasis,'A B');
+  for(const [title,sub,text,code,breaks,em] of results.richRuns){
+    assert.equal(title,'更新 ###');
+    assert.match(sub,/上一行<br[^>]*>下一行/);
+    assert.equal(text,'p_1a*b*c，a*b*c，CtrlK，甲乙。');
+    assert.deepEqual([code,breaks,em],[5,1,0]);
+  }
   for(const shape of results.shapes)assert.deepEqual(shape,{list:'甲乙丙丁戊',literal:'1. 示例文字',caption:'实验',footer:'合计',
     span:2,cols:['40%','60%'],breaks:1,width:'22px',flex:'flex'});
   assert.match(results.nested,/3\. 先\n {3}- 后/);assert.equal(results.mixedAnchors,0);assert(results.ordinaryAnchors>=2);

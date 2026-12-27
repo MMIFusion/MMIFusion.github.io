@@ -32,6 +32,10 @@
   });
 
   const upcoming = $('#calendar-upcoming'), refreshDirectories = [];
+  if ($('[data-directory]')) window.MMIFusionUI.applyEarlyFilters([
+    ['q',$('[data-card-search]')],['upcoming',upcoming],
+    ...$$('[data-card-filter]').map(field=>[field.dataset.cardFilter,field])
+  ],'','');
   if (upcoming) upcoming.checked = new URLSearchParams(location.search).get('upcoming') === '1';
   const calendarEvents = $$('[data-calendar-event]').map(node => ({node,event:JSON.parse(node.dataset.calendarEvent)}));
   const teaserCards = $$('.deadline-teaser');

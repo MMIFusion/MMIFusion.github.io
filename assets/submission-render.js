@@ -2392,6 +2392,12 @@
       return clone.outerHTML.replace(/\r\n?|\n/g,'&#10;');
     }
     const htmlBlock=node=>block(portableHtml(node));
+    // 行内 HTML 的文字仍会被 Markdown 解析，保留外层样式并转义内部的字面符号。
+    function inlineHtml(node){
+      const close='</'+node.localName+'>';
+      const start=node.localName==='span' ? portableHtml(node.cloneNode(false)).slice(0,-close.length) : '<'+node.localName+'>';
+      return start+children(node).replace(/  \n/g,'<br>')+close;
+    }
     function ordinaryList(root){
       for(const list of [root,...root.querySelectorAll('ol,ul')]){
         if(list.hasAttribute('reversed') || (list.tagName==='OL' && list.start<0))return false;
@@ -2452,7 +2458,11 @@
         if(n.style.width!=='100%' || n.style.aspectRatio)return portableHtml(n);
         return '!['+escapeMd(n.alt||'')+']('+target(src)+linkTitle(n)+')';
       }
-      if(/^h[1-6]$/.test(tag))return block('#'.repeat(+tag[1])+' '+children(n).trim());
+      if(/^h[1-6]$/.test(tag)){
+        // 标题只能占一行，末尾空格后的井号会被当作 Markdown 标题结束符。
+        const title=children(n).trim().replace(/  \n/g,'<br>').replace(/ (#+)$/,' \\$1');
+        return block('#'.repeat(+tag[1])+' '+title);
+      }
       if(tag==='br')return '  \n';
       if(tag==='hr')return block('---');
       if(tag==='pre'){
@@ -2468,8 +2478,11 @@
         return block(mark+(n.querySelector('code')?.dataset.codeLanguage||'')+'\n'+raw+'\n'+mark);
       }
       if(tag==='code'||tag==='kbd'){
+        if(!text&&!n.childElementCount)return '';
+        // 相邻代码的反引号会连成一串，也不能用普通代码分隔符表达显式换行。
+        if(n.previousSibling?.matches?.('code,kbd')||n.nextSibling?.matches?.('code,kbd')||n.querySelector('br'))return inlineHtml(n);
         const mark='`'.repeat(Math.max(1,...[...text.matchAll(/`+/g)].map(m=>m[0].length+1)));
-        const padded=/^`|`$|^ .* $/.test(text)?' '+text+' ':text;return mark+padded+mark;
+        const padded=/^`|`$|^ .* $/.test(text)&&text.trim()?' '+text+' ':text;return mark+padded+mark;
       }
       if(['p','div','section','figure'].includes(tag)){
         const style=n.style;
@@ -2479,7 +2492,8 @@
             (!text.trim() && n.querySelector('br')))return htmlBlock(n);
       }
       if(tag==='span' && (n.style.fontWeight || n.style.fontStyle || n.style.fontSize || n.style.fontFamily ||
-          n.style.whiteSpace || n.style.color || n.style.backgroundColor || n.style.textDecorationLine))return portableHtml(n);
+          n.style.whiteSpace || n.style.color || n.style.backgroundColor || n.style.textDecorationLine))
+        return n.childElementCount||n.style.whiteSpace ? portableHtml(n) : inlineHtml(n);
       if(tag==='table'){
         const rows=[...n.rows];if(!rows.length)return htmlBlock(n);
         const header=[...rows[0].cells],align=header.map(c=>c.style.textAlign);
@@ -2498,6 +2512,7 @@
       if(tag==='blockquote')return block(inside.trim().split('\n').map(line=>'> '+line).join('\n'));
       const mark={strong:'**',b:'**',em:'*',i:'*',s:'~~',del:'~~'}[tag];
       if(mark){
+        if(!inside)return '';
         // Adjacent runs and edge spaces can turn delimiters into literal text.
         // A label ending in punctuation before a word (e.g. 标题：English)
         // also fails CommonMark's right-flanking delimiter rule.

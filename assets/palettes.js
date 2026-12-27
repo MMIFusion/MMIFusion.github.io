@@ -284,6 +284,9 @@
     const scheduleRestore = () => {cancelAnimationFrame(restoreFrame);restoreFrame=requestAnimationFrame(restore);};
     addEventListener('popstate',scheduleRestore);
     addEventListener('hashchange',scheduleRestore);
+    window.MMIFusionUI?.applyEarlyFilters?.([
+      ['q',input],...selects.map(field=>[field.dataset.paletteFilter,field])
+    ],prefix,section.id);
     restore();
   });
 
@@ -427,8 +430,9 @@
         const {button,label,marker} = view.cells[j];
         const role = shade===row.anchor ? row.marker : '';
         // 拖动时同一色值也可能从普通色变为原色，标记须单独同步。
-        if (marker.textContent!==role) marker.textContent=role;
-        if (!renamed && previous[i].colors[j]===shade) return;
+        const roleChanged=marker.textContent!==role;
+        if (roleChanged) marker.textContent=role;
+        if (!renamed && !roleChanged && previous[i].colors[j]===shade) return;
         button.style.setProperty('--studio-color',shade);
         button.style.color = textContrast(rgb(shade)).ink;
         button.dataset.copy = shade;

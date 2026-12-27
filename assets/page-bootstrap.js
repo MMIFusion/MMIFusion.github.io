@@ -4,6 +4,15 @@
   root.classList.replace('no-js','js');
   root.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
 
+  // 慢网下表单会先于脚本显示。只标记读者已经改过的筛选项，未操作的仍按链接恢复。
+  const markEdit=event=>{
+    const field=event.target;
+    if(field.closest?.('.collection-controls,.directory-toolbar,.palette-toolbar,#calendar-upcoming'))
+      field.setAttribute('data-early-edit','');
+  };
+  document.addEventListener('input',markEdit);
+  document.addEventListener('DOMContentLoaded',()=>document.removeEventListener('input',markEdit),{once:true});
+
   // 页面结构就绪后即可切换栏目，慢网下不用等待共用脚本。
   document.addEventListener('readystatechange',()=>{
     const nav=document.querySelector('.resource-nav'),indicator=nav?.querySelector('.resource-indicator');
