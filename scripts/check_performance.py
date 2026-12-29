@@ -63,6 +63,10 @@ for original,preview in json.loads((ROOT/'data/image-previews.json').read_text()
         assert data[12:16] == b'VP8L' and png[:8] == b'\x89PNG\r\n\x1a\n'
         assert preview['width'] == int.from_bytes(png[16:20],'big')
         assert preview['height'] == int.from_bytes(png[20:24],'big')
+    elif original.startswith(('assets/alliance/','assets/recommended-accounts/')):
+        assert 0 < preview['width'] == preview['height'] <= 360
+        assert len(data)<(ROOT/original).stat().st_size
+        assert f'src="{preview["src"]}" data-original-src="{original}"' in (ROOT/'advertising.html').read_text()
     else:
         assert 0 < preview['width'] <= 960 and 0 < preview['height'] <= 640
 

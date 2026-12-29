@@ -35,15 +35,25 @@ def main():
     sources = {image['src'] for item in json.loads((ROOT/'data/datasets.json').read_text()) for image in item['images'][:1]}
     sources.update(str(p.relative_to(ROOT)) for p in (ROOT/'assets/datasets').glob('*') if p.suffix.lower() in ('.png','.jpg','.jpeg'))
     sources.add('assets/avatar.png')
+    # 只编译页面实际使用的头像，原文件保留。为高分屏预留约 3 倍显示尺寸。
+    accounts = json.loads((ROOT/'data/community.json').read_text())['recommendedAccounts']
+    portraits = {'assets/alliance/xbotics.png':360, 'assets/alliance/vln.jpg':360}
+    portraits.update({'assets/recommended-accounts/'+row['avatar']:288 for row in accounts})
+    sources.update(portraits)
     manifest = {}
     for source in sorted(sources):
         path = ROOT/source
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         avatar = source == 'assets/avatar.png'
         image = ImageOps.exif_transpose(Image.open(path)).convert('RGBA')
-        image.thumbnail((200,200) if avatar else (960,640),Image.Resampling.LANCZOS)
+        limit = portraits.get(source)
+        size = (limit,limit) if limit else (200,200) if avatar else (960,640)
+        image.thumbnail(size,Image.Resampling.LANCZOS)
         encoded = io.BytesIO()
-        image.save(encoded,format='WEBP',lossless=avatar,quality=86,method=6)
+        lossless = avatar or (source in portraits and path.suffix.lower()=='.png')
+        image.save(encoded,format='WEBP',lossless=lossless,quality=90 if limit else 86,method=6)
+        if limit and encoded.tell()>=path.stat().st_size:
+            continue
         target = DEST/(hashlib.sha256(encoded.getvalue()).hexdigest()[:16]+'.webp')
         target.write_bytes(encoded.getvalue())
         manifest[source] = {'src':str(target.relative_to(ROOT)),'width':image.width,'height':image.height,'sha256':digest}

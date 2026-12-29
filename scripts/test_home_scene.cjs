@@ -269,8 +269,15 @@ async function checkPlayback(browser, base, width=1440) {
     await checkCatStretch(page);
     await page.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
     await playback(false);
+    // 装饰图层、时间栏和 SVG 封面本身都可能有独立的循环动画。
+    await page.waitForFunction(()=>!document.getAnimations().some(a=>
+      a.playState==='running' && a.effect.getTiming().iterations===Infinity &&
+      a.effect.target?.closest('.fusion-hero,.daily-bar,.reading-cover')
+    ),null,{timeout:4000});
     await scene.scrollIntoViewIfNeeded();
     await playback(true);
+    await page.waitForFunction(()=>document.querySelector('.hero-haze').getAnimations()
+      .some(a=>a.playState==='running'),null,{timeout:4000});
     await page.emulateMedia({reducedMotion:'reduce'});
     await playback(false);
     await page.emulateMedia({reducedMotion:'no-preference'});

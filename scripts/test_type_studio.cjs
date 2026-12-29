@@ -1,7 +1,42 @@
 // 走真实渲染和复制流程。另测没有常用本机字体时的站内字库，避免 CI 依赖系统字形。
 const assert = require('node:assert/strict');
 
+async function checkSlowResources(browser,base){
+  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try{
+    await p.route('https://bsz.saop.cc/**',r=>r.abort());
+    await p.clock.install();
+    let attempts=0;
+    await p.route('**/typefaces/catalog.json*',route=>{
+      if(++attempts>1)return route.continue();
+      // 第一份目录不响应，模拟连上服务器后一直收不到内容。
+    });
+    const pending=p.waitForRequest('**/typefaces/catalog.json*');
+    await p.goto(new URL('palettes.html#font-studio',base).href);
+    await pending;
+    await p.clock.fastForward(16000);
+    await p.locator('.type-status button').click({timeout:4000});
+    await p.waitForSelector('#font-studio.is-ready');
+    assert.equal(attempts,2);
+
+    // 手选一个未使用过的站内字体，超时后只重试这张字卡。
+    const font='**/typefaces/jetbrainsmono-0.woff2*';
+    await p.route(font,()=>{},{times:1});
+    const loading=p.waitForRequest(font);
+    const card=p.locator('.type-card').first();
+    const pick=card.locator('[data-type-face=en]');
+    await pick.selectOption('jetbrainsmono');
+    await loading;
+    await p.clock.fastForward(16000);
+    await card.locator('.type-retry').click({timeout:4000});
+    await p.waitForFunction(()=>document.querySelector('.type-card [data-type-line=en]').dataset.preview==='jetbrainsmono');
+    assert.equal(await pick.inputValue(),'jetbrainsmono');
+    assert.ok(await card.locator('.type-retry').isHidden());
+  }finally{await p.close();}
+}
+
 module.exports=async function checkTypeStudio(browser,base){
+  await checkSlowResources(browser,base);
   for(const mobile of [false,true]){
     const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:924},
       reducedMotion:'reduce',hasTouch:mobile,isMobile:mobile,locale:'zh-CN',serviceWorkers:'block'});

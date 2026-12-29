@@ -112,6 +112,11 @@ html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:a
 }
 @media(max-width:640px){.calendar-view-options{padding:18px}.calendar-view-options>span{flex-basis:100%}.deadline-empty{grid-column:1/-1}.event-imminent .event-actions{flex-wrap:wrap}.event-imminent .event-actions:before{flex-basis:100%;margin-bottom:0}.portal-dialog .dialog-heading{top:-18px}}
 
+.motion-offscreen::after,
+.motion-offscreen :is(.hero-haze,.scroll-cue,.visit-icon,.clock-separator,.luck-star),
+.motion-offscreen .live-dot::after,
+.motion-offscreen .daily-links button::before{animation-play-state:paused!important}
+
 /* Keep directory filters legible on narrow screens, including calendars. */
 @media(max-width:640px){.directory-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.directory-toolbar .directory-search{grid-column:1/-1}.directory-toolbar label:not(.directory-search){min-width:0;width:100%;flex-direction:column;align-items:flex-start}.directory-toolbar select{min-width:0;width:100%;max-width:100%;font-size:16px}.directory-toolbar .reset-button{justify-self:start;min-height:44px}.directory-toolbar .directory-count{justify-self:end;text-align:right;margin:0}}
 

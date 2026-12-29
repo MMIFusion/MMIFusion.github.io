@@ -374,7 +374,7 @@ def metrics():
       <script type="application/json" id="metric-sample-scores">{sample_payload()}</script>
       <header class="measure-head">
         <div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div>
-        <a class="measure-library" href="https://mmifusion.github.io/Metrics/index.html#main" target="_blank" rel="noopener noreferrer">
+        <a class="measure-library" href="https://mmifusion.github.io/Metrics/" target="_blank" rel="noopener noreferrer">
           <img src="assets/metric-library.svg" width="88" height="66" alt="">
           <span class="measure-library-copy">
             <strong>指标代码库 <span lang="en">MMIF Metrics</span></strong>

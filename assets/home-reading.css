@@ -36,6 +36,7 @@
 .reading-card:hover .cover-identity,.reading-card:focus-within .cover-identity,.reading-cover.stats-in-view .cover-identity{transform:translateY(-8px)}
 .reading-card:hover .cover-identity>small,.reading-card:focus-within .cover-identity>small,.reading-cover.stats-in-view .cover-identity>small{opacity:0}
 .reading-card:hover .editorial-cover .cover-topic,.reading-card:focus-within .editorial-cover .cover-topic,.reading-cover.stats-in-view .cover-topic{opacity:0;transform:translateY(-8px)}
+.reading-cover.cover-offscreen .cover-art,
 .reading-cover.cover-offscreen .cover-art *{animation-play-state:paused!important}
 @keyframes cover-float{50%{transform:translateY(-5px)}}
 @keyframes cover-layer{50%{transform:translateY(calc(-3px - var(--layer)*1px))}}

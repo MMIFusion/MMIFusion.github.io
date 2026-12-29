@@ -116,7 +116,7 @@ async function checkWeakNetwork(browser,base){
     await page.goto(base,{waitUntil:'domcontentloaded'});
     // 指标库独立打开，避免丢失评估台内尚未导出的结果和上传图片。
     const library = page.locator('.measure-head a.measure-library');
-    assert.equal(await library.getAttribute('href'),'https://mmifusion.github.io/Metrics/index.html#main');
+    assert.equal(await library.getAttribute('href'),'https://mmifusion.github.io/Metrics/');
     assert.equal(await library.getAttribute('target'),'_blank');
     assert.match(await library.getAttribute('rel'),/\bnoopener\b/);
     await library.locator('img').evaluate(image=>image.decode());

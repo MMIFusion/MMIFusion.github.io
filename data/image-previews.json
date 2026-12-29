@@ -1,4 +1,16 @@
 {
+  "assets/alliance/vln.jpg": {
+    "src": "assets/previews/df332060f8307f7f.webp",
+    "width": 360,
+    "height": 360,
+    "sha256": "e552916322e4b25d0fdf320894071ab8ec108b2486f5e56b99a3b691eab29699"
+  },
+  "assets/alliance/xbotics.png": {
+    "src": "assets/previews/ccc6e9ee4a691738.webp",
+    "width": 272,
+    "height": 272,
+    "sha256": "d5b0025ed9108dce24b7ba743e9dd5f76bd191a3c57f1230e0311a93356ca7f5"
+  },
   "assets/avatar.png": {
     "src": "assets/previews/684eea84418c9ae4.webp",
     "width": 200,
@@ -676,6 +688,36 @@
     "width": 509,
     "height": 640,
     "sha256": "a941bb5c1f7f14f51bd412da140b42c4cb2384e3bdb819193a515e3d107e32e8"
+  },
+  "assets/recommended-accounts/aerial.jpg": {
+    "src": "assets/previews/1582b323a3a24269.webp",
+    "width": 288,
+    "height": 288,
+    "sha256": "82390e0bf9dbabbe24ddc8c241054c37925f751dd9543b1245f836a84918dddd"
+  },
+  "assets/recommended-accounts/arxivdaily.png": {
+    "src": "assets/previews/ea0efa8291098eb3.webp",
+    "width": 288,
+    "height": 288,
+    "sha256": "3f1cb084b33490e0f56bef9812e7220d746f19ffbbf522ce737c82b8fb92e318"
+  },
+  "assets/recommended-accounts/lowlevelcv.jpg": {
+    "src": "assets/previews/f2f8c78c556f576c.webp",
+    "width": 288,
+    "height": 288,
+    "sha256": "23ed50bc0b4e51fa62a20db8b0b73b62774a752d94e85853020d0fb34eb2655d"
+  },
+  "assets/recommended-accounts/rsdl.jpg": {
+    "src": "assets/previews/d0223f31ecf84662.webp",
+    "width": 288,
+    "height": 288,
+    "sha256": "ac5c7e76545ee325a52c6ac39398721a7558adfa2563af07c81dfb83a31e3553"
+  },
+  "assets/recommended-accounts/xiaobai.jpg": {
+    "src": "assets/previews/72d6b3ac3ddd96ca.webp",
+    "width": 288,
+    "height": 288,
+    "sha256": "d433aa1bcafac31ecf68ceb41c26b4a6de8c239c139809fd8872a05a750f6c34"
   },
   "assets/qr/wechat-contact.png": {
     "src": "assets/previews/0e5b7cb30f4b042a.webp",

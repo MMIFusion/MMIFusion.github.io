@@ -114,7 +114,7 @@
 
 ## 构建与发布
 
-页面模板见 `scripts/build.py`、`scripts/portal.py`，样式见 `assets/style.css`、`assets/portal.css`，交互见 `assets/app.js`、`assets/portal.js`。指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。评估台顶部的代码库卡片和“下载 Python 实现”共用 [MMIF Metrics](https://mmifusion.github.io/Metrics/index.html#main) 链接。独立 Python 实现保存在官网仓库之外。
+页面模板见 `scripts/build.py`、`scripts/portal.py`，样式见 `assets/style.css`、`assets/portal.css`，交互见 `assets/app.js`、`assets/portal.js`。指标的浏览器实现位于 `scripts/metrics_base.js` 与 `assets/metrics-*.js`，构建时合并为 `assets/metrics-core.js`。评估台顶部的代码库卡片和“下载 Python 实现”共用 [MMIF Metrics](https://mmifusion.github.io/Metrics/) 根地址。独立 Python 实现保存在官网仓库之外。
 
 构建输出 `dist/` 供本地预览，同时将生成的 HTML、robots.txt、sitemap.xml 和 `.nojekyll` 同步到仓库根目录，复用根目录的 `assets/` 与 `data/`。请修改源文件后重新构建，不要直接编辑生成页面。
 
@@ -204,7 +204,9 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 `app.js` 从服务器生成的文章行读取标题、日期、分类，以及完整的 `data-article-topics` / `data-article-venue` 元数据，不再额外请求 `articles.json` 才启用检索。文章和配色分页仅挂载当前页，数据目录只挂载已显示条目；所有原始节点保存在内存索引中用于跨页筛选和深链接。配色详情和数据档案在需要显示时再挂载。禁用 JavaScript 时仍保留完整原始目录和可展开详情。复制按钮使用事件委托，按需挂载的颜色详情也可复制。
 
-`python3 scripts/optimize_images.py`（需要 Pillow）生成轻量 WebP 预览及 `data/image-previews.json`，仅用于列表图、首页示例和头像。预览名包含输出内容哈希；所有数据原图、详情原图、二维码图和原图下载路径保持原样。新增图片后运行一次该脚本并检查预览；常规构建和 CI 不安装 Pillow、不重写原图。二维码使用浏览器原生延迟加载，页面末尾接近视口或扫码窗口打开后才请求。
+`python3 scripts/optimize_images.py`（需要 Pillow）生成轻量 WebP 预览及 `data/image-previews.json`。广告合作页的联盟头像和推荐公众号头像分别按最长边 360 和 288 像素生成预览，仅在文件变小时使用。预览名包含输出内容哈希，所有数据原图、头像、二维码和原图下载路径保持原样。新增图片后运行一次该脚本并检查预览，常规构建不重写原图。二维码接近视口或打开扫码窗口时才请求。
+
+字体试排区靠近视口后等待滚动停稳，连续浏览时最多延后 900 毫秒开始准备。直接访问 `#font-studio` 时立即准备。只把字卡用到的本机字体加入文档。修改这部分时运行 `node scripts/test_palette_studio.cjs`，检查本机字体不可用、网络超时、重试以及横竖屏切换。
 
 `scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。首页的文章封面和人气榜样式分别维护在 `reading-covers.css` 和 `ranking.css`，合并为 `home-reading.css`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。合并产物带有内容版本，CSS 相对路径仍基于 assets 目录。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
 

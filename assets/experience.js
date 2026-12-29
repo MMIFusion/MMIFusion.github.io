@@ -74,6 +74,13 @@
     }
   }
 
+  // 首屏装饰和时间栏滑出视口后，暂停其余循环动效，回来时从原进度继续。
+  if ('IntersectionObserver' in window) {
+    const decorationVisibility=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle('motion-offscreen',!entry.isIntersecting);
+    });
+    $$('.fusion-hero,.daily-bar').forEach(node=>decorationVisibility.observe(node));
+  }
   const covers = $$('.editorial-cover');
   const touchCovers = matchMedia('(hover:none), (pointer:coarse)');
   if (covers.length && 'IntersectionObserver' in window) {

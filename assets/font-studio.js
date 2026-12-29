@@ -73,16 +73,40 @@
     const source=font.locals.map(name=>'local("'+name+'")').join(',');
     try{
       const face=await new FontFace('MMITypeLocal'+index,source).load();
-      document.fonts.add(face);font.family=face.family;font.ready=true;
+      // 只登记检验结果。把几十个本机字面同时加入文档会使整页文字反复重排。
+      font.face=face;font.family=face.family;font.ready=true;
     }catch{font.ready=false;}
+  }
+  async function checkLocals(){
+    const pending=[];
+    let start=performance.now();
+    for(const font of fonts.values()){
+      if(!font.locals)continue;
+      pending.push(checkLocal(font,pending.length));
+      if(performance.now()-start>=5){
+        await new Promise(resolve=>setTimeout(resolve,0));
+        start=performance.now();
+      }
+    }
+    await Promise.all(pending);
+  }
+  // 连接挂起时退出等待，沿用目录与单张字卡各自的重试入口。
+  async function readAsset(url,format){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(url,{signal:controller.signal});
+      if(!response.ok)throw new Error('试排资源加载失败');
+      return await (format==='json'?response.json():response.arrayBuffer());
+    }finally{clearTimeout(timer);}
   }
   function part(id,index){
     const name='MMIType_'+id+'_'+index;
     if(!parts.has(name)){
-      const src='url("assets/typefaces/'+id+'-'+index+'.woff2?v='+catalog.fonts[id].versions[index]+'") format("woff2")';
-      const pending=new FontFace(name,src).load().then(face=>{
-        document.fonts.add(face);return name;
-      }).catch(error=>{parts.delete(name);throw error;});
+      const src='assets/typefaces/'+id+'-'+index+'.woff2?v='+catalog.fonts[id].versions[index];
+      const pending=readAsset(src,'arrayBuffer').then(bytes=>new FontFace(name,bytes).load())
+        .then(face=>{document.fonts.add(face);return name;})
+        .catch(error=>{parts.delete(name);throw error;});
       parts.set(name,pending);
     }
     return parts.get(name);
@@ -90,6 +114,7 @@
   async function resolve(id,text){
     const font=fonts.get(id);
     if(font.locals){
+      if(!document.fonts.has(font.face))document.fonts.add(font.face);
       // 能加载字面不代表具有全部字形。本机字体只确认常用字区，其他符号提示读者核对。
       const usual=font.kind==='zh'?/^[\x20-\x7e\u3000-\u303f\u4e00-\u9fa5\uff01-\uff5e]*$/:/^[\x20-\x7e\xa0-\xff]*$/;
       return {family:font.family,missing:!usual.test(text)};
@@ -208,7 +233,7 @@
     pager.textContent=String(page+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
     all('[data-type-step]').forEach(b=>b.disabled=total<2);
   }
-  function explain(){
+  function explain(width=studio.clientWidth){
     if(messageTimer)return;
     const missing=visible().some(c=>c.lines.some(line=>line.hasAttribute('data-substitute')));
     const info=missing?'* 部分字符可能使用备用字体':zoom<.99?'字样等比缩放至 '+Math.floor(zoom*100)+'%':
@@ -216,7 +241,7 @@
       mode==='comic'?'漫画与手绘风格 · 可用于示意图、批注和科普插图。':'换组时，未固定的卡片只换'+({zh:'中文',en:'英文',num:'数字'})[mode]+'字体。';
     const brief=missing?'* 核对字形':zoom<.99?'适配 '+Math.floor(zoom*100)+'%':'滑动换组';
     status.title=info;
-    const text=studio.clientWidth<580?brief:info;
+    const text=width<580?brief:info;
     if(status.textContent!==text)status.textContent=text;
   }
   function notify(text){
@@ -234,8 +259,9 @@
         const span=line.firstElementChild;
         return Math.min((line.clientWidth-6)/Math.max(span.offsetWidth,1),line.clientHeight/Math.max(span.offsetHeight,1));
       }));
+      const width=studio.clientWidth;
       studio.style.setProperty('--zoom',String(Math.max(0,zoom)));
-      explain();
+      explain(width);
     });
   }
   async function paint(card){
@@ -443,13 +469,10 @@
   }
   async function start(){
     try{
-      const response=await fetch(studio.dataset.typeCatalog);
-      if(!response.ok)throw new Error('font catalog');
-      catalog=await response.json();
-      const locals=[...fonts.values()].filter(font=>font.locals);
-      await Promise.all(locals.map(checkLocal));
+      catalog=await readAsset(studio.dataset.typeCatalog,'json');
+      await checkLocals();
       for(const font of fonts.values())if(!font.locals)font.ready=!!catalog.fonts[font.id];
-      populate();count=slots();reset();bind();
+      count=slots();populate();reset();bind();
       for(const block of all('[inert]'))block.inert=false;
       studio.classList.remove('is-unavailable');studio.classList.add('is-ready');
       studio.inert=false;
@@ -468,8 +491,25 @@
     observer.observe(document.getElementById('palette-showcase'));observer.observe(deck);
   }else addEventListener('resize',layout);
   if('IntersectionObserver' in window){
+    // 快速划过字卡去看配色库时，不在滚动途中初始化字体和下拉列表。
+    let timer,nearSince;
+    const cancel=()=>{
+      clearTimeout(timer);
+      nearSince=undefined;
+      document.removeEventListener('scroll',schedule);
+    };
+    const activate=()=>{cancel();observer.disconnect();start();};
+    const schedule=()=>{
+      clearTimeout(timer);
+      // 慢慢滚动阅读时也要让字卡就绪，不能一直等到读者停下。
+      nearSince??=performance.now();
+      timer=setTimeout(activate,Math.min(90,Math.max(0,nearSince+900-performance.now())));
+    };
     const observer=new IntersectionObserver(entries=>{
-      if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();start();}
+      if(!entries.at(-1).isIntersecting){cancel();return;}
+      if(location.hash==='#font-studio'){activate();return;}
+      document.addEventListener('scroll',schedule,{passive:true});
+      schedule();
     },{rootMargin:'180px 0px'});
     observer.observe(studio);
   }else start();

@@ -84,20 +84,23 @@ def partition(codes, latin):
     labels = '年月日星期一二三四五六天上午下午—预览本地访问量网络直达已保存到本机本机存储不可用未选择任何文件多模态信息融合｜学术资源使用指南已恢复草稿正在加载鸢尾手记示例稿可直接编辑'
     base = (used('submission') | latin | set(map(ord, labels))) & codes
     # 资料库、指标和团队页共有的常用字只下载一次。首页日期与论文列表也共用一组。
-    quick = used('404 advertising contribute resources fortune')
+    directory = used('404 resources')
+    quick = directory | used('advertising contribute fortune')
     quick.update(ord(c) for c in (ROOT/'assets/community-core.js').read_text() if ord(c)>127)
     home = page_characters('index', first_page=False) | used('papers')
     home.update(map(ord, '官网原始日期具体时刻未列明进行中距离截止实时更新请留足上传时间已结束分钟余页同步'))
     groups = {
         'library': used('venues datasets') | set(map(ord, '拼接标注每页')),
-        'tools': used('metrics calendar palettes') | set(map(ord,'∞棋盘渐变纯黑白灰行人农场有数值上限部分未定义请传入配准图像单图估计指标公式')),
+        'tools': used('metrics') | set(map(ord,'∞棋盘渐变纯黑白灰行人农场有数值上限部分未定义请传入配准图像单图估计指标公式')),
+        'calendar': used('calendar'),
+        'palettes': used('palettes'),
         'community': used('teams opportunities about') | set(map(ord,'迁移早期')),
     }
-    parts = {'':base, 'common':set(), 'light':set(), 'home':set(), 'shared':set(), 'library':set(),
-             'tools':set(), 'community':set(), 'archive':set()}
+    parts = {'':base, 'common':set(), 'light':set(), 'home':set(), 'shared':set(),
+             **{name:set() for name in groups}, 'archive':set()}
     for cp in codes - base:
         if cp in quick:
-            parts['common' if cp in home else 'light'].add(cp)
+            parts['common' if cp in home or cp in directory else 'light'].add(cp)
         elif cp in home:
             parts['home'].add(cp)
         else:
@@ -131,7 +134,9 @@ def source(family, folder):
 def face(source_file, codes, filename, family, weights, restricted=False):
     with TTFont(source_file, recalcTimestamp=False) as font:
         options = subset.Options()
-        options.layout_features = ['*']
+        # 正文保留默认排版、连字和本地化字形。西文字体另需完整的等宽数字等特性。
+        if family == 'Space Grotesk':
+            options.layout_features = ['*']
         options.name_IDs = ['*']
         options.name_legacy = True
         options.name_languages = ['*']

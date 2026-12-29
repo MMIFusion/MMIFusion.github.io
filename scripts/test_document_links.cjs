@@ -76,7 +76,8 @@ async function checkDirectory(browser, base) {
     await cards.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
     for(const [i,account] of accounts.entries()){
       const card=cards.nth(i);
-      assert.equal(await card.locator('img').getAttribute('src'),'assets/recommended-accounts/'+account.avatar);
+      assert.equal(await card.locator('img').evaluate(img=>img.dataset.originalSrc||img.getAttribute('src')),
+        'assets/recommended-accounts/'+account.avatar);
       assert.equal(await card.locator('p').textContent(),account.description);
       assert.equal(await card.locator('button').getAttribute('data-copy'),account.name);
       assert.deepEqual(await card.locator('a').evaluateAll(links=>links.map(a=>a.href)),account.website?[account.website]:[]);
