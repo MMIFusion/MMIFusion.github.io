@@ -145,10 +145,10 @@ def page(filename, title, body, active='resources', description=None, extras='')
     doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8">{site_policy.meta(filename)}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>{site_policy.BOOTSTRAP}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer data-fallback="site" data-nav-prefetch="{E(site_policy.PREFETCH)}"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer()}{qr_dialog()}{quick_search()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
     doc=doc.replace('</head>', extras+'</head>')
     # 无脚本时的隐藏规则放在页面样式之后，避免按钮或筛选框显示却无法使用。
-    doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview,.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
+    doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,[data-palette-controls],.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.measure-content,.contribution-form,.submission-preview,.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
     doc=performance.images(doc)
     # Match each document to its exact JS/CSS, including across rolling Pages caches.
-    doc=re.sub(r'((?:href|src|data-worker-src|data-search-src)=")(?P<asset>assets/[^"?]+\.(?:css|js|woff2))"',
+    doc=re.sub(r'((?:href|src|data-actions-src|data-worker-src|data-search-src)=")(?P<asset>assets/[^"?]+\.(?:css|js|woff2))"',
         lambda m: m.group(1)+m.group('asset')+'?v='+hashlib.sha256((ROOT/m.group('asset')).read_bytes()).hexdigest()[:12]+'"', doc)
     if filename=='404.html':
         doc=doc.replace('<head>', '<head><meta name="robots" content="noindex">')
@@ -263,7 +263,7 @@ def palette_cards(records, basic=False):
         colors = ', '.join(record['colors'])
         meta = E(record['family']) + ' · ' + E(record['style'])
         if index <= 12:
-            swatches = ''.join(f'<button type="button" style="--swatch:{color}"><span>{color}</span></button>'
+            swatches = ''.join(f'<button type="button" data-copy="{color}" style="--swatch:{color}"><span>{color}</span></button>'
                                for color in record['colors'])
             uses = ''.join(f'<span>{E(use)}</span>' for use in record['uses'])
             cards.append(f'''<article class="palette-card" id="{stem}" tabindex="-1" data-palette-card data-family="{E(record['family'])}" data-style="{E(record['style'])}"><div class="swatches">{swatches}</div><div class="palette-info"><div class="palette-meta"><span>{meta}</span><span>{E(record['background'])}</span></div><h3>{E(record['name'])}</h3><p>{E(record['note'])}</p><div class="palette-use-tags">{uses}</div><details class="palette-details"><summary>色值详情与使用建议 <span aria-hidden="true">＋</span></summary><noscript><p>{E(record['tips'])} <a href="downloads/{stem}.json">查看 RGB、建议字色与对比度 →</a></p></noscript></details><div class="palette-actions"><button class="text-link" data-copy="{colors}">复制整组色值</button><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值 ↓</a></div></div></article>''')
@@ -287,7 +287,7 @@ def palette_cards(records, basic=False):
 
 def palette_assets():
     return ('<link rel="stylesheet" href="assets/palette-workspace.css">'
-            '<script src="assets/palettes.js" defer data-fallback="palettes"></script>' + palette_showcase.ASSETS
+            '<script src="assets/palettes.js" data-actions-src="assets/reader-actions.js" defer data-fallback="palettes"></script>' + palette_showcase.ASSETS
             + '<script src="assets/font-studio.js" defer></script>')
 
 def palette_studio():
@@ -441,7 +441,7 @@ def main():
     page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、多项对比、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/dataset-reader.js" defer data-fallback="catalog"></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}{reading_list_dialog()}</div>','papers',extras='<script defer src="assets/reading-list.js"></script>')
     metric_reading=[a for a in ARTICLES if '评估与指标' in a['topics']]
-    page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>',extras='<link rel="stylesheet" href="assets/metric-lab.css"><script src="assets/metric-lab.js" defer></script>')
+    page('metrics.html','评估指标',title_block('EVALUATION & BENCHMARKS','评估指标','从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。')+portal.metrics()+f'<section class="wrap section compact-top"><div class="section-heading"><h2>继续阅读 · 融合质量评估</h2></div>{collection(metric_reading,"metrics")}</section>',extras='<link rel="stylesheet" href="assets/metric-lab.css"><script src="assets/metric-lab.js" defer data-fallback="metrics"></script>')
     page('teams.html','融合团队',title_block('PEOPLE BEHIND THE RESEARCH','融合团队','从研究方向认识同行，从公开主页继续探索。')+portal.teams(ARTICLES),extras='<link rel="stylesheet" href="assets/people.css">')
     page('calendar.html','会议日历',title_block('CONFERENCE CALENDAR','会议日历','按时间查看投稿、评审与会期，也可按会议查找官方日程。')+portal.calendar(),extras='<link rel="stylesheet" href="assets/research.css">')
     page('venues.html','期刊推荐',title_block('JOURNALS & CONFERENCES','期刊推荐','查找 CCF 第七版收录的期刊和会议，按研究方向比较投稿去处。')+portal.venues(ARTICLES),extras='<link rel="stylesheet" href="assets/research.css"><script defer src="assets/venue-compare.js"></script>')

@@ -9,6 +9,41 @@ const inputs = {
   research: ['论文', '实验', '连接知识，探索新可能']
 };
 
+async function checkCoverSpacing(browser,base) {
+  const page=await browser.newPage({viewport:{width:641,height:844},reducedMotion:'reduce'});
+  try{
+    await page.goto(new URL('index.html#reading',base).href);
+    const tabs=page.locator('[data-reading-tab]');
+    for(const width of [320,390,641,760,981,1101,1440]){
+      await page.setViewportSize({width,height:844});
+      for(const tab of await tabs.all()){
+        await tab.click();
+        const cards=page.locator('[data-reading-group]:visible .reading-cover');
+        assert.ok(await cards.count());
+        const bad=await cards.evaluateAll(async links=>{
+          await document.fonts.ready;
+          return links.filter(link=>{
+            const box=link.querySelector('.cover-engagement');
+            if(!box)return false;
+            link.classList.add('stats-in-view');
+            const panel=box.getBoundingClientRect();
+            const title=link.querySelector('.cover-identity strong').getBoundingClientRect();
+            const cells=Array.from(box.querySelectorAll('.cover-counts>span'),cell=>{
+              const text=Array.from(cell.children,el=>el.getBoundingClientRect());
+              return {left:Math.min(...text.map(r=>r.left)),right:Math.max(...text.map(r=>r.right))};
+            });
+            link.classList.remove('stats-in-view');
+            return title.bottom>panel.top || cells.some((c,i)=>c.right>panel.right ||
+              (i>0 && c.left<cells[i-1].right+4));
+          }).map(link=>link.dataset.coverArticle);
+        });
+        assert.deepEqual(bad,[],width+'px cover title and counts must not overlap');
+      }
+    }
+    console.log('PASS: reading cover spacing in every tab and narrow tablet layouts.');
+  }finally{await page.close();}
+}
+
 async function checkMode(page, mode) {
   const scene = page.locator('.fusion-scene');
   assert.equal(await scene.getAttribute('data-mode'), mode);
@@ -297,6 +332,7 @@ async function checkPlayback(browser, base, width=1440) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     const base = process.env.BASE_URL || local.url;
+    await checkCoverSpacing(browser,base);
     for (const width of [320,390,1440]) await checkControls(browser,base,width);
     for (const width of [320,1440]) await checkPlayback(browser,base,width);
     for (const width of [390,700,920,1440]) await checkWorkbench(browser,base,width);

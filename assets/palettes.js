@@ -1,11 +1,24 @@
 /* Palette search, on-demand details, and an interactive color harmony studio. */
-(() => {
+(async () => {
   'use strict';
   // 试排脚本独立加载。若它未到达，隐藏不可操作的占位，保留原有色盘和配色库。
   window.addEventListener('load',()=>{
     const typeStudio=document.querySelector('#font-studio:not([data-type-mounted])');
     if(typeStudio)typeStudio.hidden=true;
   },{once:true});
+  // 正常访问直接复用 site.js。仅当它没有到达时，独立加载检索和复制所需的代码。
+  if(!window.MMIFusionUI){
+    const actions=document.createElement('script');
+    actions.src=document.currentScript.dataset.actionsSrc;
+    actions.dataset.fallback='palettes';
+    const ready=await new Promise(resolve=>{
+      actions.onload=()=>resolve(true);
+      actions.onerror=()=>resolve(false);
+      document.head.append(actions);
+    });
+    if(!ready)return;
+    document.documentElement.classList.add('actions-ready');
+  }
   const norm = value => value.normalize('NFKC').toLowerCase().trim();
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const hex = channels => '#' + channels.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -33,7 +46,7 @@
   }
   function searchColor(text){
     if(text.startsWith('#')||/^[a-f\d]{6}$/i.test(text))return parseHex(text);
-    return window.MMIFusionUI?.rgbHex(text);
+    return window.MMIFusionUI.rgbHex(text);
   }
   function textContrast(channels) {
     const linear=linearRGB(channels);
@@ -253,8 +266,7 @@
       styleFilter.value=styleFilter.value===pick.dataset.paletteStyle?'':pick.dataset.paletteStyle;
       filter();
     });
-    if (window.MMIFusionUI?.bindSearchInput) window.MMIFusionUI.bindSearchInput(input,filter);
-    else input.addEventListener('input',filter);
+    window.MMIFusionUI.bindSearchInput(input,filter);
     selects.forEach(select => select.addEventListener('change', filter));
     section.querySelectorAll('[data-palette-reset]').forEach(button => button.addEventListener('click', () => {
       reset(); render(); remember(); input.focus({preventScroll:true});
@@ -271,8 +283,7 @@
       pager.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
         page += button.hasAttribute('data-palette-next') ? 1 : -1;
         render();remember(true);
-        pagers[0].focus({preventScroll:true});
-        pagers[0].scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
+        window.MMIFusionUI.focusPageStart(pagers[0]);
       }));
     });
     function restore() {
@@ -299,7 +310,7 @@
     const scheduleRestore = () => {cancelAnimationFrame(restoreFrame);restoreFrame=requestAnimationFrame(restore);};
     addEventListener('popstate',scheduleRestore);
     addEventListener('hashchange',scheduleRestore);
-    window.MMIFusionUI?.applyEarlyFilters?.([
+    window.MMIFusionUI.applyEarlyFilters([
       ['q',input],...selects.map(field=>[field.dataset.paletteFilter,field])
     ],prefix,section.id);
     restore();
@@ -458,7 +469,7 @@
     copy.dataset.copy = rows.map(row => row.colors.join(', ')).join('\n');
   }
   function setFromInput(value,syncField) {
-    const color = parseHex(value.normalize('NFKC')) || window.MMIFusionUI?.rgbHex(value);
+    const color = parseHex(value.normalize('NFKC')) || window.MMIFusionUI.rgbHex(value);
     if (color) {
       state = hsvOf(color,state); showColor(color,syncField);
     } else {

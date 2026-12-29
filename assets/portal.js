@@ -275,9 +275,7 @@
       const turn = next => {
         page = next;
         render('push');
-        const top = directory.querySelector('[data-venue-pagination]');
-        top.focus({preventScroll:true});
-        top.scrollIntoView({block:'start',behavior:document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth'});
+        window.MMIFusionUI.focusPageStart(directory.querySelector('[data-venue-pagination]'));
       };
       directory.querySelectorAll('[data-venue-prev], [data-venue-next]').forEach(button =>
         button.addEventListener('click', () => turn(page + (button.hasAttribute('data-venue-next') ? 1 : -1))));

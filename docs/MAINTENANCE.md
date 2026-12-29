@@ -198,6 +198,8 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 ## 性能维护
 
+论文阅读、期刊推荐和配色模板使用 `assets/reader-actions.js` 中的 `focusPageStart` 统一翻页定位。这个文件与 `app.js` 一起构建到 `site.js`，正常访问不会单独下载。配色页若未收到共享脚本，会使用同一份带版本号的 `reader-actions.js` 恢复检索和复制。如两份脚本都无法加载，保留静态色卡和下载链接。修改后运行 `node scripts/test_document_links.cjs` 和 `node scripts/test_site_policy.cjs`。
+
 站内锚点通过根元素的 `scroll-padding-top` 为两排置顶导航留出一次空间。普通卡片和段落只需按排版增加少量间距。
 
 滚动进度仅更新进度条元素自己的 CSS 变量，不要写到 `html` / `body`，否则会使所有后代样式随滚动重算。日期文字只在北京时间日期变化时更新；时钟与原装饰动画保留。

@@ -1,4 +1,5 @@
 /* 评估台和指标说明。 */
+.measure-definition p{overflow-wrap:anywhere}
 .metric-lab{border:1px solid #dce0db;border-radius:8px;overflow:hidden}
 
 .metric-lab{background:#fff;border-color:#dfe3ee;border-radius:13px;box-shadow:var(--shadow)}

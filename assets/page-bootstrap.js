@@ -7,6 +7,13 @@
   // 慢网下表单会先于脚本显示。只标记读者已经改过的筛选项，未操作的仍按链接恢复。
   const markEdit=event=>{
     const field=event.target;
+    if(field.matches?.('#metric-example,#metric-fusion-method,[data-metric-file]')){
+      const lab=field.closest('#metric-lab');
+      if(lab && !lab.dataset.mode){
+        field.setAttribute('data-early-edit','');
+        lab.dataset.lastInput=field.id;
+      }
+    }
     if(field.closest?.('.collection-controls,.directory-toolbar,.palette-toolbar,#calendar-upcoming'))
       field.setAttribute('data-early-edit','');
   };
@@ -143,8 +150,15 @@
     const fallback=tag.dataset.fallback;
     if(fallback==='site'){root.classList.replace('js','no-js');return;}
     if(fallback==='catalog'){root.classList.add('catalog-static');return;}
-    if(fallback!=='gallery' && fallback!=='palettes')return;
+    if(fallback!=='gallery' && fallback!=='palettes' && fallback!=='metrics')return;
     const restore=()=>{
+      if(fallback==='metrics'){
+        const lab=document.getElementById('metric-lab');
+        if(!lab)return;
+        lab.querySelector('.measure-content').hidden=true;
+        lab.querySelector('.measure-head p:last-child').textContent='评估工具加载失败，请刷新页面重试。下方仍可查阅指标公式与计算说明。';
+        return;
+      }
       if(fallback==='gallery'){
         document.querySelectorAll('.palette-gallery-stage template').forEach(t=>t.replaceWith(t.content));return;
       }
@@ -152,6 +166,9 @@
       if(studio)studio.hidden=true;
       for(const section of document.querySelectorAll('[data-palette-library]')){
         section.querySelector('[data-palette-controls]').hidden=true;
+        if(!window.MMIFusionUI){
+          for(const button of section.querySelectorAll('.swatches button'))button.disabled=true;
+        }
         for(const archive of section.querySelectorAll('noscript')){
           const content=document.createElement('template');
           content.innerHTML=archive.textContent;

@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ['font-faces.css','style.css','portal.css','experience.css','community.css','footer.css','nav-links.css','reader-tools.css']
-JS = ['app.js','calendar-core.js','portal.js','experience.js','community-core.js','live-bar.js','community.js','quick-search.js']
+JS = ['reader-actions.js','app.js','calendar-core.js','portal.js','experience.js','community-core.js','live-bar.js','community.js','quick-search.js']
 # Bundle only resources with the same page and loading phase. Keep third-party
 # code, formula/ZIP loaders and the draft adapter independently cacheable.
 PAGE_BUNDLES = {

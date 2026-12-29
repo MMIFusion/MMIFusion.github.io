@@ -16,6 +16,8 @@ async function test(){
     const basics=['page-bootstrap.js','live-bar.js'].map(name=>hash(source(name)));
     const prefetch=source('navigation-prefetch.json').trim();
     const ruleHashes=[prefetch,prefetch.replace('"moderate"','"conservative"')].map(hash);
+    let helpers=0;
+    page.on('request',r=>{if(r.url().includes('/reader-actions.js?'))helpers++;});
     for(const name of fs.readdirSync(root).filter(file=>file.endsWith('.html')).sort()){
       const studio=name==='submission.html';
       await page.goto(local.url+name);
@@ -100,6 +102,27 @@ async function test(){
       assert.ok(await firstCard.isVisible(),name);
       assert.ok(await firstCard.locator('a[href^="https:"]:visible').count()>0,name+' first card has a public source');
     }
+    // 公共脚本中断时，配色页本身仍能检索、翻页和复制。正常访问不额外请求工具脚本。
+    assert.equal(helpers,0);
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedColor=text;}}});
+    });
+    await page.goto(local.url+'palettes.html');
+    const basic=page.locator('#basic-palettes');
+    await basic.locator('[data-palette-next]').first().click();
+    assert.equal(helpers,1);
+    assert.equal(new URL(page.url()).searchParams.get('basic-page'),'2');
+    await basic.locator('[data-palette-search-input]').fill('rgb(249,233,231)');
+    const red=basic.locator('[data-match-color="相同色"]').first();
+    await red.click();
+    assert.equal(await page.evaluate(()=>window.copiedColor),'#F9E9E7');
+    const whole=basic.locator('.palette-actions [data-copy]').first();
+    await whole.click();
+    assert.equal(await page.evaluate(()=>window.copiedColor),await whole.getAttribute('data-copy'));
+    await page.route('**/assets/reader-actions.js*',r=>r.abort(),{times:1});
+    await page.goto(local.url+'palettes.html');
+    assert.equal(await page.locator('[data-palette-card]').count(),require('../data/community.json').palettes.length*2);
+    assert.ok(await basic.locator('.swatches button').first().isDisabled());
     await page.route('**/assets/palette-gallery.js*',r=>r.abort());
     await page.route('**/assets/palettes.js*',r=>r.abort());
     await page.goto(local.url+'palettes.html');
@@ -115,6 +138,10 @@ async function test(){
     await staticPage.goto(local.url+'calendar.html');
     assert.ok(await staticPage.locator('.calendar-view-options').isHidden());
     assert.ok(await staticPage.locator('.conference-card').first().isVisible());
+    await staticPage.goto(local.url+'metrics.html');
+    assert.ok(await staticPage.locator('.measure-content').isHidden());
+    assert.ok(await staticPage.locator('.measure-library').isVisible());
+    assert.ok(await staticPage.locator('#definition-VIF summary').isVisible());
     await staticPage.close();
     assert.deepEqual(loadErrors,[]);
     assert.deepEqual(await page.evaluate(()=>window.policyNotices),[]);

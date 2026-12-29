@@ -11,6 +11,32 @@ const targets = [
   ['advertising','recommended-accounts'],
 ];
 
+async function checkLongPageTurns(browser,base) {
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+  try {
+    for(const [file,control,first] of [
+      ['venues','[data-venue-next]','[data-venue-pagination]'],
+      ['palettes','#basic-palettes [data-palette-next]','#basic-palettes [data-palette-pagination]'],
+      ['palettes','#combined-palettes [data-palette-next]','#combined-palettes [data-palette-pagination]'],
+      ['papers','#next-page','#article-results']
+    ]){
+      await page.goto(new URL(file+'.html',base).href);
+      await page.evaluate(()=>document.fonts.ready);
+      const bottom=page.locator(control).last();
+      await bottom.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await page.locator(first).first().evaluate(el=>el.getBoundingClientRect().top < -innerHeight));
+      await bottom.click();
+      const arrived=await page.locator(first).first().evaluate(async el=>{
+        await new Promise(requestAnimationFrame);
+        const box=el.getBoundingClientRect();
+        return el===document.activeElement && box.top>=document.querySelector('.navigation-surface').getBoundingClientRect().bottom-1 &&
+          box.bottom<=innerHeight;
+      });
+      assert.ok(arrived,control+' should land below the fixed header without animating through the new page');
+    }
+  }finally{await page.close();}
+}
+
 async function checkAnchors(browser, base) {
   const page = await browser.newPage({viewport:{width:844,height:390}, reducedMotion:'reduce'});
   let returnIcon;
@@ -399,6 +425,7 @@ async function checkLog(browser,base,width){
   let browser;
   try {
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkLongPageTurns(browser,local.url);
     await checkAnchors(browser,local.url);
     await checkDirectory(browser,local.url);
     for(const width of [320,1280])await checkLog(browser,local.url,width);

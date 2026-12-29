@@ -21,7 +21,7 @@ def asset_version(path):
 class Page(HTMLParser):
     def handle_starttag(self,tag,attributes):
         attrs = dict(attributes)
-        for key in ('src','href','data-search-src','data-worker-src','data-index','data-type-catalog'):
+        for key in ('src','href','data-search-src','data-actions-src','data-worker-src','data-index','data-type-catalog'):
             if key not in attrs:
                 continue
             url = urlsplit(attrs[key])

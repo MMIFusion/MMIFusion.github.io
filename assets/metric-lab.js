@@ -498,7 +498,10 @@
     lab.dataset.mode=mode;
     const single=mode==='single';
     $('.measure-quick').hidden=single;
-    all('[data-metric-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metricMode===mode)));
+    all('[data-metric-mode]').forEach(b=>{
+      b.disabled=false;
+      b.setAttribute('aria-pressed',String(b.dataset.metricMode===mode));
+    });
     find.value='';
     updatePickers(mode,category,subcategory);
     filterResults();
@@ -525,10 +528,13 @@
   }));
   select.addEventListener('change',()=>{selected[mode]=example=select.value;syncMethod();writeExperiment();run();});
   methodSelect.addEventListener('change',()=>{savedMethods[example]=methodSelect.value;writeExperiment();run();});
+  function takeUpload(input){
+    uploads[mode][input.dataset.metricFile]=input.files[0];
+    input.value='';
+  }
   all('[data-metric-file]').forEach(input=>input.addEventListener('change',()=>{
     if(!input.files.length) return;
-    const key=input.dataset.metricFile;
-    uploads[mode][key]=input.files[0];input.value='';
+    takeUpload(input);
     selected[mode]=example='custom';select.value='custom';syncMethod();writeExperiment();run();
   }));
   $('#metric-retry').addEventListener('click',run);
@@ -712,11 +718,26 @@
     downloadCSV([cols,...rows],['mmifusion',example,method,'source-pairs'].filter(Boolean).join('-'));
   });
 
-  // Bookmarks to a formula can open without fetching the engine and sample images.
-  const readingGuide=guide.contains(document.getElementById(location.hash.slice(1))) && 'IntersectionObserver' in window;
   readExperiment();
+  // 慢网时先恢复链接，再按实际操作覆盖选项。不要在更新下拉列表时丢掉已经选中的图片。
+  const lastInput=lab.dataset.lastInput;
+  if(lastInput){
+    const files=all('[data-metric-file]').filter(input=>input.files.length);
+    if(methodSelect.hasAttribute('data-early-edit') || files.some(input=>input.dataset.metricFile!=='fused'))mode='fusion';
+    files.forEach(takeUpload);
+    if(files.length && lastInput.startsWith('metric-file'))selected[mode]='custom';
+    else{
+      if(select.hasAttribute('data-early-edit') || !selected[mode] || selected[mode]==='custom')selected[mode]=select.value;
+      if(methodSelect.hasAttribute('data-early-edit'))savedMethods[selected[mode]]=methodSelect.value;
+    }
+    delete lab.dataset.lastInput;
+    all('[data-early-edit]').forEach(field=>field.removeAttribute('data-early-edit'));
+  }
+  // 直接查公式时暂不读取样例图片。
+  const readingGuide=!lastInput && guide.contains(document.getElementById(location.hash.slice(1))) && 'IntersectionObserver' in window;
   refreshMode(!readingGuide);
   readResultFilters();
+  if(lastInput)writeExperiment();
   openFragment();
   if(readingGuide){
     const headerHeight=document.querySelector('.navigation-surface')?.offsetHeight || 0;

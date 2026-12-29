@@ -5,6 +5,29 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkCopyWithoutSite(browser,base) {
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try{
+    await page.route('**/assets/site.js*',r=>r.abort());
+    await page.addInitScript(()=>{
+      window.copied=[];window.manual=[];
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{
+        if(window.denied)throw new Error('denied');
+        window.copied.push(value);
+      }}});
+      window.prompt=(_,value)=>window.manual.push(value);
+    });
+    const entry=new URL('datasets.html#dataset=tno',base).href;
+    await page.goto(entry);
+    const copy=page.locator('[data-dataset-copy]');
+    await copy.click();
+    assert.deepEqual(await page.evaluate(()=>[window.copied,window.manual]),[[entry],[]]);
+    await page.evaluate(()=>{window.denied=true;});
+    await copy.click();
+    assert.deepEqual(await page.evaluate(()=>[window.copied,window.manual]),[[entry],[entry]]);
+  }finally{await page.close();}
+}
+
 async function checkReadingDestinations(browser,base) {
   // With scripts disabled all 111 profiles are present and their links must
   // already point to a usable destination in the actual paper archive.
@@ -260,6 +283,7 @@ async function check(browser, base, mobile) {
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkCopyWithoutSite(browser,local.url);
     await checkReadingDestinations(browser,local.url);
     await checkSidebar(browser,local.url);
     for(const mobile of [true,false]) await check(browser,local.url,mobile);

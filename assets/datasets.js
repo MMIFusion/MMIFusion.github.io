@@ -180,11 +180,13 @@
   });
   let selected = null, opener = null, closingFromHistory = false, returning = false;
   const hashId = () => {try {return location.hash.startsWith('#dataset=') ? decodeURIComponent(location.hash.slice(9)) : null;} catch {return null;}};
+  const copyLink = $('[data-dataset-copy]'), copyLabel = copyLink.textContent;
   const openDetail = (id, push = false, trigger = null) => {
     const record = byId.get(id);
     if (!record) return false;
     if (dialog.open && selected?.id === id) return true;
     selected = record;
+    copyLink.textContent = copyLabel;
     const triggers = [...record.node.querySelectorAll('[data-dataset-open]')];
     if (trigger) opener = trigger;
     else if (history.state?.datasetDetail === id) {
@@ -245,11 +247,21 @@
     if (owned) history.back();
     else if (location.hash.startsWith('#dataset=') && record) returnToCatalog(record);
   });
-  $('[data-dataset-copy]').addEventListener('click', async () => {
+  copyLink.addEventListener('click', async () => {
     if (!selected) return;
-    const url = new URL('datasets.html',location.href);url.hash='dataset='+selected.id;
-    try {await navigator.clipboard.writeText(url.href);window.MMIFusionUI.notify('数据条目链接已复制，可以直接分享。');}
-    catch {window.prompt('请复制条目链接：',url.href);}
+    const record=selected, url=new URL('datasets.html',location.href);
+    url.hash='dataset='+record.id;
+    try {await navigator.clipboard.writeText(url.href);}
+    catch {
+      if(dialog.open && selected===record){
+        copyLink.textContent=copyLabel;
+        window.prompt('请复制条目链接：',url.href);
+      }
+      return;
+    }
+    if(!dialog.open || selected!==record)return;
+    if(window.MMIFusionUI)window.MMIFusionUI.notify('数据条目链接已复制，可以直接分享。');
+    else copyLink.textContent='条目链接已复制';
   });
   const syncHash = () => {
     returning=false;

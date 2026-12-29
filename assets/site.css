@@ -352,7 +352,8 @@ html[data-motion=off] .luck-confetti{display:none}
 
 /* Keep the static directory and ordinary links usable if the shared script fails. */
 .no-js :is(.collection-controls,.directory-toolbar,.calendar-tools label,.calendar-view-options label,
-  .compare-check,.comparison-bar,.bookmark-button,[data-copy-link],.text-link[data-copy],
+  .compare-check,.comparison-bar,.bookmark-button,[data-copy-link]),
+.no-js:not(.actions-ready) :is(.text-link[data-copy],[data-type-copy],
   .qr-actions [data-copy],.sub-delivery-links [data-copy]){display:none!important}
 @media(max-width:980px){
   .no-js .header-inner{gap:6px 18px}

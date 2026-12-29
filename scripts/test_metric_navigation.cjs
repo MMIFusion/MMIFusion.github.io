@@ -4,6 +4,60 @@ const fs = require('node:fs/promises');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkLabStartup(browser,base){
+  const page=await browser.newPage({viewport:{width:320,height:700},reducedMotion:'reduce'});
+  const path='**/assets/metric-lab.js*';
+  const ready=()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled);
+  try{
+    for(const upload of [false,true]){
+      let release;
+      const held=new Promise(resolve=>{release=resolve;});
+      await page.route(path,async route=>{await held;await route.continue();},{times:1});
+      try{
+        await page.goto(base+'?ref=reader',{waitUntil:'commit'});
+        await page.locator('#site-footer').waitFor({state:'attached'});
+        assert.ok(await page.locator('[data-metric-mode=single]').isDisabled());
+        await page.selectOption('#metric-example','entrance');
+        await page.selectOption('#metric-fusion-method','max');
+        if(upload){
+          const png=await page.evaluate(()=>{
+            const c=document.createElement('canvas');c.width=c.height=32;
+            c.getContext('2d').fillRect(0,0,16,32);
+            return c.toDataURL().split(',')[1];
+          });
+          for(const key of ['ir','vis','fused'])await page.locator('[data-metric-file="'+key+'"]').setInputFiles({
+            name:'early-'+key+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')
+          });
+        }
+      }finally{release();}
+      await ready();
+      const params=new URL(page.url()).searchParams;
+      assert.equal(params.get('ref'),'reader');
+      assert.equal(params.get('sample'),upload?'custom':'entrance');
+      if(upload){
+        assert.match(await page.innerText('#metric-image-info'),/early-fused\.png/);
+        assert.equal(await page.innerText('#metric-fused-sd'),'127.5000');
+      }else{
+        assert.equal(params.get('method'),'max');
+        await page.reload();await ready();
+        assert.equal(await page.inputValue('#metric-example'),'entrance');
+        assert.equal(await page.inputValue('#metric-fusion-method'),'max');
+      }
+    }
+    const formulaCount=await page.locator('.measure-definition').count();
+    await page.route(path,route=>route.abort());
+    await page.goto(base);
+    assert.ok(await page.locator('.measure-content').isHidden());
+    assert.match(await page.locator('.measure-head').innerText(),/加载失败/);
+    assert.ok(await page.locator('.measure-library').isVisible());
+    assert.equal(await page.locator('.measure-definition:visible').count(),formulaCount);
+    await page.locator('#definition-GCF summary').click();
+    assert.equal(await page.locator('.measure-definition p').evaluateAll(nodes=>
+      nodes.filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+1).length),0);
+  }finally{await page.close();}
+  console.log('PASS: delayed sample, method, upload, reload and static formula access.');
+}
+
 async function checkWeakNetwork(browser,base){
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   page.setDefaultTimeout(15000);
@@ -112,6 +166,7 @@ async function checkWeakNetwork(browser,base){
     const errors = [];
     page.on('pageerror', error=>errors.push(error.message));
     const base = new URL('metrics.html',process.env.BASE_URL || local.url).href;
+    await checkLabStartup(browser,base);
     await checkWeakNetwork(browser,base);
     await page.goto(base,{waitUntil:'domcontentloaded'});
     // 指标库独立打开，避免丢失评估台内尚未导出的结果和上传图片。
