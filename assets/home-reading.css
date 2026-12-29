@@ -321,6 +321,10 @@
 .cover-counts strong{font:600 21px/1.1 var(--display);letter-spacing:-.6px;color:#57428c}
 .cover-counts small{font-size:11px;color:#70697d}
 .cover-stat-date{display:block;margin-top:7px;font-size:10px;letter-spacing:.1px;color:#7a7285}
+/* 触屏滚动会连续显示统计卡。用同色底保留封面色调，避免在移动中的插图上逐帧模糊。 */
+@media (hover:none),(pointer:coarse){
+  .cover-engagement{backdrop-filter:none;background:#f8f7fc;background:color-mix(in srgb,#fcfbff 95%,var(--cover-bg))}
+}
 .reading-card:hover .cover-engagement,.reading-card:focus-within .cover-engagement,.reading-cover.stats-in-view .cover-engagement{opacity:1;transform:translateY(0)}
 .reading-card:hover .cover-identity,.reading-card:focus-within .cover-identity,.reading-cover.stats-in-view .cover-identity{transform:translateY(-8px)}
 .reading-card:hover .cover-identity>small,.reading-card:focus-within .cover-identity>small,.reading-cover.stats-in-view .cover-identity>small{opacity:0}

@@ -65,6 +65,19 @@ async function checkDeferredPosters(browser, base) {
       const rail = page.locator(trackSelector);
       await page.waitForFunction(selector => document.querySelector(selector).getBoundingClientRect().top > innerHeight + 320, trackSelector);
       assert.equal(requests.length, 0, 'Reading the top of the page should not download gallery posters');
+      const reads=await rail.evaluate(el=>{
+        const offset=Object.getOwnPropertyDescriptor(Element.prototype,'scrollLeft');
+        let count=0;
+        Object.defineProperty(el,'scrollLeft',{configurable:true,get(){count++;return offset.get.call(el);}});
+        try{
+          window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+          return count;
+        }finally{
+          delete el.scrollLeft;
+          window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+        }
+      });
+      assert.equal(reads,0,'Leaving an idle gallery must not force layout to read its scroll offset');
       const stage = rail.locator('.palette-gallery-stage').first();
       const reserved = await stage.evaluate(el => [el.clientWidth, el.clientHeight]);
       await rail.scrollIntoViewIfNeeded();

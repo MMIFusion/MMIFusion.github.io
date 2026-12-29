@@ -143,7 +143,7 @@ def page(filename, title, body, active='resources', description=None, extras='')
         description = html.unescape(intro.group(1)) if intro else SITE['description']
     canonical=SITE['url']+'/' + ('' if filename=='index.html' else filename)
     doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8">{site_policy.meta(filename)}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>{site_policy.BOOTSTRAP}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer data-fallback="site" data-nav-prefetch="{E(site_policy.PREFETCH)}"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer()}{qr_dialog()}{quick_search()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
-    doc=doc.replace('</head>', extras+'</head>')
+    doc=doc.replace('</head>', performance.page_styles(extras)+'</head>')
     # 无脚本时的隐藏规则放在页面样式之后，避免按钮或筛选框显示却无法使用。
     doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,[data-palette-controls],.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.measure-content,.contribution-form,.submission-preview,.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
     doc=performance.images(doc)
@@ -460,7 +460,7 @@ def main():
                  '<script defer src="assets/submission-vendor/markdown-it.min.js"></script>'
                  '<script defer src="assets/submission-render.js"></script><script defer src="assets/submission-export.js"></script>'
                  '<script defer src="assets/submission-draft.js"></script>'
-                 '<script defer src="assets/submission-workspace.js"></script>'))
+                 '<script defer fetchpriority="high" src="assets/submission-workspace.js"></script>'))
     missing_feedback = E(portal.feedback(SITE['url'] + '/404.html', '页面未找到'))
     page('404.html','页面未找到',f'<section class="wrap empty-feature"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>这一页暂时没有找到。</h1><p>可以搜索论文、数据集和其他学术资源，也可以返回首页。</p><a class="button primary" href="resources.html#resource-search">搜索学术资源 →</a> <a class="button secondary" href="/">返回首页</a> <a class="button secondary" href="{missing_feedback}" data-missing-page-feedback>反馈问题</a></section>')
     (OUT/'.nojekyll').touch()

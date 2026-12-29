@@ -120,7 +120,7 @@
 
 运行 `python3 scripts/check_performance.py` 校验根目录与预览页面是否逐字节相同，并核对脚本、样式、检索目录、字体和计算工作线程引用的内容哈希。折叠的历史日志使用按需字体，展开后才需要读取专用字形。
 
-页面的脚本、样式和 CSS 内的字体地址均带内容哈希。字体由浏览器按页面用字加载。导航和投稿台复用基础字库，模板库使用同一字体的专属补充字库。更新字形时，先运行 `python3 -B scripts/build.py`，再在安装了 `fonttools[woff]` 的环境运行 `python3 -B scripts/build_fonts.py`，最后重新构建。生成文件在 `assets/fonts/`、`assets/font-faces.css` 和 `assets/submission-fonts.css`。日常页面构建仍只依赖 Python 标准库。原字体缓存在忽略的 `outputs/font-sources/` 中，字体许可证随站保留。
+外部脚本、共用样式和 CSS 中的字体地址均带内容哈希。栏目专用样式在构建时直接写入对应页面。字体由浏览器按页面用字加载。导航和投稿台复用基础字库，模板库使用同一字体的专属补充字库。更新字形时，先运行 `python3 -B scripts/build.py`，再在安装了 `fonttools[woff]` 的环境运行 `python3 -B scripts/build_fonts.py`，最后重新构建。生成文件在 `assets/fonts/`、`assets/font-faces.css` 和 `assets/submission-fonts.css`。日常页面构建仍只依赖 Python 标准库。原字体缓存在忽略的 `outputs/font-sources/` 中，字体许可证随站保留。
 
 GitHub Pages 沿用 `main / (root)` 的分支发布；GitHub 自带发布流程会在推送后部署。`Check website content` 仅做一致性检查，不另行部署，避免两套发布流程相互覆盖。`dist/` 为本地构建产物，不提交到仓库。
 
@@ -198,6 +198,8 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 ## 性能维护
 
+`assets/navigation-prefetch.json` 中的站内预取规则用于导航栏、页脚和非首页的站标。支持该能力的浏览器可在用户准备跳转时获取目标 HTML。触屏使用保守模式，启用节省流量时不注册规则。保留原生链接和前进、后退行为。
+
 论文阅读、期刊推荐和配色模板使用 `assets/reader-actions.js` 中的 `focusPageStart` 统一翻页定位。这个文件与 `app.js` 一起构建到 `site.js`，正常访问不会单独下载。配色页若未收到共享脚本，会使用同一份带版本号的 `reader-actions.js` 恢复检索和复制。如两份脚本都无法加载，保留静态色卡和下载链接。修改后运行 `node scripts/test_document_links.cjs` 和 `node scripts/test_site_policy.cjs`。
 
 站内锚点通过根元素的 `scroll-padding-top` 为两排置顶导航留出一次空间。普通卡片和段落只需按排版增加少量间距。
@@ -210,7 +212,11 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 字体试排区靠近视口后等待滚动停稳，连续浏览时最多延后 900 毫秒开始准备。直接访问 `#font-studio` 时立即准备。只把字卡用到的本机字体加入文档。修改这部分时运行 `node scripts/test_palette_studio.cjs`，检查本机字体不可用、网络超时、重试以及横竖屏切换。
 
-`scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。首页布局、融合示意图、文章封面和人气榜分别维护在 `home-layout.css`、`fusion-scene.css`、`reading-covers.css`、`ranking.css`，合并为 `home-reading.css`。栏目专用样式放在对应页面的样式文件中，论文列表与统计共用 `article-stats.css`，会议与期刊共用 `research.css`，团队和成员共用 `people.css`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。合并产物带有内容版本，CSS 相对路径仍基于 assets 目录。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
+`scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。首页布局、融合示意图、文章封面和人气榜分别维护在 `home-layout.css`、`fusion-scene.css`、`reading-covers.css`、`ranking.css`，合并为 `home-reading.css`。栏目专用样式放在对应页面的样式文件中，论文列表与统计共用 `article-stats.css`，会议与期刊共用 `research.css`，团队和成员共用 `people.css`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。共用的 `site.css` 保留为全站缓存文件。`scripts/performance.py` 把模板中其余的样式链接展开为 `style[data-page-style]`，保留媒体条件，字体路径转换为相对页面的地址。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
+
+默认进入评估页时，`assets/metric-preload.js` 在页面解析期间准备两张农场输入图。带查询参数、直接定位公式、后台打开或启用节省流量时跳过。使用与评估台相同的样例版本和路径，防止重复下载。用 `node scripts/test_metric_navigation.cjs` 验证请求次数和延迟加载。
+
+滚动进入卡片的动画提前 24 像素启动，跳到已进入视口的内容时保留完整不透明度。运行 `node scripts/test_reader_state.cjs` 验证快速直达、正常进入和减少动态效果三种状态。
 
 ## 页面安全与投稿边界
 

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-nYyvO2no0LH3mu1Oyx83+oF3TIx+oGUW6pKXwJOVsRg=' 'sha256-fv1rPSXkb9CUh5o2U1JHUvt5+y5kqbQa5XPLhzf9ZGI=' 'sha256-Qrrbp6MFsyRBZTKsaipFjahy8HSVc2wlOBYqmZjjsDE=' 'sha256-1XcC8P68mfJbZRJpEuRM1qVa4y7aeerjMhkt/F8788Y='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bsz.saop.cc/api; worker-src 'self'; frame-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>评估指标 · 多模态信息融合</title><meta name="description" content="从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。"><meta name="theme-color" content="#11162e"><script>// This source is inlined and authorized by its build-time digest.
+<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-nYyvO2no0LH3mu1Oyx83+oF3TIx+oGUW6pKXwJOVsRg=' 'sha256-fv1rPSXkb9CUh5o2U1JHUvt5+y5kqbQa5XPLhzf9ZGI=' 'sha256-sRfEn2XvXDZvT45rwdsQiiKufy6hQaiKePrMabsSLWo=' 'sha256-Aj1jRQpYz/Y1BS1mt1fxxH2EYhSHWOoLPnuxrZSdFxA=' 'sha256-8Pel/Hnasut+NSO0C+1Fmt9/HeVsPizc1jouo7l11EA='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bsz.saop.cc/api; worker-src 'self'; frame-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>评估指标 · 多模态信息融合</title><meta name="description" content="从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。"><meta name="theme-color" content="#11162e"><script>// This source is inlined and authorized by its build-time digest.
 (() => {
   const root=document.documentElement;
   root.classList.replace('no-js','js');
@@ -184,7 +184,431 @@
     else restore();
   },true);
 })();
-</script><link rel="canonical" href="https://mmifusion.github.io/metrics.html"><meta property="og:title" content="评估指标 · 多模态信息融合"><meta property="og:description" content="从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。"><meta property="og:type" content="website"><meta property="og:url" content="https://mmifusion.github.io/metrics.html"><meta property="og:image" content="https://mmifusion.github.io/assets/avatar.png"><link rel="icon" href="assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="stylesheet" href="assets/site.css?v=d91f51d64c21"><script src="assets/site.js?v=e4973b54aaac" defer data-fallback="site" data-nav-prefetch="{&quot;prefetch&quot;:[{&quot;where&quot;:{&quot;and&quot;:[{&quot;href_matches&quot;:&quot;/*.html&quot;},{&quot;selector_matches&quot;:&quot;.site-navigation nav a:not([aria-current]):not([target]), .footer-index a&quot;}]},&quot;eagerness&quot;:&quot;moderate&quot;}]}"></script><link rel="stylesheet" href="assets/metric-lab.css?v=87635a8d8d10"><script src="assets/metric-lab.js?v=096fee30a147" defer data-fallback="metrics"></script><link rel="stylesheet" href="assets/article-stats.css?v=9709efbe5ac3"><noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,[data-palette-controls],.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.measure-content,.contribution-form,.submission-preview,.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head><body class="page-metrics"><a class="skip-link" href="#main">跳转到主要内容</a>
+</script><link rel="canonical" href="https://mmifusion.github.io/metrics.html"><meta property="og:title" content="评估指标 · 多模态信息融合"><meta property="og:description" content="从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。"><meta property="og:type" content="website"><meta property="og:url" content="https://mmifusion.github.io/metrics.html"><meta property="og:image" content="https://mmifusion.github.io/assets/avatar.png"><link rel="icon" href="assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="stylesheet" href="assets/site.css?v=054795b72303"><script src="assets/site.js?v=6b7522157060" defer data-fallback="site" data-nav-prefetch="{&quot;prefetch&quot;:[{&quot;where&quot;:{&quot;and&quot;:[{&quot;href_matches&quot;:&quot;/*.html&quot;},{&quot;selector_matches&quot;:&quot;.site-navigation nav a:not([aria-current]):not([target]), .footer-index a, body:not(.page-index) :is(.brand, .footer-brand)&quot;}]},&quot;eagerness&quot;:&quot;moderate&quot;}]}"></script><style data-page-style="assets/metric-lab.css">/* 评估台和指标说明。 */
+.measure-definition p{overflow-wrap:anywhere}
+.metric-lab{border:1px solid #dce0db;border-radius:8px;overflow:hidden}
+
+.metric-lab{background:#fff;border-color:#dfe3ee;border-radius:13px;box-shadow:var(--shadow)}
+
+/* Give compact reading and filtering controls their own touch area. */
+@media screen and (max-width:760px),screen and (pointer:coarse) {
+  .measure-protocol summary{min-height:40px;min-width:40px}
+  .measure-result-tools .text-link{min-height:40px;display:inline-flex;align-items:center}
+}
+
+.measure-lab{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white}
+.measure-head,.measure-result-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.measure-head{padding:clamp(22px,3vw,40px);background:linear-gradient(125deg,#f0edff,#eef6f6);border-bottom:1px solid var(--line)}
+.measure-head p{text-wrap:balance}
+.measure-library{
+  display:flex;align-items:center;flex:none;gap:16px;padding:14px 18px 14px 14px;max-width:100%;
+  border:2px solid #524285;border-radius:10px;box-shadow:0 3px 0 #524285;
+  background:linear-gradient(115deg,#faf8ff,#f0ecff);color:#37286a;line-height:1.4;
+}
+.measure-library img{flex:none;image-rendering:pixelated}
+.measure-library-copy{display:grid;gap:4px}
+.measure-library strong{font-size:19px}
+.measure-library [lang=en]{margin-left:5px;font:600 15px/1.4 var(--display);color:var(--red-dark);white-space:nowrap}
+.measure-library-copy>small{font-size:14px;color:#60577d}
+.measure-code-release{color:var(--red-dark);font-size:14px;font-weight:600}
+.measure-library svg{flex:none;margin-left:auto;color:var(--red)}
+.measure-library:focus-visible{outline:3px solid var(--red);outline-offset:5px}
+@media(hover:hover){
+  .measure-library:hover{background:#e9e3ff;border-color:var(--red-dark);box-shadow:0 3px 0 var(--red-dark)}
+}
+.measure-library:active{box-shadow:0 1px 0 #524285}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes measure-look{
+    0%,100%{translate:0 0}
+    36%{translate:0 -4px}
+    65%{translate:0 1px}
+  }
+  .measure-library img{animation:measure-look .94s ease-in-out .28s;transition:transform .28s ease-out}
+  .measure-library,.measure-library svg{transition:transform .18s ease,box-shadow .18s ease}
+  .measure-library:is(:hover,:focus-visible) img{transform:translateY(-2px) rotate(-4deg)}
+  .measure-library:is(:hover,:focus-visible) svg{transform:translate(2px,-2px)}
+  .measure-library:active{transform:translateY(2px)}
+}
+@media(max-width:1024px){
+  .measure-head{gap:12px}
+  .measure-library{gap:10px;padding:12px}
+  .measure-library img{width:68px;height:51px}
+  .measure-library strong{font-size:17px}
+  .measure-library [lang=en]{font-size:14px}
+  .measure-library-copy>small,.measure-code-release{font-size:13px}
+}
+@media(max-width:700px){
+  .measure-library{width:100%}
+}
+@media(max-width:420px),(min-width:701px) and (max-width:760px){
+  .measure-library [lang=en]{display:none}
+  .measure-library{padding:11px 10px;gap:9px}
+  .measure-library img{width:60px;height:45px}
+}
+@media(max-width:389px){
+  .measure-library{position:relative}
+  .measure-library svg{position:absolute;right:12px;top:14px}
+}
+@media(max-width:360px){
+  .measure-library{padding-inline:7px;gap:5px}
+  .measure-library img{width:48px;height:36px}
+  .measure-library-copy>small,.measure-code-release{font-size:12px}
+  .measure-library svg{width:14px;height:14px}
+}
+.measure-head h2{margin:5px 0 8px;font-size:clamp(26px,3vw,38px)}.measure-head p,.measure-toolbar small,.measure-hint,.measure-result-head p,.measure-references{color:var(--muted)}
+.measure-content{padding:clamp(18px,3vw,36px)}.measure-modes{display:flex;gap:10px}.measure-modes button{display:grid;gap:2px;min-width:145px;text-align:left;color:var(--ink);font:inherit;padding:10px 20px;background:white;border:1px solid var(--line);border-radius:10px;cursor:pointer}.measure-modes button span{font-size:13px;color:var(--muted)}.measure-modes [aria-pressed=true]{background:#efeaff;border-color:#ab95eb;color:#5237a2}.measure-toolbar{display:flex;align-items:end;gap:22px;flex-wrap:wrap;margin:22px 0 15px}.measure-toolbar label{display:grid;gap:6px;font-weight:600}.measure-toolbar select{max-width:100%;padding:9px 28px 9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white;font:inherit}
+.measure-sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.measure-source{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.measure-frame{background:#eceef2;aspect-ratio:16/10;display:grid;place-items:center}.measure-frame canvas{display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}.measure-source-text{padding:10px 12px 2px;display:flex;align-items:baseline;justify-content:space-between;gap:7px}.measure-source-text strong{flex:none}.measure-source-text span{min-width:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.measure-file{position:relative;display:inline-flex;align-items:center;min-height:38px;margin:0 12px 5px;color:var(--red);font-size:14px;cursor:pointer}.measure-file:focus-within{outline:2px solid currentColor}.measure-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.measure-hint{margin:10px 0;font-size:14px}.measure-lab[data-mode=single] .measure-sources{grid-template-columns:minmax(0,420px);justify-content:center}
+.measure-protocol{border-block:1px solid var(--line);padding:12px 0}.measure-protocol summary,.measure-definition summary{cursor:pointer;font-weight:600}.measure-protocol p,.measure-definition p{margin:8px 0;font-size:15px;color:var(--muted);line-height:1.8}.measure-result-head{margin:25px 0 16px}.measure-result-head h3{margin:0;font-size:23px}.measure-result-head p{font-size:14px;overflow-wrap:anywhere}.measure-result-head button{flex:none}.measure-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.measure-value{container-type:inline-size;border:1px solid var(--line);padding:12px;border-radius:9px;min-width:0}.measure-value a{display:block;font-size:14px}.measure-value b,.measure-definition b{color:#58409c}.measure-value strong{display:block;font:600 18px/1.3 var(--display);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;margin:6px 0;color:var(--ink)}
+@supports(font-size:1cqi){.measure-value strong{font-size:min(1.375rem,calc(148cqi / var(--value-chars,8)))}}.measure-value small{font-size:12px;color:var(--muted)}.measure-guide{margin-top:42px}.measure-definitions{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px}.measure-definitions section{min-width:0}.measure-definitions h3{margin:0 0 8px}.measure-definition{border-bottom:1px solid var(--line);padding:10px 4px}.measure-definition summary{min-height:34px;line-height:34px}.measure-definition code{display:block;white-space:normal;overflow-wrap:anywhere;color:var(--ink);padding:8px 0}.measure-references{margin-top:18px;line-height:2}.measure-lab [hidden]{display:none!important}
+@media(max-width:700px){.measure-head,.measure-result-head{align-items:start;flex-direction:column;gap:12px}.measure-modes button{min-width:0;flex:1;padding:10px}.measure-sources{gap:7px}.measure-source-text{display:block;padding:6px}.measure-source-text strong,.measure-source-text span{display:block}.measure-source-text span{font-size:11px}.measure-file{margin:0 6px;min-height:44px;font-size:13px}.measure-toolbar{gap:6px}.measure-values{grid-template-columns:repeat(2,minmax(0,1fr))}.measure-value{padding:10px}.measure-definitions{grid-template-columns:1fr}.measure-result-head .button{min-height:44px}}
+button.measure-frame{position:relative;width:100%;padding:0;border:0;cursor:zoom-in}
+button.measure-frame:disabled{cursor:default}.measure-frame span{position:absolute;bottom:4px;right:4px;padding:1px 5px;background:#192133b3;color:white;border-radius:4px;font-size:14px}.measure-frame:disabled span{display:none}
+.measure-dialog{max-width:min(92vw,1100px);max-height:90vh;margin:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}.measure-dialog::backdrop{background:#161429aa}.measure-dialog>div{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}.measure-dialog h3{font-size:17px}.measure-dialog button{font:inherit;min-height:42px;padding:4px 12px;background:var(--wash);border:1px solid var(--line);border-radius:6px;color:var(--ink);cursor:pointer}.measure-dialog canvas{display:block;max-height:calc(90vh - 90px);max-width:100%;width:auto;object-fit:contain;margin:auto}
+.measure-result-tools,.definition-tools{display:flex;align-items:end;flex-wrap:wrap;gap:12px 20px}
+.measure-result-tools{justify-content:space-between;margin:18px 0 20px}.measure-result-tools label,.definition-tools label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.measure-result-tools select,.definition-tools input,.definition-tools select{font:inherit;color:var(--ink);padding:9px 12px;min-height:42px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.measure-result-section+.measure-result-section{margin-top:22px}.measure-result-section h4,.definition-category h4{margin:0 0 9px;font-size:17px;line-height:1.5;color:var(--ink)}.measure-result-section h4 small,.definition-mode h3 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+.measure-values{grid-template-columns:repeat(auto-fill,minmax(154px,1fr))}.measure-value a{min-height:40px;line-height:1.55}.measure-value:focus-within{border-color:#8f79c6}.measure-value a:hover{color:#4f3399;text-decoration:underline}.measure-guide>.section-heading{margin-bottom:14px}.definition-tools{padding:15px 18px;background:#f6f5fb;border:1px solid var(--line);border-radius:10px}.definition-tools label:first-child{flex:1 1 220px;max-width:420px}.definition-tools input{min-width:0;width:100%}.definition-tools p{margin:0 0 9px auto;color:var(--muted);font-size:14px}.definition-empty{padding:15px 0}.definition-empty button{font:inherit;cursor:pointer}
+.measure-definitions{display:block}.definition-mode{margin-top:26px}.definition-mode h3{padding:0 0 10px;border-bottom:1px solid var(--line);font-size:23px}.definition-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:22px clamp(16px,3vw,38px)}.definition-category h4{margin:8px 0 4px;color:#544183}.measure-definition{padding:6px 3px;}.measure-definition summary{font-size:16px;line-height:1.55;min-height:42px;align-content:center;padding:7px 0}.measure-definition[open] summary{color:#493178}.measure-definition p{margin-inline:4px}.measure-definition>a{display:inline-block;margin:0 4px 10px;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+.measure-equation{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;padding:14px 12px;margin:6px 0;background:#f3f2fa;border-inline-start:3px solid #9b8cce;border-radius:5px;color:#231a43;line-height:1.6;scrollbar-width:thin;scrollbar-color:#a79dbb #f3f2fa}
+.measure-equation math{display:none}.formula-fallback{overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;font-size:17px}
+@supports (math-style:normal){.measure-equation math{display:block;font-family:math,"STIX Two Math","Cambria Math",serif;font-size:clamp(17px,1.4vw,21px);width:max-content;max-width:none;margin:0;line-height:normal}.formula-fallback{display:none}}
+.equation-wide:focus-visible{outline:2px solid #6e51b2;outline-offset:1px}.equation-wide::after{content:'可横向滚动 →';display:block;position:sticky;left:0;width:max-content;margin-top:7px;font:12px/1.5 var(--sans,sans-serif);color:var(--muted)}
+.measure-guide [hidden],.measure-result-tools[hidden]{display:none!important}
+@media(max-width:760px){.definition-columns{grid-template-columns:1fr;gap:12px}.definition-tools{gap:9px;padding:12px}.definition-tools label:first-child{flex-basis:100%;max-width:none}.definition-tools p{margin-left:6px}.measure-values{grid-template-columns:repeat(2,minmax(0,1fr))}.measure-result-tools{align-items:center}.measure-result-tools select{max-width:100%}}
+
+.measure-toolbar label{min-width:0;max-width:100%}
+.measure-toolbar label[hidden]{display:none}
+@media(max-width:520px){.measure-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px}.measure-toolbar small{grid-column:1/-1}.measure-toolbar select{width:100%}}
+@supports not (font-size:1cqi){.measure-values{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr))}}
+
+/* Apply the same category hierarchy to the score cards and formula directory. */
+.measure-result-tools{justify-content:flex-start;align-items:end;padding:14px 16px;background:#f6f5fb;border:1px solid var(--line);border-radius:10px}
+.measure-result-tools .text-link{align-self:center;margin-left:auto}
+.measure-result-tools label,.definition-tools label{min-width:0}
+.measure-result-tools select,.definition-tools select{max-width:100%}
+.measure-result-section>h4,.definition-category>h4{font-size:19px;color:var(--ink)}
+.measure-result-section>h4 small,.definition-category>h4 small,.measure-subcategory h5 small,.definition-subcategory h5 small{font:500 13px/1.4 var(--sans,sans-serif);color:var(--muted);white-space:nowrap}
+.measure-topic-grid,.definition-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.measure-subcategory,.definition-subcategory{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8f8fc}
+.measure-subcategory h5,.definition-subcategory h5{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;color:#544183;font-size:16px;line-height:1.55}
+.measure-value{background:#fff}
+.definition-category{margin-top:20px}.definition-category>h4{margin:0 0 8px}
+.definition-subcategory{background:white}.definition-subcategory h5{margin-bottom:2px}
+.definition-subcategory .measure-definition:last-child{border-bottom:0}
+@media(max-width:760px){
+  .measure-topic-grid,.definition-columns{grid-template-columns:minmax(0,1fr);gap:10px}
+  .measure-subcategory,.definition-subcategory{padding:10px}
+  .measure-result-tools,.definition-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:9px;padding:12px}
+  .measure-result-tools .text-link{margin:0;grid-column:1/-1;justify-self:start}
+  .definition-tools label:first-child{grid-column:1/-1}.definition-tools label:nth-of-type(4){grid-column:1/-1}
+  .definition-tools p{margin:0;grid-column:1/-1}
+  .measure-result-tools select,.definition-tools select{width:100%;font-size:16px;min-height:44px}
+}
+@media(max-width:430px){
+  .measure-result-tools{grid-template-columns:minmax(0,1fr)}
+}
+
+.measure-quick {
+  margin:24px 0 28px;
+  padding:clamp(14px,2vw,24px);
+  border:1px solid #ddd8ef;
+  border-radius:14px;
+  background:linear-gradient(120deg,#f5f2fd,#f4f7fb);
+}
+.measure-quick h3,.measure-fused-stats h4 {margin:0;color:var(--ink)}
+.measure-quick h3 {font-size:clamp(19px,2vw,24px)}
+.measure-quick p {margin:4px 0 15px;color:var(--muted);font-size:14px}
+.measure-quick-grid {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.measure-quick-grid a {
+  display:flex;flex-direction:column;justify-content:center;gap:3px;
+  min-width:0;min-height:55px;padding:7px 5px;text-align:center;
+  border:1px solid #dedbed;border-radius:8px;background:white;color:#4b397d;
+  line-height:1.35;text-decoration:none;
+}
+.measure-quick-grid b {overflow-wrap:anywhere;font:650 clamp(12px,1.08vw,16px)/1.3 var(--display,sans-serif)}
+.measure-quick-grid span {font-size:13px;color:#57536b}
+.measure-quick-legend {display:flex;flex-wrap:wrap;gap:5px 8px;margin:-6px 0 14px;font-size:13px}
+.measure-quick-legend span {border-radius:5px;padding:2px 6px}
+.quick-symbol {display:inline-block;border-radius:3px;padding:0 3px;font:650 12px/1.4 var(--sans,sans-serif)}
+.measure-quick-grid a:hover,.measure-quick-grid a:focus-visible {border-color:#9982c7;background:#ede8fb}
+.measure-quick-grid a:focus-visible {outline:2px solid #695398;outline-offset:2px}
+.measure-fused-stats {margin-bottom:22px}
+.measure-pairs{margin:16px 0;border:1px solid #dcd7ed;border-radius:12px;background:#fff}
+.measure-pairs summary{display:flex;align-items:center;gap:6px 16px;cursor:pointer;list-style:none;
+  color:#493679;background:linear-gradient(105deg,#f3efff,#f1f7fb);border-radius:11px;padding:14px 17px}
+.measure-pairs summary::-webkit-details-marker{display:none}
+.measure-pairs summary b{font-size:18px;white-space:nowrap}
+.measure-pairs summary span,.measure-pairs p{color:#595771;font-size:14px;line-height:1.65}
+.measure-pairs summary::after{content:"";margin:0 3px 3px auto;width:8px;height:8px;flex:none;
+  transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0}
+.measure-pairs[open] summary{border-radius:11px 11px 0 0}
+.measure-pairs[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.measure-pairs p,.measure-pairs>div{margin:12px 17px}
+.measure-pairs>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+.measure-pairs>div p{margin:0;flex:1 1 450px}
+.measure-pairs table{border-collapse:collapse;width:100%;line-height:1.5}
+.measure-pairs th,.measure-pairs td{border-block:1px solid #e7e5f0;padding:8px 16px;text-align:right;font-size:15px}
+.measure-pairs th:first-child,.measure-pairs tr>:last-child{text-align:left}
+.measure-pairs thead,.measure-pairs tbody tr:nth-child(even){background:#fafafd}
+.measure-pairs th a{color:#594198;font-weight:650;text-decoration:underline;text-decoration-color:#cabde4;text-underline-offset:3px}
+.measure-pairs th a:hover{text-decoration-color:currentColor}
+.measure-pairs td{font-variant-numeric:tabular-nums}
+.measure-pairs tr>:nth-child(4){color:#4b387e;background:#f3f0fb;font-weight:650}
+.measure-pairs tr>:last-child{font-size:14px;color:#5c5975}
+@media(max-width:800px){
+  .measure-pairs summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+  .measure-pairs summary::after{grid-area:1/2/3/3}
+  .measure-pairs p,.measure-pairs>div{margin:11px}
+  .measure-pairs>div p{margin:0}
+  .measure-pairs thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .measure-pairs table,.measure-pairs tbody{display:block}
+  .measure-pairs tbody{border-bottom:1px solid var(--line)}
+  .measure-pairs tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 4px;border-top:1px solid var(--line)}
+  .measure-pairs tbody :is(th,td){padding:4px 1px;text-align:center;border:none;font-size:clamp(12px,3.5vw,16px)}
+  .measure-pairs tbody th:first-child{padding-left:5px;font-size:15px}
+  .measure-pairs tbody tr>:last-child{grid-area:1/2/2/4;align-self:center;padding-right:5px;text-align:right;font-size:13px}
+  .measure-pairs tbody td[data-label]{grid-row:2;border-radius:6px}
+  .measure-pairs td[data-label]::before{display:block;content:attr(data-label);font-weight:500;font-size:12px;color:#605b74}
+}
+.measure-fused-stats h4 {margin-bottom:9px;font-size:19px}
+.measure-fused-stats .measure-values {grid-template-columns:repeat(4,minmax(0,1fr))}
+.measure-value[id] {scroll-margin-block-start:12px}
+.measure-value:target {outline:2px solid #7960aa;outline-offset:2px;background:#f8f5ff}
+.measure-reading {display:flex;align-items:center;justify-content:space-between;gap:5px 8px;flex-wrap:wrap}
+.measure-direction {
+  display:inline-block;max-width:100%;width:fit-content;padding:2px 6px;
+  border-radius:5px;font:600 12px/1.55 var(--sans,sans-serif);
+  color:#525767;background:#eff1f5;
+}
+.direction-higher {color:#1f6557;background:#e8f4ee}
+.direction-lower {color:#325987;background:#eaf1fc}
+.direction-proxy,.direction-balanced,.direction-zero {color:#72551e;background:#faf2df}
+.measure-interpretation .measure-direction {margin-right:3px}
+@media (max-width:899px) {
+  .measure-quick-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:570px) {
+  .measure-quick-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .measure-quick-grid a {min-height:48px}
+  .measure-fused-stats .measure-values {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:359px) {
+  .measure-quick-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.measure-result-head>div:first-child{min-width:0;max-width:100%}
+.measure-result-head #metric-image-info,.measure-result-head #metric-message{margin:5px 0 0}
+.measure-result-head #metric-export{flex:none;padding:10px 16px;font-size:15px;min-height:44px}
+.measure-result-tools input{font:inherit;font-weight:450;min-height:44px;border:1px solid var(--line);background:white;padding:9px 12px;border-radius:8px;min-width:0;width:100%;color:var(--ink)}
+.measure-result-tools label:first-child{flex:1 1 190px;max-width:340px}
+.measure-matches{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:-8px 0 15px;justify-content:space-between}
+.measure-matches .text-link{font-size:14px;color:#5c41a3;min-height:36px}
+.measure-matches p{margin:6px 0;color:#555878;font-size:14px}
+@media(max-width:760px) {
+  .measure-result-tools input{font-size:16px}
+  .measure-result-tools label:first-child{grid-column:1/-1;max-width:none}
+  .measure-result-head{flex-wrap:wrap}
+}
+@media(max-width:480px) {
+  .measure-result-head #metric-export{font-size:14px;padding:9px 11px}
+}
+</style><script src="assets/metric-lab.js?v=096fee30a147" defer data-fallback="metrics"></script><style data-page-style="assets/article-stats.css">/* 论文列表、筛选与分页。 */
+.collection{min-height:220px}.collection-controls{padding:24px;background:var(--wash);border:1px solid var(--line);border-radius:8px}.search-and-sort{display:flex;gap:18px}.search-input{flex:1;display:flex;align-items:center;gap:13px;background:white;border:1px solid #dce1dc;border-radius:5px;padding:12px 15px}.search-input:focus-within{border-color:var(--red);outline:1px solid var(--red)}.search-input svg{width:20px;color:#8e9690}.search-input input{width:100%;min-width:0;border:0;outline:none;font-size:16px;background:transparent;color:var(--ink)}.search-input kbd{font-family:var(--font);font-size:13px;color:#8c948e;border:1px solid #e0e3df;border-radius:3px;line-height:20px;width:20px;text-align:center}.select-label{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.filter-line{display:flex;gap:28px;align-items:center;margin-top:17px}.filter-line label{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.filter-line select{min-width:170px}.section-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid #e0e4dd}.section-tabs button{font-size:13px;line-height:1.5;background:transparent;border:1px solid transparent;border-radius:4px;color:#657168;padding:7px 10px}.section-tabs button>span{font-size:13px;margin-left:4px}.section-tabs button:hover{background:#eaeee7}.section-tabs button.active{background:var(--ink);color:#fff}.result-summary{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:23px;padding-bottom:11px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.result-summary span{font-size:13px}.article-row{display:flex;gap:27px;border-bottom:1px solid var(--line);padding:22px 0;position:relative;align-items:flex-start}.article-date{flex:0 0 100px;padding-top:2px}.article-date time{font-size:13px;letter-spacing:.4px;font-variant-numeric:tabular-nums;color:#6b7975}.article-date>span{font-size:13px;display:block;color:#97a09b;margin-top:5px}.article-body{flex:1;min-width:0}.article-body h3{font-weight:550;font-size:17px;line-height:1.8}.article-body h3 a{display:block}.article-body h3 a>span{display:none}.article-body h3 a:hover{color:var(--red)}.article-tags{display:flex;gap:8px;flex-wrap:wrap;min-height:0;margin-bottom:5px}.article-tags>span{font-size:13px;color:#76877b;border-radius:3px;background:#f0f3ee;padding:1px 6px;line-height:1.7}.pagination{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:30px}.pagination .button{font-size:13px;min-height:40px;padding:8px 16px}.pagination>span{font-size:13px;color:var(--muted)}
+@media(max-width:1150px){.filter-line select{min-width:145px}}
+@media(max-width:850px){.filter-line{gap:15px;flex-wrap:wrap}.filter-line label{gap:8px}.search-and-sort{gap:12px}.select-label{gap:8px}.article-row{gap:18px}.article-body h3{font-size:16px}}
+@media(max-width:640px){.article-row{gap:13px;padding-block:19px}.article-date{flex-basis:74px}.article-date time{font-size:13px;letter-spacing:0}.article-date>span{font-size:13px;margin-top:6px}.article-body h3{font-size:15px;line-height:1.9}.article-tags{gap:4px;margin-bottom:3px}.article-tags>span{font-size:13px;padding:1px 4px}.collection-controls{padding:15px}.search-and-sort{flex-wrap:wrap;gap:12px}.search-input{flex-basis:100%;padding:12px}.search-input input{font-size:13px}.search-input kbd{display:none}.select-label{gap:8px;order:2;width:100%;justify-content:flex-end;font-size:13px}.select-label select{font-size:13px;min-height:34px;padding-block:6px}.filter-line{gap:11px;margin-top:12px;align-items:flex-start}.filter-line label{flex-direction:column;align-items:flex-start;flex:1;min-width:0;font-size:13px;gap:5px}.filter-line select{min-width:0;width:100%;font-size:13px;padding:9px 20px 9px 8px;min-height:36px}.section-tabs{gap:5px;padding-top:13px;margin-top:12px}.section-tabs button{font-size:13px;padding:7px}.section-tabs button>span{font-size:13px;margin-left:2px}.result-summary{font-size:13px;align-items:flex-start;gap:10px;margin-top:20px}.result-summary span{font-size:13px;line-height:1.8}.result-summary p{white-space:nowrap}.pagination{gap:16px;margin-top:25px}.pagination .button{font-size:13px;min-height:39px;padding:8px 13px}.pagination>span{font-size:13px}}
+
+.bookmark-button{border:0;background:none;color:var(--muted);font-size:22px;display:flex;align-items:center;gap:5px;padding:8px;white-space:nowrap;align-self:center}.bookmark-button span{font-size:13px}.bookmark-button[aria-pressed=true]{color:var(--red)}.saved-filter{white-space:nowrap;display:inline-flex!important;align-items:center;gap:7px!important}.saved-filter input{margin:0}
+@media(max-width:640px){.bookmark-button{padding:5px;font-size:20px}.bookmark-button span{display:none}.article-row{position:relative;padding-right:32px}.bookmark-button{position:absolute;right:0;top:16px}}
+@media(max-width:640px){.filter-line{display:grid;grid-template-columns:1fr 1fr}.filter-line .saved-filter{flex-direction:row;align-items:center;min-height:30px}.filter-line .reset-button{width:auto;align-self:center}}
+
+/* Reading surfaces stay light, with larger type and clear interactive states. */
+.collection-controls{background:#f2f3f9;border-color:#e0e2ee;border-radius:13px;padding:25px}.search-input{border-color:#d8dce9;border-radius:8px}.search-input input{font-size:16px;line-height:1.6;min-height:26px}.search-input kbd{font-size:13px}.select-label,.filter-line label{font-size:14px;color:#535e76}.filter-line{flex-wrap:wrap;gap:18px 24px}.filter-line select{min-width:155px}.section-tabs{gap:10px;border-top-color:#d9deeb}.section-tabs button{font-size:15px;padding:9px 12px;border-radius:7px;color:#525c74}.section-tabs button>span{font-size:13px}.section-tabs button.active{background:#6548b1}.section-tabs button:hover{background:#e7e1f5}.section-tabs button.active:hover{background:#563b9c}.result-summary{font-size:15px;margin-top:28px;padding-bottom:15px;color:#59637a}.result-summary span{font-size:14px}.article-row{padding:27px 0;gap:28px}.article-date{flex-basis:120px}.article-date time{font:500 14px var(--display);color:#5c6880}.article-date>span{font-size:13px;color:#69748b}.article-body h3{font-size:19px;line-height:1.85;font-weight:600}.article-tags{gap:8px;margin-bottom:8px}.article-tags>span{font-size:13px;background:#eceff8;color:#5b6482;padding:3px 8px;border-radius:5px}.article-row:before{content:"";position:absolute;inset:8px -18px;border-radius:10px;background:#f3f0fb;opacity:0;z-index:-1;transition:opacity .25s}.article-row:hover:before{opacity:1}.bookmark-button{font-size:23px}.bookmark-button span{font-size:13px}.pagination .button,.pagination>span{font-size:15px}.pagination .button{min-height:45px}
+@media(max-width:640px){.collection-controls{padding:19px;border-radius:11px}.search-and-sort{flex-direction:column;gap:12px}.search-input{padding:12px;gap:9px}.search-input input{font-size:16px}.search-input kbd{display:none}.select-label{font-size:14px;gap:8px;justify-content:flex-end;display:flex}.select-label select{font-size:14px;min-height:40px}.filter-line{display:grid;grid-template-columns:1fr 1fr;gap:15px 13px;margin-top:17px}.filter-line label{font-size:13px;gap:7px;align-items:flex-start}.filter-line select{min-width:0;font-size:14px;padding:10px 22px 10px 9px;min-height:42px}.filter-line .saved-filter{font-size:14px;min-height:34px;align-items:center}.section-tabs{gap:7px;padding-top:17px;margin-top:17px}.section-tabs button{font-size:14px;padding:8px 10px}.section-tabs button>span{font-size:12px}.result-summary{font-size:14px;flex-direction:column;gap:4px;margin-top:25px}.result-summary span{font-size:13px}.article-row{padding-block:22px;padding-right:35px;gap:11px;flex-direction:column}.article-date{flex-basis:auto;display:flex;gap:12px;align-items:center;padding:0}.article-date time{font-size:13px}.article-date>span{font-size:13px;margin:0}.article-body h3{font-size:18px;line-height:1.9}.article-tags>span{font-size:12px;padding:3px 7px}.bookmark-button{position:absolute;right:0;top:18px;padding:5px;font-size:23px}.bookmark-button span{display:none}.pagination{gap:13px}.pagination .button{font-size:14px;padding:9px 13px}.pagination>span{font-size:14px}}
+
+.reading-list-dialog{
+  color:var(--ink);border:1px solid #e0dff0;border-radius:20px;
+  padding:0;box-shadow:0 24px 80px #17113636;background:white;
+  width:min(640px,calc(100vw - 28px));max-width:none;
+  max-height:85vh;max-height:min(85dvh,790px);overscroll-behavior:contain;
+}
+.reading-list-dialog::backdrop{background:#14152c80}
+@media print{.reading-list-dialog[open]{display:none}}
+
+/* Give compact reading and filtering controls their own touch area. */
+@media screen and (max-width:760px),screen and (pointer:coarse) {
+  .article-row .bookmark-button{min-width:40px;justify-content:center}
+}
+@media screen and (max-width:580px) {
+  .article-row{padding-right:40px}
+}
+
+/* Article title data: fixed-positioning within the row avoids moving the list on hover. */
+.article-stat-wrap{position:relative}
+.article-stat-panel{position:absolute;top:calc(100% + 10px);left:0;width:min(590px,100%);padding:18px 22px 14px;border:1px solid #e0d9ef;border-radius:13px;background:#fff;box-shadow:0 14px 40px #40335d1c;color:#25283e;z-index:6;opacity:0;visibility:hidden;transform:translateY(7px);transition:opacity .18s,transform .22s,visibility .18s}
+.article-stat-values{display:grid;grid-template-columns:repeat(var(--stat-count,4),minmax(0,1fr));gap:12px;margin:0}
+.article-stat-values>div{padding-right:10px;min-width:0}
+.article-stat-values>div+div{border-left:1px solid #ece7f3;padding-left:16px}
+.article-stat-values dt{font-size:13px;line-height:1.5;color:#625c72;margin:0 0 5px}
+.article-stat-values dd{font:600 25px/1.2 var(--display);color:#644e9a;letter-spacing:-.6px;margin:0;white-space:nowrap}
+.article-stat-source{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:13px;padding-top:10px;border-top:1px solid #eee9f5;font-size:12px;line-height:1.6;color:#6b637b}
+.article-stat-toggle{display:none;border:0;padding:7px 0;margin-top:5px;background:none;color:#79649c;font-size:13px;align-items:center;gap:6px;min-height:36px}
+.article-stat-toggle>span{transition:transform .2s}
+.article-stat-toggle[aria-expanded=true]>span{transform:rotate(180deg)}
+.article-row:hover,.article-row:focus-within,.article-row:has(.stats-open){z-index:4}
+@media(hover:hover) and (pointer:fine){
+ .article-body h3 .article-title-link{display:inline}
+ .article-stat-panel{pointer-events:none;transition:none}
+ .article-stat-wrap.stats-above .article-stat-panel{top:auto;bottom:calc(100% + 10px)}
+ .article-stat-wrap:not(.stats-dismissed):has(.article-title-link:hover) .article-stat-panel,.article-stat-wrap:not(.stats-dismissed):has(.article-title-link:focus-visible) .article-stat-panel{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .18s,transform .22s}
+}
+/* 平板分栏时日期和收藏仍在两侧，缩小浮层内边距，避免五位数贴到竖线。 */
+@media(hover:hover) and (pointer:fine) and (min-width:461px) and (max-width:710px){
+ .article-stat-panel{padding:15px 12px 12px}
+ .article-stat-values{gap:8px}
+ .article-stat-values>div{padding-right:0}
+ .article-stat-values>div+div{padding-left:10px}
+ .article-stat-values dd{font-size:21px}
+}
+@media(hover:none),(pointer:coarse){
+ .js .article-stat-toggle{display:inline-flex}
+ .article-stat-panel{position:static;display:none;width:100%;margin-top:8px;transform:none;box-shadow:none;padding:15px 14px 11px;background:#f7f4fc}
+ .article-stat-wrap.stats-open .article-stat-panel{display:block;opacity:1;visibility:visible}
+ .article-stat-values{gap:8px}
+ .article-stat-values>div{padding-right:0}
+ .article-stat-values>div+div{padding-left:9px}
+ .article-stat-values dt{font-size:12px}
+ .article-stat-values dd{font-size:21px}
+ .article-stat-source{gap:3px 9px}
+}
+@media(max-width:370px), (max-width:460px) and (hover:hover) and (pointer:fine){
+ .article-stat-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+ .article-stat-values>div:nth-child(odd){border-left:0;padding-left:0}
+ .article-stat-values>div:nth-child(even){border-left:1px solid #ece7f3;padding-left:12px}
+ .article-stat-values dd{font-size:23px}
+}
+/* 构建时用同一页容量标记首批末行。禁用脚本时仍能阅读全部文章。 */
+.js .collection:not(.archive-ready) [data-first-page-end] ~ .article-row {
+  display: none;
+}
+.archive-jump select{min-width:88px;font-variant-numeric:tabular-nums}
+.archive-jump select:disabled{color:var(--muted);cursor:default}
+.page-papers .article-tags:empty{display:none}
+.page-papers .article-body h3{overflow-wrap:anywhere}
+@media(min-width:641px){
+  .page-papers .article-row{padding-block:19px}
+}
+@media(max-width:640px){
+  .collection[data-scope=all] .search-and-sort{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collection[data-scope=all] .search-input{grid-column:1/-1;min-width:0}
+  .collection[data-scope=all] .select-label{min-width:0;gap:6px}
+  .collection[data-scope=all] .select-label select{min-width:0;padding-inline:6px}
+}
+
+/* Keep the archive timestamp beside the count, outside its live pagination status. */
+.result-summary:focus-visible {border-radius:5px;outline:2px solid #7858c6;outline-offset:3px}
+.archive-summary-meta {display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;min-width:0}
+.archive-sync {display:inline-flex;align-items:center;gap:5px;margin:0;color:#555375;font-size:14px;line-height:1.6}
+.archive-sync svg {width:15px;height:15px;flex:none;color:#73639d}
+.archive-sync time {font-variant-numeric:tabular-nums;white-space:nowrap}
+.archive-sync small {font-size:inherit;margin-inline-start:-5px}
+@media(max-width:640px) {
+  .archive-summary-meta {gap:3px 14px}
+  .archive-sync {font-size:13px}
+  .collection-controls{padding:15px}
+  .collection-controls .search-and-sort{gap:10px}
+  .collection-controls .search-input{padding:10px;gap:7px}
+  .collection-controls .select-label{justify-content:space-between}
+  .collection-controls .select-label select{min-height:44px;flex:1}
+  .collection-controls .filter-line{margin-top:12px;gap:10px}
+  .collection-controls .filter-line>label{gap:4px}
+  .collection-controls .section-tabs{padding-top:12px;margin-top:12px;gap:5px}
+  .collection-controls .section-tabs button{min-height:42px;padding-inline:8px}
+  .article-row{padding-right:44px}
+  .article-body{width:100%}
+  .article-body h3{text-wrap:pretty}
+  .js .article-stat-toggle{min-height:40px;font-size:14px;color:#69538b}
+}
+@media(min-width:430px) and (max-width:640px) {
+  .collection-controls .search-and-sort{flex-flow:row nowrap;align-items:center}
+  .collection-controls .search-input{flex:1 1 0;min-width:0}
+  .collection-controls .select-label{width:auto;gap:6px}
+  .collection-controls .select-label select{padding-inline:7px}
+}
+/* 窄屏触控时把两个操作收进日期行，标题、标签和展开后的数据占满可用宽度。 */
+@media(max-width:640px) and (hover:none),(max-width:640px) and (pointer:coarse){
+  .page-papers .article-row{
+    display:grid;grid-template-columns:minmax(0,1fr) auto 40px;align-items:center;
+    gap:6px;padding:10px 0 16px
+  }
+  .page-papers .article-date{grid-area:1/1;flex-wrap:wrap;gap:3px 9px}
+  .page-papers :is(.article-body,.article-stat-wrap){display:contents}
+  .page-papers .article-tags{grid-column:1/-1;gap:5px;margin:0}
+  .page-papers .article-body h3{grid-column:1/-1;line-height:1.7}
+  .page-papers .article-stat-toggle{grid-area:1/2;margin:0;padding-inline:3px}
+  .page-papers .bookmark-button{grid-area:1/3;position:static;min-height:40px;line-height:1}
+  .page-papers .article-stat-panel{grid-column:1/-1;margin-top:3px}
+}
+
+.collection .filter-line{flex-wrap:wrap}
+.saved-actions{display:flex;align-items:center;gap:14px;flex:1 0 auto}
+.saved-actions .saved-filter{cursor:pointer;min-height:40px}
+.saved-actions input{accent-color:#6845c9}
+#reading-list-open{
+  color:#5b419c;background:#fff;border:1px solid #dad5f0;border-radius:8px;
+  padding:6px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:40px;
+}
+#reading-list-open span{font-family:var(--display);font-weight:650}
+#reading-list-open:hover,.shelf-actions button:enabled:hover{background:#f6f3ff;border-color:#ad99e8}
+.collection .archive-global{margin:0 0 0 18px;min-height:42px}
+.pagination #page-info{color:var(--ink);border:1px solid #d9dcea;border-radius:8px;background:white;min-height:45px;font-size:16px;padding:8px 12px}
+.reading-list-dialog{max-width:580px}
+.reading-list-dialog .quick-heading{position:sticky;top:0;background:#fff;z-index:1}
+.shelf-body{padding:2px 24px 24px}
+.shelf-body p,.shelf-actions small{font-size:14px;color:var(--muted);line-height:1.65}
+.shelf-total{display:flex;gap:10px;align-items:center;justify-content:space-between;border-radius:12px;padding:14px 18px;background:linear-gradient(115deg,#f1edff,#f1f7fb)}
+.shelf-total strong{font:650 28px/1.4 var(--display);color:#5941aa}
+.shelf-total button{color:#5d43a9;flex:none;min-height:42px}
+.shelf-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:14px 20px}
+.shelf-actions button{background:white;border:1px solid #dddcea;border-radius:11px;text-align:left;padding:13px 16px;color:var(--ink)}
+.shelf-actions small{display:block;font-size:13px;margin-top:5px}
+.shelf-import{padding-top:16px;border-top:1px solid #e3e2f1}
+.shelf-import h3{font-size:17px;margin:0 0 6px}
+.shelf-import .button{font-size:14px;padding:10px 15px;margin-top:12px;min-height:42px}
+.shelf-import [role=status]:not(:empty){margin-top:13px;color:#58409a;font-weight:550}
+.shelf-import ul{padding:0 0 0 1.25rem;font-size:14px;overflow-wrap:anywhere;margin:10px 0 2px}
+.shelf-import li+li{margin-top:5px}
+@media(max-width:760px) {
+  .saved-actions{width:100%;gap:8px;grid-column:1/-1;justify-content:space-between}
+  .saved-actions .reset-button{width:auto;margin-left:auto}
+  .saved-actions .saved-filter{flex:none}
+  #reading-list-open{font-size:13px;padding:6px 9px}
+  .collection .pagination{gap:10px}
+  .pagination #page-info{padding:6px;min-height:42px}
+}
+@media(max-width:520px){
+  .shelf-body{padding:2px 16px 18px}
+  .shelf-actions{grid-template-columns:1fr;gap:8px}
+  .shelf-actions button{padding:10px 13px}
+  .shelf-total{padding:10px 13px}
+  .shelf-total p{font-size:13px}
+  .shelf-total button{font-size:14px}
+}
+@media(max-width:365px),(max-height:670px){
+  .reading-list-dialog:has([data-shelf-preview]:not([hidden])) .shelf-actions{display:none}
+  .reading-list-dialog:has([data-shelf-preview]:not([hidden])) .shelf-import{border-top:0}
+}
+@media(max-width:370px) {
+  .collection .pagination .button{padding-inline:8px}
+  .saved-actions{gap:5px}
+  .saved-actions .reset-button{font-size:12px}
+  #reading-list-open{padding-inline:6px;gap:4px}
+  .collection .archive-global{display:flex;width:max-content;margin:8px auto 0}
+  .collection .filter-line{grid-template-columns:minmax(0,1fr)}
+  .collection .filter-line>label{width:100%}
+}
+</style><noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,[data-palette-controls],.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.measure-content,.contribution-form,.submission-preview,.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head><body class="page-metrics"><a class="skip-link" href="#main">跳转到主要内容</a>
 <div class="site-navigation"><div class="navigation-surface"><div class="reading-progress" aria-hidden="true"><span></span></div><header class="site-header"><div class="header-inner wrap">
 <a class="brand" href="index.html" aria-label="多模态信息融合首页"><img src="assets/previews/684eea84418c9ae4.webp" data-original-src="assets/avatar.png" width="46" height="46" alt="多模态信息融合公众号头像" decoding="async"><span><strong>多模态信息融合</strong><small>MMIFUSION · OPEN RESEARCH</small></span></a>
 <div class="header-return"><button type="button" class="back-to-top" aria-label="返回页首" title="返回页首" hidden>
@@ -259,6 +683,20 @@
 })();
 </script></div><main id="main"><div class="page-heading wrap"><nav class="breadcrumb" aria-label="面包屑导航"><a href="index.html">首页</a><span aria-hidden="true">/</span><a href="resources.html">学术资源</a><span aria-hidden="true">/</span><span aria-current="page">评估指标</span></nav><p class="eyebrow">EVALUATION & BENCHMARKS</p><h1>评估指标</h1><p class="page-description">从示例开始，计算单张图像的统计量，或对照红外、可见光与融合图评估融合结果。</p></div><section class="wrap section compact-top">
     <div class="metric-lab measure-lab" id="metric-lab" data-worker-src="assets/metrics-core.js?v=981b7510e472">
+      <script data-sample-version="bb26bb9b745a">// 普通入口先取默认农场的两张输入图。查公式、恢复实验和节省流量时按需读取。
+(() => {
+  if (location.search || (location.hash && location.hash!=='#metric-lab') ||
+      document.hidden || navigator.connection?.saveData) return;
+  const version=document.currentScript.dataset.sampleVersion;
+  for (const role of ['ir','vis']) {
+    const link=document.createElement('link');
+    link.rel='preload';
+    link.as='image';
+    link.href='assets/metric-samples/tno-'+role+'.png?v='+version;
+    document.head.append(link);
+  }
+})();
+</script>
       <script type="application/json" id="metric-sample-scores">{"version":"bb26bb9b745a","samples":{"entrance-max/fusion":{"ag":3.283494856711726,"bias":29.072987455197133,"cc":0.5497195521178302,"ccc":0.463938362201868,"ce":0.48328430548283224,"cmi-ir":2.501295214381473,"cmi-vis":1.8446048650263402,"cq-m":0.7214858310554598,"diff-en":4.46125074724728,"en":7.06942346570414,"epi":0.5316959237127072,"fmi-dct":0.2583318389624404,"fmi-edge":0.9473116775220896,"fmi-grad":0.548936182309491,"fmi-pixel":0.5583861723210597,"fmi-wavelet":0.524797876097801,"fs":1.903617735069039,"fsim":0.8582297649810784,"gmsd":0.1437243836423137,"haarpsi":0.43007031789802636,"hell":0.4086329800920692,"hist-chi2":0.8575563359871211,"hist-cor":0.5305723034609076,"hist-i":0.6676666666666666,"hist-ks":0.323752688172043,"joint-mi":4.181249738797141,"js-d":0.4351837371965541,"kendall":0.3878856801064039,"labf":0.26183086521629517,"mae":29.072987455197133,"maxae":241,"medae":0,"mef-ssim":0.8583742509017048,"mi":6.961090530099283,"ms-gmsd":0.159762269381376,"ms-ssim":0.6932626831301156,"mse":2999.382729390681,"nabf":0.00015148610821869395,"nlpd":0.3158394584801083,"nmi":1.3346396697962009,"nrmse":0.5700877960946701,"oce":"Infinity","p95ae":142,"psnr":13.360484744157867,"psnr-b":13.358790303748334,"psnr-hvs":9.17890210389478,"psnr-hvs-m":9.200511797450007,"q-arimoto":14.237578102281551,"q-delta":0.483066154880188,"q-m":1.8724753802168215,"q-nava-2010":0.0024282677340026174,"qabf":0.5890319698606175,"qc":0.9052755280516641,"qcb":0.4550789275053299,"qcv":100.84827648705283,"qe":0.49652619122636904,"qilv":0.5892585686566569,"qmi":0.9904954936002841,"qncie":0.8266736781819807,"qp":0.4058106383892492,"qs":0.5966211576633941,"qsf":-0.164814298912758,"qte":86.11940858219111,"qw":0.7003962437234614,"qy":0.9793135327494955,"rmse":54.76662057668595,"scd":1.6729542718613517,"sd":51.15968928027979,"sf":8.27910407753711,"spearman":0.435851303287637,"ssim":0.7223879365265187,"uiqi":0.49450990868346595,"vi":7.102073998128226,"vif":0.9598696081981988,"viff":0.2275270006279568,"vifp":0.4799348040990994,"w1":29.07298745519713},"entrance-mean/fusion":{"ag":2.188702829590915,"bias":0.2501415770609319,"cc":0.6081211526546803,"ccc":0.5369249961440131,"ce":0.586380542675732,"cmi-ir":2.1129219788415443,"cmi-vis":2.355516415311044,"cq-m":0.7064959343926115,"diff-en":7.00131820018258,"en":6.528254871355622,"epi":0.6982404731439754,"fmi-dct":0.38841739300967176,"fmi-edge":0.933317914222176,"fmi-grad":0.4168500188570738,"fmi-pixel":0.41465291891083067,"fmi-wavelet":0.4037366011280675,"fs":1.972622171081344,"fsim":0.8571912534972234,"gmsd":0.11033603128467169,"haarpsi":0.5063030723911823,"hell":0.4099260926411541,"hist-chi2":0.9343281764524263,"hist-cor":0.5218785598269587,"hist-i":0.6082688172043011,"hist-ks":0.2312616487455197,"joint-mi":3.107409132370479,"js-d":0.4450182985309792,"kendall":0.39160446831749396,"labf":0.37909467092370125,"mae":29.072987455197133,"maxae":121,"medae":22,"mef-ssim":0.8947160767016049,"mi":2.2265288578097384,"ms-gmsd":0.12637192050772802,"ms-ssim":0.7363966196750713,"mse":1499.816435483871,"nabf":4.362118230062846e-07,"nlpd":0.24361550340188776,"nmi":1.0897256829069415,"nrmse":0.4035596694863841,"oce":"Infinity","p95ae":93,"psnr":16.370422524354368,"psnr-b":16.369062873482626,"psnr-hvs":12.179196186702082,"psnr-hvs-m":12.210783442095849,"q-arimoto":2.555546217016369,"q-delta":0.3423587490957775,"q-m":0.49983739381033787,"q-nava-2010":0.0015734494181827647,"qabf":0.3121764554665775,"qc":0.6360854964932711,"qcb":0.5048639810989028,"qcv":681.0987227251129,"qe":0.3592495714656276,"qilv":0.3387825621812942,"qmi":0.3292716864126332,"qncie":0.8045551900330344,"qp":0.26644585068788135,"qs":0.6251837855465533,"qsf":-0.47224450661384176,"qte":5.055411465838465,"qw":0.6523445913058157,"qy":0.6776483607254895,"rmse":38.72746358185456,"scd":1.5412838372261102,"sd":31.53352501552297,"sf":5.2522330610187336,"spearman":0.5159917684036076,"ssim":0.7901247281848419,"uiqi":0.5278514718133009,"vi":11.295467076069233,"vif":0.5373575594516692,"viff":0.29694840233710246,"vifp":0.2686787797258346,"w1":14.00371146953405},"entrance/fusion":{"bias":6.773055555555556,"cc":0.5608605861530043,"ccc":0.5460021965033208,"ce":0.7228403820220299,"cmi-ir":1.9515197718001576,"cmi-vis":2.0783488999096402,"cq-m":0.8567637142044617,"diff-en":6.804198168268368,"epi":0.6515204618191646,"fmi-dct":0.33986566887583736,"fmi-edge":0.9371623056492957,"fmi-grad":0.4009389164768665,"fmi-pixel":0.3985645275451306,"fmi-wavelet":0.38583364110573726,"fs":1.9786290842201408,"fsim":0.8619300477141096,"gmsd":0.1282981701710528,"haarpsi":0.4515215948166137,"hell":0.35632248603881056,"hist-chi2":0.7541516889104138,"hist-cor":0.5460559290328129,"hist-i":0.6571326164874551,"hist-ks":0.20767562724014338,"joint-mi":3.0202269122687966,"js-d":0.3938340409411347,"kendall":0.386172959408786,"labf":0.20315346417092237,"mae":29.666001792114695,"maxae":212,"medae":21,"mef-ssim":0.9378772452840284,"mi":2.4113613252170696,"ms-gmsd":0.14291328861715893,"ms-ssim":0.7452172775012338,"mse":2059.953353046595,"nabf":0.011265033307410561,"nlpd":0.2786399282233183,"nmi":1.0950898349341258,"nrmse":0.4630029173518556,"oce":"Infinity","p95ae":114,"psnr":14.992229748404235,"psnr-b":14.98914142678746,"psnr-hvs":10.794478048687647,"psnr-hvs-m":10.823934191652153,"q-arimoto":2.7467669251574343,"q-delta":0.523457811474529,"q-m":0.558153007376202,"q-nava-2010":0.0016866197251374526,"qabf":0.3965344353464904,"qc":0.677171286504984,"qcb":0.503514695787368,"qcv":89.29165181209079,"qe":0.6457635711487529,"qilv":0.6674916407070204,"qmi":0.34727874635659967,"qncie":0.8049448947472095,"qp":0.27713863059833227,"qs":0.6536132167811499,"qsf":-0.18283939393389437,"qte":5.367519026519256,"qw":0.803283559450761,"qy":0.7323206140547314,"rmse":45.38670899114184,"scd":1.7777585869470198,"spearman":0.4859147012495202,"ssim":0.7863844686414423,"uiqi":0.5595986355694429,"vi":11.4743051736663,"vif":0.5762196862674513,"viff":0.4085747974893428,"vifp":0.2881098431337257,"w1":11.664517921146953},"entrance/single":{"ag":2.9732766497985543,"ame":41.10606881007776,"bef-8":1.465379194967702,"blur-9":0.27829662955195705,"bren":105.3117619561309,"brisque":16.931519986168837,"clip":0.01827956989247312,"coher":0.17369208815257484,"dct-en":3.1147558601577243,"dct-hf":0.013882643480187078,"dr":225,"edge-width":5.127197802197802,"ei":29.604842621177298,"eme":6.100718054118118,"emee":0.5047670363299125,"en":6.891925436360069,"en-8":3.8305924585004973,"gcf":3.8457021803699902,"glcm-asm":0.10317734902484038,"glcm-auto":47.198497113566596,"glcm-con":0.316462555446121,"glcm-cor":0.9846190641739407,"glcm-den":0.8825199719159225,"glcm-diss":0.25527052674713696,"glcm-dvar":0.25129951362036035,"glcm-en":4.096824141838106,"glcm-hom":0.8779522200121755,"glcm-id":0.8799320035079503,"glcm-idmn":0.9987836129273473,"glcm-idn":0.9851701410943393,"glcm-imc1":-0.6626418012639516,"glcm-imc2":0.9913365410350197,"glcm-iv":0.22289358828372594,"glcm-javg":6.088450941415826,"glcm-jvar":10.287493525262398,"glcm-max":0.23981121359607185,"glcm-prom":6157.025459822098,"glcm-sen":3.7714007018385596,"glcm-shade":345.5210352153316,"glcm-svar":40.83351154560347,"gldzm-en":10.738029741022013,"gldzm-large":14676.81362970201,"gldzm-large-high":1132236.1662188566,"gldzm-large-low":412.27542639129257,"gldzm-nu":45.33121641426479,"gldzm-nun":0.005536299024702588,"gldzm-small":0.03295459429432694,"gldzm-small-high":2.545457788257722,"gldzm-small-low":0.0007209421378764932,"gldzm-var":4306.222038148932,"glrlm-glnu":32467.726328784138,"glrlm-glnun":0.12294841761002188,"glrlm-glv":9.62467516732326,"glrlm-hgre":51.24245671700574,"glrlm-lgre":0.04257435542280221,"glrlm-lre":66.16102940062723,"glrlm-lrhge":3571.222186037351,"glrlm-lrlge":3.338291968996177,"glrlm-re":6.346006363962772,"glrlm-rlnu":56015.98757933321,"glrlm-rlnun":0.21212070608208702,"glrlm-rlv":48.30147894145568,"glrlm-rp":0.23662724014336917,"glrlm-sre":0.4584927347538692,"glrlm-srhge":26.278053158002127,"glrlm-srlge":0.017854266600714947,"glszm-en":6.662280153903718,"glszm-glnu":798.6910112359551,"glszm-glnun":0.09754409028284747,"glszm-glv":11.204141532677726,"glszm-high":62.20236932095724,"glszm-large":857469.1126038082,"glszm-large-high":18206579.81607226,"glszm-large-low":52822.997922858674,"glszm-low":0.03783941727134375,"glszm-nu":1723.0012212994598,"glszm-nun":0.21043004656808253,"glszm-small":0.45863766020209196,"glszm-small-high":29.38168034659396,"glszm-small-low":0.01706155677628327,"glszm-var":856308.057749506,"glszm-zp":0.029347670250896057,"haar-fine":0.32805895850303235,"hh-mad":1.482602218505602,"hist-u":0.011573401086830854,"immer":1.2398226978340967,"iqr":55,"kurt":0.6707108571668434,"lap-var":112.37540482285036,"lbp-en":6.747374814800804,"mad":21,"mean":88.87501075268817,"med":68,"mic":0.7894736842105263,"ngldm-en":5.603108687478332,"ngldm-energy":0.03946060983286442,"ngldm-glnu":43500.74853046594,"ngldm-glnun":0.1559166613995195,"ngldm-glv":10.289473982297249,"ngldm-high":47.39844444444444,"ngldm-large":54.96237992831538,"ngldm-large-high":2534.6377849462365,"ngldm-large-low":2.7222618399653205,"ngldm-low":0.047506209842084354,"ngldm-nu":60307.91952688172,"ngldm-nun":0.21615741765907426,"ngldm-small":0.04271151436626691,"ngldm-small-high":2.392077918848111,"ngldm-small-low":0.0017563714601398345,"ngldm-var":4.4531856591770405,"ngtdm-busy":105.71720865775671,"ngtdm-cmplx":24.78334173639416,"ngtdm-coarse":0.00011573795988077805,"ngtdm-con":0.021550954068276916,"ngtdm-str":0.018293286171368304,"niqe":4.475951963889138,"ori-en":4.141947762065395,"otsu-eta":0.7730886917654399,"piqe":7.227121300319037,"rms-8":6.323166275109073,"sd":50.7110235015009,"sf":8.084061936849336,"skew":1.3293794801627663,"sml":8.64445720642626,"ten":2494.7022220295885,"tmqi-n":0.21309740248165399,"tv":6.815835125448029,"voll-f4":14929396},"tno-max/fusion":{"ag":3.0857411188182398,"bias":48.68205776874229,"cc":0.35589124291988405,"ccc":0.37355989852160476,"ce":0.2784121049793267,"cmi-ir":1.3004447825408383,"cmi-vis":2.975022872965607,"cq-m":0.4308123303563887,"diff-en":4.563876023980571,"en":7.388801870020765,"epi":0.4915725652809464,"fmi-dct":0.26754417611709136,"fmi-edge":0.8860865678682408,"fmi-grad":0.5441006981926216,"fmi-pixel":0.5649995569489895,"fmi-wavelet":0.505571951314602,"fs":1.8026589590278421,"fsim":0.8431862187806458,"gmsd":0.16794575712082782,"haarpsi":0.45083212592268573,"hell":0.421709355467296,"hist-chi2":1.1327237540120878,"hist-cor":0.29815343180708787,"hist-i":0.6008554525103933,"hist-ks":0.39878477774224497,"joint-mi":4.420460417050192,"js-d":0.454193950991444,"kendall":0.2881169604476191,"labf":0.41327251048240504,"mae":48.68205776874229,"maxae":255,"medae":0,"mef-ssim":0.6868193711690299,"mi":7.672608305793331,"ms-gmsd":0.18304196015628804,"ms-ssim":0.49807845937355655,"mse":7434.486337315547,"nabf":1.8238824953380852e-05,"nlpd":0.38742540014342647,"nmi":1.3821645168019663,"nrmse":0.7498878041321912,"oce":"Infinity","p95ae":235,"psnr":9.418293931983406,"psnr-b":9.418293931983406,"psnr-hvs":5.198887753393638,"psnr-hvs-m":5.21301827737884,"q-arimoto":14.712398269215743,"q-delta":0.33530545944265727,"q-m":1.124828823387523,"q-nava-2010":0.0029134824485293146,"qabf":0.5077995614168941,"qc":0.8286713798314324,"qcb":0.4627890954732351,"qcv":674.5947926343914,"qe":0.16255803944826713,"qilv":0.44443380300550095,"qmi":1.052183045294977,"qncie":0.8366351332479963,"qp":0.4696650187464913,"qs":0.5479920995605427,"qsf":-0.32259628563613696,"qte":84.21533460517709,"qw":0.3883194660181554,"qy":0.967589739112764,"rmse":86.22346743964515,"scd":1.7214966439952732,"sd":52.162709752773445,"sf":8.12557534321076,"spearman":0.25994015340288945,"ssim":0.6312482368448014,"uiqi":0.4643814320268178,"vi":6.807331027879765,"vif":0.863018247728818,"viff":0.09242433899894395,"vifp":0.431509123864409,"w1":48.6820577687423},"tno/fusion":{"bias":0.24986008954269268,"cc":0.47155130267642287,"ccc":0.2850276919434569,"ce":0.8165796398267625,"cmi-ir":2.3195632751793,"cmi-vis":2.4443690734752255,"cq-m":0.599176318525971,"diff-en":7.340118978748389,"epi":0.6876125287671582,"fmi-dct":0.3788837863913943,"fmi-edge":0.8889408656138228,"fmi-grad":0.4314762962430221,"fmi-pixel":0.41147171212860656,"fmi-wavelet":0.3942445582147379,"fs":1.909337334283768,"fsim":0.8359182127609888,"gmsd":0.14532849549337445,"haarpsi":0.46237570975578357,"hell":0.5173029618954579,"hist-chi2":1.4901662686331965,"hist-cor":0.2864366803993568,"hist-i":0.4997772853944904,"hist-ks":0.4098377038695235,"joint-mi":3.2220937185563434,"js-d":0.5619799217710646,"kendall":0.2920537115159036,"labf":0.4513318778594858,"mae":48.68205776874229,"maxae":128,"medae":38,"mef-ssim":0.8130725085331417,"mi":2.5194278673436727,"ms-gmsd":0.16631717382404085,"ms-ssim":0.5479837740597352,"mse":3717.3680987025446,"nabf":2.5476858182133004e-07,"nlpd":0.3125308340332053,"nmi":1.100724191712138,"nrmse":0.5347583212888655,"oce":"Infinity","p95ae":125,"psnr":12.428447932292425,"psnr-b":12.428447932292425,"psnr-hvs":8.195024962788949,"psnr-hvs-m":8.216233121454158,"q-arimoto":2.9395877506899613,"q-delta":0.32473536943279513,"q-m":0.42431709709877363,"q-nava-2010":0.0017274396181668483,"qabf":0.28671402522388806,"qc":0.5871081891585448,"qcb":0.387891077997736,"qcv":1634.7958398609262,"qe":0.2602521627391082,"qilv":0.3259081046191782,"qmi":0.36506779729280225,"qncie":0.8054993156456979,"qp":0.24844827323441687,"qs":0.5683445176110942,"qsf":-0.5095198855607741,"qte":6.049052210732333,"qw":0.5380041953630793,"qy":0.6335899862114043,"rmse":60.97022304947346,"scd":1.763528404341772,"spearman":0.38858418010646445,"ssim":0.6590168785816013,"uiqi":0.425965730033906,"vi":11.238510160914538,"vif":0.43999197833501913,"viff":0.173538833539984,"vifp":0.21999598916750956,"w1":39.67899687057426},"tno/single":{"ag":2.3649569716616154,"ame":50.14919963597987,"bef-8":0,"blur-9":0.27923979442580743,"bren":32.54336181682629,"brisque":21.69101992292633,"clip":0,"coher":0.31716646073675037,"dct-en":3.100529444271208,"dct-hf":0.010528140560380978,"dr":182,"edge-width":4.011117287381879,"ei":24.335244032189514,"eme":4.294908745187522,"emee":0.3047026377769565,"en":6.666800564605901,"en-8":3.5631462168270613,"gcf":2.6739844124950225,"glcm-asm":0.12425514836968998,"glcm-auto":53.15621108979383,"glcm-con":0.20834736309696944,"glcm-cor":0.9644489297806663,"glcm-den":0.7360271684995795,"glcm-diss":0.19293874235049527,"glcm-dvar":0.1711220047971786,"glcm-en":3.6464459553857322,"glcm-hom":0.9050618747505554,"glcm-id":0.9059223035271899,"glcm-idmn":0.9989454400333954,"glcm-idn":0.9872005224207231,"glcm-imc1":-0.6755559797610294,"glcm-imc2":0.9878070811691694,"glcm-iv":0.181054960613976,"glcm-javg":7.094373145384649,"glcm-jvar":2.9302544453874293,"glcm-max":0.24408636507570342,"glcm-prom":363.99215986995057,"glcm-sen":3.4071339670658713,"glcm-shade":3.3548336770273965,"glcm-svar":11.51267041845275,"gldzm-en":9.753118598332938,"gldzm-large":7313.195736434112,"gldzm-large-high":433172.79166666686,"gldzm-large-low":160.276879884472,"gldzm-nu":23.882428940568477,"gldzm-nun":0.007713962836100929,"gldzm-small":0.043310831116459635,"gldzm-small-high":2.121613240608023,"gldzm-small-low":0.0014825120261906283,"gldzm-var":2205.563556209897,"glrlm-glnu":20152.72824649064,"glrlm-glnun":0.15233865435894622,"glrlm-glv":3.33172222602566,"glrlm-hgre":56.3858370688418,"glrlm-lgre":0.023556552416244683,"glrlm-lre":104.247050019276,"glrlm-lrhge":5565.186825813177,"glrlm-lrlge":2.440067283655201,"glrlm-re":6.329729031770899,"glrlm-rlnu":22247.032897671026,"glrlm-rlnun":0.16816993777011713,"glrlm-rlv":76.21180654839812,"glrlm-rp":0.18886341312988258,"glrlm-sre":0.398225372605562,"glrlm-srhge":23.43827432793737,"glrlm-srlge":0.009011743929473202,"glszm-en":6.789688501763969,"glszm-glnu":457.96834625323,"glszm-glnun":0.14792259245905362,"glszm-glv":3.868161865105596,"glszm-high":57.13081395348831,"glszm-large":696787.2073643415,"glszm-large-high":34189881.61983204,"glszm-large-low":16912.128390212114,"glszm-low":0.024341605684458877,"glszm-nu":410.0529715762301,"glszm-nun":0.13244605025072032,"glszm-small":0.3448772484523137,"glszm-small-high":19.49665910882453,"glszm-small-low":0.008381399275198374,"glszm-var":693588.0919198898,"glszm-zp":0.017680113298917263,"haar-fine":0.33420127042694675,"hh-mad":0.741301109252801,"hist-u":0.012409866108707857,"immer":0.6906247730464816,"iqr":42,"kurt":-0.3148737632066405,"lap-var":57.023281157030674,"lbp-en":6.242146365809078,"mad":19,"mean":105.14520992279228,"med":108,"mic":0.7583333333333333,"ngldm-en":5.037245387503596,"ngldm-energy":0.0583169273769563,"ngldm-glnu":30642.751484764038,"ngldm-glnun":0.174989443811755,"ngldm-glv":2.9332552024917247,"ngldm-high":53.23528370414362,"ngldm-large":59.85410480149845,"ngldm-large-high":3125.713697519301,"ngldm-large-low":1.4794593085515146,"ngldm-low":0.02443547141643572,"ngldm-nu":51115.80829412033,"ngldm-nun":0.2919035148597488,"ngldm-small":0.031460282354109616,"ngldm-small-high":1.7566963392160257,"ngldm-small-low":0.0007482593273161912,"ngldm-var":3.7675954077811653,"ngtdm-busy":42.57269656891066,"ngtdm-cmplx":12.865700477772794,"ngtdm-coarse":0.00021180706546333018,"ngtdm-con":0.0064593744229939345,"ngtdm-str":0.015349420777119168,"niqe":4.091470024902752,"ori-en":4.050443825587464,"otsu-eta":0.7046441735137549,"piqe":17.158209627823794,"rms-8":5.327028870927665,"sd":27.230068067917767,"sf":5.881735017374477,"skew":0.06353134071066438,"sml":5.964077725883642,"ten":1319.5249956754888,"tmqi-n":0.19546240975257584,"tv":5.091484307186258,"voll-f4":6034703}},"sources":{"entrance-max/fusion":{"cc":[0.3417786841223821,0.7576604201132782],"mae":[26.817917562724013,31.32805734767025],"mi":[4.151470936730075,2.8096195933692085],"ms-ssim":[0.7148503524557313,0.6716750138045],"mse":[3512.886376344086,2485.879082437276],"nmi":[1.4204505179618443,1.2488288216305576],"psnr":[12.674162580228856,14.176003609015517],"qabf":[0.6445902799111933,0.510780283874281],"rmse":[59.269607526489374,49.858590858920955],"ssim":[0.7730498391702134,0.671726033882824],"vif":[0.5563095185776546,0.40356008962054407]},"entrance-mean/fusion":{"cc":[0.424264078879547,0.7919782264298135],"mae":[29.019702508960574,29.126272401433692],"mi":[1.0523069027533036,1.1742219550564348],"ms-ssim":[0.7046547099106824,0.7681385294394603],"mse":[1498.7135304659498,1500.919340501792],"nmi":[1.0846459829703103,1.0948053828435726],"psnr":[16.373617327076943,16.36723007009866],"qabf":[0.3453792296081969,0.26541165909962017],"rmse":[38.71322164927572,38.74170027892158],"ssim":[0.7978791247088263,0.7823703316608576],"vif":[0.2854988995782774,0.2518586598733918]},"entrance/fusion":{"cc":[0.2857034281899209,0.8360177441160875],"mae":[35.45732616487455,23.87467741935484],"mi":[1.154147662812511,1.257213662404559],"ms-ssim":[0.6956164832526764,0.7948180717497911],"mse":[3004.8069749103943,1115.0997311827957],"nmi":[1.0909229542855723,1.0992567155826796],"psnr":[13.352637821743388,17.657666497479237],"qabf":[0.40495179666959225,0.38467891428253626],"rmse":[54.81611966301878,33.39310903738668],"ssim":[0.7714146466413482,0.8013542906415363],"vif":[0.26974177888798684,0.30647790737946445]},"tno-max/fusion":{"cc":[-0.13212497648254656,0.8439074623223147],"mae":[82.24483758965691,15.119277947827676],"mi":[2.322183642859785,5.350424662933547],"ms-ssim":[0.2395390886117525,0.7566178301353605],"mse":[13684.302035268856,1184.6706393622367],"nmi":[1.195430837128368,1.5688981964755646],"psnr":[6.768577096487323,17.394827357450165],"qabf":[0.33430574414223097,0.782875944533627],"rmse":[116.97992150479867,34.419044718908694],"ssim":[0.4183577393889507,0.844138734300652],"vif":[0.19954658332596095,0.663471664402857]},"tno/fusion":{"cc":[0.48734006659888324,0.4557625387539625],"mae":[48.80223514093837,48.56188039654621],"mi":[1.0312958871386977,1.488131980204975],"ms-ssim":[0.6433486696495122,0.45261887846995824],"mse":[3734.025737813514,3700.7104595915757],"nmi":[1.082826579785789,1.1186218036384867],"psnr":[12.40903053748728,12.447952532709506],"qabf":[0.3098529097587226,0.2500270656124068],"rmse":[61.10667506756945,60.83346496453721],"ssim":[0.6049788506872491,0.7130549064759534],"vif":[0.27955766868650667,0.1604343096485125]}}}</script>
       <header class="measure-head">
         <div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 201 项指标的数值、公式与适用条件。</p></div>

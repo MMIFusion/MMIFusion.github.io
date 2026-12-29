@@ -48,9 +48,16 @@ for page in pages:
     assert page.read_bytes() == (ROOT/page.name).read_bytes(), f'Stale generated page: {page.name}'
     source = page.read_text();Page().feed(source)
     assert 'assets/site.css?v=' in source and 'assets/site.js?v=' in source
+    styles = re.findall(r'<style data-page-style="([^"]+)"[^>]*>(.*?)</style>',source,re.S)
+    assert len(styles)==len({name for name,_ in styles}),f'Duplicate page style on {page.name}'
+    assert source.count('rel="stylesheet"')==1, f'Unexpected blocking stylesheet on {page.name}'
+    for name,css in styles:
+        assert name!='assets/site.css' and css==performance.page_css(name), f'Stale {name} in {page.name}'
+        asset_version(name)  # 同时核对静态目录里保留的源文件和 dist 副本。
     for owner,groups in performance.PAGE_BUNDLES.items():
         for bundle,components in groups.items():
-            assert source.count('assets/'+bundle+'?v=')==int(page.name==owner), f'{bundle} on {page.name}'
+            ref = f'data-page-style="assets/{bundle}"' if bundle.endswith('.css') else 'assets/'+bundle+'?v='
+            assert source.count(ref)==int(page.name==owner), f'{bundle} on {page.name}'
             assert not any('assets/'+name+'?v=' in source for name in components), f'Duplicate download in {page.name}'
 
 for original,preview in json.loads((ROOT/'data/image-previews.json').read_text()).items():
@@ -116,6 +123,8 @@ for page in pages:
     text=page.read_text()
     assert not re.search(r'<link rel="preload"[^>]+as="font"',text),page.name
     if page.name=='submission.html':
+        assert '<style data-page-style="assets/submission-vendor/codemirror-5.65.21.css" media="(min-width:761px)">' in text
+        assert 'fetchpriority="high" src="assets/submission-workspace.js?v=' in text
         assert re.search(r'<link id="sub-desktop-editor" rel="preload" as="script" media="\(min-width:761px\)" href="assets/submission-vendor/codemirror-',text)
         assert not re.search(r'<script[^>]+src="assets/submission-vendor/codemirror-',text)
 

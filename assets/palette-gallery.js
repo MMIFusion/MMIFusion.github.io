@@ -188,9 +188,14 @@
   }
   function yieldToReader() {
     clearTimeout(scrollIdle);
-    wheeling = false;
-    if (arrowTarget !== null) rail.scrollTo({left:rail.scrollLeft,behavior:'instant'});
-    inside = false; arrowTarget = null; stop(); boundaries();
+    wheeling = false; inside = false;
+    // 切换页面时，静止的图廊无需读取滚动位置，否则会强制浏览器重排即将离开的页面。
+    if (arrowTarget !== null) {
+      rail.scrollTo({left:rail.scrollLeft,behavior:'instant'});
+      arrowTarget = null;
+      boundaries();
+    }
+    stop();
   }
   function finishNativeScroll() {
     clearTimeout(scrollIdle);

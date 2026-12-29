@@ -15,6 +15,7 @@ async function test(){
     page.on('response',r=>{if(r.url().startsWith(local.url) && r.status()>=400)loadErrors.push(r.status()+' '+r.url());});
     const basics=['page-bootstrap.js','live-bar.js'].map(name=>hash(source(name)));
     const prefetch=source('navigation-prefetch.json').trim();
+    const navLinks=JSON.parse(prefetch).prefetch[0].where.and.find(rule=>rule.selector_matches).selector_matches;
     const ruleHashes=[prefetch,prefetch.replace('"moderate"','"conservative"')].map(hash);
     let helpers=0;
     page.on('request',r=>{if(r.url().includes('/reader-actions.js?'))helpers++;});
@@ -38,7 +39,12 @@ async function test(){
           notices:window.policyNotices};
       });
       assert.equal(state.before,true,name);assert.equal(state.js,true,name);assert.equal(state.referrer,'no-referrer',name);
-      const d=state.directives,expected=studio?[...basics,hash(source('submission-fragment.js'))]:basics;
+      const brands=await page.locator('.site-header .brand, .footer-brand').evaluateAll(
+        (links,selector)=>links.map(link=>link.matches(selector)),navLinks);
+      assert.deepEqual(brands,[name!=='index.html',name!=='index.html'],name+' home link prefetch scope');
+      const d=state.directives,expected=[...basics];
+      if(studio)expected.push(hash(source('submission-fragment.js')));
+      if(name==='metrics.html')expected.push(hash(source('metric-preload.js')));
       assert.deepEqual(state.inline.map(hash).sort(),[...expected].sort(),name);
       assert.deepEqual(new Set(d['script-src'].split(' ')),new Set(["'self'",...ruleHashes,...expected]),name);
       for(const key of ['object-src','base-uri','script-src-attr'])assert.equal(d[key],"'none'",name);

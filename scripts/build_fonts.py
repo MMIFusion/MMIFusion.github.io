@@ -2,6 +2,7 @@
 """Refresh local WOFF2 subsets after building the HTML. Requires fonttools[woff]."""
 import hashlib
 import html.parser
+import json
 from pathlib import Path
 import urllib.request
 
@@ -47,6 +48,9 @@ class PageCharacters(html.parser.HTMLParser):
                     if self.counts[label] > cap:
                         self.skip = tag
                         return
+            if 'data-calendar-event' in fields:
+                # 会议卡片虽折叠，但其中的节点名称也会出现在首页预告和日历时间线上。
+                self.codes.update(map(ord, json.loads(fields['data-calendar-event'])['label']))
             if tag == 'details':
                 self.folded += 1
             if tag == 'summary':

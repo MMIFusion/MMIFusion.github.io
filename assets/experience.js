@@ -213,16 +213,20 @@
   // Native content is never hidden waiting for an animation library or observer.
   if ('IntersectionObserver' in window) {
     const revealed = new WeakSet();
+    // 在卡片即将进入屏幕时开始动画。快速滑动或直达链接时，已经露出的正文保持清晰。
+    const lead = 24;
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting || entry.target.hidden || revealed.has(entry.target)) return;
         reveal.unobserve(entry.target);
         revealed.add(entry.target);
-        if (!motion || !entry.target.animate) return;
+        const edge = entry.rootBounds ? entry.rootBounds.bottom - lead : innerHeight;
+        if (!motion || !entry.target.animate || document.hidden ||
+            entry.boundingClientRect.top < edge - lead || entry.target.contains(document.activeElement)) return;
         const animation = entry.target.animate([{opacity:.12,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});
-        running.add(animation); animation.onfinish = () => running.delete(animation);
+        running.add(animation); animation.onfinish = animation.oncancel = () => running.delete(animation);
       });
-    }, {threshold:.08});
+    }, {rootMargin:'0px 0px '+lead+'px 0px'});
     $$('.section-heading,.path-card,.dataset-preview,.dataset-overview,.catalog-card,.dataset-about,.venue-overview,.venue-spotlight,.team-overview,.community-members,.workbench-card,.module,.conference-card,.profile-card,.venue-card:not([hidden]),.opportunity-card,.metric-definition,.download-card,.qr-card').filter(e => !e.closest('dialog')).forEach(e => reveal.observe(e));
     $('[data-directory="venues"]')?.addEventListener('venue-page-change',({detail})=>{
       detail.leaving.forEach(card=>reveal.unobserve(card));

@@ -5,6 +5,7 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 BOOTSTRAP = (ASSETS / 'page-bootstrap.js').read_text()
+METRIC_PRELOAD = (ASSETS / 'metric-preload.js').read_text()
 PREFETCH = (ASSETS / 'navigation-prefetch.json').read_text().strip()
 
 
@@ -20,6 +21,8 @@ def meta(filename):
               PREFETCH.replace('"moderate"', '"conservative"')]
     if studio:
         inline.append((ASSETS / 'submission-fragment.js').read_text())
+    if filename == 'metrics.html':
+        inline.append(METRIC_PRELOAD)
     policy = [
         "default-src 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'self'",
         "script-src 'self' " + ' '.join(map(script_hash, inline)),

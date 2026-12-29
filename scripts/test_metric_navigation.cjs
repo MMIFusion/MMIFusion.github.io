@@ -9,6 +9,20 @@ async function checkLabStartup(browser,base){
   const path='**/assets/metric-lab.js*';
   const ready=()=>page.waitForFunction(()=>!document.querySelector('#metric-export').disabled);
   try{
+    // 默认入口在计算脚本到达前准备两张原图，随后计算时不得再次下载。
+    const images=[];
+    page.on('request',r=>{if(r.url().includes('/metric-samples/'))images.push(r.url());});
+    let resume;
+    const paused=new Promise(resolve=>{resume=resolve;});
+    await page.route(path,async r=>{await paused;await r.continue();},{times:1});
+    try{
+      await page.goto(base,{waitUntil:'commit'});
+      await page.waitForFunction(()=>performance.getEntriesByType('resource')
+        .filter(r=>r.name.includes('/metric-samples/')).length===2);
+      assert.ok(await page.locator('#metric-export').isDisabled());
+    }finally{resume();}
+    await ready();
+    assert.deepEqual(images.map(v=>new URL(v).pathname.split('/').pop()).sort(),['tno-ir.png','tno-vis.png']);
     for(const upload of [false,true]){
       let release;
       const held=new Promise(resolve=>{release=resolve;});

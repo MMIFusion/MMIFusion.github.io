@@ -309,7 +309,8 @@ def venues(articles):
 def metrics():
     from metric_formulas import render_metric_formula
     from metric_reading import BENCHMARK_NAMES, COMMON_METRICS, interpretation
-    from metric_catalog import sample_payload
+    from metric_catalog import sample_fingerprint, sample_payload
+    from site_policy import METRIC_PRELOAD
 
     rows = P['metrics']
     by_id = {m['id']: m for m in rows}
@@ -371,6 +372,7 @@ def metrics():
         definitions.append(f'<section class="definition-mode" data-mode="{key}"><h3>{title} <small>{counts[key]} 项</small></h3>{"".join(definition_sections)}</section>')
     return f'''<section class="wrap section compact-top">
     <div class="metric-lab measure-lab" id="metric-lab" data-worker-src="assets/metrics-core.js">
+      <script data-sample-version="{sample_fingerprint()[:12]}">{METRIC_PRELOAD}</script>
       <script type="application/json" id="metric-sample-scores">{sample_payload()}</script>
       <header class="measure-head">
         <div><p class="eyebrow">IMAGE FUSION LAB</p><h2>图像融合评估台</h2><p>选用配准样例或自己的图像，查看 {len(rows)} 项指标的数值、公式与适用条件。</p></div>

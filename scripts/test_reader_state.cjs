@@ -3,6 +3,24 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const serve = require('./browser_test_server.cjs');
 
+async function checkCardEntry(page,base) {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(base+'teams.html');
+  await page.evaluate(()=>document.fonts.ready);
+  const cards=page.locator('.profile-card');
+  await cards.nth(6).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await cards.nth(6).evaluate(el=>getComputedStyle(el).opacity),'1',
+    'a card already in the middle of the screen must not fade out and re-enter');
+  // 逐步浏览时，下一张卡片靠近屏幕下沿仍播放原有入场动画。
+  await cards.nth(10).evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-innerHeight+6,behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelectorAll('.profile-card')[10].getAnimations()
+    .some(a=>a.effect.getKeyframes().some(k=>Number(k.opacity)<1)),null,{timeout:3000});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.documentElement.dataset.motion==='off');
+  assert.equal(await cards.nth(10).evaluate(el=>getComputedStyle(el).opacity),'1');
+}
+
 (async()=>{
   const local=await serve();
   let browser;
@@ -40,6 +58,7 @@ const serve = require('./browser_test_server.cjs');
       document.querySelector('.menu-toggle')?.getAttribute('aria-expanded')==='false');
     await motion(false);assert.equal(await first.locator('#primary-nav').isVisible(),false);
     await menu.click();assert.equal(await link.isVisible(),true);
-    console.log('PASS: legacy motion preferences ignored, system preference changes, and mobile navigation after Back.');
+    await checkCardEntry(first,local.url);
+    console.log('PASS: motion preferences, mobile navigation after Back and card entry on quick jumps.');
   } finally {await browser?.close();await new Promise(r=>local.server.close(r));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
