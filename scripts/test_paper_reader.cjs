@@ -138,6 +138,19 @@ async function readArchive(browser, base, mobile) {
       await toggle.tap();assert.ok(await panel.isVisible());
       await toggle.tap();assert.ok(await panel.isHidden());
     }else{
+      const viewport=page.viewportSize();
+      await page.evaluate(()=>document.fonts.ready);
+      for(const width of [461,641,660,700]){
+        await page.setViewportSize({width,height:viewport.height});
+        const fits=await list.locator('.article-stat-values>div').evaluateAll(cells=>cells.every(cell=>{
+          const label=cell.querySelector('dt'),number=cell.querySelector('dd'),range=document.createRange();
+          range.selectNodeContents(number);
+          return label.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(label).lineHeight)) &&
+            range.getBoundingClientRect().right<=cell.getBoundingClientRect().right+1;
+        }));
+        assert.ok(fits,'统计标签与数值应留在各自的列内 '+width);
+      }
+      await page.setViewportSize(viewport);
       // 底部的题目向上显示数据，移开时立即消失，不推移列表。
       const title=stats.locator('.article-title-link');
       await title.evaluate(el=>scrollBy({top:el.getBoundingClientRect().bottom-innerHeight+28,behavior:'instant'}));

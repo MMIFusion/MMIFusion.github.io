@@ -176,7 +176,7 @@ def article_statistics(a):
 def row(a, *, first_page_end=False):
     panel,title=article_statistics(a)
     extra = ' data-first-page-end' if first_page_end else ''
-    aliases = resource_search.paper_school_aliases(a['title'])
+    aliases = resource_search.school_aliases(a['title'])
     if aliases:
         extra += f' data-article-aliases="{E(aliases)}"'
     return f'''<article class="article-row" data-article-id="{a['id']}"{extra} data-article-venue="{E(a['venue'])}" data-article-topics="{E(json.dumps(a['topics'],ensure_ascii=False,separators=(',',':')))}"><div class="article-date"><time datetime="{a['date']}">{a['date'].replace('-','.')}</time><span>{E(a['section'])}</span></div><div class="article-body"><div class="article-tags">{''.join('<span>'+E(t)+'</span>' for t in a['topics'])}</div><div class="article-stat-wrap"><h3>{title}</h3>{panel}</div></div><button class="bookmark-button" data-bookmark="{a['id']}" aria-pressed="false" aria-label="收藏文章">☆<span>收藏</span></button></article>'''

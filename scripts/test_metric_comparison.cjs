@@ -71,6 +71,11 @@ async function check(browser,url,width) {
       await page.goBack();await ready();
       assert.equal(await find.inputValue(),term);
     }
+    for(const term of ['EN MI SSIM','EN\tMI\tSSIM','EN / MI / SSIM','EN、MI，SSIM']){
+      await find.fill(term);
+      const ids=await p('.measure-value:visible').evaluateAll(cards=>cards.map(c=>c.dataset.metricId).sort());
+      assert.deepEqual(ids,['EN','MI','SSIM'],term);
+    }
     await find.fill('MI、SD，Q^{AB/F}');
     assert.equal(await p('.measure-value:visible').count(),3);
     assert.equal(await p('#metric-found').innerText(),'显示 3 项');

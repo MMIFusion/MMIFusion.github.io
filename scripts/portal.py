@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 import conference_design
 from metric_catalog import export_columns, load_portal
+from resource_search import school_aliases
 from team_marks import team_mark
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -167,7 +168,8 @@ def teams(articles):
     cards=[]
     for t in P['teams']:
         entries = admissions.get(t['id'], [])
-        attrs=filterattrs(t,' '.join([t['name'],t['institution'],t['city'],t['description'],*t['tags'],*t.get('aliases',[])]),institution=[t['institution']],city=t.get('cities',[t['city']]),topic=t['tags'],admissions=['已收录'] if entries else [])
+        words=' '.join([t['name'],t['institution'],t['city'],t['description'],*t['tags'],*t.get('aliases',[]),school_aliases(t['institution'])]).strip()
+        attrs=filterattrs(t,words,institution=[t['institution']],city=t.get('cities',[t['city']]),topic=t['tags'],admissions=['已收录'] if entries else [])
         labels = ['、'.join(o['types']) + ('方向' if o['listing']=='方向咨询' else '') for o in entries]
         if len(entries) == 1:
             labels = ['招生信息']
@@ -222,7 +224,7 @@ def opportunities():
     ]
     cards = []
     for o in entries:
-        words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['description'], *o['types'], *o['tags']])
+        words = ' '.join([o['title'], o['institution'], o['team'], o['city'], o['description'], *o['types'], *o['tags'],school_aliases(o['institution'])]).strip()
         research=' '.join([o['title'],*o['tags']])
         topics=[name for name,terms in subjects.items() if any(term in research for term in terms)]
         if not topics:

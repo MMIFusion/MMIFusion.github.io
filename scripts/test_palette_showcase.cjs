@@ -353,7 +353,17 @@ async function verifyDisabledMotion(page, section) {
   assert.equal(await offset(page),start);
   await page.keyboard.press('Tab');
   assert.equal(await next.evaluate(button=>button===document.activeElement),true,'Tab reaches the available arrow');
-  await section.locator(cardSelector).first().focus();
+  const cards=section.locator(cardSelector);
+  await cards.first().focus();
+  const top=await page.evaluate(()=>scrollY);
+  for(let i=1;i<await cards.count();i++){
+    await page.keyboard.press('Tab');
+    assert.ok(await cards.nth(i).evaluate(card=>{
+      const track=card.closest('.palette-gallery-track').getBoundingClientRect(),rect=card.getBoundingClientRect();
+      return card===document.activeElement && rect.left>=track.left-1 && rect.right<=track.right+1;
+    }),'Tab 应完整显示第 '+(i+1)+' 张海报');
+    assert.equal(await page.evaluate(()=>scrollY),top);
+  }
   await page.keyboard.press('Enter');
   await page.waitForURL(/\/palettes\.html(?:#.*)?$/);
 }

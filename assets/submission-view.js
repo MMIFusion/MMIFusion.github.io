@@ -173,18 +173,16 @@
         if(mode==='independent')source.scrollTop+=(editor.lineTop(line)-top)/cssZoom(source);
       }else source.scrollTop=sourceOffset+source.getBoundingClientRect().top/cssZoom(source);
     }
-    toggle.addEventListener('click',()=>{
-      if(mobile.matches||expanded)return;
+    function changeLayout(change,restoreReading){
       cancelAnimationFrame(switchFrame);
-      const position=readingPosition();
-      studio.classList.toggle('sub-switching-scroll',Boolean(position));
-      preference=preference==='page'?'independent':'page';refresh();
-      if(!position)return;
+      studio.classList.toggle('sub-switching-scroll',Boolean(restoreReading));
+      change();
+      if(!restoreReading)return;
       // A non-overlay scrollbar changes line wrapping and can queue another
       // alignment pass. Release native anchoring after that pass, not mid-layout.
       let pass=0;
       function finishSwitch(){
-        if(++pass<=2)restorePosition(position);
+        if(++pass<=2)restoreReading();
         if(pass<3 || ((frame || verifyFrame) && pass<6)){
           switchFrame=requestAnimationFrame(finishSwitch);
           return;
@@ -193,13 +191,47 @@
         switchFrame=0;
       }
       switchFrame=requestAnimationFrame(finishSwitch);
+    }
+    // 单栏切换会改变换行和文稿总长。只在正文中段保留阅读进度，不把它套到主动跳转上。
+    const panes=find('.sub-panes'), tabs=find('.sub-mobile-switch');
+    let shortProgress=0;
+    function keepProgress(change){
+      const edge=document.querySelector('.navigation-surface').getBoundingClientRect().bottom+tabs.offsetHeight;
+      function bounds(){
+        const box=panes.getBoundingClientRect();
+        const end=mobile.matches && studio.dataset.pane==='preview' && article?.isConnected
+          ? article.getBoundingClientRect().bottom : box.bottom;
+        return {offset:edge-box.top,range:Math.max(0,end-box.top-(innerHeight-edge))};
+      }
+      const {offset,range}=bounds();
+      // 带许多格式标记的 HTML 可能只呈现一小段文字。一屏能放下时没有滚动范围，
+      // 保留来时的进度，切回长原稿才不会退到第一行。
+      const ratio=range ? Math.min(1,offset/range) : shortProgress;
+      shortProgress=0;
+      if(offset < -1 || ratio<=0 || printing.matches){changeLayout(change);return;}
+      changeLayout(change,()=>{
+        const next=bounds();
+        shortProgress=next.range ? 0 : ratio;
+        const delta=ratio*next.range-next.offset;
+        if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+      });
+    }
+    toggle.addEventListener('click',()=>{
+      if(mobile.matches||expanded)return;
+      const position=readingPosition();
+      changeLayout(()=>{
+        preference=preference==='page'?'independent':'page';refresh();
+      },position && (()=>restorePosition(position)));
     });
     expand.addEventListener('click',()=>{
       if(mobile.matches||expanded)return;
-      expanded=true;refresh();field.focus({preventScroll:true});
+      keepProgress(()=>{expanded=true;refresh();field.focus({preventScroll:true});});
     });
-    restore.addEventListener('click',()=>{
-      if(!expanded)return;expanded=false;refresh();expand.focus({preventScroll:true});
+    restore.addEventListener('click',event=>{
+      if(!expanded)return;
+      const show=()=>{expanded=false;refresh();expand.focus({preventScroll:true});};
+      if(event.isTrusted)keepProgress(show);
+      else changeLayout(show);
     });
     mobile.addEventListener('change',()=>{
       if(printing.matches)return;
@@ -219,7 +251,7 @@
     resize.observe(preview);resize.observe(field);
     function watch(){
       const next=preview.querySelector('article');
-      if(next!==article){if(article)resize.unobserve(article);article=next;if(article)resize.observe(article);}
+      if(next!==article){shortProgress=0;if(article)resize.unobserve(article);article=next;if(article)resize.observe(article);}
       schedule();
     }
     new MutationObserver(watch).observe(preview,{childList:true,attributes:true,attributeFilter:['aria-busy']});
@@ -227,7 +259,7 @@
     document.fonts?.addEventListener('loadingdone',schedule);
     printing.addEventListener('change',()=>{if(!printing.matches)refresh();});
     watch();refresh();
-    return {setSourceFormat(format){
+    return {keepProgress,setSourceFormat(format){
       if(studio.dataset.sourceFormat===format)return;
       studio.dataset.sourceFormat=format;
       clearOffsets();

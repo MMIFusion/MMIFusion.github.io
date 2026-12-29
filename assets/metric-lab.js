@@ -551,7 +551,14 @@
   const definitionIndex=new Map(definitions.map(entry=>[entry.item.id.slice('definition-'.length),entry]));
   const exactTerms=new Map([...definitionIndex].map(([id,item])=>[normalize(id),item]));
   function metricMatcher(text,exact=false) {
-    const terms=text.split(/[,，、;；]/).map(normalize).filter(Boolean);
+    // 复制表头时常用空格、制表符或斜杠分隔。只拆分已知简称，保留英文全称和 Q^{AB/F}。
+    const terms=text.normalize('NFKC').split(/[,、;]/).flatMap(part=>{
+      const term=normalize(part);
+      if(!term)return [];
+      if(exactTerms.has(term))return [term];
+      const ids=part.split(/[\s+/|]+/).map(normalize).filter(Boolean);
+      return ids.length>1 && ids.every(id=>exactTerms.has(id)) ? ids : [term];
+    });
     return item=>!terms.length || terms.some(term=>
       (exact || terms.length>1) && exactTerms.has(term) ? exactTerms.get(term)===item : item.text.includes(term));
   }

@@ -370,6 +370,17 @@ async function reviewEdges(browser,base,width){
       await loc('#sub-tools-more[data-return]').waitFor();
       await click('#sub-tools-more');
       await page.waitForFunction(()=>document.querySelector('#sub-tool-strip').scrollLeft<1);
+      const strip=loc('#sub-tool-strip');
+      await strip.focus();
+      const buttons=strip.locator('button:visible');
+      const count=await buttons.count();
+      for(let i=0;i<count;i++){
+        await page.keyboard.press('Tab');
+        assert.ok(await buttons.nth(i).evaluate(n=>{
+          const box=n.closest('#sub-tool-strip').getBoundingClientRect(),r=n.getBoundingClientRect();
+          return n===document.activeElement && r.left>=box.left-1 && r.right<=box.right+1;
+        }),'工具栏当前按钮应完整可见');
+      }
     }
     const article=Array.from({length:65},(_,i)=>'## 实验记录 第 '+(i+1)+' 章\n\n'+'比较两组互补特征。'.repeat(20)).join('\n\n');
     await field.fill(article);await settle();
@@ -436,10 +447,52 @@ async function reviewEdges(browser,base,width){
     console.log('PASS '+width+'px: long draft and one-line HTML targets, duplicate headings, escaped labels, toolbar overflow and disabled storage.');
   }finally{await context.close();}
 }
+async function checkReadingPosition(browser,base){
+  const page=await browser.newPage({viewport:{width:667,height:320},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  try{
+    await page.goto(base+'submission.html');
+    await page.waitForFunction(()=>!document.querySelector('[data-sub-action=copy]').disabled);
+    for(const pane of ['edit','preview']){
+      await page.locator('[data-editor-pane='+pane+']').tap();
+      await page.locator('.sub-panes').evaluate(n=>scrollBy({top:n.getBoundingClientRect().top+90,behavior:'instant'}));
+      await page.waitForFunction(()=>{
+        const nav=document.querySelector('.navigation-surface').getBoundingClientRect();
+        const tabs=document.querySelector('.sub-mobile-switch').getBoundingClientRect();
+        const tools=[...document.querySelectorAll('.sub-panel-bar')].find(n=>n.offsetHeight).getBoundingClientRect();
+        return Math.abs(nav.bottom-tabs.top)<1 && Math.abs(tabs.bottom-tools.top)<1 && innerHeight-tools.bottom>=80;
+      },null,{timeout:4000});
+    }
+    // 真实的富文本源码可能比排版后的正文长几倍，不能沿用切换前的滚动像素。
+    const html=Array.from({length:50},(_,i)=>
+      '<section style="padding:4px"><h2 style="color:#555555;font-size:20px">第'+i+'节</h2>'+
+      '<p style="margin:4px 0;line-height:1.75">主要内容。</p></section>').join('');
+    await page.locator('#sub-file').setInputFiles({name:'long.html',mimeType:'text/html',buffer:Buffer.from(html)});
+    await page.waitForFunction(()=>document.querySelectorAll('#sub-preview h2').length===50);
+    for(const width of [390,1366]){
+      await page.setViewportSize({width,height:810});
+      if(width>760)await page.waitForFunction(()=>SubmissionSource.active());
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const initial=await page.locator('.sub-panes').evaluate(n=>{
+        scrollBy({top:n.getBoundingClientRect().bottom-innerHeight-200,behavior:'instant'});
+        return scrollY;
+      });
+      const pair=width===390?['[data-editor-pane=preview]','[data-editor-pane=edit]']:['#sub-expand-editor','#sub-restore-preview'];
+      for(const selector of pair){
+        const rect=await page.locator(selector).boundingBox();
+        await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+        await page.waitForFunction(()=>!document.querySelector('#submission-studio').classList.contains('sub-switching-scroll'));
+        assert.ok(await page.locator('.sub-panes').evaluate(n=>n.getBoundingClientRect().bottom>=innerHeight-1),
+          '切换视图后仍应看到正文，不能跳到交稿区');
+      }
+      assert.ok(Math.abs(await page.evaluate(()=>scrollY)-initial)<65,'切回原稿应留在原来的阅读位置附近');
+    }
+  }finally{await page.close();}
+}
 (async()=>{
   const local=await serve();let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+    await checkReadingPosition(browser,local.url);
     await require('./test_submission_consistency.cjs')(browser,local.url);
     await require('./test_submission_examples.cjs')(browser,local.url);
     for(const w of [1380,390])await studio(browser,local.url,w);

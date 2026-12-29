@@ -34,6 +34,8 @@ async function checkWeakNetwork(browser,base){
       await page.locator('#metric-formula-query').fill(alias);
       assert.ok(await page.locator('#definition-'+id).isVisible(),alias);
     }
+    await page.locator('#metric-formula-query').fill('EN MI SSIM');
+    assert.equal(await page.locator('#metric-formula-count').innerText(),'共 3 项');
     await page.locator('#metric-formula-query').fill('SSIM');
     assert.ok(await page.locator('#definition-SSIM').isVisible());
     assert.deepEqual([engineRequests,samples.length],[0,0],'formula readers do not load example images or the engine');

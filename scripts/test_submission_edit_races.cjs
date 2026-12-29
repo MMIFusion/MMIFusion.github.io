@@ -2,6 +2,44 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {sourceField}=require('./submission_test_source.cjs');
 
+// 用浏览器的粘贴、撤销和重做路径覆盖原生文本框和桌面编辑器。
+async function checkExamplePaste(page,rendered){
+  const title=page.locator('#sub-title'),source=page.locator('#sub-source');
+  const original=await title.inputValue();
+  const mod=process.platform==='darwin'?'Meta+':'Control+';
+  async function paste(text) {
+    await page.evaluate(async text=>{
+      window.SubmissionSource.setSelection(0,document.querySelector('#sub-source').value.length);
+      await navigator.clipboard.writeText(text);
+    },text);
+    await page.keyboard.press(mod+'v');
+    await page.waitForFunction(text=>document.querySelector('#sub-source').value===text,text);
+    await rendered();
+  }
+  await page.locator('#sub-author').fill('测试署名');
+  await paste('# 新标题\n\n正文');
+  assert.equal(await title.inputValue(),'新标题');
+  assert.deepEqual(await page.locator('#sub-preview h1').allTextContents(),['新标题']);
+  await page.keyboard.press(mod+'z');
+  await page.waitForFunction(name=>document.querySelector('#sub-title').value===name,original);
+  await page.keyboard.press(mod+'Shift+z');
+  await page.waitForFunction(()=>document.querySelector('#sub-title').value==='新标题');
+  await title.fill('自定标题');
+  await paste('只替换正文');
+  assert.equal(await title.inputValue(),'自定标题');
+  assert.ok(await source.evaluate(el=>{
+    const clip=new DataTransfer();
+    clip.setData('text/plain','a'.repeat(el.maxLength+1));
+    const event=new ClipboardEvent('paste',{clipboardData:clip,bubbles:true,cancelable:true});
+    return !el.dispatchEvent(event);
+  }),'超出编辑器容量的粘贴不应截断正文');
+  await page.locator('[data-sub-action=example]').click();await rendered();
+  await page.locator('[data-source-mode=html]').click();await rendered();
+  await paste('<h1>新图文</h1><p>研究内容</p>');
+  assert.deepEqual(await page.locator('#sub-preview h1').allTextContents(),['新图文']);
+  assert.equal(await title.inputValue(),'新图文');
+}
+
 // Hold real file reads and raster decodes at their async boundary so these
 // editing sequences also run deterministically on machines with fast disks.
 module.exports=async function testEditRaces(browser,base) {
@@ -82,6 +120,9 @@ module.exports=async function testEditRaces(browser,base) {
       await p.goto(new URL('submission.html',base).href,{waitUntil:'domcontentloaded'});
       await p.waitForFunction(()=>!document.querySelector('.sub-panes').inert);
       const file=p.locator('#sub-file'),source=sourceField(p),fresh=p.locator('[data-sub-action="new"]');
+      await ctx.grantPermissions(['clipboard-write'],{origin:new URL(base).origin});
+      await rendered();
+      await checkExamplePaste(p,rendered);
       const load=(name,text)=>file.setInputFiles({name,mimeType:'text/markdown',buffer:Buffer.from(text)});
       async function slow(){
         await load('slow.md','旧稿迟到');

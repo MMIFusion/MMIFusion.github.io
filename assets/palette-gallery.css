@@ -54,7 +54,7 @@
   color: #242339; background: #fff;
 }
 .palette-gallery-track:focus-visible { outline: 2px solid #e3dcff; outline-offset: 3px; }
-.palette-gallery-card:focus-visible { outline: 3px solid white; outline-offset: -3px; }
+.palette-gallery-card:focus-visible { isolation: isolate; outline: 3px solid #6742bf; outline-offset: -4px; }
 .palette-gallery-stage {
   height: clamp(192px, 18vw, 254px); position: relative; isolation: isolate;
   display: grid; place-items: center; overflow: hidden; padding: 13px;

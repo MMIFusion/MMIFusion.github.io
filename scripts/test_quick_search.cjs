@@ -88,6 +88,10 @@ async function run(browser,base,mobile) {
     await search('ICML 摘要','calendar.html#icml2027-abstract');
     await search('我的收藏','papers.html?saved=1');
     await search('投稿模板','submission.html#sub-open-gallery');
+    await search('投稿台','submission.html');
+    await search('指标代码库','metrics.html#metric-lab');
+    await search('MMIF Metrics','metrics.html#metric-lab');
+    await search('投稿推荐','venues.html');
     await search('稿件检查','submission.html#sub-proof-open');
     await search('我的样式','submission.html#sub-open-heading-styles');
     await search('学术公众号联盟','advertising.html#alliance');
@@ -126,6 +130,18 @@ async function run(browser,base,mobile) {
     await page.keyboard.press('Enter');
     await page.waitForURL('**/calendar.html#icml2027-abstract');await ctrl('#icml2027-abstract');
     assert.ok(await page.locator('#icml2027 details').evaluate(d=>d.open));
+    await open();await search('CVPR 2027','calendar.html#cvpr2027');
+    await field.press('Enter');await ctrl('#cvpr2027');
+    const schedule=page.locator('#cvpr2027 .conference-schedule');
+    // 原生锚点先聚焦，稍后 hashchange 才展开日程。
+    await page.waitForSelector('#cvpr2027 .conference-schedule[open]');
+    await schedule.locator('summary').click();
+    assert.equal(await schedule.evaluate(d=>d.open),false);
+    const priorLength=await page.evaluate(()=>history.length);
+    await open();await search('CVPR 2027','calendar.html#cvpr2027');
+    await results.first().click();await ctrl('#cvpr2027');
+    assert.ok(await schedule.evaluate(d=>d.open),'重复选择同一会议也应展开日程');
+    assert.equal(await page.evaluate(()=>history.length),priorLength);
     const studioTool=async(value,id)=>{
       const destination='submission.html#'+id;
       await open();await search(value,destination);await results.first().click();

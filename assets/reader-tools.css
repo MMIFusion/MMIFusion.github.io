@@ -88,6 +88,18 @@ html[data-motion=on] .back-to-top:hover .return-arrow {transform:translateY(-1.5
 @media(min-width:736px) and (max-width:883px){.js .resource-nav-shell{--columns:7}}
 @media(min-width:822px) and (max-width:883px){.js .resource-nav-shell{--columns:8}}
 
+/* 矮屏保留两行固定导航和触控区域，减少正文上方的留白。 */
+@media screen and (max-height:470px){
+  html.js{scroll-padding-top:110px}
+  .js .site-navigation{--primary-row-height:52px;--resource-row-height:48px}
+  .js .resource-nav .resource-item{min-height:42px;padding-block:0}
+  .js .resource-indicator{top:3px;height:42px}
+  .js .header-inner nav a[aria-current]::after{bottom:3px}
+}
+@media screen and (max-height:470px) and (max-width:980px){
+  .js .header-inner nav{top:100%}
+}
+
 html:has(.quick-search[open],.reading-list-dialog[open]){overflow:hidden}
 .quick-search,.reading-list-dialog {
   color:var(--ink);border:1px solid #e0dff0;border-radius:20px;

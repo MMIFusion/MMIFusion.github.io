@@ -121,6 +121,22 @@ async function checkEmptyReset(page,base) {
     await checkChineseInput(page,base);
     await checkEmptyReset(page,base);
 
+    // 文章、团队、招生和数据集应按同一份校名对照表检索。
+    for(const [file,field,card] of [
+      ['teams','[data-card-search]','.team-card:visible'],
+      ['opportunities','[data-card-search]','[data-directory-card]:visible'],
+      ['datasets','#dataset-search','#dataset-results [data-dataset-id]'],
+      ['papers','#article-search','#article-list [data-article-id]']
+    ]){
+      await goto(file+'.html');
+      const ids=async name=>{
+        await page.fill(field,name);
+        return page.locator(card).evaluateAll(rows=>rows.map(n=>n.id||n.dataset.articleId));
+      };
+      const full=await ids('武汉大学');
+      assert.ok(full.length>0,file);
+      assert.deepEqual(await ids('武大'),full,file);
+    }
     await goto('teams.html');
     const profiles=page.locator('.team-card');
     await page.evaluate(()=>document.fonts.ready);

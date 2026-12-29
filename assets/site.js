@@ -1042,6 +1042,15 @@
       document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') foldPreview(); });
       // On touch, finish the tap before a collapse can move the next target.
       document.addEventListener('click', event => {
+        // 收起后地址仍指向原会议。再次选择同一搜索结果不会触发 hashchange。
+        const link=event.target.closest('#quick-search a[href]');
+        if (link && !link.target && !event.defaultPrevented && event.button===0 &&
+            !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+            link.hash && link.href===location.href && document.getElementById(link.hash.slice(1))?.closest('.conference-card')) {
+          event.preventDefault();
+          revealConference(link.hash,event);
+          return;
+        }
         if (preview && !preview.card.contains(event.target) && !event.target.closest('[data-conference-jump], .agenda-list a'))
           foldPreview();
       });

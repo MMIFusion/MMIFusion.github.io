@@ -1744,7 +1744,10 @@
       return tokens[0]?.type==='heading_open' && tokens[0].tag==='h1'?headingText(tokens[1]):'';
     }
     const t=document.createElement('template');t.innerHTML=source;
-    const fragment=t.content,body=htmlContent(fragment);
+    return htmlTitle(t.content);
+  }
+  function htmlTitle(fragment) {
+    const body=htmlContent(fragment);
     const own=standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1');
     const title=own || (body.id==='js_content' && fragment.querySelector('#activity-name'));
     if(title)return title.textContent.trim();
@@ -1883,7 +1886,7 @@
     }
   }
 
-  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title='',generatedHtml,sources}={}) {
+  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title='',inferTitle=false,generatedHtml,sources}={}) {
     // 试排和正式排版都从同一份原稿计算，不叠加上一款模板生成的内联样式。
     const fromMarkdown=mode==='html' && generatedHtml===true && typeof sources?.markdown==='string';
     if(fromMarkdown){mode='markdown';source=sources.markdown;}
@@ -1896,6 +1899,12 @@
     // A paste of a whole WeChat article often includes the surrounding site chrome.
     const fragment=template.content;
     const input=mode==='html'?htmlContent(fragment):fragment;
+    // 复用本次解析的标题，避免每次编辑都为标题单独解析整篇长稿。
+    if(inferTitle){
+      const first=fragment.firstElementChild;
+      const heading=first?.tagName==='H1' && sourceRanges.get(first)?.heading;
+      title=mode==='html'?htmlTitle(fragment):heading?headingText(heading):'';
+    }
     const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img,mp-style-type')));
     const article=document.createElement('article');
     article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
@@ -2326,7 +2335,7 @@
     if(unaligned||fromMarkdown)for(const node of article.querySelectorAll('[data-source-start]')){
       node.removeAttribute('data-source-start');node.removeAttribute('data-source-end');
     }
-    return {element:article,warnings:[...warnings],retryMath};
+    return {element:article,title,warnings:[...warnings],retryMath};
   }
   function hasBodyBox(style){
     return Boolean(style.padding || style.margin || style.border || style.backgroundColor ||

@@ -356,18 +356,16 @@
         if(mode==='independent')source.scrollTop+=(editor.lineTop(line)-top)/cssZoom(source);
       }else source.scrollTop=sourceOffset+source.getBoundingClientRect().top/cssZoom(source);
     }
-    toggle.addEventListener('click',()=>{
-      if(mobile.matches||expanded)return;
+    function changeLayout(change,restoreReading){
       cancelAnimationFrame(switchFrame);
-      const position=readingPosition();
-      studio.classList.toggle('sub-switching-scroll',Boolean(position));
-      preference=preference==='page'?'independent':'page';refresh();
-      if(!position)return;
+      studio.classList.toggle('sub-switching-scroll',Boolean(restoreReading));
+      change();
+      if(!restoreReading)return;
       // A non-overlay scrollbar changes line wrapping and can queue another
       // alignment pass. Release native anchoring after that pass, not mid-layout.
       let pass=0;
       function finishSwitch(){
-        if(++pass<=2)restorePosition(position);
+        if(++pass<=2)restoreReading();
         if(pass<3 || ((frame || verifyFrame) && pass<6)){
           switchFrame=requestAnimationFrame(finishSwitch);
           return;
@@ -376,13 +374,47 @@
         switchFrame=0;
       }
       switchFrame=requestAnimationFrame(finishSwitch);
+    }
+    // 单栏切换会改变换行和文稿总长。只在正文中段保留阅读进度，不把它套到主动跳转上。
+    const panes=find('.sub-panes'), tabs=find('.sub-mobile-switch');
+    let shortProgress=0;
+    function keepProgress(change){
+      const edge=document.querySelector('.navigation-surface').getBoundingClientRect().bottom+tabs.offsetHeight;
+      function bounds(){
+        const box=panes.getBoundingClientRect();
+        const end=mobile.matches && studio.dataset.pane==='preview' && article?.isConnected
+          ? article.getBoundingClientRect().bottom : box.bottom;
+        return {offset:edge-box.top,range:Math.max(0,end-box.top-(innerHeight-edge))};
+      }
+      const {offset,range}=bounds();
+      // 带许多格式标记的 HTML 可能只呈现一小段文字。一屏能放下时没有滚动范围，
+      // 保留来时的进度，切回长原稿才不会退到第一行。
+      const ratio=range ? Math.min(1,offset/range) : shortProgress;
+      shortProgress=0;
+      if(offset < -1 || ratio<=0 || printing.matches){changeLayout(change);return;}
+      changeLayout(change,()=>{
+        const next=bounds();
+        shortProgress=next.range ? 0 : ratio;
+        const delta=ratio*next.range-next.offset;
+        if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+      });
+    }
+    toggle.addEventListener('click',()=>{
+      if(mobile.matches||expanded)return;
+      const position=readingPosition();
+      changeLayout(()=>{
+        preference=preference==='page'?'independent':'page';refresh();
+      },position && (()=>restorePosition(position)));
     });
     expand.addEventListener('click',()=>{
       if(mobile.matches||expanded)return;
-      expanded=true;refresh();field.focus({preventScroll:true});
+      keepProgress(()=>{expanded=true;refresh();field.focus({preventScroll:true});});
     });
-    restore.addEventListener('click',()=>{
-      if(!expanded)return;expanded=false;refresh();expand.focus({preventScroll:true});
+    restore.addEventListener('click',event=>{
+      if(!expanded)return;
+      const show=()=>{expanded=false;refresh();expand.focus({preventScroll:true});};
+      if(event.isTrusted)keepProgress(show);
+      else changeLayout(show);
     });
     mobile.addEventListener('change',()=>{
       if(printing.matches)return;
@@ -402,7 +434,7 @@
     resize.observe(preview);resize.observe(field);
     function watch(){
       const next=preview.querySelector('article');
-      if(next!==article){if(article)resize.unobserve(article);article=next;if(article)resize.observe(article);}
+      if(next!==article){shortProgress=0;if(article)resize.unobserve(article);article=next;if(article)resize.observe(article);}
       schedule();
     }
     new MutationObserver(watch).observe(preview,{childList:true,attributes:true,attributeFilter:['aria-busy']});
@@ -410,7 +442,7 @@
     document.fonts?.addEventListener('loadingdone',schedule);
     printing.addEventListener('change',()=>{if(!printing.matches)refresh();});
     watch();refresh();
-    return {setSourceFormat(format){
+    return {keepProgress,setSourceFormat(format){
       if(studio.dataset.sourceFormat===format)return;
       studio.dataset.sourceFormat=format;
       clearOffsets();
@@ -1715,6 +1747,8 @@
   let mode='markdown', assets=[], sources={}, imageUrls={}, current=null;
   // 只有从 Markdown 自动转换且未经编辑的 HTML 才跟随模板重新生成。
   let generatedHtml=false;
+  // 仅跟随整篇粘贴替换示例时带入的标题。手动编辑标题后立即解除关联。
+  let titleFromPaste=false;
   let unboundImageRefs=new Set();
   let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0,importRequest=0;
@@ -1733,7 +1767,7 @@
     return window.SubmissionExport;
   }
   function snapshot() {
-    return {mode,generatedHtml,source:source.value,title:title.value,author:author.value.trim(),affiliation:affiliation.value.trim(),
+    return {mode,generatedHtml,source:source.value,title:title.value,titleFromPaste,author:author.value.trim(),affiliation:affiliation.value.trim(),
       theme:theme.value,headingStyles:styles.get(),
       sources:{...sources,[mode]:source.value},assets:assets.slice(),imageUrls:{...imageUrls}};
   }
@@ -1857,6 +1891,8 @@
   }
   async function draw(at,applyTemplate=false) {
     try{
+      const restoredExample=titleFromPaste && (generatedHtml?sources.markdown:source.value)===example.source;
+      if(titleFromPaste&&!generatedHtml&&!source.value.trim())title.value='';
       if(!source.value.trim()&&!title.value.trim()&&!generatedHtml){
         if(at!==version)return;
         current=null;unboundImageRefs.clear();rendered=at;paintPaper();preview.replaceChildren(textNode('p','写下正文后，在这里查看排版。','sub-empty-preview'));
@@ -1864,12 +1900,15 @@
       }
       const images=applyTemplate && current?templateImages(current):null;
       const refs=new Set();
-      const result=await SubmissionRender.render({...snapshot(),resolveImage(src){
-        const file=resolveImage(src);
-        if(!file && !/^(?:[a-z][a-z\d+.-]*:|[\/#])/i.test(src))refs.add(src);
-        return file;
-      },retainImage:images?.retainImage});
+      const result=await SubmissionRender.render({...snapshot(),
+        title:restoredExample?example.title:title.value, inferTitle:titleFromPaste&&!restoredExample,
+        resolveImage(src){
+          const file=resolveImage(src);
+          if(!file && !/^(?:[a-z][a-z\d+.-]*:|[\/#])/i.test(src))refs.add(src);
+          return file;
+        },retainImage:images?.retainImage});
       if(at!==version)return;
+      if(titleFromPaste && title.value!==result.title)title.value=result.title;
       images?.commit();
       current=result.element;unboundImageRefs=refs;rendered=at;paintPaper();
       if(generatedHtml){
@@ -1907,6 +1946,7 @@
     for(const a of assets)URL.revokeObjectURL(a.src);
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
     mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';
+    titleFromPaste=data.titleFromPaste===true;
     author.value=typeof data.author==='string'?data.author:'';
     affiliation.value=typeof data.affiliation==='string'?data.affiliation:'';
     for(const [field] of byline){field.removeAttribute('aria-invalid');field.setCustomValidity('');}
@@ -2358,6 +2398,9 @@
     const rawHTML=SubmissionRender.looksLikeHtml(plain);
     const {start,end}=selection();
     const whole=!source.value.trim()||(start===0&&end===source.value.length);
+    // 换模板、填署名或切到 HTML 都会标记为已编辑，不能据此判断示例是否被替换。
+    const replacingExample=whole && title.value===example.title &&
+      (!source.value.trim() || source.value===example.source || (generatedHtml && sources.markdown===example.source));
     const wechat=/(?:id=["']js_content|rich_media_content|data-mpa-action-id=|data-layout-id=|<mp-style-type\b|data-src=["'][^"']*mmbiz\.)/i.test(html);
     const rich=rawHTML?plain:html;
     const pasted=rich && files.length && rich.length<=MAX_SOURCE && (mode==='html'||whole)?clipboardPictures(rich,files):null;
@@ -2369,7 +2412,8 @@
         const layout=SubmissionRender.layoutFromHtml(content);
         if(layout){theme.value=layout.theme;styles.set(layout.headingStyles);}
       }
-      if(whole&&(!touched||!title.value.trim())){
+      if(replacingExample)titleFromPaste=true;
+      if(whole&&!titleFromPaste&&!title.value.trim()){
         title.value=SubmissionRender.manuscriptTitle(content,'html');
       }
       if(mode!=='html'){mode='html';setModeControls();}
@@ -2377,6 +2421,13 @@
       if(pasted?.bindings.size)addPictures([...pasted.bindings.keys()],'',pasted.bindings).catch(report);
       else if(files.length&&html)feedback('已导入富文本。只在原设备可见的图片，可从「添加图片」补入。');
     }else if(files.length&&!plain){event.preventDefault();addPictures(files).catch(report);}
+    else if(plain){
+      // 原生文本框和 CodeMirror 都会截断超长粘贴。保留原稿，避免只交出前半篇。
+      if(source.value.length-(end-start)+plain.length>MAX_SOURCE){
+        event.preventDefault();report(Error('原稿超过 4 MB，请拆分后再粘贴。'));return;
+      }
+      if(replacingExample)titleFromPaste=true;
+    }
   }
   async function exportAction(action){
     if(preparing||rendered!==version||!current)return;
@@ -2401,7 +2452,11 @@
       if(notes.length)showWarnings(notes);
     }finally{preparing=false;setButtons();}
   }
-  for(const el of all('[data-editor-pane]'))el.addEventListener('click',()=>switchPane(el.dataset.editorPane));
+  for(const el of all('[data-editor-pane]'))el.addEventListener('click',event=>{
+    const pane=el.dataset.editorPane;
+    if(event.isTrusted && pane!==studio.dataset.pane)view.keepProgress(()=>switchPane(pane));
+    else switchPane(pane);
+  });
   for(const el of all('[data-source-mode]'))el.addEventListener('click',()=>switchMode(el.dataset.sourceMode).catch(report));
   const view=SubmissionView.init(studio);
   const editor=window.SubmissionSource;
@@ -2467,6 +2522,13 @@
   stripObserver.observe(strip.parentElement);
   for(const group of strip.children)stripObserver.observe(group);
   document.fonts.ready.then(sizeTools);
+  // Tab 移动时，避免按钮只露出一角，或被右侧翻页箭头挡住。
+  strip.addEventListener('focusin',event=>{
+    if(!event.target.matches('button:focus-visible'))return;
+    const view=strip.getBoundingClientRect(),item=event.target.getBoundingClientRect();
+    const distance=Math.min(0,item.left-view.left-4)+Math.max(0,item.right-view.right+4);
+    if(distance)strip.scrollBy({left:distance,behavior:'instant'});
+  });
   strip.addEventListener('scroll',stripLabel,{passive:true});
   more.addEventListener('click',()=>{
     strip.scrollTo({left:more.hasAttribute('data-return')?0:strip.scrollLeft+strip.clientWidth*.8,
@@ -2480,7 +2542,7 @@
   });
   $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
   for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
-  title.addEventListener('input',()=>flagEdit());
+  title.addEventListener('input',()=>{titleFromPaste=false;flagEdit();});
   theme.addEventListener('change',event=>{
     const ready=flagEdit(false,true);
     event.detail?.waitUntil?.(ready);

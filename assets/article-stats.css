@@ -17,6 +17,14 @@
  .article-stat-wrap.stats-above .article-stat-panel{top:auto;bottom:calc(100% + 10px)}
  .article-stat-wrap:not(.stats-dismissed):has(.article-title-link:hover) .article-stat-panel,.article-stat-wrap:not(.stats-dismissed):has(.article-title-link:focus-visible) .article-stat-panel{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .18s,transform .22s}
 }
+/* 平板分栏时日期和收藏仍在两侧，缩小浮层内边距，避免五位数贴到竖线。 */
+@media(hover:hover) and (pointer:fine) and (min-width:461px) and (max-width:710px){
+ .article-stat-panel{padding:15px 12px 12px}
+ .article-stat-values{gap:8px}
+ .article-stat-values>div{padding-right:0}
+ .article-stat-values>div+div{padding-left:10px}
+ .article-stat-values dd{font-size:21px}
+}
 @media(hover:none),(pointer:coarse){
  .js .article-stat-toggle{display:inline-flex}
  .article-stat-panel{position:static;display:none;width:100%;margin-top:8px;transform:none;box-shadow:none;padding:15px 14px 11px;background:#f7f4fc}

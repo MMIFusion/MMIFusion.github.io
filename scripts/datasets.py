@@ -6,6 +6,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlencode
+from resource_search import school_aliases
 
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS = json.loads((ROOT/'data/datasets.json').read_text())
@@ -58,6 +59,7 @@ def profile(item, reading):
 def card(item, index, reading):
     identity = E(item['id'])
     searchable = ' '.join(str(item.get(k,'')) for k in ['name','title','category','task','tagsOriginal','paper','team','description','publication'])
+    searchable = (searchable+' '+school_aliases(item['team'])).strip()
     match = re.search(r'(?:19|20)\d{2}',item['publication'])
     year = match.group() if match else '0'
     excerpt = item['description'][:150]+('…' if len(item['description'])>150 else '')

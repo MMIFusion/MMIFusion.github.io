@@ -227,7 +227,16 @@
   });
   rail.addEventListener('pointercancel', () => { pressed = null; yieldToReader(); });
   rail.addEventListener('focusin', event => {
-    if (event.target.matches(':focus-visible')) yieldToReader();
+    if (!event.target.matches(':focus-visible')) return;
+    yieldToReader();
+    // 浏览器会把露出一角的海报视作可见。键盘逐张浏览时只补齐横向被裁掉的部分。
+    const card=event.target.closest('.palette-gallery-card');
+    if (!card) return;
+    activate();
+    mount(card);
+    const view=rail.getBoundingClientRect(), box=card.getBoundingClientRect();
+    const delta=Math.min(0,box.left-view.left)+Math.max(0,box.right-view.right);
+    if (Math.abs(delta)>.5) rail.scrollBy({left:delta,behavior:'instant'});
   });
   rail.addEventListener('keydown', event => {
     // Only the library's focusable strip owns these keys. Keep normal document
