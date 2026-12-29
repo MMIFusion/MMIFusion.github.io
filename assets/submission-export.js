@@ -212,6 +212,35 @@
     row.style.display='block';row.style.textAlign='left';row.style.textIndent='0';
     row.style.marginLeft='0';row.style.paddingLeft='0';
   }
+  // 有些 HTML 模板用无标记列表排论文信息。微信粘贴时会单独解析列表项，
+  // 使首个加粗节点和后面的冒号分段。只在复制副本中将这些行还原成普通段落。
+  function unwrapPaperLists(body) {
+    const doc=body.ownerDocument;
+    const listLabel=/^[\s\u200b\u2060\ufeff]*(?:署名|论文)[\s\u200b\u2060\ufeff]*[:：]/u;
+    for(const list of body.querySelectorAll('ul,ol')){
+      if(list.closest('li,blockquote,pre,table,figure') ||
+         list.querySelector('ul,ol,p,div,section,article,blockquote,pre,figure,table,h1,h2,h3,h4,h5,h6') ||
+         [...list.childNodes].some(n=>n.nodeType===3 && n.data.trim()))continue;
+      const items=[...list.children];
+      if(!items.length || !items.every(item=>item.localName==='li' &&
+        (item.style.listStyleType || list.style.listStyleType)==='none' &&
+        (fieldPrefix.test(item.textContent) || listLabel.test(item.textContent))))continue;
+      const group=doc.createElement('section');
+      group.style.cssText=list.style.cssText;
+      group.style.removeProperty('list-style-type');
+      for(const item of items){
+        const row=doc.createElement('p');
+        row.style.cssText=item.style.cssText;
+        row.style.removeProperty('list-style-type');
+        const content=doc.createElement('span');
+        content.append(...item.childNodes);
+        row.append(content);
+        alignFieldStart(row);
+        group.append(row);
+      }
+      list.replaceWith(group);
+    }
+  }
   function wechatFieldParagraphs(article) {
     const body=article.querySelector('[data-submission-body]');
     if(!body)return;
@@ -261,6 +290,7 @@
       }
       block.replaceWith(output);
     }
+    unwrapPaperLists(body);
   }
   async function prepare(draft,kind) {
     const inert=document.implementation.createHTMLDocument(''), article=inert.importNode(draft.element,true);

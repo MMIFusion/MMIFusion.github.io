@@ -79,6 +79,70 @@ async function checkManuscriptLines(page) {
   assert.equal(result.codeSpacing,'\n  缩进');
 }
 
+// HTML 稿件常用无项目符号的列表排论文信息。校验实际剪贴板，不能只看预览或 textContent。
+async function checkPaperListCopy(page) {
+  const result=await page.evaluate(async()=>{
+    const fields=[
+      ['题目','An Example Paper with a Long Title That Wraps on a Narrow Screen'],
+      ['中文题目','论文信息排版示例'],['发表','示例会议 2026'],
+      ['作者','甲¹、乙²*'],['单位','¹ 甲单位，² 乙单位'],['署名','* 共同通讯作者'],
+      ['论文','https://example.org/paper']
+    ];
+    const list='<ul style="list-style-type:none;margin:0;padding:0;">'+fields.map(([label,text],i)=>
+      '<li style="list-style-type:none;text-align:left;line-height:1.7;margin:0;padding:6px 0;'+
+      (i?'border-top:1px solid #e3ecee;':'padding-top:0;')+'">'+
+      '<strong style="font-weight:700;color:#185565">'+label+'</strong>：'+
+      (label==='论文'?'<a href="'+text+'">'+text+'</a>':text)+'</li>').join('\n')+'</ul>';
+    const ordinary='<ul><li><strong>作者</strong>：保留列表</li></ul>'+
+      '<ol start="3"><li>有序步骤</li></ol><ul style="list-style:none"><li>说明文字</li></ul>';
+    const source='<section><h2>论文信息</h2>'+list+'</section>'+ordinary;
+    const draft={source,mode:'html',theme:'pine-lab'};
+    const {element}=await SubmissionRender.render(draft);
+    const preview=element.outerHTML;
+    await SubmissionExport.run('copy',{...draft,element});
+    const [item]=await navigator.clipboard.read();
+    const html=await (await item.getType('text/html')).text();
+    const plain=await (await item.getType('text/plain')).text();
+    const host=document.createElement('div');
+    host.innerHTML=html;document.body.append(host);
+    const info=host.querySelector('h2').parentElement,rows=[...info.querySelectorAll('p')];
+    const positions=[];
+    for(const width of [320,390,548,677]){
+      host.style.width=width+'px';
+      positions.push(rows.every(row=>{
+        const first=row.querySelector('strong');
+        const walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT);
+        const line=[];
+        for(let n=walker.nextNode();n;n=walker.nextNode()){
+          for(let i=0;i<n.length&&line.length<=first.textContent.length+1;i++){
+            const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);
+            line.push(r.getBoundingClientRect().top);
+          }
+        }
+        return Math.max(...line)-Math.min(...line)<2 && row.scrollWidth<=row.clientWidth+1;
+      }));
+    }
+    const data={
+      same:preview===element.outerHTML && element.querySelectorAll('h2 + ul > li').length===fields.length,
+      expected:fields.map(v=>v.join('：')),rows:rows.map(p=>p.textContent),positions,
+      clean:!info.querySelector('li,ul,ol,br')&&rows.every(p=>p.children.length===1&&p.firstElementChild.tagName==='SPAN'),
+      border:rows.filter(p=>p.style.borderTopWidth==='1px').length,
+      color:rows[0]?.querySelector('strong')?.style.color,href:info.querySelector('a')?.getAttribute('href'),
+      other:[...host.querySelectorAll('li')].map(n=>n.textContent),
+      numbered:host.querySelector('ol')?.start,plain
+    };
+    host.remove();return data;
+  });
+  assert.ok(result.same,'copying must not change the author’s list in the preview');
+  assert.deepEqual(result.rows,result.expected);
+  assert.ok(result.clean && result.positions.every(Boolean),'the label, colon and start of the value share a line');
+  assert.equal(result.border,6);assert.equal(result.color,'rgb(24, 85, 101)');
+  assert.equal(result.href,'https://example.org/paper');
+  assert.equal(result.numbered,3);
+  assert.deepEqual(result.other,['作者：保留列表','有序步骤','说明文字']);
+  assert.ok(result.plain.includes(result.expected.join('\n')));
+}
+
 // Measure rendered glyphs as well as the real clipboard. A DOM newline alone may
 // collapse to an ordinary space or inherit the receiver's paragraph indentation.
 async function checkManuscriptLinkRows(page) {
@@ -571,6 +635,7 @@ async function test() {
     assert.deepEqual(warnings,[]);
 
     await checkManuscriptLines(page);
+    await checkPaperListCopy(page);
     await checkManuscriptLinkRows(page);
     await checkImportedLinksAndVectors(page);
     await checkImportedLayout(page);
