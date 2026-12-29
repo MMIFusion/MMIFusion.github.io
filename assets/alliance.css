@@ -1,3 +1,15 @@
+/* 合作方式与联系入口。 */
+.cooperation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.cooperation-grid article{padding:29px;border:1px solid #e3dbea;border-radius:14px;background:white}.cooperation-grid article>span{font:500 12px var(--display);color:#815d97;letter-spacing:1.2px}.cooperation-grid h2{font-size:26px;margin:18px 0 13px;color:#5a3e70}.cooperation-grid p{font-size:16px;color:#807189;line-height:1.95;min-height:125px}.cooperation-grid a{font-size:15px;color:#9260b0;font-weight:600;display:inline-block;margin-top:22px}
+.cooperation-contact{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:32px;margin-top:30px;border-radius:14px;background:#f0ebf7;border:1px solid #dfd2ed}.cooperation-contact>div:first-child{max-width:760px}.cooperation-contact h2{font-size:25px;color:#5a426e}.cooperation-contact p{font-size:16px;color:#725e80;margin-top:12px;line-height:1.9}.cooperation-contact p.small-note{font-size:13px}.cooperation-contact>div:last-child{display:flex;flex-direction:column;align-items:center;gap:16px;flex:none}
+@media(max-width:980px){.cooperation-grid{gap:16px}.cooperation-grid article{padding:24px}.cooperation-grid p{min-height:185px}.cooperation-contact{gap:22px}}
+@media(max-width:760px){.cooperation-grid{grid-template-columns:1fr}.cooperation-grid p{min-height:0}.cooperation-contact{flex-direction:column;align-items:flex-start}.cooperation-contact>div:last-child{flex-direction:row}.cooperation-grid a{margin-top:15px}}
+@media(max-width:640px){.cooperation-contact{padding:25px 24px}.cooperation-contact h2{font-size:23px}.cooperation-contact p{font-size:15px}.cooperation-contact>div:last-child{flex-direction:column;align-items:flex-start}.cooperation-grid article{padding:27px 24px}}
+
+/* Give compact reading and filtering controls their own touch area. */
+@media screen and (max-width:760px),screen and (pointer:coarse) {
+  .page-advertising main .text-link{min-height:40px;display:inline-flex;align-items:center}
+}
+
 /* 广告合作页：联盟、推荐公众号和合作方式。 */
 .page-advertising .page-heading {padding-block:19px 26px}
 .page-advertising .breadcrumb {margin-bottom:16px}

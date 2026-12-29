@@ -1852,10 +1852,10 @@
       document.body.style.setProperty('--sub-paper-'+key,value);
     }
   }
-  function scheduleRender(applyTemplate=false){
+  function scheduleRender(applyTemplate=false,delay=160){
     clearTimeout(renderTimer);setButtons();preview.setAttribute('aria-busy','true');
     if(applyTemplate)return draw(version,true);
-    renderTimer=setTimeout(()=>draw(version),160);
+    renderTimer=setTimeout(()=>draw(version),delay);
   }
   function templateImages(previous){
     const sources=new Map(),replacements=new Map();
@@ -1957,7 +1957,11 @@
     if(generatedHtml && mode==='markdown'){mode='html';source.value='';}
     setModeControls();editor?.refresh();
     current=null;rendered=-1;formulaKey='';showAssets();
-    if(isEdited)flagEdit();else{version++;saved=++draftRevision;scheduleRender();}
+    version++;
+    if(isEdited)markDraftChanged();
+    else saved=++draftRevision;
+    // 整篇稿件已经到齐，控件就绪后即可开始排版，无需等待连续输入。
+    scheduleRender(false,0);
   }
   function canReplace(){
     const customByline=byline.some(([field])=>field.value.trim() && field.value.trim()!==field.defaultValue);

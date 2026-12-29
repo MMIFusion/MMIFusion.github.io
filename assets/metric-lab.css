@@ -1,3 +1,14 @@
+/* 评估台和指标说明。 */
+.metric-lab{border:1px solid #dce0db;border-radius:8px;overflow:hidden}
+
+.metric-lab{background:#fff;border-color:#dfe3ee;border-radius:13px;box-shadow:var(--shadow)}
+
+/* Give compact reading and filtering controls their own touch area. */
+@media screen and (max-width:760px),screen and (pointer:coarse) {
+  .measure-protocol summary{min-height:40px;min-width:40px}
+  .measure-result-tools .text-link{min-height:40px;display:inline-flex;align-items:center}
+}
+
 .measure-lab{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white}
 .measure-head,.measure-result-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .measure-head{padding:clamp(22px,3vw,40px);background:linear-gradient(125deg,#f0edff,#eef6f6);border-bottom:1px solid var(--line)}

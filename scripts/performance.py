@@ -10,7 +10,7 @@ JS = ['app.js','calendar-core.js','portal.js','experience.js','community-core.js
 # code, formula/ZIP loaders and the draft adapter independently cacheable.
 PAGE_BUNDLES = {
     'palettes.html': {'palette-workspace.css': ['palettes.css', 'font-studio.css']},
-    'index.html': {'home-reading.css': ['reading-covers.css','ranking.css']},
+    'index.html': {'home-reading.css': ['home-layout.css','fusion-scene.css','reading-covers.css','ranking.css']},
     'submission.html': {
         'submission-workspace.css': ['submission-fonts.css','submission.css','submission-align.css','submission-studio.css'],
         'submission-workspace.js': ['submission-source.js','submission-view.js','submission-style.js','submission-review.js','submission.js'],

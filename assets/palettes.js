@@ -77,17 +77,30 @@
   document.querySelectorAll('[data-palette-library]').forEach(section => {
     const grid = section.querySelector('.palette-grid');
     const guides = JSON.parse(section.querySelector('[data-palette-guides]').textContent);
-    const entries = Array.from(section.querySelectorAll('[data-palette-records]')).flatMap(block => JSON.parse(block.textContent));
+    // 同类色卡共用说明与用途，只需为每份说明整理一次检索词。
+    for (const guide of guides) {
+      guide.search = norm([guide.note, guide.style, guide.tips, ...guide.uses].join(' '));
+    }
     const initialCards = new Map(Array.from(grid.children, card => [card.id, card]));
     const cardTemplate = grid.firstElementChild.cloneNode(true);
     cardTemplate.querySelector('noscript')?.remove();
-    const records = entries.map(([id,family,name,colors,guideID]) => {
-      const guide = guides[guideID];
-      const entry = {id,family,name,colors,style:guide.style,background:guide.background,note:guide.note};
-      const search = norm([entry.name, entry.note, entry.family, entry.style, guide.tips, ...guide.uses, ...entry.colors].join(' '));
-      return {...entry, guide, search, card:initialCards.get(entry.id), ready:false};
-    });
-    const byId = new Map(records.map((record, index) => [record.id, index]));
+    const records = [], byId = new Map();
+    for (const block of section.querySelectorAll('[data-palette-records]')) {
+      const archive = block.nextElementSibling;
+      const entries = JSON.parse(block.textContent);
+      // 浏览器将 noscript 内容保留为文本，仅读取色值，避免构造上千张卡片的 DOM。
+      const swatches = archive?.matches('noscript[data-palette-archive]')
+        ? Array.from(archive.textContent.matchAll(/style="--swatch:(#[0-9A-F]{6})"/gi), match=>match[1])
+        : Array.from(grid.querySelectorAll('.swatches span'), label=>label.textContent);
+      for (const [index,[id,family,name,guideID]] of entries.entries()) {
+        const colors = swatches.slice(index*5,index*5+5);
+        const guide = guides[guideID];
+        const search = norm([name, family, ...colors].join(' '));
+        byId.set(id, records.length);
+        records.push({id,family,name,colors,style:guide.style,background:guide.background,note:guide.note,
+          guide,search,card:initialCards.get(id),ready:false});
+      }
+    }
     const input = section.querySelector('[data-palette-search-input]');
     const selects = [...section.querySelectorAll('[data-palette-filter]')];
     const pagers = [...section.querySelectorAll('[data-palette-pagination]')];
@@ -159,8 +172,10 @@
       const filters=selects.filter(s=>s.value).map(s=>[s.dataset.paletteFilter,s.value]);
       const pool=filters.length ? records.filter(record=>filters.every(([key,value])=>
         key==='use'?record.guide.uses.includes(value):record[key]===value)) : records;
-      let matches = candidate ? pool.filter(record => record.colors.includes(candidate))
-                              : pool.filter(record => terms.every(term => record.search.includes(term)));
+      let matches = pool;
+      if (candidate) matches = pool.filter(record => record.colors.includes(candidate));
+      else if (terms.length) matches = pool.filter(record => terms.every(term =>
+        record.search.includes(term) || record.guide.search.includes(term)));
       const nearest=new Map();
       if (candidate && !matches.length && pool.length) {
         const target = oklab(candidate);

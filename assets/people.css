@@ -1,3 +1,24 @@
+/* 团队与成员卡片。 */
+.about-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:90px}.about-copy h2{font-size:23px;font-weight:550;margin-top:35px;margin-bottom:16px}.about-copy h2:first-child{margin-top:0}.about-copy p,.prose-list{font-size:16px;color:#65716c;line-height:2}.about-copy p+p{margin-top:15px}.prose-list{padding-left:20px;margin:0}.prose-list li{padding-left:5px;margin-bottom:12px}.about-copy .button{margin-top:20px}.contact-card{align-self:start;text-align:center;border:1px solid var(--line);padding:32px 25px;background:#fafaf6;border-radius:8px}.contact-card>img{margin:auto;border-radius:50%;margin-bottom:20px}.contact-card h2{font-size:20px;font-weight:550}.contact-card>p{font-size:13px;color:var(--muted);margin:8px 0 20px}.contact-card>.button{width:100%}.contact-id{margin-block:25px;border-block:1px solid var(--line);padding-block:20px}.contact-id>span{display:block;font-size:13px;color:var(--muted)}.contact-id strong{display:block;font-size:20px;margin:5px 0 10px;font-weight:500}.contact-id .text-link{font-size:13px}.contact-card>.text-link{font-size:13px}
+@media(max-width:1150px){.about-layout{gap:45px}}
+@media(max-width:850px){.about-layout{grid-template-columns:minmax(0,1fr) 250px;gap:30px}.contact-card{padding:25px 16px}}
+@media(max-width:640px){.about-layout{grid-template-columns:1fr;gap:30px}.about-copy h2{font-size:20px}.about-copy p,.prose-list{font-size:15px}.contact-card{max-width:100%}.contact-card>.button{width:auto;min-width:200px}.contact-card>img{width:85px;height:85px}.contact-card h2{font-size:21px}.contact-id{max-width:230px;margin-inline:auto}}
+
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.profile-card{border:1px solid var(--line);border-radius:7px;padding:28px;min-width:0;}.profile-badge{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;background:var(--blush);color:var(--red);font-size:17px;border-radius:7px;margin-bottom:18px}.profile-heading p{font-size:13px;color:var(--muted)}.profile-heading h2{font-size:22px;margin:7px 0}.profile-heading>span{font-size:13px;color:var(--muted)}.profile-description{font-size:15px;min-height:65px}.profile-card .source-line{margin-top:28px}
+@media(max-width:760px){.profile-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.profile-card{padding:22px}}
+
+.profile-card,.contact-card{background:#fff;border-color:#dfe3ee;border-radius:13px;box-shadow:var(--shadow)}.profile-heading h2{font-size:25px}.profile-heading p,.profile-heading>span{font-size:15px}.profile-description{font-size:16px;line-height:1.95;min-height:95px}.profile-badge{width:60px;height:60px;font-size:21px;background:#eee8fa;color:#6e488b;border-radius:14px}.about-copy h2{font-size:27px}.about-copy p,.prose-list{font-size:17px;color:#596278;line-height:2}.about-layout{gap:65px;grid-template-columns:minmax(0,1fr) 330px}.contact-card{background:#f5f2fb}.contact-card h2{font-size:23px}.contact-card>p{font-size:15px}.contact-id>span{font-size:14px}.contact-id strong{font:600 24px var(--display)}.contact-id .text-link,.contact-card>.text-link{font-size:14px}
+@media(max-width:1150px){.about-layout{gap:35px;grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:980px){.about-layout{grid-template-columns:1fr}.contact-card{max-width:100%;padding:30px}.contact-card>.button{width:auto}.contact-id{max-width:300px;margin-inline:auto}}
+@media(max-width:760px){.profile-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.profile-card{padding:24px}.profile-heading h2{font-size:24px}.profile-heading p,.profile-heading>span{font-size:14px}.profile-description{font-size:16px;min-height:0}.about-copy h2{font-size:26px}.about-copy p,.prose-list{font-size:17px}.contact-card h2{font-size:24px}.contact-card>p{font-size:15px}}
+
+/* Give compact reading and filtering controls their own touch area. */
+@media screen and (max-width:760px),screen and (pointer:coarse) {
+  .page-about main .text-link{min-height:40px;display:inline-flex;align-items:center}
+}
+
 /* People directories share the main site's type, palette and motion settings. */
 .team-overview{display:flex;justify-content:space-between;align-items:center;gap:38px;padding:30px 34px;margin-bottom:28px;border:1px solid #ddd7f2;border-radius:16px;background:linear-gradient(115deg,#f0ebfc,#f5f9fc)}
 .team-overview h2{font-size:28px;line-height:1.5;margin:9px 0 13px}.team-overview p:not(.eyebrow){max-width:730px;font-size:16px;line-height:1.9;color:var(--muted)}.team-totals{display:flex;gap:32px;flex:none;text-align:center}.team-totals strong{font:600 40px var(--display);color:var(--red);display:block}.team-totals span{font-size:14px;color:var(--muted);white-space:nowrap}.team-reading-note{font-size:15px;line-height:1.9;color:var(--muted);margin:0 0 26px}

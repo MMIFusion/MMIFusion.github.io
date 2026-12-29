@@ -107,6 +107,15 @@ async function test(){
     assert.ok(await page.locator('#palette-studio').isHidden());
     assert.ok(await page.locator('.palette-gallery-stage img').count()>0);
     assert.ok(await page.locator('[data-palette-library] [data-palette-card]').count()>=500);
+    // 禁用脚本时，栏目样式也不能把不可操作的搜索和筛选控件重新显示出来。
+    const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
+    await staticPage.goto(local.url+'index.html');
+    assert.ok(await staticPage.locator('.hero-search').isHidden());
+    assert.ok(await staticPage.locator('.reading-group').first().isVisible());
+    await staticPage.goto(local.url+'calendar.html');
+    assert.ok(await staticPage.locator('.calendar-view-options').isHidden());
+    assert.ok(await staticPage.locator('.conference-card').first().isVisible());
+    await staticPage.close();
     assert.deepEqual(loadErrors,[]);
     assert.deepEqual(await page.evaluate(()=>window.policyNotices),[]);
     console.log('PASS: 16 pages, trusted scripts, math and search, static fallbacks, and no policy violations in tested flows.');

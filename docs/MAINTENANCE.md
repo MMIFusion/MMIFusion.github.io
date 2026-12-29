@@ -208,7 +208,7 @@ git config user.email 276543646+MMIFusion@users.noreply.github.com
 
 字体试排区靠近视口后等待滚动停稳，连续浏览时最多延后 900 毫秒开始准备。直接访问 `#font-studio` 时立即准备。只把字卡用到的本机字体加入文档。修改这部分时运行 `node scripts/test_palette_studio.cjs`，检查本机字体不可用、网络超时、重试以及横竖屏切换。
 
-`scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。首页的文章封面和人气榜样式分别维护在 `reading-covers.css` 和 `ranking.css`，合并为 `home-reading.css`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。合并产物带有内容版本，CSS 相对路径仍基于 assets 目录。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
+`scripts/performance.py` 按原顺序把公共样式和脚本合为 `assets/site.css` 与 `assets/site.js`。首页布局、融合示意图、文章封面和人气榜分别维护在 `home-layout.css`、`fusion-scene.css`、`reading-covers.css`、`ranking.css`，合并为 `home-reading.css`。栏目专用样式放在对应页面的样式文件中，论文列表与统计共用 `article-stats.css`，会议与期刊共用 `research.css`，团队和成员共用 `people.css`。投稿台使用专属的 `submission-workspace.css`、`submission-workspace.js`，数据资源使用 `dataset-reader.js`。请编辑 `PAGE_BUNDLES` 中列出的源文件，再运行常规构建。合并产物带有内容版本，CSS 相对路径仍基于 assets 目录。`scripts/check_performance.py` 检查每组文件的内容、顺序、页面归属和重复加载。
 
 ## 页面安全与投稿边界
 

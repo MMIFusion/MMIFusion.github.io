@@ -119,6 +119,20 @@ for page in pages:
         assert re.search(r'<link id="sub-desktop-editor" rel="preload" as="script" media="\(min-width:761px\)" href="assets/submission-vendor/codemirror-',text)
         assert not re.search(r'<script[^>]+src="assets/submission-vendor/codemirror-',text)
 
+# 检查各栏目代表性样式的归属，避免首页动效和长列表样式又被全站重复加载。
+shared = (ROOT/'assets/site.css').read_text()
+for stylesheet, selector in {
+    'home-reading.css': '.fusion-hero',
+    'article-stats.css': '.article-row',
+    'people.css': '.profile-card',
+    'research.css': '.conference-card',
+    'palette-workspace.css': '.palette-card',
+    'metric-lab.css': '.measure-result-tools',
+    'alliance.css': '.cooperation-contact',
+}.items():
+    assert selector in (ROOT/'assets'/stylesheet).read_text(), (stylesheet, selector)
+    assert selector not in shared, f'Page-only style in site.css: {selector}'
+
 for target,names in performance.BUNDLES.items():
     bundle = (ROOT/'assets'/target).read_text()
     offsets = [bundle.index('/* Source: '+name+' */') for name in names]

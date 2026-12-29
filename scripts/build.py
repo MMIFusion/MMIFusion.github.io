@@ -143,8 +143,9 @@ def page(filename, title, body, active='resources', description=None, extras='')
         description = html.unescape(intro.group(1)) if intro else SITE['description']
     canonical=SITE['url']+'/' + ('' if filename=='index.html' else filename)
     doc=f'''<!doctype html><html lang="zh-CN" class="no-js"><head><meta charset="utf-8">{site_policy.meta(filename)}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} · 多模态信息融合</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#11162e"><script>{site_policy.BOOTSTRAP}</script><link rel="canonical" href="{canonical}"><meta property="og:title" content="{E(title)} · 多模态信息融合"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE['url']}/assets/avatar.png"><link rel="icon" href="assets/avatar.png" type="image/png"><link rel="apple-touch-icon" href="assets/avatar.png"><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer data-fallback="site" data-nav-prefetch="{E(site_policy.PREFETCH)}"></script></head><body class="page-{filename.removesuffix('.html')}">{header(active, filename)}{community.daily_bar()}<main id="main">{body}</main>{footer()}{qr_dialog()}{quick_search()}{community.luck_dialog()}<div id="toast" role="status" aria-live="polite"></div></body></html>'''
-    doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview{display:none}.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
     doc=doc.replace('</head>', extras+'</head>')
+    # 无脚本时的隐藏规则放在页面样式之后，避免按钮或筛选框显示却无法使用。
+    doc=doc.replace('</head>', '<noscript><style>.collection-controls,.menu-toggle,.directory-toolbar,.calendar-tools label,.compare-check,.comparison-bar,.bookmark-button,.metric-lab,.contribution-form,.submission-preview,.hero-search,.calendar-view-options{display:none}@media(max-width:640px){.header-inner{height:auto;min-height:72px;flex-wrap:wrap;padding-block:12px}.header-inner nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;box-shadow:none;border:0;margin:0}.header-inner nav a{font-size:12px;padding:8px}.header-inner nav a[aria-current]:after{bottom:2px}}</style></noscript></head>')
     doc=performance.images(doc)
     # Match each document to its exact JS/CSS, including across rolling Pages caches.
     doc=re.sub(r'((?:href|src|data-worker-src|data-search-src)=")(?P<asset>assets/[^"?]+\.(?:css|js|woff2))"',
@@ -258,7 +259,7 @@ def palette_cards(records, basic=False):
             guide_ids[signature] = len(guides)
             guides.append({key: record[key] for key in ('tips', 'roles', 'uses','style','background','note')})
         # 同一风格的说明共用一份，保留手工命名、色号与原始下载编号。
-        entries.append([stem, record['family'], record['name'], record['colors'], guide_ids[signature]])
+        entries.append([stem, record['family'], record['name'], guide_ids[signature]])
         colors = ', '.join(record['colors'])
         meta = E(record['family']) + ' · ' + E(record['style'])
         if index <= 12:
@@ -269,20 +270,19 @@ def palette_cards(records, basic=False):
         else:
             # With scripts disabled this is a readable, fully anchored swatch archive.
             # With scripts enabled the browser skips parsing its off-page DOM.
-            swatches = ''.join(f'<span style="border-top:12px solid {color}">{color}</span>' for color in record['colors'])
+            swatches = ''.join(f'<span style="--swatch:{color}">{color}</span>' for color in record['colors'])
             archive.append(f'''<article class="palette-card" data-palette-card id="{stem}"><div class="palette-info"><h3>{E(record['name'])}</h3><p>{meta} · {E(record['background'])} · {E(record['note'])}</p><div class="palette-values">{swatches}</div><p>{E(' · '.join(record['uses']))} · {E(record['tips'])}</p><div class="palette-actions"><a href="downloads/{stem}.svg" download>SVG 色板 ↓</a><a href="downloads/{stem}.json" download>JSON 色值与使用建议 ↓</a></div></div></article>''')
     def json_script(attribute, data):
         encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
         return f'<script type="application/json" {attribute}>{encoded}</script>'
 
-    # Keep each search-data block beside its no-script rendering so that identical
-    # names and colors share the HTTP compression window, too.
+    # 每页的色号由对应卡片提供，无脚本目录和检索共用同一份颜色。
     blocks = [json_script('data-palette-guides', guides), '<div class="palette-grid">' + ''.join(cards) + '</div>']
     for start in range(0, len(entries), 12):
         blocks.append(json_script('data-palette-records', entries[start:start+12]))
         if start:
             fallback = ''.join(archive[start-12:start])
-            blocks.append('<noscript><div class="palette-grid" style="margin-top:24px">' + fallback + '</div></noscript>')
+            blocks.append('<noscript data-palette-archive><div class="palette-grid" style="margin-top:24px">' + fallback + '</div></noscript>')
     return ''.join(blocks)
 
 def palette_assets():
@@ -436,7 +436,7 @@ def main():
     shutil.copytree(ROOT/'downloads', OUT/'downloads', ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     (OUT/'data').mkdir()
     for path in (ROOT/'data').glob('*.json'): shutil.copy2(path,OUT/'data'/path.name)
-    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/fusion-scene.css"><link rel="stylesheet" href="assets/home-reading.css">'+palette_showcase.ASSETS)
+    page('index.html','首页',home(),'home',extras='<link rel="stylesheet" href="assets/home-reading.css">'+palette_showcase.ASSETS)
     page('resources.html','学术资源',resources(),extras='<link rel="stylesheet" href="assets/resource-search.css"><script src="assets/resource-search.js" type="module"></script>')
     page('datasets.html','数据资源',title_block('DATASETS & BENCHMARKS','找到适合研究的数据。','从经典基准到多模态场景，按方向、任务、论文与团队探索完整资源目录。','数据资源')+dataset_catalog.page(ARTICLES),'datasets',description=f'{len(dataset_catalog.ITEMS)} 项图像融合与多模态感知数据资源，支持研究方向与任务筛选、全文搜索、多项对比、完整介绍、团队作者和原图查看。',extras='<link rel="stylesheet" href="assets/datasets.css"><script src="assets/dataset-reader.js" defer data-fallback="catalog"></script>')
     page('papers.html','论文阅读',title_block('THE PAPER LIBRARY','读论文，也读懂问题。','检索公众号的论文解读、学术速递与研究资源。点击标题，继续阅读完整文章。','论文阅读')+f'<div class="wrap section compact-top">{collection(ARTICLES)}{reading_list_dialog()}</div>','papers',extras='<script defer src="assets/reading-list.js"></script>')

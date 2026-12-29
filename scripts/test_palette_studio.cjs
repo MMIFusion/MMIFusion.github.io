@@ -152,6 +152,40 @@ async function checkLibraryReset(browser,base) {
     console.log('PASS: empty palette results and visible reset focus in both libraries.');
   } finally {await page.close();}
 }
+async function checkPaletteCards(browser, base) {
+  const data = require('../data/community.json');
+  for (const [kind,records] of [['basic',data.basicPalettes],['combined',data.palettes]]) {
+    const page = await browser.newPage({reducedMotion:'reduce'});
+    try {
+      await page.goto(new URL('palettes.html',base).href);
+      const cards = await page.locator('#'+kind+'-palettes').evaluate((section,count)=>{
+        const rows = [], next = section.querySelector('[data-palette-next]');
+        while(rows.length<count){
+          const current = section.querySelectorAll('[data-palette-card]');
+          if(!current.length)break;
+          for(const card of current){
+            rows.push({
+              id:card.id, name:card.querySelector('h3').textContent,
+              colors:Array.from(card.querySelectorAll('.swatches button'),b=>b.dataset.copy),
+              copy:card.querySelector('.palette-actions [data-copy]').dataset.copy,
+              files:Array.from(card.querySelectorAll('.palette-actions a'),a=>a.getAttribute('href'))
+            });
+          }
+          if(next.disabled)break;
+          next.click();
+        }
+        return rows;
+      },records.length);
+      assert.equal(cards.length,records.length);
+      records.forEach(({id,name,colors},index)=>{
+        const stem = kind==='basic'?'palette-basic-'+id:'palette-'+(index+1);
+        const files = ['svg','json'].map(ext=>'downloads/'+stem+'.'+ext);
+        assert.deepEqual(cards[index],{id:stem,name,colors,copy:colors.join(', '),files},stem);
+      });
+    } finally {await page.close();}
+  }
+  console.log('PASS: all palette pages match the original names, colors, copy values and download links.');
+}
 async function checkLibraryHistory(browser, base, width) {
   const context = await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'});
   try {
@@ -240,6 +274,12 @@ async function checkLibraryHistory(browser, base, width) {
     await combined.locator('[data-palette-search-input]').fill('');
     assert.equal(await combined.locator('[data-match-color]').count(),0);
     assert.equal(await page.locator('[data-studio-hex]').inputValue(),'#FF88CC');
+    // 一次检索可同时命中色卡名称、共用的用途说明和色号。
+    const red = require('../data/community.json').basicPalettes.find(p=>p.id==='red');
+    await basic.locator('[data-palette-controls] [data-palette-reset]').click();
+    await basic.locator('[data-palette-search-input]').fill(red.name+' '+red.uses[0]+' '+red.colors[0].toLowerCase());
+    await basic.locator('#palette-basic-red').waitFor();
+    assert.equal(await basic.locator('[data-palette-card]').count(),1);
     console.log('PASS '+width+'px palette filters, paging, shared links, studio match and legacy card anchors.');
   } finally {await context.close();}
 }
@@ -249,6 +289,7 @@ async function checkLibraryHistory(browser, base, width) {
   try {
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
     if(local)await checkStudioSpace(browser,local.url);
+    if(local)await checkPaletteCards(browser,local.url);
     if(local)await require('./test_type_studio.cjs')(browser,local.url);
     await checkLibraryReset(browser,process.env.BASE_URL || local.url);
     for (const width of [390,1280]) {
