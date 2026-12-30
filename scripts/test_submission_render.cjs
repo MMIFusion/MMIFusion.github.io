@@ -57,7 +57,24 @@ async function checkManuscriptLines(page) {
       '<p style="white-space:pre-wrap">代码<br>\n  缩进</p>';
     const imported=await copy('html',html,'iris');
     const importedParagraphs=Array.from(imported.copied.querySelectorAll('p'));
+    const boxed=await copy('html','<p style="border:1px solid #ddeeff;padding:6px;letter-spacing:.5px">'+
+      '<strong style="display:inline-block;width:100%">题目</strong><br>：示例论文<br>'+
+      '<strong>作者：</strong><br>甲<sup>1</sup>、乙<sup>2</sup><br><b>署名</b>：共同通讯<br>'+
+      '<b>论文</b>：<a href="https://example.org/paper">原文</a></p>'+
+      '<p>正文<br><br>保留空行</p><h2 style="letter-spacing:1px">其他段落</h2>','milestones');
+    const grouped=boxed.copied.querySelector('p').parentElement;
+    for(const root of [boxed.element,boxed.copied]){
+      const first=root.querySelector('strong');
+      if(first.style.display!=='inline'||first.style.width || first.style.paddingLeft!=='0px' ||
+         root.querySelectorAll('sup').length!==2 || root.querySelector('h2').style.letterSpacing!=='1px' ||
+         [...root.querySelectorAll('p')].at(-1).querySelectorAll('br').length!==2)throw Error('paper field normalization damaged inline markup or prose');
+    }
+    if(boxed.element.querySelector('p').querySelectorAll('br').length!==3 ||
+       grouped.style.borderTopWidth!=='1px'||grouped.style.letterSpacing!=='0.5px'||
+       grouped.querySelector('a').href!=='https://example.org/paper' ||
+       [...grouped.children].some(n=>n.style.borderTopWidth))throw Error('paper fields need one shared frame');
     return {...views,indents:[...letter.element.querySelectorAll('p')].map(n=>n.style.textIndent),
+      boxed:[...grouped.children].map(n=>n.textContent),
       imported:importedParagraphs.map(p=>p.textContent),importedLink:imported.copied.querySelector('a')?.getAttribute('href'),
       codeSpacing:importedParagraphs.at(-1).lastChild.textContent};
   });
@@ -65,6 +82,7 @@ async function checkManuscriptLines(page) {
   assert.equal(result.previewBreaks,6,'the preview keeps its original paragraph and manual breaks');
   assert.deepEqual(result.previewBold,bold);
   assert.deepEqual(result.fields,['标题：示例','发表：TIP 2026','作者：汐萌','单位：多模态信息融合']);
+  assert.deepEqual(result.boxed,['题目：示例论文','作者：甲1、乙2','署名：共同通讯','论文：原文']);
   assert.deepEqual(result.copiedBold,bold);
   assert.ok(result.fieldOffsets.every(v=>v!==null&&Math.abs(v)<0.5),'field text must start at the paragraph edge, even with a padded theme');
   assert.deepEqual(result.fieldAlign,['left','left','left','left']);
@@ -77,6 +95,57 @@ async function checkManuscriptLines(page) {
   assert.deepEqual(result.imported,['题目：DenseFuse Model','发表： TIP 2019','作者：Hui Li、Xiao-Jun Wu','单位：江南大学','代码\n  缩进']);
   assert.equal(result.importedLink,'https://example.org/lab');
   assert.equal(result.codeSpacing,'\n  缩进');
+}
+
+// 在独立文档中读取实际剪贴板，避免主站的字距和标题样式同时影响两个测量结果。
+async function checkTemplateCopyLayout(page) {
+  await page.evaluate(async()=>{
+    const controls=new DOMParser().parseFromString(await (await fetch('/submission.html')).text(),'text/html');
+    const preview=document.createElement('div'),frame=document.createElement('iframe');
+    frame.width=690;document.body.append(preview,frame);
+    const doc=frame.contentDocument;
+    doc.open();doc.write('<!doctype html><html lang="zh-CN"><style>*{box-sizing:border-box}body{margin:0}</style><body></body></html>');doc.close();
+    const lines=article=>{
+      const owner=article.ownerDocument,range=owner.createRange(),base=article.getBoundingClientRect();
+      const walker=owner.createTreeWalker(article,NodeFilter.SHOW_TEXT),boxes=[];
+      for(let node=walker.nextNode();node;node=walker.nextNode()){
+        for(let i=0;i<node.length;i++){
+          if(/\s/u.test(node.data[i]))continue;
+          range.setStart(node,i);range.setEnd(node,i+1);
+          const r=range.getBoundingClientRect();
+          boxes.push([node.data[i],r.left-base.left,r.top-base.top]);
+        }
+      }
+      return boxes;
+    };
+    const source=['## 论文信息','','**题目**：Multimodal Learning for Thermal and Visible Images',
+      '**作者**：甲、乙、丙','**署名**：共同通讯作者','**单位**：示例学校','',
+      '对照原图，观察热目标、物体边缘和背景纹理在不同尺度下的变化。','','~~~python','x = 1','~~~'].join('\n');
+    for(const option of controls.querySelectorAll('#sub-theme option')){
+      const theme=option.value,draft={theme,mode:'markdown',title:'图像融合研究中的目标与纹理对照',source};
+      const {element}=await SubmissionRender.render(draft);
+      preview.replaceChildren(element);
+      await SubmissionExport.run('copy',{...draft,element});
+      const [item]=await navigator.clipboard.read();
+      doc.body.innerHTML=await (await item.getType('text/html')).text();
+      const copy=doc.querySelector('article');
+      for(const key of ['backgroundColor','backgroundImage','backgroundSize']){
+        if(copy.style[key]!==element.style[key])throw Error(theme+' clipboard lost paper '+key);
+      }
+      const code=copy.querySelector('pre');
+      if(code.style.backgroundColor==='rgb(255, 255, 255)' && code.style.color==='inherit'){
+        throw Error(theme+' white code panel needs an explicit foreground');
+      }
+      for(const width of [320,390,548]){
+        preview.style.width=doc.body.style.width=width+'px';
+        const a=lines(element),b=lines(copy);
+        if(a.length!==b.length || a.some(([c,x,y],i)=>c!==b[i][0] || Math.abs(x-b[i][1])>1 || Math.abs(y-b[i][2])>1)){
+          throw Error(theme+' preview/clipboard text moved at '+width+'px');
+        }
+      }
+    }
+    frame.remove();preview.remove();
+  });
 }
 
 // HTML 稿件常用无项目符号的列表排论文信息。校验实际剪贴板，不能只看预览或 textContent。
@@ -635,6 +704,7 @@ async function test() {
     assert.deepEqual(warnings,[]);
 
     await checkManuscriptLines(page);
+    await checkTemplateCopyLayout(page);
     await checkPaperListCopy(page);
     await checkManuscriptLinkRows(page);
     await checkImportedLinksAndVectors(page);

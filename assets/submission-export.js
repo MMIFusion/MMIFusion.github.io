@@ -216,19 +216,11 @@
   // 使首个加粗节点和后面的冒号分段。只在复制副本中将这些行还原成普通段落。
   function unwrapPaperLists(body) {
     const doc=body.ownerDocument;
-    const listLabel=/^[\s\u200b\u2060\ufeff]*(?:署名|论文)[\s\u200b\u2060\ufeff]*[:：]/u;
-    for(const list of body.querySelectorAll('ul,ol')){
-      if(list.closest('li,blockquote,pre,table,figure') ||
-         list.querySelector('ul,ol,p,div,section,article,blockquote,pre,figure,table,h1,h2,h3,h4,h5,h6') ||
-         [...list.childNodes].some(n=>n.nodeType===3 && n.data.trim()))continue;
-      const items=[...list.children];
-      if(!items.length || !items.every(item=>item.localName==='li' &&
-        (item.style.listStyleType || list.style.listStyleType)==='none' &&
-        (fieldPrefix.test(item.textContent) || listLabel.test(item.textContent))))continue;
+    for(const list of window.SubmissionRender.paperFieldLists(body)){
       const group=doc.createElement('section');
       group.style.cssText=list.style.cssText;
       group.style.removeProperty('list-style-type');
-      for(const item of items){
+      for(const item of list.children){
         const row=doc.createElement('p');
         row.style.cssText=item.style.cssText;
         row.style.removeProperty('list-style-type');
@@ -282,6 +274,21 @@
           }
           row.append(line);alignFieldStart(row);
         }else{row.append(line);prose=row;}
+      }
+      const style=block.style;
+      if(output.childElementCount>1 && (style.backgroundImage && style.backgroundImage!=='none' ||
+        style.backgroundColor && style.backgroundColor!=='transparent' ||
+        ['Top','Right','Bottom','Left'].some(side=>!['','none','hidden'].includes(style['border'+side+'Style'])))){
+        // 整组共用的底色和边框只绘制一次，避免每拆一行就多出两道边和一段留白。
+        const group=doc.createElement('section');
+        group.style.cssText=style.cssText;
+        if(block.hasAttribute('data-submission-font'))group.dataset.submissionFont='';
+        for(const row of output.children){
+          const aligned=row.style.textAlign==='left';
+          row.style.cssText='margin:0;padding:0;line-height:inherit;'+(aligned?'text-align:left;text-indent:0;':'');
+        }
+        group.append(output);block.replaceWith(group);
+        continue;
       }
       for(const row of output.children){
         // 拆分同一段中的信息行时，只在整组首尾保留原有段落留白。

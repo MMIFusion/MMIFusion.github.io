@@ -1236,7 +1236,8 @@
         }
         if(style==='index'){
           const fg=contrastInk(accent);
-          number.style.cssText='display:inline-block;font-size:0.83em;line-height:1.45;text-align:center;padding:2px 4px 2px 8px;margin-right:9px;border-radius:6px;background:'+accent+';color:'+fg+';';
+          // 富文本粘贴可能把编号末尾的不换行空格改成普通空格，保留这段宽度。
+          number.style.cssText='display:inline-block;white-space:pre-wrap;font-size:0.83em;line-height:1.45;text-align:center;padding:2px 4px 2px 8px;margin-right:9px;border-radius:6px;background:'+accent+';color:'+fg+';';
         }
         if(style==='fade'){
           if(!manual)number.textContent=number.textContent.trimEnd()+' ';
@@ -1423,12 +1424,12 @@
   function styleCode(body,look,color,pale,line){
     const variants={
       night:'background:#192338;color:#eaf2fa;border-left:4px solid '+color+';border-radius:8px',
-      paper:'background:#fff;border:1px solid '+line,
+      paper:'background:#fff;color:'+body.style.color+';border:1px solid '+line,
       stripe:'border-left:4px solid '+color+';background:'+pale,
       soft:'background:'+pale+';border-radius:14px',
       shell:'background:#17342f;color:#e2f5ea;border-top:3px solid '+color+';border-radius:5px',
       top:'background:'+pale+';border-top:4px solid '+color,
-      dashed:'background:white;border:1px dashed '+color+';border-radius:4px',
+      dashed:'background:white;color:'+body.style.color+';border:1px dashed '+color+';border-radius:4px',
       lines:'border-top:1px solid '+color+';border-bottom:1px solid '+color
     };
     for(const pre of body.querySelectorAll('pre')){
@@ -1478,7 +1479,7 @@
     if(mode==='markdown')separateTableCaptions(body,source,t);
     // 拆出图注和问答后再应用段落设置，单换行和空行分段得到相同的正文排版。
     paragraphLayout(body,settings.body);
-    formatResourceLinks(body);
+    formatPaperFields(body);
     for(const [key,look] of Object.entries(modules)){
       const chosen=settings[key];
       const color=chosen && chosen.color!=='theme'?chosen.color:t.accent;
@@ -1584,7 +1585,7 @@
       // Keep the preset's heading face when preparing rich text for WeChat.
       n.dataset.submissionFont='';
       n.style.cssText='font:700 '+(preset.size||headingSizes[level])+'px/'+(preset.leading||1.48)+' '+t.heading+';color:'+(preset.color||t.accent)+
-        ';margin:'+(preset.margin||(level<=2?'28px':'20px')+' 0 12px')+';text-align:left;overflow-wrap:anywhere;'+
+        ';margin:'+(preset.margin||(level<=2?'28px':'20px')+' 0 12px')+';text-align:left;letter-spacing:inherit;overflow-wrap:anywhere;'+
         (level===1?'padding-bottom:8px;border-bottom:2px solid '+t.accent:level===2?'padding-left:11px;border-left:4px solid '+t.accent:'');
       if(level===2 && t.motif){
         n.style.border='0';n.style.padding='0';
@@ -1771,7 +1772,7 @@
   }
 
   const resourceLabel=/^[\s\u200b\u2060\ufeff]*(?:代码链接|下载链接)[\s\u200b\u2060\ufeff]*[:：]/u;
-  const fieldLabel=/(?:(?:论文|中文|英文)?(?:题目|标题)|发表(?:时间|年份|会议|期刊|信息)?|(?:论文|通讯)?作者|(?:作者|第一作者|所属)?单位|研究团队|会议或期刊|年份|(?:论文|代码|项目|下载)(?:地址|链接)|DOI)[\s\u200b\u2060\ufeff]*[:：]/iu;
+  const fieldLabel=/(?:(?:论文|中文|英文)?(?:题目|标题)|发表(?:时间|年份|会议|期刊|信息)?|(?:论文|通讯)?作者|(?:作者|第一作者|所属)?单位|研究团队|会议或期刊|年份|(?:论文|代码|项目|下载)(?:地址|链接)|署名|论文|DOI)[\s\u200b\u2060\ufeff]*[:：]/iu;
   const fieldPrefix=new RegExp('^[\\s\\u200b\\u2060\\ufeff]*'+fieldLabel.source,'iu');
   const fieldSpace=/^[\s\u200b\u2060\ufeff]+/u;
   function textLines(nodes){
@@ -1811,9 +1812,51 @@
       finish();
     }
   }
-  function formatResourceLinks(body) {
-    // Normalize only the two resource fields. Keep the original inline nodes
-    // (including anchors and code), source-line mapping and other manual breaks.
+  // 预览和复制使用相同的识别条件，保留普通列表、编号和嵌套内容。
+  function paperFieldLists(body) {
+    return [...body.querySelectorAll('ul,ol')].filter(list=>{
+      if(!list.children.length || list.closest('li,blockquote,pre,table,figure') ||
+         list.querySelector('ul,ol,p,div,section,article,blockquote,pre,figure,table,h1,h2,h3,h4,h5,h6') ||
+         [...list.childNodes].some(n=>n.nodeType===3 && n.data.trim()))return false;
+      return [...list.children].every(item=>item.localName==='li' &&
+        (item.style.listStyleType || list.style.listStyleType)==='none' && fieldPrefix.test(item.textContent));
+    });
+  }
+  function paperLines(block) {
+    const lines=textLines(block.childNodes);
+    if(lines.length<2 || block.querySelector('img,svg,[data-submission-equation]'))return lines;
+    // 旧稿可能在冒号前或后留下一个软换行。保留空行、下一字段和独占一行的地址。
+    const breaks=block.querySelectorAll('br'),result=[lines[0]];
+    for(let i=1;i<lines.length;i++){
+      const previous=result[result.length-1],next=lines[i];
+      const first=joined(previous).trimEnd(),second=joined(next).replace(fieldSpace,'');
+      const label=first.match(fieldPrefix)?.[0];
+      const atColon=label?first===label && !resourceLabel.test(label):
+        /^[:：]/u.test(second) && fieldPrefix.test(first+second);
+      if(atColon && second && !fieldPrefix.test(second) && !breaks[i-1].closest('pre,code,kbd,a') &&
+          !previous.some(n=>n.parentElement.closest('code,kbd,a'))){
+        breaks[i-1].remove();
+        for(const n of next){n.data=n.data.replace(fieldSpace,'');if(n.data)break;}
+        previous.push(...next);
+      }else result.push(next);
+    }
+    return result;
+  }
+  function inlineFieldStart(nodes,length,block) {
+    // 只处理字段名、冒号和内容开头的整行容器，保留链接、颜色、上标和后续手动排版。
+    for(const node of nodes){
+      for(let el=node.parentElement;el && el!==block;el=el.parentElement){
+        if(!el.matches('strong,b,span,em,i,a') || el.hasAttribute('data-submission-equation'))continue;
+        if(el.style.display==='block' || el.style.display==='inline-block' && el.style.width==='100%'){
+          el.style.display='inline';el.style.removeProperty('width');
+        }
+      }
+      if(node.data.slice(Math.max(length,0)).replace(fieldSpace,''))break;
+      length-=node.length;
+    }
+  }
+  function formatPaperFields(body) {
+    if(!fieldLabel.test(body.textContent))return;
     const leaf=block=>block && block.matches('p,section,div') &&
       !block.closest('pre,table,ul,ol,blockquote,figure') &&
       !block.querySelector('p,div,section,article,pre,table,ul,ol,blockquote,figure,h1,h2,h3,h4');
@@ -1842,13 +1885,18 @@
     }
     const urlLine=nodes=>/^(?:https?:\/\/|www\.)/i.test(joined(nodes).replace(fieldSpace,'')) ||
       nodes.find(n=>n.data.replace(fieldSpace,''))?.parentElement.closest('a[href]');
-    for(const block of body.querySelectorAll('p,section,div')){
-      if(!leaf(block) || !/(?:代码链接|下载链接)/u.test(block.textContent))continue;
-      const lines=textLines(block.childNodes);
-      const infoBlock=/^(?:(?:论文|中文|英文)?(?:标题|题目)|发表|作者|单位)[\s\u200b\u2060\ufeff]*[:：]/u.test(joined(lines[0]).replace(fieldSpace,''));
+    const blocks=[...body.querySelectorAll('p,section,div')].filter(leaf);
+    for(const list of paperFieldLists(body))blocks.push(...list.children);
+    for(const block of blocks){
+      if(!fieldLabel.test(block.textContent))continue;
+      const lines=paperLines(block);
+      const infoBlock=fieldPrefix.test(joined(lines[0]));
       lines.forEach((nodes,i)=>{
-        const text=joined(nodes),label=text.match(resourceLabel)?.[0];
+        const text=joined(nodes),label=text.match(fieldPrefix)?.[0];
         if(!label || nodes.find(n=>n.data.replace(fieldSpace,''))?.parentElement.closest('code,pre,kbd,a'))return;
+        inlineFieldStart(nodes,label.length,block);
+        // 与微信复制时的独立段落对齐，仅代码和下载地址另起一行。
+        if(!resourceLabel.test(label)){align(nodes,block,i===0);return;}
         const tail=text.slice(label.length);
         if(tail.replace(fieldSpace,'')){
           // Find the colon even when the label and its punctuation have
@@ -1907,11 +1955,13 @@
     }
     const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img,mp-style-type')));
     const article=document.createElement('article');
-    article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;overflow-wrap:anywhere;word-break:normal;background:#fff;';
+    // 隔离主站的正文字距和标题紧排，具体模板和来稿的显式字距仍然优先。
+    article.style.cssText='width:100%;max-width:100%;box-sizing:border-box;font:16px/1.85 '+baseFont+';color:'+t.ink+';text-align:justify;letter-spacing:normal;overflow-wrap:anywhere;word-break:normal;';
     article.dataset.submissionFont='';
     if(mode==='html')article.style.isolation='isolate';
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:defaultTheme,headingStyles:settings});
+    // 仅用背景长属性。先设 background 简写会让浏览器在序列化时丢掉方格第二层的尺寸。
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
     // 来稿的编辑器容器已有留白时，避免叠加 DIY 模板的页边距。
     const hasOwnInset=mode==='html' && input.firstElementChild?.matches('section[data-tool="mdnice编辑器"],section[data-mpa-md-root]') &&
@@ -2592,5 +2642,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={defaultTheme,render,articleLink,linkSelection,fieldLabel,fieldPrefix,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={defaultTheme,render,articleLink,linkSelection,fieldLabel,fieldPrefix,paperFieldLists,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();
