@@ -120,7 +120,7 @@ async function checkTemplateCopyLayout(page) {
     };
     const source=['## 论文信息','','**题目**：Multimodal Learning for Thermal and Visible Images',
       '**作者**：甲、乙、丙','**署名**：共同通讯作者','**单位**：示例学校','',
-      '对照原图，观察热目标、物体边缘和背景纹理在不同尺度下的变化。','','~~~python','x = 1','~~~'].join('\n');
+      '对照原图，观察**热目标**、物体边缘和背景纹理在不同尺度下的变化。','','~~~python','x = 1','~~~'].join('\n');
     for(const option of controls.querySelectorAll('#sub-theme option')){
       const theme=option.value,draft={theme,mode:'markdown',title:'图像融合研究中的目标与纹理对照',source};
       const {element}=await SubmissionRender.render(draft);
@@ -129,12 +129,20 @@ async function checkTemplateCopyLayout(page) {
       const [item]=await navigator.clipboard.read();
       doc.body.innerHTML=await (await item.getType('text/html')).text();
       const copy=doc.querySelector('article');
-      for(const key of ['backgroundColor','backgroundImage','backgroundSize']){
+      for(const key of ['backgroundColor','backgroundImage','backgroundSize','backgroundRepeat']){
         if(copy.style[key]!==element.style[key])throw Error(theme+' clipboard lost paper '+key);
       }
+      if(copy.querySelector('[data-no-dark],[data-ignore-dm]') || copy.outerHTML.includes('gradient(')){
+        throw Error(theme+' clipboard has a text gradient or dark mode exemption');
+      }
+      for(const n of element.querySelectorAll('[style*="linear-gradient("]')){
+        const target=[...copy.querySelectorAll(n.localName)].find(v=>v.textContent===n.textContent);
+        if(!target?.style.backgroundImage.startsWith('url("data:image/png;base64,') ||
+           target.style.backgroundSize!=='100% 100%')throw Error(theme+' lost the original heading or marker decoration');
+      }
       const code=copy.querySelector('pre');
-      if(code.style.backgroundColor==='rgb(255, 255, 255)' && code.style.color==='inherit'){
-        throw Error(theme+' white code panel needs an explicit foreground');
+      if(code.style.backgroundColor && code.style.backgroundColor!=='transparent' && code.style.color==='inherit'){
+        throw Error(theme+' code panel needs an explicit foreground');
       }
       for(const width of [320,390,548]){
         preview.style.width=doc.body.style.width=width+'px';
@@ -146,6 +154,76 @@ async function checkTemplateCopyLayout(page) {
     }
     frame.remove();preview.remove();
   });
+}
+
+async function checkPaperTextures(page) {
+  const tested=await page.evaluate(async()=>{
+    const S=SubmissionRender;
+    // 微信夜间转换会替换 CSS 中独立出现的英文颜色名，不能损坏图片地址。
+    const collision='data:image/png;base64,Abcd+Red+Efgh/Blue/XYZ=';
+    const encoded=S.backgroundUrl(collision);
+    if(/\b(red|blue)\b/i.test(encoded) || S.singleBackgroundUrl({backgroundImage:encoded})!==collision){
+      throw Error('a CSS color name in Base64 must round-trip unchanged');
+    }
+    const linked='https://example.org/bg.png?q=a%2Bb';
+    if(S.singleBackgroundUrl({backgroundImage:S.backgroundUrl(linked)})!==linked)throw Error('do not rewrite remote image URLs');
+    const controls=new DOMParser().parseFromString(await (await fetch('/submission.html')).text(),'text/html');
+    const patterns=[...controls.querySelectorAll('#sub-setting-paper-pattern option')].map(n=>n.value).filter(v=>v!=='theme');
+    const urls=new Set();
+    for(const pattern of patterns){
+      const settings={paper:{pattern,color:'#28587A'}};
+      const paint=S.paperPaint(settings);
+      if(pattern==='plain'||pattern==='tint'){
+        if(paint.backgroundImage!=='none')throw Error(pattern+' must stay a solid background');
+        continue;
+      }
+      const src=S.singleBackgroundUrl(paint);
+      if(!src.startsWith('data:image/png;base64,')||!paint.backgroundColor)throw Error('no local texture for '+pattern);
+      if((pattern==='margin')!==(paint.backgroundRepeat==='no-repeat'))throw Error('wrong tile repeat for '+pattern);
+      const img=new Image();img.src=paint.backgroundImage.slice(5,-2);await img.decode();
+      const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+      const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+      if(pixels.some((val,i)=>i%4===3 && val!==255))throw Error('transparent paper on '+pattern);
+      const tone=(x,y)=>pixels[(y*img.width+x)*4];
+      if(!pixels.some((val,i)=>i%4===0 && val!==tone(0,0)))throw Error('empty pattern '+pattern);
+      if(['grid','squares'].includes(pattern) && !(tone(0,5)<tone(5,5) && tone(5,0)<tone(5,5))){
+        throw Error(pattern+' must keep both grid directions');
+      }
+      if(paint.backgroundImage===S.paperPaint({paper:{pattern,color:'#89351C'}}).backgroundImage)throw Error('stale color '+pattern);
+      urls.add(src);
+    }
+    return [patterns.length,urls.size];
+  });
+  assert.deepEqual(tested,[12,10]);
+}
+
+// 整份 HTML 和只粘贴正文片段都应保留题头装饰，不能在正文顶部留下空色块。
+async function checkTitleBackground(page) {
+  const cases=await page.evaluate(async()=>{
+    const header='<section data-submission-meta style="border-top:4px solid #153f47;padding:5px;background-color:#edf5f5;'+
+      'background-image:linear-gradient(to right,white,#f6faf1,#e4f3fb)"><h1>学术简报</h1></section>';
+    const body='<section data-submission-body><p>第一段</p></section>';
+    const variants=[header+body,'<article>'+header+body+'</article>'];
+    const results=[];
+    for(const source of variants){
+      const draft={mode:'html',source,inferTitle:true,theme:'pine-lab'};
+      const {element,title}=await SubmissionRender.render(draft);
+      await SubmissionExport.run('copy',{...draft,title,element});
+      const [item]=await navigator.clipboard.read();
+      const copy=new DOMParser().parseFromString(await (await item.getType('text/html')).text(),'text/html');
+      for(const root of [element,copy]){
+        const frame=root.querySelector('h1').parentElement;
+        const box=frame.style;
+        results.push([root.querySelectorAll('h1').length,box.borderTopWidth,box.paddingTop,
+          box.backgroundColor,box.backgroundImage.split('(')[0],frame.nextElementSibling.textContent,
+          !!frame.nextElementSibling.querySelector('[style*="gradient("]')]);
+      }
+    }
+    return results;
+  });
+  cases.forEach((entry,i)=>assert.deepEqual(entry,[1,'4px','5px','rgb(237, 245, 245)',
+    i%2?'url':'linear-gradient','第一段',false]));
 }
 
 // HTML 稿件常用无项目符号的列表排论文信息。校验实际剪贴板，不能只看预览或 textContent。
@@ -315,6 +393,7 @@ async function checkImportedLayout(page) {
       '<section style="width:36px;margin-left:-3px;border-radius:7px;height:18px;background:url('+url+') center / 100% 100% no-repeat">A</section></section>'+
       '<p style="margin:12px 0 16px;line-height:26px">段落</p><img class="wxw-img">'+
       '<section style="background:linear-gradient(0deg, #fff 0px, #def 4px, transparent 100%);height:4px"></section>'+
+      '<section style="background-image:linear-gradient(90deg,#fff6ed 0%,#f6faf1 51%,#e4f3fb 100%)">标题底色</section>'+
       '<section style="position:fixed;top:0;background-image:url(https://example.invalid/image)">正文</section></section>';
     const r=await SubmissionRender.render({source,mode:'html'}),article=r.element;
     const holder=document.createElement('div');document.body.append(holder);holder.append(article);
@@ -341,6 +420,8 @@ async function checkImportedLayout(page) {
       radius:decoration.style.borderTopLeftRadius,bgSize:decoration.style.backgroundSize,gradient:p.nextElementSibling.style.backgroundImage,
       unsafe:[body.lastElementChild.style.position,body.lastElementChild.style.backgroundImage],
       copy:[copyDeco.style.backgroundImage,copyDeco.style.width,copied.querySelector('p').style.marginBottom],
+      decorations:[copied.querySelector('p').nextElementSibling.style.backgroundImage,
+        copied.querySelector('p').nextElementSibling.nextElementSibling.style.backgroundImage],
       portable:savedDeco.style.backgroundImage==='url("'+savedImage.getAttribute('src')+'")' && !!zip.file(savedImage.getAttribute('src')),
       files:Object.keys(zip.files).filter(p=>p.startsWith('images/')).length,packageWarnings:bundle.warnings};
   });
@@ -351,6 +432,8 @@ async function checkImportedLayout(page) {
   assert.equal(result.radius,'7px');assert.equal(result.bgSize,'100% 100%');assert.match(result.gradient,/linear-gradient/);
   assert.deepEqual(result.unsafe,['','']);
   assert.deepEqual(result.copy,['url("https://mmbiz.qpic.cn/qa/layout-fixture.png")','36px','16px']);
+  assert.match(result.decorations[0],/^linear-gradient\(/,'a non-text separator may keep its gradient');
+  assert.match(result.decorations[1],/^url\("data:image\/png;base64,/,'a text-bearing background needs an independent strip');
   assert.equal(result.portable,true);assert.equal(result.files,1);
 }
 
@@ -704,6 +787,8 @@ async function test() {
     assert.deepEqual(warnings,[]);
 
     await checkManuscriptLines(page);
+    await checkPaperTextures(page);
+    await checkTitleBackground(page);
     await checkTemplateCopyLayout(page);
     await checkPaperListCopy(page);
     await checkManuscriptLinkRows(page);
@@ -890,9 +975,9 @@ $$
     for(const theme of [...previousThemes,'celadon','blueprint','terracotta','berry'])assert.ok(checks.themes[theme],theme+' appears in the theme picker');
     for(const [theme,rendered] of Object.entries(checks.themes))assert.equal(rendered.restored,theme,'standalone HTML restores '+theme);
     assert.equal(checks.themes.celadon.title,'一、章节');assert.equal(checks.themes.celadon.align,'center');
-    assert.match(checks.themes.blueprint.title,/^1\./);assert.match(checks.themes.blueprint.pattern,/linear-gradient/);
+    assert.match(checks.themes.blueprint.title,/^1\./);assert.match(checks.themes.blueprint.pattern,/^url\("data:image\/png;base64,/);
     assert.equal(checks.themes.terracotta.badge,true);assert.equal(checks.themes.terracotta.pattern,'none');
-    assert.match(checks.themes.berry.pattern,/radial-gradient/);assert.equal(checks.themes.berry.align,'center');
+    assert.match(checks.themes.berry.pattern,/^url\("data:image\/png;base64,/);assert.equal(checks.themes.berry.align,'center');
     assert.equal(checks.themes.review.quote,'1px');assert.equal(checks.themes.briefing.headingCell,'5px');
     assert.equal(checks.themes.protocol.list,'square');assert.equal(checks.themes.atlas.align,'right');
     assert.equal(checks.themes.letter.indent,'2em');assert.equal(checks.themes.proceedings.table,'2px');
@@ -957,14 +1042,14 @@ $$
     assert.deepEqual(layout.heading,['一、景深','1.\u00a0分支','对照','二、融合策略','3. 手写编号']);assert.deepEqual(layout.converted,layout.heading);
     assert.equal(layout.align,'center');assert.equal(layout.size,'26px');assert.equal(layout.headingColor,'rgb(117, 72, 151)');
     assert.equal(layout.sidebar,'4px');assert.equal(layout.underline,'2px');assert.equal(layout.bodyColor,'rgb(32, 64, 96)');assert.equal(layout.bodySize,'19px');
-    assert.match(layout.bodyFont,/sans-serif/);assert.match(layout.paper,/linear-gradient/);
+    assert.match(layout.bodyFont,/sans-serif/);assert.match(layout.paper,/^url\("data:image\/png;base64,/);
     assert.equal(layout.foreign,null);assert.equal(layout.standalone.theme,'plum');assert.deepEqual(layout.standalone.headingStyles,layout.normalized);
     assert.equal(layout.normalized.paper.color,'#164c77');assert.equal(layout.normalized.h2.size,26);
     assert.equal(layout.invalid.h1.font,'theme');assert.equal(layout.invalid.h1.color,'theme');assert.equal(layout.invalid.h1.size,'theme');
     assert.deepEqual(layout.invalid.paper,{pattern:'theme',color:'theme'});
     assert(!/data-heading-number|data-source-start|data-source-end|--sub-align-offset/.test(layout.edited));
     assert.match(layout.markdown,/## 景深/);assert.match(layout.read,/## 一、景深/);
-    assert.match(layout.copied.font,/serif/);assert.match(layout.copied.paper,/linear-gradient/);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
+    assert.match(layout.copied.font,/serif/);assert.equal(layout.copied.paper,layout.paper);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
     await checkResearchTemplates(page);
     await checkModuleEdges(page);
     console.log('Submission rendering, clipboard formulas, '+Object.keys(checks.themes).length+' themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');

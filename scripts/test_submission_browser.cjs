@@ -305,7 +305,8 @@ $$
     await p.keyboard.press('Escape');await ready();
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).fontSize),'18px');
     assert.equal(await preview.locator('[data-submission-body] p').first().evaluate(n=>getComputedStyle(n).color),'rgb(48, 72, 98)');
-    assert.match(await preview.evaluate(n=>getComputedStyle(n).backgroundImage),/gradient/);
+    assert.match(await preview.evaluate(n=>getComputedStyle(n).backgroundImage),/^url\("data:image\/png;base64,/);
+    assert.equal(await preview.evaluate(n=>getComputedStyle(n).backgroundSize),'20px 20px');
     assert.equal(await loc('#sub-word-count').textContent(),originalCount);
     assert.ok(await openHeading.evaluate(n=>n===document.activeElement));
     const label=await preview.locator('h2 [data-heading-number]').textContent();

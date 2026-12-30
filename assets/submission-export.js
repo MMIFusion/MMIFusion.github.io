@@ -152,7 +152,7 @@
     // Paint the document canvas once. Its background covers the full paper on
     // every printed sheet, including margins outside the manuscript column.
     const paperCSS='html{background-color:'+paint.backgroundColor+';background-image:'+paint.backgroundImage+
-      ';background-size:'+paint.backgroundSize+';-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:transparent}main>article{background:transparent!important}';
+      ';background-size:'+paint.backgroundSize+';background-repeat:'+paint.backgroundRepeat+';-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:transparent}main>article{background:transparent!important}';
     return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'; frame-src \'none\'"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+paperCSS+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
   }
   function clean(element,keepSections=false) {
@@ -299,6 +299,45 @@
     }
     unwrapPaperLists(body);
   }
+  // “汐萌·蓝”的标题和荧光笔触只需一条色带。按原方向和色标绘制，文字不进图片。
+  function gradientStrip(image) {
+    const match=image.length<=1024 && image.match(/^linear-gradient\((.*)\)$/);
+    if(!match)return;
+    // CSSOM 已将十六进制颜色转成 rgb/rgba，不在函数内部的逗号处分割。
+    const stops=match[1].split(/,(?![^()]*\))/).map(part=>part.trim());
+    const directions={'to top':0,'0deg':0,'to right':90,'90deg':90,'to bottom':180,'180deg':180,'to left':270,'270deg':270};
+    const angle=Object.hasOwn(directions,stops[0])?directions[stops.shift()]:180;
+    const horizontal=angle===90 || angle===270;
+    const even=stops.every(stop=>!stop.endsWith('%'));
+    const canvas=document.createElement('canvas');
+    canvas.width=horizontal?128:1;canvas.height=horizontal?1:128;
+    const ctx=canvas.getContext?.('2d');
+    if(!ctx)return;
+    const gradient=ctx.createLinearGradient(angle===270?128:0,angle===0?128:0,angle===90?128:0,angle===180?128:0);
+    for(const [i,stop] of stops.entries()){
+      const part=stop.match(/^([a-z]+|rgba?\([^()]*\))(?:\s+(\d+(?:\.\d+)?)%)?$/i);
+      // 导入稿里的复杂渐变保留原样，不猜测未指定的中间色标或像素位置。
+      if(!part || part[1].toLowerCase()==='currentcolor' || (!even && part[2]===undefined && i!==0 && i!==stops.length-1))return;
+      const offset=part[2]===undefined?i/(stops.length-1):Number(part[2])/100;
+      if(offset>1)return;
+      try{gradient.addColorStop(offset,part[1]);}catch{return;}
+    }
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,canvas.width,canvas.height);
+    return window.SubmissionRender.backgroundUrl(canvas.toDataURL('image/png'));
+  }
+  function wechatTextBackgrounds(article) {
+    const strips=new Map();
+    for(const node of article.querySelectorAll('[style*="linear-gradient("]')){
+      const css=node.style,image=css.backgroundImage;
+      // 规范 4.1.3 允许无文字的装饰渐变。保留原有分割线和纯背景。
+      if(!node.textContent.trim() || !image.startsWith('linear-gradient('))continue;
+      if(!strips.has(image))strips.set(image,gradientStrip(image));
+      const strip=strips.get(image);
+      if(!strip)continue;
+      css.backgroundImage=strip;
+      if(!css.backgroundSize || css.backgroundSize==='auto')css.backgroundSize='100% 100%';
+    }
+  }
   async function prepare(draft,kind) {
     const inert=document.implementation.createHTMLDocument(''), article=inert.importNode(draft.element,true);
     const manifest=newManifest(draft), files=new Map(),lookup=new Map(),derived=new Map(),warnings=[];
@@ -404,8 +443,10 @@
     await Promise.all(Array.from({length:Math.min(4,images.length)},worker));
     for(const [image,node] of backgrounds){
       const src=image.getAttribute('src');
-      node.style.backgroundImage=src?'url('+JSON.stringify(src)+')':'none';
+      node.style.backgroundImage=src?window.SubmissionRender.backgroundUrl(src):'none';
     }
+    // 等用户素材处理完再转换复制副本，避免把装饰色带记成插图或写入投稿包。
+    if(copying)wechatTextBackgrounds(article);
     if (embedded) warnings.push(embedded+' 处本地图片或公式已嵌入，请在公众号草稿中核对；若缺图，可单独粘贴或从投稿包补入。');
     if (externalLinks) warnings.push(externalLinks+' 处图片使用外部链接。请在微信草稿中核对显示，也可换成公众号素材链接后再复制。');
     for(const node of article.querySelectorAll('[data-missing-image],[data-invalid-formula]')) {

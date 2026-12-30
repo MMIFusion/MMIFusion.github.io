@@ -1848,7 +1848,7 @@
   }
   function paintPaper(){
     const paint=SubmissionRender.paperPaint(styles.get(),theme.value);
-    for(const [key,value] of Object.entries({color:paint.backgroundColor,image:paint.backgroundImage,size:paint.backgroundSize})){
+    for(const [key,value] of Object.entries({color:paint.backgroundColor,image:paint.backgroundImage,size:paint.backgroundSize,repeat:paint.backgroundRepeat})){
       document.body.style.setProperty('--sub-paper-'+key,value);
     }
   }

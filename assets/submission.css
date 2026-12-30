@@ -473,6 +473,7 @@
   background-color: var(--sub-paper-color,#fff);
   background-image: var(--sub-paper-image,none);
   background-size: var(--sub-paper-size,auto);
+  background-repeat: var(--sub-paper-repeat,repeat);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }

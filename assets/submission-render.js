@@ -647,26 +647,69 @@
     }
     return result;
   }
+  // 微信规范 4.1.2、4.3.3：文字下的 CSS 渐变会在深色模式下被合并为纯色。
+  // 只绘制可重复的小底图，文字仍可编辑。反复试色时限制缓存数量。
+  const paperTiles=new Map();
+  function paperTexture(pattern,ink,base,shade){
+    const key=pattern+ink;
+    if(paperTiles.has(key))return paperTiles.get(key);
+    const [w,h,size]={
+      grid:[20,20],squares:[11,11],dots:[14,14],diagonal:[17,17],cross:[20,20],
+      ruled:[1,28,'100% 28px'],notebook:[1,31,'100% 31px'],margin:[7,1,'7px 100%'],
+      wash:[1,128,'100% 100%'],edges:[1,128,'100% 100%']
+    }[pattern];
+    const tile=document.createElement('canvas');
+    tile.width=2*w;tile.height=2*h;
+    const ctx=tile.getContext?.('2d');
+    if(!ctx)return {};
+    ctx.scale(2,2);
+    ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=shade(.23);
+    if(pattern==='grid'||pattern==='squares'||pattern==='ruled'){
+      ctx.fillRect(0,0,w,1);
+      if(pattern!=='ruled')ctx.fillRect(0,0,1,h);
+    }else if(pattern==='margin')ctx.fillRect(5,0,2,1);
+    else if(pattern==='notebook'){
+      ctx.fillStyle=shade(.12);ctx.fillRect(0,26,1,1);
+      ctx.fillStyle=shade(.16);ctx.fillRect(0,30,1,1);
+    }else if(pattern==='dots'){
+      ctx.beginPath();ctx.arc(2,2,1.3,0,2*Math.PI);ctx.fill();
+    }else if(pattern==='diagonal'||pattern==='cross'){
+      ctx.strokeStyle=shade(pattern==='cross'?.075:.09);
+      // 45 度线沿法线偏移半个像素，端点越过图块边缘以免平铺断线。
+      ctx.translate(0,Math.SQRT1_2);
+      for(const offset of [0,w]){
+        ctx.beginPath();ctx.moveTo(-1,offset+1);ctx.lineTo(w+1,offset-w-1);ctx.stroke();
+        if(pattern==='cross'){
+          ctx.beginPath();ctx.moveTo(-1,-offset-1);ctx.lineTo(w+1,w-offset+1);ctx.stroke();
+        }
+      }
+    }else{
+      const ramp=ctx.createLinearGradient(0,0,0,h);
+      if(pattern==='edges'){
+        ramp.addColorStop(0,shade(.11));ramp.addColorStop(.18,'white');
+        ramp.addColorStop(.82,'white');ramp.addColorStop(1,shade(.11));
+      }else{ramp.addColorStop(0,shade(.13));ramp.addColorStop(1,'white');}
+      ctx.fillStyle=ramp;ctx.fillRect(0,0,w,h);
+    }
+    const texture={backgroundImage:backgroundUrl(tile.toDataURL('image/png')),backgroundSize:size||w+'px '+h+'px'};
+    if(paperTiles.size>=64)paperTiles.delete(paperTiles.keys().next().value);
+    paperTiles.set(key,texture);
+    return texture;
+  }
   function paperPaint(styles,theme=defaultTheme) {
     const paper=normalizeHeadingStyles(styles).paper;
     const preset=Object.hasOwn(themes,theme)?themes[theme]:themes[defaultTheme];
     const pattern=paper.pattern==='theme'?(preset.paperPattern||'plain'):paper.pattern;
-    if(pattern==='plain')return {backgroundColor:'#ffffff',backgroundImage:'none',backgroundSize:'auto'};
+    const paint={backgroundColor:'#ffffff',backgroundImage:'none',backgroundSize:'auto',backgroundRepeat:'repeat'};
+    if(pattern==='plain')return paint;
     const ink=paper.color==='theme'?preset.accent:paper.color;
     const channel=i=>parseInt(ink.slice(i,i+2),16);
     const shade=amount=>'rgb('+[1,3,5].map(i=>Math.round(255+(channel(i)-255)*amount)).join(',')+')';
-    const line=shade(.23),rule='linear-gradient(to bottom,'+line+' 1px,transparent 1px)';
-    const grid=rule+',linear-gradient(to right,'+line+' 1px,transparent 1px)';
-    const patterns={grid,squares:grid,ruled:rule,
-      cross:[45,135].map(a=>'repeating-linear-gradient('+a+'deg,'+shade(.075)+' 0 1px,transparent 1px 14px)').join(','),
-      notebook:'repeating-linear-gradient(to bottom,transparent 0 26px,'+shade(.12)+' 26px 27px,transparent 27px 30px,'+shade(.16)+' 30px 31px)',
-      edges:'linear-gradient(to bottom,'+shade(.11)+',white 18%,white 82%,'+shade(.11)+')',
-      diagonal:'repeating-linear-gradient(135deg,'+shade(.09)+' 0 1px,transparent 1px 12px)',
-      margin:'linear-gradient(to right,transparent 5px,'+line+' 5px 7px,transparent 7px)',
-      wash:'linear-gradient(to bottom,'+shade(.13)+',#ffffff)',
-      dots:'radial-gradient(circle at 2px 2px,'+line+' 1.2px,transparent 1.4px)',tint:'none'};
-    return {backgroundColor:shade(pattern==='tint'?.10:.035),backgroundImage:patterns[pattern],
-      backgroundSize:({dots:'14px 14px',grid:'20px 20px',squares:'11px 11px',ruled:'100% 28px'})[pattern]||'auto'};
+    paint.backgroundColor=shade(pattern==='tint'?.10:.035);
+    if(pattern==='tint')return paint;
+    if(pattern==='margin')paint.backgroundRepeat='no-repeat';
+    return Object.assign(paint,paperTexture(pattern,ink,paint.backgroundColor,shade));
   }
   const blockTags = new Set('address article aside blockquote dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li main ol p pre section table ul'.split(' '));
   const contentTags = new Set('a abbr article b blockquote br caption code col colgroup dd del div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img kbd li mark ol p pre s section small span strong sub sup table tbody td tfoot th thead tr u ul'.split(' '));
@@ -1424,17 +1467,19 @@
   function styleCode(body,look,color,pale,line){
     const variants={
       night:'background:#192338;color:#eaf2fa;border-left:4px solid '+color+';border-radius:8px',
-      paper:'background:#fff;color:'+body.style.color+';border:1px solid '+line,
+      paper:'background:#fff;border:1px solid '+line,
       stripe:'border-left:4px solid '+color+';background:'+pale,
       soft:'background:'+pale+';border-radius:14px',
       shell:'background:#17342f;color:#e2f5ea;border-top:3px solid '+color+';border-radius:5px',
       top:'background:'+pale+';border-top:4px solid '+color,
-      dashed:'background:white;color:'+body.style.color+';border:1px dashed '+color+';border-radius:4px',
+      dashed:'background:white;border:1px dashed '+color+';border-radius:4px',
       lines:'border-top:1px solid '+color+';border-bottom:1px solid '+color
     };
     for(const pre of body.querySelectorAll('pre')){
       if(pre.closest('table,figure,[data-formula]')||pre.querySelector('img'))continue;
-      pre.style.cssText+=';border:0;padding:12px 14px;max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;text-indent:0;color:inherit;background:transparent;'+variants[look];
+      // 浅色代码块同时声明前景和底色，避免微信夜间模式只调整继承的字色。
+      const ink=look==='lines'?'inherit':body.style.color;
+      pre.style.cssText+=';border:0;padding:12px 14px;max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;text-indent:0;color:'+ink+';background:transparent;'+variants[look];
       for(const code of pre.querySelectorAll('code')){
         Object.assign(code.style,{color:'inherit',backgroundColor:'transparent',padding:'0',fontFamily:typefaces.mono});
         code.dataset.submissionFont='';
@@ -1634,8 +1679,18 @@
     const bound=match[2]==='%'?100:match[2]==='px'?limit:match[2]==='pt'?limit*0.75:limit/16;
     return (negative || number>=0) && Math.abs(number)<=bound;
   }
+  function backgroundUrl(src) {
+    // 微信深色模式会在 CSS 中解析颜色名。编码 Base64 分隔符，避免把 “+Red+” 等片段当作颜色。
+    if(rasterPrefix.test(src)){
+      const start=src.indexOf(',')+1;
+      src=src.slice(0,start)+encodeURIComponent(src.slice(start));
+    }
+    return 'url('+JSON.stringify(src)+')';
+  }
   function singleBackgroundUrl(css) {
-    return /^url\("([^"\\]+)"\)$/.exec(css.backgroundImage)?.[1]||'';
+    const src=/^url\("([^"\\]+)"\)$/.exec(css.backgroundImage)?.[1]||'';
+    if(!/^data:image\/\w+;base64,/i.test(src))return src;
+    return src.replace(/%2B|%2F|%3D/gi,part=>decodeURIComponent(part));
   }
   const layoutKeywords={
     display:/^(block|inline|inline-block|flex|inline-flex)$/,
@@ -1961,7 +2016,7 @@
     if(mode==='html')article.style.isolation='isolate';
     article.lang='zh-CN';
     article.dataset.submissionLayout=JSON.stringify({version:1,theme:Object.hasOwn(themes,theme)?theme:defaultTheme,headingStyles:settings});
-    // 仅用背景长属性。先设 background 简写会让浏览器在序列化时丢掉方格第二层的尺寸。
+    // 单独保留底色。接收端即使移除背景图片也能显示相同色系的浅色纸面。
     Object.assign(article.style,paperPaint(settings,theme));applyType(article,settings.body);
     // 来稿的编辑器容器已有留白时，避免叠加 DIY 模板的页边距。
     const hasOwnInset=mode==='html' && input.firstElementChild?.matches('section[data-tool="mdnice编辑器"],section[data-mpa-md-root]') &&
@@ -2059,7 +2114,7 @@
           let mapped;
           if(resolveImage){try{mapped=await resolveImage(src,from);}catch{}}
           const url=safeImage(typeof mapped==='string'?mapped:mapped?.src,true) || wechatImageUrl(src) || (rasterPrefix.test(src)?src:'');
-          if(url)to.style.backgroundImage='url('+JSON.stringify(url)+')';
+          if(url)to.style.backgroundImage=backgroundUrl(url);
           else if(localImageRef(src.trim())){
             const name=src.split(/[?#]/,1)[0].split('/').pop().slice(0,80);
             to.dataset.missingImage='排版背景'+(name?' · '+name:'');
@@ -2344,6 +2399,11 @@
     if(mode==='html')groupLooseHtmlFields(body);
     // A standalone export stores its title outside the editable body.
     const priorTitle=mode==='html'?standaloneArticle(fragment)?.querySelector(':scope > [data-submission-meta] > h1'):null;
+    if(title && priorTitle?.parentElement.hasAttribute('style')){
+      // 题头色带、内边距和顶线属于外层标题栏，仍按普通来稿的样式白名单读取。
+      importStyle(priorTitle.parentElement,article.firstElementChild);
+      importBackground(priorTitle.parentElement,article.firstElementChild);
+    }
     if(title && priorTitle && priorTitle.textContent.trim()===title.trim()){
       const heading=copy(priorTitle);
       if(heading && priorTitle.getAttribute('data-heading-layout')===''){
@@ -2368,8 +2428,15 @@
         if(first.hasAttribute('data-source-start')){
           metaHeading.dataset.sourceStart=first.dataset.sourceStart;metaHeading.dataset.sourceEnd=first.dataset.sourceEnd;
         }
-        if(mode==='html')metaHeading.replaceWith(first);
-        else{
+        if(mode==='html'){
+          const frame=first.parentElement;
+          // 片段里只有标题的 section 随标题一起移出，正文共用的容器留在原处。
+          if(frame!==body && frame.localName==='section' && frame.childElementCount===1 &&
+             frame.textContent.trim()===first.textContent.trim()){
+            frame.dataset.submissionMeta='';
+            metaHeading.parentElement.replaceWith(frame);
+          }else metaHeading.replaceWith(first);
+        }else{
           metaHeading.replaceChildren();
           while(first.firstChild)metaHeading.append(first.firstChild);
           first.remove();
@@ -2415,7 +2482,7 @@
     const body=editableClone(article.querySelector('[data-submission-body]')||article);
     if(body.hasAttribute('data-source-has-title')){
       const first=article.querySelector(':scope > [data-submission-meta] > h1');
-      if(first)body.prepend(editableClone(first));
+      if(first)body.prepend(editableClone(first.parentElement.style.length?first.parentElement:first));
     }
     for(const number of body.querySelectorAll('[data-heading-number]'))number.remove();
     for(const node of [body,...body.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
@@ -2642,5 +2709,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={defaultTheme,render,articleLink,linkSelection,fieldLabel,fieldPrefix,paperFieldLists,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={defaultTheme,render,articleLink,linkSelection,fieldLabel,fieldPrefix,paperFieldLists,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,backgroundUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
 })();
