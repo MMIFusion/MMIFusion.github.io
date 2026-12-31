@@ -26,6 +26,21 @@ module.exports=async function testLocalImages(page){
     return {bytes,zip,manifest:JSON.parse(await zip.file('manifest.json').async('string'))};
   }
   const source=sourceField(page);
+  await open('model.md','![示例图](assets/submission-model.png)\n图 1　取值为 $x$ 的输入');
+  await page.locator('[data-source-mode="html"]').click();
+  await page.waitForFunction(()=>document.querySelector('#sub-source').value.includes('<img'));
+  const model=await source.inputValue();
+  assert.match(model,/src="assets\/submission-model\.png"/,'keep the image usable on another host');
+  await source.fill(model.replace('输入','结果').replace('; width: 100%','; width: 62%'));
+  await page.waitForFunction(()=>document.querySelector('#sub-preview img')?.style.width==='62%' &&
+    document.querySelector('#sub-preview img').naturalWidth>0);
+  const exported=await packageDraft();
+  assert.deepEqual(exported.manifest.missing,[]);
+  assert.equal(exported.manifest.illustrations.filter(row=>!row.tex).length,1);
+  assert.match(await exported.zip.file('article.html').async('string'),/width: 62%/);
+  const markdown=await exported.zip.file('article.md').async('string');
+  assert.match(markdown,/width: 62%/,'a hand-edited width must survive the portable Markdown');
+  assert.ok(markdown.includes('$x$'));
   await open('draft.md','![甲](a.png)\n\n![乙](b.png)');
   await images.setInputFiles([{name:'a.png',mimeType:'image/png',buffer:bitmap},
     {name:'b.png',mimeType:'image/png',buffer:await fs.readFile(path.join(__dirname,'../assets/submission-model.png'))}]);

@@ -467,6 +467,9 @@
   .sub-preview-paper :is(img,svg) { max-width: 100% !important; max-height: min(235mm,calc(100vh - 42mm)) !important; height: auto !important; object-fit: contain; }
   .sub-preview-paper :is(pre,code) { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
   .sub-preview-paper :is(pre,blockquote,table,tbody) { break-inside: auto; }
+  .sub-preview-paper [data-keep-next] { break-after: avoid-page; }
+  .sub-preview-paper [data-keep-next] + * { break-before: avoid-page; }
+  .sub-preview-paper :is([data-keep-block],p[data-keep-next],[data-keep-next] + p) { break-inside: avoid-page; }
   .sub-preview-paper p { orphans: 2; widows: 2; }
   .sub-preview-paper table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
   .sub-preview-paper :is(th,td) { white-space: normal !important; overflow-wrap: anywhere !important; word-break: break-word !important; }

@@ -14,6 +14,7 @@
   const MAX_FILES=80,MAX_BYTES=40*1024*1024,MAX_IMAGE=12*1024*1024,MAX_SOURCE=4*1024*1024;
   // Older local drafts can still reference the original built-in illustrations.
   const bundledImages=new Set(['assets/submission-model.png','assets/metric-samples/entrance-fused.png']);
+  const bundledPaths=new Map([...bundledImages].map(path=>[new URL(path,document.baseURI).href,path]));
   const empty={mode:'markdown',source:'',title:'',theme:SubmissionRender.defaultTheme,author:author.defaultValue,affiliation:affiliation.defaultValue};
   const example={
     ...empty,
@@ -137,6 +138,7 @@
     const file=attachment(src);
     if(file)return {src:file.src,id:file.id};
     if(bundledImages.has(cleanPath(src)))return new URL(cleanPath(src),document.baseURI).href;
+    if(bundledPaths.has(src))return src;
     return undefined;
   }
   function setModeControls() {
@@ -290,14 +292,17 @@
   }
   function stableBody(){
     const body=SubmissionRender.toEditableBody(current,{includeTitle:titleFromPaste});
+    // 编辑稿保留站内相对路径，不绑定生成预览时的域名或本地端口。
     for(const img of body.querySelectorAll('img')){
-      const a=attachment(img.getAttribute('src'));
-      if(a)img.setAttribute('src',a.path);
+      const src=img.getAttribute('src');
+      const path=attachment(src)?.path || bundledPaths.get(src);
+      if(path)img.setAttribute('src',path);
       img.removeAttribute('data-asset-id');
     }
     for(const node of body.querySelectorAll('[style*="url("]')){
       const url=SubmissionRender.singleBackgroundUrl(node.style),file=assets.find(a=>a.src===url);
-      if(file)node.style.backgroundImage='url('+JSON.stringify(file.path)+')';
+      const path=file?.path || bundledPaths.get(url);
+      if(path)node.style.backgroundImage=SubmissionRender.backgroundUrl(path);
     }
     return body;
   }

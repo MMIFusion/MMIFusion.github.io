@@ -45,7 +45,7 @@ async function main(){
       const table=['| Case | Measurement |','| --- | --- |',...Array.from({length:rows},(_,i)=>'| ROW'+String(i).padStart(3,'0')+' | Preserved across table and page boundaries. |')].join('\n');
       const para=Array.from({length:35},(_,i)=>'Paragraph '+i+' — Typical academic copy wraps naturally. The discussion continues with the method, its limitations and the model results.').join('\n\n');
       const source=[para,'## 不同尺度的融合','$$F = \\frac{I+V}{2}$$','![Model diagram](https://submission.test/assets/submission-model.png)\n图 1　模型结构',
-        '~~~python\nprint("CODEMARKER")\n~~~','问：两种模态？\n答：红外与可见光。',table,para,'ENDMARKER'].join('\n\n');
+        '~~~python\nprint("CODEMARKER")\nprint("CODEEND")\n~~~','问：QUERY 两种模态？\n答：REPLY 红外与可见光。','表 1　TABLECAP',table,para,'ENDMARKER'].join('\n\n');
       const draft={mode:'markdown',theme:'journal',title:'论文解读 / Print margin test',author:'汐萌',affiliation:'视觉融合实验室',source,
         headingStyles:{image:{look:'album'},caption:{look:'ticket'},qa:{look:'bubble'},code:{look:'night'},
           table:{look:'three-lines'},h2:{style:'reverse',numbering:'padded'}}};
@@ -58,6 +58,8 @@ async function main(){
     await view.waitForFunction(()=>{const b=document.querySelector('[data-print]');return b&&!b.disabled;});
     assert.equal(await view.locator('article svg').count(),1);
     assert.equal(await view.locator('article img').evaluate(img=>img.naturalWidth>0),true);
+    assert.equal(await view.locator('article [data-keep-next]').count(),3,'picture, question and table title each stay with their neighbour');
+    assert.equal(await view.locator('pre[data-keep-block]').count(),1);
     assert.deepEqual(await view.locator('article').evaluate(el=>{
       const s=sel=>el.querySelector(sel).style;
       return [s('h2').color,s('pre').backgroundColor,s('th').borderTopWidth,
@@ -97,6 +99,10 @@ async function main(){
       const rows=text.match(/ROW\d{3}/g)||[];
       assert.equal(rows.length,rowCount);assert.equal(new Set(rows).size,rowCount);assert((text.match(/Measurement/g)||[]).length>=2,'table header must repeat');
       assert(text.includes('CODEMARKER')&&text.includes('ENDMARKER'));assert(!text.includes('保存为 PDF'));
+      const sheets=text.split('\f');
+      for(const [start,end] of [['CODEMARKER','CODEEND'],['QUERY','REPLY'],['TABLECAP','ROW000']]){
+        assert(sheets.some(s=>s.includes(start)&&s.includes(end)),id+' split '+start+' and '+end);
+      }
       console.log(id+': '+pages.length+' pages; minimum left/top/right/bottom '+minima.map(n=>n.toFixed(1)).join(' / ')+' mm');
     }
   }finally{

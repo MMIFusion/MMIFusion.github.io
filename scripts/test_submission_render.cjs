@@ -749,6 +749,49 @@ async function checkModuleEdges(page){
   }
 }
 
+// 同一篇稿件直接选样式，与转 HTML 后只改文字、再选同一组样式，结果应该一致。
+async function checkModuleReplacement(page){
+  const cases=await page.evaluate(async()=>{
+    const S=SubmissionRender;
+    const source=['正文**重点**和**手改**。','问：如何选图？\n答：看 $x$。','> 先核对原图。','---',
+      '表 1　系数 $k$ 的比较','| 模型 | 测量值 |\n| --- | ---: |\n| A | 13 |',
+      '~~~python\noutput = run(x)\n~~~','最后一段。'].join('\n\n');
+    const mix=(qa,caption,emphasis,table,code)=>({qa:{look:qa},caption:{look:caption},emphasis:{look:emphasis},
+      table:{look:table},code:{look:code},body:{tracking:'0.05',indent:'2'}});
+    const original=mix('bubble','bracket','label','first','night');
+    const next=mix('thread','ticket','double','three-lines','top');
+    const plain=mix('plain','plain','plain','plain','plain');
+    const signature=el=>{
+      const p=s=>[...el.querySelectorAll('p')].find(n=>n.textContent.startsWith(s));
+      const nodes=[el.querySelector('strong'),p('问'),p('答'),p('表 1'),el.querySelector('th'),
+        el.querySelector('td'),el.querySelector('td:last-child'),el.querySelector('pre'),el.querySelector('pre code')];
+      const properties=['fontFamily','color','fontSize','fontWeight','padding','margin','borderLeft',
+        'borderRight','borderBottom','borderRadius','textAlign','textIndent','letterSpacing','backgroundColor'];
+      return nodes.map(n=>n?properties.map(key=>n.style[key]):null);
+    };
+    const report=[];
+    for(const [from,theme] of [['roundtable','iris'],['iris','roundtable'],['errata','milestones']]){
+      const start=(await S.render({source,theme:from,headingStyles:original})).element;
+      const editor=S.toEditableBody(start);
+      const marked=editor.querySelectorAll('strong')[1];
+      marked.style.color='#812a5d';marked.style.backgroundColor='#f0ddee';
+      const html=editor.innerHTML.replace('最后一段','新段落');
+      for(const headingStyles of [next,plain,{}]){
+        const opts={theme,headingStyles};
+        const fresh=(await S.render({...opts,source:source.replace('最后一段','新段落')})).element;
+        const changed=(await S.render({...opts,mode:'html',source:html})).element;
+        const ink=changed.querySelectorAll('strong')[1].style;
+        if(ink.color!=='rgb(129, 42, 93)'||ink.backgroundColor!=='rgb(240, 221, 238)')throw Error('lost a hand-edited color');
+        if(headingStyles===next && !changed.querySelector('[data-submission-part="caption"] [data-formula] svg'))throw Error('formula disrupted caption');
+        if(headingStyles===plain && changed.querySelector('pre').style.backgroundColor!=='transparent')throw Error('plain retained code background');
+        report.push([from,theme,signature(fresh),signature(changed)]);
+      }
+    }
+    return report;
+  });
+  for(const [from,to,fresh,changed] of cases)assert.deepEqual(changed,fresh,from+' to '+to+' retained old module styles');
+}
+
 async function test() {
   const url = 'http://127.0.0.1:8138/';
   const root = path.resolve(__dirname,'..');
@@ -1052,6 +1095,7 @@ $$
     assert.match(layout.copied.font,/serif/);assert.equal(layout.copied.paper,layout.paper);assert.equal(layout.copied.text,layout.heading[0]);assert(!layout.copied.meta);
     await checkResearchTemplates(page);
     await checkModuleEdges(page);
+    await checkModuleReplacement(page);
     console.log('Submission rendering, clipboard formulas, '+Object.keys(checks.themes).length+' themes, per-level typography, source ranges, paper patterns and round-trip editing passed.');
   } finally {await browser.close();}
 }

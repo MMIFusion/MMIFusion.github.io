@@ -1303,6 +1303,7 @@
   }
   function inheritType(root,settings,body) {
     for(const node of root.querySelectorAll('section[style],div[style],p[style],li[style],b[style],strong[style],i[style],em[style],u[style],span[style]')){
+      if(body && node.hasAttribute('data-submission-auto'))continue;
       if(node.closest('svg,[data-formula],[data-mathml],a,code,pre,kbd,mark') ||
           body && node.closest('h1,h2,h3,h4,h5,h6,figcaption,caption,[data-submission-part="caption"]'))continue;
       if(settings.font!=='theme')node.style.removeProperty('font-family');
@@ -1339,12 +1340,25 @@
   // 单换行的问答也保留逐行定位。普通段落、论文信息和嵌套换行不拆分。
   const qaLead=/^\s*([问答QA])\s*(?:\d+)?\s*[:：]\s*\S/i;
   const captionLead=/^(图|表|fig(?:ure)?\.?|table)\s*(?:[A-Z]?\d+|[一二三四五六七八九十]+|[IVX]+)(?:[.．–-]\d+)*(?!\s*(?:的|所示|显示|展示|中|表明|给出))(?:[.、:：\s]|$)/i;
-  // Markdown 的单换行会变成 br。仅拆开独立成行的图与图注、成对问答，原有公式与代码节点原样移入。
+  // 只拆开相邻的问答行，前后的普通文字仍按原段落和换行排列。
+  function pairedLines(lines){
+    const groups=[];
+    let start=0;
+    for(let i=0;i+1<lines.length;i++){
+      if(!/^[问Q]/i.test(qaLead.exec(lines[i])?.[1]||'') || !/^[答A]/i.test(qaLead.exec(lines[i+1])?.[1]||''))continue;
+      if(start<i)groups.push([start,i]);
+      groups.push([i,i+1],[i+1,i+2]);
+      start=i+2;i++;
+    }
+    if(groups.length && start<lines.length)groups.push([start,lines.length]);
+    return groups;
+  }
+  // Markdown 的单换行会变成 br。原有公式与代码节点原样移入。
   function splitRichLines(body,qa,figures,t){
     for(const p of body.querySelectorAll('p')){
       if(p.closest('blockquote,table,li,figure,pre')||!p.querySelector(':scope > br'))continue;
       const img=p.querySelector('img');
-      if(img ? !figures : !qa || !qaLead.test(p.textContent))continue;
+      if(img ? !figures : !qa)continue;
       const begin=Number(p.dataset.sourceStart),end=Number(p.dataset.sourceEnd);
       const lines=[[]];
       for(const node of p.childNodes){
@@ -1354,25 +1368,32 @@
       if(Number.isInteger(begin) && end-begin!==lines.length)continue;
       const text=lines.map(nodes=>nodes.map(n=>n.textContent).join('').trim());
       if(img){
-        if(!Number.isInteger(begin)||lines.length!==2||text[0]||!lines[0].some(n=>n.contains(img))||
+        if(lines.length!==2||text[0]||!lines[0].some(n=>n.contains(img))||
            p.querySelectorAll('img').length!==1||img.closest('[data-formula],[data-tex],[data-wx-emoji]')||
            smallIllustration(img,body)||!/^(图|fig)/i.test(captionLead.exec(text[1])?.[1]||''))continue;
-      }else if(lines.length%2 || text.some((line,i)=>{
-        const m=qaLead.exec(line);
-        return !m || !(i%2?/[答A]/i:/[问Q]/i).test(m[1]);
-      }))continue;
+      }
+      const groups=img?[[0,1],[1,2]]:pairedLines(text);
+      if(!groups.length)continue;
       const fragment=document.createDocumentFragment();
-      lines.forEach((nodes,i)=>{
+      for(const [i,stop] of groups){
         const part=p.cloneNode(false);
         if(i)part.removeAttribute('id');
-        if(img && !i && t.frameImageParagraphs)decorate(part,'figure',t);
+        if(img && !i){
+          if(t.frameImageParagraphs)decorate(part,'figure',t);
+          part.style.textIndent='0';
+        }
         if(img && i && t===themes.ximengblue)decorate(part,'figcaption',t);
+        if(!img && i && p.hasAttribute('data-submission-auto'))part.dataset.submissionSoft='';
         if(Number.isInteger(begin)){
           part.dataset.sourceStart=String(begin+i);
-          part.dataset.sourceEnd=String(begin+i+1);
+          part.dataset.sourceEnd=String(begin+stop);
         }
-        part.append(...nodes);fragment.append(part);
-      });
+        for(let j=i;j<stop;j++){
+          if(j!==i)part.append(document.createElement('br'));
+          part.append(...lines[j]);
+        }
+        fragment.append(part);
+      }
       p.replaceWith(fragment);
     }
   }
@@ -1388,6 +1409,7 @@
       if(!lines[line] || lines[line].includes('|') || [...row.cells].slice(1).some(n=>n.textContent.trim()||n.children.length))continue;
       const p=document.createElement('p');
       decorate(p,'p',t);
+      p.dataset.submissionAuto='';
       if(t.paragraphIndent)p.style.textIndent=t.paragraphIndent;
       p.dataset.sourceStart=String(line);p.dataset.sourceEnd=table.dataset.sourceEnd;
       table.dataset.sourceEnd=String(line);
@@ -1409,8 +1431,8 @@
   }
   // 分块装饰只写行内样式，正文、图片尺寸、公式及源稿行号保持可追溯。
   // 只处理带表头的简单数据表。公众号常用无表头或合并单元格的表格排版图文。
-  function styleDataTables(body,look,color,pale,line){
-    for(const table of body.querySelectorAll('table')){
+  function styleDataTables(tables,look,color,pale,line){
+    for(const table of tables){
       const first=table.rows[0];
       if(!first || first.cells.length<2 || !first.querySelector('th') ||
           table.querySelector('table,img,[rowspan],[colspan]') || table.parentElement.closest('table'))continue;
@@ -1421,6 +1443,7 @@
           // 不改 text-align，数字列可继续右对齐。
           const header=i===0;
           Object.assign(cell.style,{padding:look==='compact'?'4px 6px':'8px 9px',color:'inherit',backgroundColor:'transparent',border:'0',overflowWrap:'anywhere'});
+          if(look==='plain')continue;
           if(look==='three-lines'){
             if(header){cell.style.borderTop='2px solid '+color;cell.style.borderBottom='1px solid '+color;}
             if(i===last)cell.style.borderBottom='2px solid '+color;
@@ -1436,27 +1459,56 @@
       }
     }
   }
-  function styleCaptions(body,look,color,pale){
+  // 题注只关联紧邻的图表，正文里“图 1 显示……”等引用不参与排版或分页。
+  function captionTarget(p){
+    if(p.nodeName!=='P')return p.parentElement;
+    const tag=captionLead.exec(p.textContent.trim());
+    if(!tag)return null;
+    const prev=p.previousElementSibling,next=p.nextElementSibling;
+    if(/^(表|table)/i.test(tag[1])){
+      if(next?.matches('table'))return next;
+      return prev?.matches('table')?prev:null;
+    }
+    if(prev?.matches('figure,img'))return prev;
+    if(prev?.matches('p') && (prev.querySelector(':scope > [data-missing-image]:only-child') ||
+      (!prev.textContent.trim() && prev.querySelector('img:not([data-tex])'))))return prev;
+    return null;
+  }
+
+  // 只约束题注与对应的表头或末行，不把整张长表锁在同一页。
+  function pairForPrint(body){
+    // 短代码尽量同页。长代码允许从本页开始跨页，避免留下大块空白。
+    for(const pre of body.querySelectorAll('pre')){
+      const code=pre.textContent.trim();
+      if(code.length<=600 && code.split('\n').length+pre.querySelectorAll('br').length<=12)pre.dataset.keepBlock='';
+    }
+    const captions=[];
+    for(const p of body.querySelectorAll('p,figcaption,caption')){
+      if(p.closest('blockquote,li,pre,td,th') || p.querySelector('img,br,[display="true"],[data-display="block"]'))continue;
+      const next=p.nextElementSibling;
+      const target=captionTarget(p);
+      if(target){
+        captions.push(p);
+        if(p.nodeName==='P')(target===next?p:target).dataset.keepNext='';
+      }else if(next?.matches('p') && /^[问Q]/i.test(qaLead.exec(p.textContent)?.[1]||'') &&
+        /^[答A]/i.test(qaLead.exec(next.textContent)?.[1]||'')){
+        p.dataset.keepNext='';
+      }
+    }
+    return captions;
+  }
+  function styleCaptions(captions,ink,look,color,pale){
     const variants={
       center:'text-align:center;color:'+color,
       left:'text-align:left;color:'+color,
       right:'text-align:right;color:'+color,
       'caption-rule':'border-top:1px solid '+color+';padding-top:6px',
       ticket:'text-align:left;border-left:3px solid '+color+';padding-left:8px',
-      backdrop:'background:'+pale+';border-radius:4px;padding:5px 9px',
+      backdrop:'background:'+pale+';color:'+ink+';border-radius:4px;padding:5px 9px',
       bracket:'border-left:2px solid '+color+';border-right:2px solid '+color+';padding:0 6px',
       serif:'font-family:'+typefaces.serif+';font-size:15px;color:'+color
     };
-    for(const p of body.querySelectorAll('p,figcaption,caption')){
-      if(p.closest('blockquote,li,pre,td,th')||p.querySelector('img,br,[data-formula]'))continue;
-      if(p.nodeName==='P'){
-        const tag=captionLead.exec(p.textContent.trim());
-        if(!tag)continue;
-        const prev=p.previousElementSibling,next=p.nextElementSibling;
-        if(/^(表|table)/i.test(tag[1])){
-          if(!prev?.matches('table')&&!next?.matches('table'))continue;
-        }else if(!prev?.matches('figure,img')&&!(prev?.matches('p')&&!prev.textContent.trim()&&prev.querySelector('img:not([data-tex])')))continue;
-      }
+    for(const p of captions){
       p.dataset.submissionPart='caption';
       p.style.cssText+=';margin:7px 0 14px;font-size:14px;color:inherit;text-indent:0;line-height:1.65;text-align:center;'+variants[look];
       if(look==='serif')p.dataset.submissionFont='';
@@ -1464,8 +1516,9 @@
       if(p.closest('figure')&&look!=='backdrop'){p.style.backgroundColor='#fff';p.style.color=color;}
     }
   }
-  function styleCode(body,look,color,pale,line){
+  function styleCode(blocks,ink,look,color,pale,line){
     const variants={
+      plain:'padding:0;border-radius:0;color:inherit',
       night:'background:#192338;color:#eaf2fa;border-left:4px solid '+color+';border-radius:8px',
       paper:'background:#fff;border:1px solid '+line,
       stripe:'border-left:4px solid '+color+';background:'+pale,
@@ -1475,18 +1528,17 @@
       dashed:'background:white;border:1px dashed '+color+';border-radius:4px',
       lines:'border-top:1px solid '+color+';border-bottom:1px solid '+color
     };
-    for(const pre of body.querySelectorAll('pre')){
+    for(const pre of blocks){
       if(pre.closest('table,figure,[data-formula]')||pre.querySelector('img'))continue;
       // 浅色代码块同时声明前景和底色，避免微信夜间模式只调整继承的字色。
-      const ink=look==='lines'?'inherit':body.style.color;
-      pre.style.cssText+=';border:0;padding:12px 14px;max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;text-indent:0;color:'+ink+';background:transparent;'+variants[look];
+      pre.style.cssText+=';border:0;padding:12px 14px;max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;text-indent:0;color:'+(look==='lines'?'inherit':ink)+';background:transparent;'+variants[look];
       for(const code of pre.querySelectorAll('code')){
         Object.assign(code.style,{color:'inherit',backgroundColor:'transparent',padding:'0',fontFamily:typefaces.mono});
         code.dataset.submissionFont='';
       }
     }
   }
-  function styleEmphasis(body,look,color,pale,line,mode){
+  function styleEmphasis(labels,look,color,pale,line,mode){
     const variants={
       accent:'color:'+color,
       wash:'background:'+pale,
@@ -1497,43 +1549,76 @@
       label:'background:'+color+';color:'+contrastInk(color)+';border-radius:3px;padding:1px 4px',
       tag:'border:1px solid '+color+';border-radius:4px;padding:0 4px'
     };
-    for(const n of body.querySelectorAll('strong,b')){
+    for(const n of labels){
       const p=n.closest('p');
+      const automatic=mode==='markdown'||n.hasAttribute('data-submission-auto');
       if(!p || fieldLabel.test(p.textContent)||n.closest('h1,h2,h3,h4,h5,h6,pre,code,a,mark,table,figure,figcaption,blockquote,[data-formula]') ||
          n.closest('span[style*="color"]') || n.querySelector('span[style*="color"],mark,a,code,img,[data-formula]') ||
-         n.hasAttribute('data-source-ink') || (mode==='html' && (n.style.color || n.style.backgroundColor)))continue;
+         n.hasAttribute('data-source-ink') || (!automatic && (n.style.color || n.style.backgroundColor)))continue;
       // 允许模块样式覆盖模板预设的粗体装饰，保留作者手动标注的颜色。
-      if(mode==='markdown'){
+      if(automatic){
         for(const prop of ['color','background','border','padding','border-radius'])n.style.removeProperty(prop);
       }
-      n.style.cssText+=';'+variants[look];
+      if(look!=='plain')n.style.cssText+=';'+variants[look];
     }
+  }
+  // 编辑 HTML 时只重新排版由本站生成、且作者未手改样式的节点。
+  // 比对行内样式而非文字，改正文、链接和图片地址不会把旧模板固定下来。
+  const automaticTags=new Set('p strong b table th td code pre blockquote hr li ul ol a'.split(' '));
+  function styleKey(node){
+    const css=node.getAttribute('style')||'';
+    let key=0;
+    for(let i=0;i<css.length;i++)key=(Math.imul(key,31)+css.charCodeAt(i))|0;
+    return (key>>>0).toString(36);
+  }
+  function hasAutoStyle(node){
+    return node.hasAttribute('data-submission-auto') && node.dataset.submissionAuto===styleKey(node);
+  }
+  // 仅在生成可再次编辑的 HTML 时记录样式，普通输入和微信复制不做整篇比对。
+  function recordTemplateStyles(root){
+    for(const node of root.querySelectorAll('[data-submission-auto]'))node.dataset.submissionAuto=styleKey(node);
   }
   function styleBlocks(body,t,settings,mode,source){
     const modules={};
+    const fromTemplate=mode==='markdown'||body.querySelector('[data-submission-auto]');
     for(const [key,choices] of Object.entries(blockLooks)){
       const chosen=settings[key];
-      if(!chosen && (!t.modules || mode==='html'))continue;
+      if(!chosen && (!t.modules || !fromTemplate))continue;
       let look=chosen?.look && chosen.look!=='theme'?chosen.look:t.modules?.[key];
       if(!look && chosen?.color!=='theme' && chosen?.color)look=choices[0];
       if(look)modules[key]=look;
     }
     const active=key=>Boolean(modules[key] && modules[key]!=='plain');
-    const figures=mode==='markdown' && body.querySelector('img');
-    if(active('qa')||figures)splitRichLines(body,active('qa'),figures,t);
+    const figures=(mode==='markdown'||active('image')||active('caption')) && body.querySelector('img');
+    const qa=active('qa');
+    // 转换成 HTML 后取消问答样式，要恢复原稿的软换行，不多出段落间距。
+    if(!qa)for(const line of body.querySelectorAll('p[data-submission-soft]')){
+      const prev=line.previousElementSibling;
+      if(!prev?.matches('p[data-submission-auto]'))continue;
+      prev.append(document.createElement('br'),...line.childNodes);
+      line.remove();
+    }
+    if(qa||figures)splitRichLines(body,qa,figures,t);
     if(mode==='markdown')separateTableCaptions(body,source,t);
     // 拆出图注和问答后再应用段落设置，单换行和空行分段得到相同的正文排版。
     paragraphLayout(body,settings.body);
     formatPaperFields(body);
+    const captions=pairForPrint(body);
     for(const [key,look] of Object.entries(modules)){
       const chosen=settings[key];
+      // 外来 HTML 保持原排版，除非用户为该模块明确选择了样式。
+      const autoOnly=mode==='html'&&!chosen;
+      const targets=selector=>body.querySelectorAll(autoOnly?':is('+selector+')[data-submission-auto]':selector);
       const color=chosen && chosen.color!=='theme'?chosen.color:t.accent;
       const tint=amount=>'rgb('+[1,3,5].map(i=>Math.round(255+(parseInt(color.slice(i,i+2),16)-255)*amount)).join(',')+')';
       const pale=tint(.08),line=tint(.34);
-      if(key==='table'&&look!=='plain')styleDataTables(body,look,color,pale,line);
-      if(key==='caption'&&look!=='plain')styleCaptions(body,look,color,pale);
-      if(key==='code'&&look!=='plain')styleCode(body,look,color,pale,line);
-      if(key==='emphasis'&&look!=='plain')styleEmphasis(body,look,color,pale,line,mode);
+      if(key==='table')styleDataTables(targets('table'),look,color,pale,line);
+      if(key==='caption'&&look!=='plain'){
+        const items=autoOnly?captions.filter(p=>p.hasAttribute('data-submission-auto')):captions;
+        styleCaptions(items,body.style.color,look,color,pale);
+      }
+      if(key==='code')styleCode(targets('pre'),body.style.color,look,color,pale,line);
+      if(key==='emphasis')styleEmphasis(targets('strong,b'),look,color,pale,line,mode);
       if(key==='image'){
         const frames={
           mat:'padding:10px;border:1px solid '+line+';background:#fff',
@@ -1549,7 +1634,7 @@
           ground:'padding:0 0 5px;border-bottom:5px solid '+color,
           slide:'padding:10px 14px;background:'+color+';border-radius:12px'
         };
-        for(const node of body.querySelectorAll('p,figure')){
+        for(const node of targets('p,figure')){
           if(node.closest('table,blockquote,pre,[data-formula],[data-submission-equation]') ||
              node.matches('figure p') || node.querySelectorAll('img').length!==1)continue;
           const img=node.querySelector('img');
@@ -1579,7 +1664,7 @@
           dash:'border-top:1px dashed '+color+';border-bottom:1px dashed '+color,
           outline:'border:1px solid '+color+';padding:15px 18px'
         };
-        for(const n of body.querySelectorAll('blockquote')){
+        for(const n of targets('blockquote')){
           n.style.cssText+=';border:0;border-radius:0;background-color:transparent;padding:12px 15px;'+(quotes[look]||'padding:0');
           const last=n.lastElementChild;
           if(last?.matches('p'))last.style.marginBottom='0';
@@ -1592,11 +1677,11 @@
           dotline:'width:90%;border-top:2px dotted '+color,rule:'width:100%;border-top:1px solid '+color,
           pair:'width:62%;height:5px;border-top:2px solid '+color+';border-bottom:1px solid '+line,
           block:'width:9%;height:6px;border-radius:3px;background:'+color};
-        for(const n of body.querySelectorAll('hr')){
+        for(const n of targets('hr')){
           n.style.cssText='height:0;padding:0;border:0;margin:24px auto;'+(rules[look]||'border-top:1px solid '+t.line);
         }
       }else if(key==='qa' && look!=='plain'){
-        for(const p of body.querySelectorAll('p')){
+        for(const p of targets('p')){
           if(p.closest('blockquote,table,li,figure,pre') || p.querySelector('img,br'))continue;
           const m=qaLead.exec(p.textContent);
           if(!m)continue;
@@ -2030,7 +2115,9 @@
     if(t.bodyFace)applyType(body,{font:t.bodyFace,size:'theme',color:'theme'});
     // The selected root can be the original WeChat body or the body of an
     // exported article. Its children alone cannot carry its insets or paint.
-    if(input.nodeType===1 && input.hasAttribute('style')){importStyle(input,body);importBackground(input,body);}
+    if(input.nodeType===1 && input.hasAttribute('style') && !hasAutoStyle(input)){
+      importStyle(input,body);importBackground(input,body);
+    }else body.dataset.submissionAuto='';
     applyType(body,settings.body);
     if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
@@ -2253,16 +2340,26 @@
         }));return img;
       }
       const destTag=contentTags.has(tag)?tag:tag==='font'?'span':blockTags.has(tag)?'section':null;
+      const cell=tag==='td'||tag==='th';
+      const automatic=automaticTags.has(tag) &&
+        (html?hasAutoStyle(from):!from.hasAttribute('style') || cell);
+      const authoredHTML=html && !automatic;
       const n=destTag?document.createElement(destTag):document.createDocumentFragment();
       if(destTag){
         decorate(n,destTag,t);
+        if(automatic){
+          n.dataset.submissionAuto='';
+          // 只继承 Markdown 里用冒号明确指定的列对齐，表头默认对齐由新模板决定。
+          if(cell && (html?from.hasAttribute('data-column-align'):from.style.textAlign))n.dataset.columnAlign='';
+        }
+        if(automatic && tag==='p' && from.hasAttribute('data-submission-soft'))n.dataset.submissionSoft='';
         if(t===themes.ximengblue && (tag==='strong'||tag==='b') && from.closest('li,blockquote')){
           n.style.color=t.accent;
           if(from.closest('blockquote'))n.style.fontWeight='650';
         }
         if(t===themes.ximengyellow && (tag==='strong'||tag==='b') && from.closest('h1,h2,h3'))n.style.color='inherit';
         if(tag==='p' && t.quoteParagraph && from.parentElement?.localName==='blockquote')n.style.cssText+=t.quoteParagraph;
-        if(html){
+        if(authoredHTML){
           const authored=wechatDraft||from.hasAttribute('style');
           if(tag==='p' && ['caption','qa'].includes(from.dataset.submissionPart)){
             n.dataset.submissionPart=from.dataset.submissionPart;
@@ -2282,6 +2379,8 @@
             n.dataset.headingLayout=from.dataset.headingLayout===titleStyle?titleStyle:clean.style.cssText;
             importStyle(clean,n);
           }else importStyle(from,n);
+        }else if(automatic && html){
+          if(n.hasAttribute('data-column-align') && /^(left|center|right)$/.test(from.style.textAlign))n.style.textAlign=from.style.textAlign;
         }else if(from.style?.length){
           // markdown-it supplies column alignment as an inline style. Author
           // spans in Markdown use the same allowlist as the HTML editor.
@@ -2321,16 +2420,16 @@
         }
         if(tag==='code'&&from.parentElement?.localName==='pre'){
           n.style.cssText='font:inherit;color:inherit;background:transparent;padding:0;white-space:inherit;';
-          if(html)importStyle(from,n);
+          if(authoredHTML)importStyle(from,n);
           const lang=from.dataset.codeLanguage||from.className.match(/\blanguage-([\w+#.-]+)/i)?.[1];
           if(lang&&/^[\w+#.-]{1,60}$/.test(lang))n.dataset.codeLanguage=lang;
         }
       }
       for(const child of from.childNodes){const safe=copy(child,depth+1,html);if(safe)n.append(safe);}
-      if(!html && t.blocks && tag==='blockquote' && n.lastElementChild?.localName==='p'){
+      if(!authoredHTML && t.blocks && tag==='blockquote' && n.lastElementChild?.localName==='p'){
         n.lastElementChild.style.marginBottom='0';
       }
-      if(!html && t.rowLabels && tag==='table'){
+      if(!authoredHTML && t.rowLabels && tag==='table'){
         for(const tableBody of n.tBodies){
           for(const row of tableBody.rows){
             const cell=row.cells[0];
@@ -2340,14 +2439,14 @@
           }
         }
       }
-      if(!html && t.stripeRows && tag==='table'){
+      if(!authoredHTML && t.stripeRows && tag==='table'){
         for(const tableBody of n.tBodies){
           for(let i=0;i<tableBody.rows.length;i+=2){
             for(const cell of tableBody.rows[i].cells)if(!cell.style.backgroundColor)cell.style.backgroundColor=t.stripeRows;
           }
         }
       }
-      if(!html && t.comparisonColumns && tag==='table' && Array.from(n.rows).every(row=>row.cells.length===2)){
+      if(!authoredHTML && t.comparisonColumns && tag==='table' && Array.from(n.rows).every(row=>row.cells.length===2)){
         for(const tableBody of n.tBodies){
           for(const row of tableBody.rows){
             row.cells[0].style.backgroundColor=t.comparisonColumns[0];
@@ -2363,7 +2462,7 @@
       if(child.nodeType===8)continue;
       const range=sourceRanges.get(child);
       let safe=copy(child,0,mode==='html'||Boolean(range?.html));if(!safe)continue;
-      if(mode==='markdown' && !range?.html && safe.nodeName==='P'){
+      if(safe.nodeName==='P' && safe.hasAttribute('data-submission-auto')){
         const label=safe.firstChild;
         const field=label?.matches?.('strong,b') &&
           (/[:：]$/.test(label.textContent.trim()) || /^\s*[:：]/.test(label.nextSibling?.textContent||''));
@@ -2373,8 +2472,8 @@
         if(t.frameImageParagraphs && !safe.textContent.trim() && safe.querySelector('img')){
           decorate(safe,'figure',t);
         }
-        if(t===themes.ximengblue && body.lastElementChild?.querySelector('img') &&
-            /^(?:图|表|Fig(?:ure)?\.?|Table)\s*\d/i.test(safe.textContent.trim())){
+        if(t===themes.ximengblue && body.lastElementChild?.querySelector('img') && !body.lastElementChild.textContent.trim() &&
+            /^(图|fig)/i.test(captionLead.exec(safe.textContent.trim())?.[1]||'')){
           decorate(safe,'figcaption',t);
         }
       }
@@ -2507,6 +2606,10 @@
       while(body.firstChild)wrapper.append(body.firstChild);
       body.append(wrapper);body.removeAttribute('style');
     }
+    for(const node of body.querySelectorAll('[data-keep-next],[data-keep-block]')){
+      node.removeAttribute('data-keep-next');node.removeAttribute('data-keep-block');
+    }
+    recordTemplateStyles(body);
     return body;
   }
 
@@ -2524,8 +2627,11 @@
       for(const el of [clone,...clone.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
         el.removeAttribute('data-source-start');el.removeAttribute('data-source-end');el.style.removeProperty('--sub-align-offset');
       }
-      clone.removeAttribute('data-source-ink');
-      for(const el of clone.querySelectorAll('[data-source-ink]'))el.removeAttribute('data-source-ink');
+      // 便携 Markdown 不需要编辑器的样式来源和打印分页标记。
+      const privateAttrs=['data-source-ink','data-submission-auto','data-submission-soft','data-column-align','data-keep-next','data-keep-block'];
+      for(const el of [clone,...clone.querySelectorAll(privateAttrs.map(name=>'['+name+']').join(','))]){
+        for(const name of privateAttrs)el.removeAttribute(name);
+      }
       // An empty source line terminates a raw HTML block in CommonMark.
       return clone.outerHTML.replace(/\r\n?|\n/g,'&#10;');
     }
@@ -2624,7 +2730,8 @@
         const mark='`'.repeat(Math.max(1,...[...text.matchAll(/`+/g)].map(m=>m[0].length+1)));
         const padded=/^`|`$|^ .* $/.test(text)&&text.trim()?' '+text+' ':text;return mark+padded+mark;
       }
-      if(['p','div','section','figure'].includes(tag)){
+      // 模板的居中、右对齐和图框不应将整段原文固化成 HTML，否则行内公式会退化成位图引用。
+      if(['p','div','section','figure'].includes(tag) && !n.hasAttribute('data-submission-auto')){
         const style=n.style;
         const keepsLayout=style.backgroundImage && style.backgroundImage!=='none' || style.display.endsWith('flex') ||
           style.width && style.width!=='100%' && n.querySelector('img:not([data-tex],[data-mathml])');
@@ -2723,5 +2830,5 @@
       node.replaceWith(img);
     }
   }
-  window.SubmissionRender={defaultTheme,render,articleLink,linkSelection,fieldLabel,fieldPrefix,paperFieldLists,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,backgroundUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults};
+  window.SubmissionRender={defaultTheme,render,articleLink,linkSelection,fieldLabel,fieldPrefix,paperFieldLists,isResourceLinkLabel:value=>resourceLabel.test(value),canMarkSelection,looksLikeHtml,manuscriptTitle,toMarkdown,toEditableBody,layoutFromHtml,formulaBitmap,prepareFormulas,wechatImageUrl,backgroundUrl,singleBackgroundUrl,normalizeHeadingStyles,paperPaint,themeDefaults,recordTemplateStyles};
 })();

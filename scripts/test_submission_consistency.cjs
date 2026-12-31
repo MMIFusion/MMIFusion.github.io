@@ -111,7 +111,31 @@ module.exports=async function checkConsistency(browser,base){
     await change('html');const edited=(await field.inputValue()).replace('关键目标','人工校对文字');
     await field.fill(edited);await ready();await select('iris');
     assert.equal(await field.inputValue(),edited);
+    // 校对过 HTML 后再改模块，不应把旧的衬底、题注侧线和问答气泡叠到新样式上。
+    await click('#sub-open-heading-styles');
+    for(const [tab,look] of [['body',null],['emphasis','double'],['image',null],['caption','right'],['qa','thread']]){
+      await click('#sub-tab-'+tab);
+      if(tab==='body'){
+        await click('#sub-level-body');
+        await el('#sub-setting-body-align').selectOption('center');
+      }
+      if(look)await click('#sub-settings-'+tab+' [data-piece='+look+']');
+    }
+    await click('#sub-piece-preview');await el('#sub-proof-sheet article').waitFor();
+    const revised=await signature('proof');
+    await page.keyboard.press('Escape');await page.keyboard.press('Escape');await ready();
+    assert.deepEqual(await signature('live'),revised);
+    assert.equal(revised.highlight,'');
+    assert.equal(revised.caption,'');
+    assert.equal(revised.answer[0],'');
+    assert.equal(await el('#sub-preview p strong').evaluate(n=>n.style.borderBottomStyle),'double');
+    await click('[data-sub-action=copy]');await ready();
+    assert.deepEqual(await signature('copy'),revised);
     const saved=await download();
+    assert.deepEqual(await signature(await saved.zip.file('article.html').async('string')),revised);
+    const editedMarkdown=await saved.zip.file('article.md').async('string');
+    assert.equal(editedMarkdown.split('$x_i$').length-1,3,'centered text keeps editable formula sources');
+    assert.doesNotMatch(editedMarkdown,/data-submission-auto|data-keep-(?:next|block)|src="formulas\//);
     assert.ok(!saved.manifest.generatedHtml);assert.equal(saved.manifest.mode,'html');
     assert.equal(await saved.zip.file(saved.manifest.source).async('string'),edited,'save the hand-edited source exactly');
     await change('markdown');await change('html');assert.equal(await field.inputValue(),edited);

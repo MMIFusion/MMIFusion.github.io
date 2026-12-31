@@ -41,6 +41,8 @@
       main img,main svg{max-width:100%!important;max-height:min(235mm,calc(100vh - 42mm))!important;height:auto!important;object-fit:contain}
       main pre,main code{white-space:pre-wrap!important;word-break:break-word!important;overflow-wrap:anywhere!important}
       main pre,main blockquote,main table,main tbody{break-inside:auto}main p{orphans:2;widows:2}
+      main [data-keep-next]{break-after:avoid-page}main [data-keep-next]+*{break-before:avoid-page}
+      main [data-keep-block],main p[data-keep-next],main [data-keep-next]+p{break-inside:avoid-page}
       main table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
       main th,main td{white-space:normal!important;word-break:break-word!important}
       main thead{display:table-header-group}main tfoot{display:table-footer-group}
@@ -156,8 +158,9 @@
     return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'; frame-src \'none\'"><meta name="referrer" content="no-referrer"><title>'+escapeHtml(title)+'</title><style>'+printStyles+paperCSS+'</style></head><body><main>'+element.outerHTML+'</main></body></html>';
   }
   function clean(element,keepSections=false) {
-    const metadata=new Set(['data-submission-layout','data-submission-body','data-submission-meta','data-tex','data-display','data-mathml',
-      'data-heading-number','data-heading-badge','data-heading-layout','data-code-language','data-source-has-title','data-submission-equation','data-submission-part']);
+    const metadata=new Set(['data-submission-layout','data-submission-body','data-submission-meta','data-submission-auto','data-submission-soft','data-tex','data-display','data-mathml',
+      'data-heading-number','data-heading-badge','data-heading-layout','data-code-language','data-source-has-title','data-submission-equation','data-submission-part',
+      'data-column-align','data-keep-next','data-keep-block']);
     for (const node of [element,...element.querySelectorAll('*')]) {
       node.style?.removeProperty('--sub-align-offset');
       if(!keepSections && !node.hasAttribute?.('data-submission-font') && node.namespaceURI!=='http://www.w3.org/2000/svg') node.style?.removeProperty('font-family');
@@ -456,7 +459,9 @@
       manifest.missing.push({label,reason,source:''});
     }
     const markdown=archive?sourceMarkdown(draft,article):'';
-    return {article:clean(article,!copying),files,manifest,warnings:unique(warnings),markdown};
+    clean(article,!copying);
+    if(archive)window.SubmissionRender.recordTemplateStyles(article);
+    return {article,files,manifest,warnings:unique(warnings),markdown};
   }
   function selectContents(el) {
     const range=document.createRange();range.selectNodeContents(el);
