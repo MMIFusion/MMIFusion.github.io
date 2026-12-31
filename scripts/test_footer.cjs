@@ -4,6 +4,8 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const serve=require('./browser_test_server.cjs');
+const updates=require('../data/updates.json');
+const years=[...new Set([updates.at(-1).time.slice(0,4),updates[0].time.slice(0,4)])].join('-');
 
 const indexLinks=[
   ['文章目录','papers.html'],['学术资源','resources.html'],['我要投稿','submission.html'],
@@ -164,7 +166,7 @@ async function run(){
           linkRows:[...el.querySelectorAll('.footer-navigation a[href],.footer-navigation button')].map(rect),
           groups:['.footer-index','.footer-social'].map(s=>[...el.querySelectorAll(s+' a[href]')].map(rect))};
       });
-      assert.match(layout.text,/多模态信息融合/);assert.match(layout.rights,/©/);assert.match(layout.rights,/\b20\d{2}\b/);
+      assert.match(layout.text,/多模态信息融合/);assert.ok(layout.rights.startsWith('© '+years+' '),layout.rights);
       const back=luminance(layout.background);
       assert.ok(back<.12,'footer has a dark background at '+width);
       for(const color of new Set(layout.foreground)){

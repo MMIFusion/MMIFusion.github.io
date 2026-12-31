@@ -38,6 +38,60 @@ async function checkExamplePaste(page,rendered){
   await paste('<h1>新图文</h1><p>研究内容</p>');
   assert.deepEqual(await page.locator('#sub-preview h1').allTextContents(),['新图文']);
   assert.equal(await title.inputValue(),'新图文');
+  assert.equal(await page.locator('#sub-preview h1').evaluate(n=>n.style.marginTop),'0px');
+
+  const headings=()=>page.locator('#sub-preview h1').allTextContents();
+  const switchTo=async mode=>{
+    await page.locator('[data-source-mode='+mode+']').click();await rendered();
+  };
+  // 导入完整 HTML 后，题头位于正文以外。来回切换格式也要留住题目与外框。
+  const full='<article><section data-submission-meta style="padding:6px;border-top:4px solid #174858">'+
+    '<h1 style="font-size:23px;letter-spacing:1px">旧稿标题</h1></section><section data-submission-body style="padding:4px"><p>正文</p></section></article>';
+  await paste(full);
+  for(const mode of ['markdown','html']){
+    await switchTo(mode);
+    assert.equal(await title.inputValue(),'旧稿标题');
+    assert.deepEqual(await headings(),['旧稿标题']);
+    assert.equal(await page.locator('#sub-preview h1').evaluate(n=>n.parentElement.style.borderTopWidth),'4px');
+  }
+  await title.fill('新题头');await rendered();
+  assert.deepEqual(await headings(),['新题头']);
+  assert.deepEqual(await page.locator('#sub-preview h1').evaluate(n=>[n.style.fontSize,n.style.letterSpacing]),['23px','1px']);
+
+  // 在粘贴和下一次排版之间改标题。原稿的第二个一级标题仍是独立章节。
+  await page.locator('[data-sub-action=example]').click();await rendered();
+  const md='# 旧题\n\n正文\n\n# 独立章节\n\n第二段';
+  await page.evaluate(text=>{
+    SubmissionSource.setSelection(0,document.querySelector('#sub-source').value.length);
+    const clipboardData=new DataTransfer();
+    clipboardData.setData('text/plain',text);
+    const input=document.querySelector('#sub-source');
+    input.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));
+    if(SubmissionSource.active())SubmissionSource.setValue(text);
+    else {input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));}
+    const title=document.querySelector('#sub-title');
+    title.value='修订题目';title.dispatchEvent(new Event('input',{bubbles:true}));
+  },md);
+  await rendered();
+  assert.deepEqual(await headings(),['修订题目','独立章节']);
+  await switchTo('html');await switchTo('markdown');
+  await title.fill('最终标题');await rendered();
+  assert.deepEqual(await headings(),['最终标题','独立章节']);
+  assert.equal(await source.inputValue(),md,'manual renaming must keep the original source');
+  const download=page.waitForEvent('download');
+  await page.locator('[data-sub-action=zip]').first().evaluate(n=>n.click());
+  const buffer=await require('node:fs/promises').readFile(await (await download).path());
+  const zip=await require('../assets/submission-export-vendor/jszip-3.10.1.min.js').loadAsync(buffer,{checkCRC32:true});
+  for(const filename of ['article.html','article.md']){
+    const text=await zip.file(filename).async('string');
+    assert.ok(text.includes('最终标题') && text.includes('独立章节') && !text.includes('旧题'),filename);
+  }
+  await page.locator('[data-sub-action=example]').click();await rendered();
+  await page.locator('#sub-file').setInputFiles({name:'投稿包.zip',mimeType:'application/zip',buffer});
+  await page.waitForFunction(()=>document.querySelector('#sub-title').value==='最终标题');
+  await rendered();
+  assert.deepEqual(await headings(),['最终标题','独立章节']);
+  assert.equal(await source.inputValue(),md);
 }
 
 // Hold real file reads and raster decodes at their async boundary so these

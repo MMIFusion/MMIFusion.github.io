@@ -59,6 +59,8 @@
   let generatedHtml=false;
   // 仅跟随整篇粘贴替换示例时带入的标题。手动编辑标题后立即解除关联。
   let titleFromPaste=false;
+  // 记录已确认是文章题目的首标题，改名时保留两种格式的原稿和独立章节。
+  let sourceTitles={};
   let unboundImageRefs=new Set();
   let version=0, rendered=-1, draftRevision=0, saved=0, loading=true, writable=false, touched=false, preparing=false;
   let saveTimer,renderTimer, formulaKey='',draftSession=0,modeRequest=0,importRequest=0;
@@ -77,7 +79,9 @@
     return window.SubmissionExport;
   }
   function snapshot() {
+    const renamed=Object.fromEntries(Object.entries(sourceTitles).filter(([,value])=>value && value!==title.value.trim()));
     return {mode,generatedHtml,source:source.value,title:title.value,titleFromPaste,author:author.value.trim(),affiliation:affiliation.value.trim(),
+      meta:Object.keys(renamed).length?{sourceTitles:renamed}:{},
       theme:theme.value,headingStyles:styles.get(),
       sources:{...sources,[mode]:source.value},assets:assets.slice(),imageUrls:{...imageUrls}};
   }
@@ -111,7 +115,8 @@
     version++;
     if(invalidateOther){
       generatedHtml=false;
-      sources[mode]=source.value;delete sources[mode==='html'?'markdown':'html'];
+      const other=mode==='html'?'markdown':'html';
+      sources[mode]=source.value;delete sources[other];delete sourceTitles[other];
     }
     markDraftChanged();
     return scheduleRender(applyTemplate);
@@ -219,6 +224,7 @@
         },retainImage:images?.retainImage});
       if(at!==version)return;
       if(titleFromPaste && title.value!==result.title)title.value=result.title;
+      sourceTitles[generatedHtml?'markdown':mode]=result.sourceTitle;
       images?.commit();
       current=result.element;unboundImageRefs=refs;rendered=at;paintPaper();
       if(generatedHtml){
@@ -257,6 +263,11 @@
     assets=draftAssets.map(a=>({...a,src:URL.createObjectURL(a.blob),path:a.path||'media/'+a.id}));
     mode=data.mode==='html'?'html':'markdown';source.value=data.source||'';title.value=data.title||'';
     titleFromPaste=data.titleFromPaste===true;
+    sourceTitles={};
+    for(const key of ['markdown','html']){
+      const value=data.meta?.sourceTitles?.[key];
+      if(typeof value==='string' && value.length<=2048)sourceTitles[key]=value;
+    }
     author.value=typeof data.author==='string'?data.author:'';
     affiliation.value=typeof data.affiliation==='string'?data.affiliation:'';
     for(const [field] of byline){field.removeAttribute('aria-invalid');field.setCustomValidity('');}
@@ -278,7 +289,7 @@
     return !touched||(!source.value.trim()&&!title.value.trim()&&!customByline&&!assets.length)||window.confirm('替换当前稿件？需要保留现稿时，请先下载投稿包。');
   }
   function stableBody(){
-    const body=SubmissionRender.toEditableBody(current);
+    const body=SubmissionRender.toEditableBody(current,{includeTitle:titleFromPaste});
     for(const img of body.querySelectorAll('img')){
       const a=attachment(img.getAttribute('src'));
       if(a)img.setAttribute('src',a.path);
@@ -856,7 +867,15 @@
   });
   $('#sub-open-storage').addEventListener('click',()=>$('#sub-storage-dialog').showModal());
   for(const el of all('[data-source-insert]'))el.addEventListener('click',()=>toolbar(el.dataset.sourceInsert));
-  title.addEventListener('input',()=>{titleFromPaste=false;flagEdit();});
+  title.addEventListener('input',()=>{
+    // 整篇粘贴后可能尚未生成首帧，此时不能用上一份预览来认领首标题。
+    if(titleFromPaste && rendered!==version){
+      const format=generatedHtml?'markdown':mode;
+      sourceTitles[format]=SubmissionRender.manuscriptTitle(generatedHtml?sources.markdown:source.value,format);
+    }
+    titleFromPaste=false;
+    flagEdit();
+  });
   theme.addEventListener('change',event=>{
     const ready=flagEdit(false,true);
     event.detail?.waitUntil?.(ready);

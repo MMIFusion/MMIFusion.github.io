@@ -172,7 +172,7 @@
     return element;
   }
   function sourceMarkdown(draft,article) {
-    if (draft.mode==='markdown' && !article.querySelector('img:not([data-tex]),[data-heading-number],[style*="url("]')) {
+    if (draft.mode==='markdown' && !article.querySelector('img:not([data-tex]),[data-heading-number],[data-source-has-title="renamed"],[style*="url("]')) {
       if(article.querySelector('[data-source-has-title]'))return draft.source;
       const header=article.querySelector('[data-submission-meta]');
       const prefix=header && window.SubmissionRender.toMarkdown(header).trim();

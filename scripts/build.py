@@ -29,6 +29,7 @@ DATA = json.loads((ROOT / 'data/articles.json').read_text())
 STATS = json.loads((ROOT / 'data/article-stats.json').read_text())
 ARTICLE_STATS = {r['id']:dict(r,snapshotDate=r.get('snapshotDate',STATS['snapshotDate'])) for r in STATS['records']}
 COMMUNITY = json.loads((ROOT / 'data/community.json').read_text())
+UPDATES = json.loads((ROOT / 'data/updates.json').read_text())
 ARTICLES = DATA['articles']
 E = lambda v: html.escape(str(v), quote=True)
 ICONS = {
@@ -122,6 +123,9 @@ def footer_glyph(key):
     return f'<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">{FOOTER_GLYPHS[key]}</svg>'
 
 def footer():
+    # 沿用站点首发年份，末年取最近的北京时间发布记录，跨时区构建结果相同。
+    first, last = (datetime.fromisoformat(entry['time']).year for entry in (UPDATES[-1], UPDATES[0]))
+    years = str(first) if first == last else f'{first}-{last}'
     profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer">{footer_glyph(p["id"])}{nav_label(p["name"])}</a>' for p in SITE['socialProfiles'])
     latest = E(DATA['latestArticleDate'].replace('-','.'))
     return f'''<footer class="site-footer" id="site-footer"><div class="wrap footer-inner">
@@ -129,7 +133,7 @@ def footer():
 <nav class="footer-index" aria-label="页脚站内索引"><span class="footer-index-label">{footer_glyph("index")}站内索引</span><a href="papers.html" title="文章索引更新至 {latest}">{nav_label("文章目录")}</a><a href="resources.html">{nav_label("学术资源")}</a><a href="submission.html">{nav_label("我要投稿")}</a><a href="about.html#updates">{nav_label("更新日志")}</a><a href="about.html">{nav_label("关于我们")}</a></nav>
 <nav class="footer-social" aria-label="社交平台与社区">{profiles}<a href="about.html#connect" data-qr-open aria-label="公众号，扫码关注与交流">{footer_glyph("wechat")}{nav_label("公众号")}</a><a href="{E(SITE['github'])}" target="_blank" rel="noopener noreferrer">{footer_glyph("github")}{nav_label("GitHub")}</a></nav>
 </div>
-<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong class="nav-label">{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© 2026 公众号<span class="footer-owner">「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small>
+<div class="footer-identity"><a class="footer-brand" href="index.html"><img src="assets/avatar.png" width="32" height="32" alt=""><strong class="nav-label">{E(SITE['name'])}</strong></a><span class="footer-tagline">一起读论文、找资源，探索多模态研究。</span><small class="footer-copyright">© {years} <span class="footer-owner">公众号「{E(SITE['name'])}」</span><span class="footer-rights-short" aria-hidden="true">版权所有</span></small>
 </div>
 </div></footer>'''
 
@@ -360,7 +364,7 @@ def community_members():
     return '<section class="community-members" id="members" aria-labelledby="members-heading"><h2 id="members-heading">团队成员</h2><p>我们是去中心化的管理，账号由多个学校的兴趣小组成员构成。微信公众号所有权由在坚持更新的全体成员共同拥有，享受一切权益。为读者提供更好的学术环境！</p><ol class="member-grid">'+''.join(cards)+'</ol></section>'
 
 def content_updates():
-    updates = json.loads((ROOT/'data/updates.json').read_text())
+    updates = UPDATES
     datasets = json.loads((ROOT/'data/dataset-updates.json').read_text())
     dataset_repo = json.loads((ROOT/'data/datasets-provenance.json').read_text())['sourceRepository']
 
@@ -406,7 +410,7 @@ def content_updates():
     return f'''<section class="content-updates" id="updates" aria-labelledby="updates-heading">
       <header class="update-heading"><h2 id="updates-heading">内容更新日志</h2><span>主站 {len(updates)} 条 · 数据资源旧站 {len(datasets)} 条 · <span>北京时间</span></span></header>
       <div class="update-tools" role="search" aria-label="查找网站更新" hidden>
-        <input id="update-query" type="search" aria-label="搜索更新内容或日期" placeholder="搜索更新，如公式、配色、2026-12" maxlength="100" autocomplete="off">
+        <input id="update-query" type="search" aria-label="搜索更新内容或日期" placeholder="搜索更新，如公式、配色、{E(updates[0]['time'][:7])}" maxlength="100" autocomplete="off">
         <select id="update-group" aria-label="更新范围"><option value="">全部记录</option><option value="site">主站</option><option value="archive">数据资源旧站</option></select>
         <button id="update-clear" type="button">清除筛选</button>
       </div>

@@ -1797,7 +1797,8 @@
   function manuscriptTitle(source,mode) {
     if(mode==='markdown'){
       const tokens=parser().parse(source,{equations:[]});
-      return tokens[0]?.type==='heading_open' && tokens[0].tag==='h1'?headingText(tokens[1]):'';
+      if(tokens[0]?.type!=='html_block')return tokens[0]?.type==='heading_open' && tokens[0].tag==='h1'?headingText(tokens[1]):'';
+      source=tokens[0].content;
     }
     const t=document.createElement('template');t.innerHTML=source;
     return htmlTitle(t.content);
@@ -1989,7 +1990,9 @@
     }
   }
 
-  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title='',inferTitle=false,generatedHtml,sources}={}) {
+  const titleStyle='margin-top:0;font-size:27px;';
+  const hasTitleStyle=h=>h.dataset.headingLayout && h.dataset.headingLayout!==titleStyle;
+  async function render({mode='markdown',source='',theme=defaultTheme,headingStyles,resolveImage,retainImage,title='',inferTitle=false,generatedHtml,sources,meta}={}) {
     // 试排和正式排版都从同一份原稿计算，不叠加上一款模板生成的内联样式。
     const fromMarkdown=mode==='html' && generatedHtml===true && typeof sources?.markdown==='string';
     if(fromMarkdown){mode='markdown';source=sources.markdown;}
@@ -2006,7 +2009,7 @@
     if(inferTitle){
       const first=fragment.firstElementChild;
       const heading=first?.tagName==='H1' && sourceRanges.get(first)?.heading;
-      title=mode==='html'?htmlTitle(fragment):heading?headingText(heading):'';
+      title=(mode==='html'||sourceRanges.get(first)?.html)?htmlTitle(fragment):heading?headingText(heading):'';
     }
     const wechatDraft=mode==='html' && (input.id==='js_content' || Boolean(input.querySelector('[data-mpa-action-id],img.wxw-img,mp-style-type')));
     const article=document.createElement('article');
@@ -2029,7 +2032,6 @@
     // exported article. Its children alone cannot carry its insets or paint.
     if(input.nodeType===1 && input.hasAttribute('style')){importStyle(input,body);importBackground(input,body);}
     applyType(body,settings.body);
-    const titleStyle='margin-top:0;font-size:27px;';
     if(title){
       const meta=document.createElement('section');meta.dataset.submissionMeta='';
       const h=document.createElement('h1');decorate(h,'h1',t);
@@ -2277,7 +2279,8 @@
             const clean=document.createElement('span');
             if(authored && !from.hasAttribute('data-heading-layout'))clean.style.cssText='margin:0;padding:0;border:0;';
             importStyle(original,clean);
-            n.dataset.headingLayout=clean.style.cssText;importStyle(clean,n);
+            n.dataset.headingLayout=from.dataset.headingLayout===titleStyle?titleStyle:clean.style.cssText;
+            importStyle(clean,n);
           }else importStyle(from,n);
         }else if(from.style?.length){
           // markdown-it supplies column alignment as an inline style. Author
@@ -2404,16 +2407,16 @@
       importStyle(priorTitle.parentElement,article.firstElementChild);
       importBackground(priorTitle.parentElement,article.firstElementChild);
     }
-    if(title && priorTitle && priorTitle.textContent.trim()===title.trim()){
-      const heading=copy(priorTitle);
-      if(heading && priorTitle.getAttribute('data-heading-layout')===''){
-        heading.style.cssText+=';'+titleStyle;
-        heading.dataset.headingLayout=titleStyle;
-      }
+    if(title && priorTitle){
+      // 只替换标题文字。旧标题中的链接和公式不应套用到新题目上，外层排版照常过滤并保留。
+      const renamed=priorTitle.textContent.trim()!==title.trim();
+      const heading=copy(renamed?priorTitle.cloneNode(false):priorTitle);
+      if(heading && renamed)heading.textContent=title;
       if(heading)article.firstElementChild.replaceChildren(heading);
       if(input.hasAttribute('data-source-has-title'))body.dataset.sourceHasTitle='';
     }
     await Promise.all(tasks);
+    let sourceTitle='';
     if(title){
       // Pasted WeChat and exported HTML often have transparent section wrappers.
       // Only remove a heading if it is the first meaningful node in the body.
@@ -2421,14 +2424,18 @@
       while(first && /^(SECTION|ARTICLE|DIV)$/.test(first.tagName))
         first=[...first.childNodes].find(n=>n.nodeType===1 || n.textContent.trim());
       const heading=sourceHeadings.get(first),label=title.trim();
-      if(first?.nodeName==='H1' && (first.textContent.trim()===label || (heading && (heading.content.trim()===label||headingText(heading)===label)) ||
-          (mode==='html' && window.markdownit && /[*_`$\[]/.test(label) && headingText(parser().parseInline(label,{equations:[]})[0])===first.textContent.trim()))){
-        body.dataset.sourceHasTitle='';
+      const firstTitle=first?.nodeName==='H1'?first.textContent.trim():'';
+      const matches=firstTitle===label || (heading && (heading.content.trim()===label||headingText(heading)===label)) ||
+        (mode==='html' && window.markdownit && /[*_`$\[]/.test(label) && headingText(parser().parseInline(label,{equations:[]})[0])===firstTitle);
+      if(first?.nodeName==='H1' && (matches || firstTitle && firstTitle===meta?.sourceTitles?.[mode])){
+        sourceTitle=firstTitle;
+        body.dataset.sourceHasTitle=matches?'':'renamed';
+        if(!matches)first.textContent=title;
         const metaHeading=article.querySelector('[data-submission-meta] h1');
         if(first.hasAttribute('data-source-start')){
           metaHeading.dataset.sourceStart=first.dataset.sourceStart;metaHeading.dataset.sourceEnd=first.dataset.sourceEnd;
         }
-        if(mode==='html'){
+        if(mode==='html'||!heading){
           const frame=first.parentElement;
           // 片段里只有标题的 section 随标题一起移出，正文共用的容器留在原处。
           if(frame!==body && frame.localName==='section' && frame.childElementCount===1 &&
@@ -2442,6 +2449,12 @@
           first.remove();
         }
       }
+      // 正文里的一级标题上方需要留白，提升为文章题目后只沿用作者明确设置的间距。
+      const headline=article.querySelector('[data-submission-meta] > h1');
+      if(headline && !headline.dataset.headingLayout){
+        headline.style.cssText+=';'+titleStyle;
+        headline.dataset.headingLayout=titleStyle;
+      }
     }
     if(mode==='html' && Object.values(settings.body).some(v=>v!=='theme'))inheritType(body,settings.body,true);
     if(t.headings && body.firstElementChild?.matches('h2,h3') && !body.firstElementChild.dataset.headingLayout){
@@ -2452,13 +2465,13 @@
     if(unaligned||fromMarkdown)for(const node of article.querySelectorAll('[data-source-start]')){
       node.removeAttribute('data-source-start');node.removeAttribute('data-source-end');
     }
-    return {element:article,title,warnings:[...warnings],retryMath};
+    return {element:article,title,sourceTitle,warnings:[...warnings],retryMath};
   }
   function hasBodyBox(style){
     return Boolean(style.padding || style.margin || style.border || style.backgroundColor ||
       style.backgroundImage && style.backgroundImage!=='none');
   }
-  function toEditableBody(article) {
+  function toEditableBody(article,{includeTitle=false}={}) {
     // Create source markup in an inert document; relative paths must never be
     // fetched from the site just because the author changed the source format.
     const doc=document.createElement('template').content.ownerDocument;
@@ -2480,10 +2493,9 @@
       return clone;
     }
     const body=editableClone(article.querySelector('[data-submission-body]')||article);
-    if(body.hasAttribute('data-source-has-title')){
-      const first=article.querySelector(':scope > [data-submission-meta] > h1');
-      if(first)body.prepend(editableClone(first.parentElement.style.length?first.parentElement:first));
-    }
+    const first=article.querySelector(':scope > [data-submission-meta] > h1');
+    if(first && (includeTitle || body.hasAttribute('data-source-has-title') || first.parentElement.style.length || hasTitleStyle(first)))
+      body.prepend(editableClone(first.parentElement.style.length?first.parentElement:first));
     for(const number of body.querySelectorAll('[data-heading-number]'))number.remove();
     for(const node of [body,...body.querySelectorAll('[data-source-start],[data-source-end],[style*="--sub-align-offset"]')]){
       node.removeAttribute('data-source-start');node.removeAttribute('data-source-end');node.style?.removeProperty('--sub-align-offset');
@@ -2585,6 +2597,8 @@
         return '!['+escapeMd(n.alt||'')+']('+target(src)+linkTitle(n)+')';
       }
       if(/^h[1-6]$/.test(tag)){
+        // 普通标题仍用 #。作者单独设置过的标题用内嵌 HTML 保留字号和字距。
+        if(tag==='h1' && hasTitleStyle(n) && !includeHeadingNumbers)return htmlBlock(n);
         // 标题只能占一行，末尾空格后的井号会被当作 Markdown 标题结束符。
         const title=children(n).trim().replace(/  \n/g,'<br>').replace(/ (#+)$/,' \\$1');
         return block('#'.repeat(+tag[1])+' '+title);
