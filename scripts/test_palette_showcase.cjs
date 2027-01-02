@@ -36,7 +36,9 @@ async function checkStructure(page, library) {
     }));
   }
   await page.locator(trackSelector).evaluate(track => track.scrollTo({left:0,behavior:'instant'}));
-  assert.equal(art.length, 11, 'The gallery should include every published poster');
+  assert.equal(art.length, 12, 'The gallery should include every published poster');
+  assert.match(art.at(-1).title, /^浅紫与杏橙/);
+  if (library) assert.deepEqual(art.at(-1).hex, ['#B9B5FA', '#0CB8E2', '#FFBD7A']);
   assert.equal(new Set(art.map(cover => cover.src)).size, art.length, 'Each card needs its own image');
   for (const cover of art) {
     assert(cover.title && cover.width > 0 && cover.height > 0, 'Cover must load and have a description');
@@ -110,7 +112,7 @@ async function checkDeferredPosters(browser, base) {
       await page.goto(new URL('palettes.html#palette-showcase', base).href);
       const rail = page.locator(trackSelector);
       const images = rail.locator('img');
-      assert.equal(await images.count(), 11, 'All posters should be available with scripting disabled or the gallery script offline');
+      assert.equal(await images.count(), 12, 'All posters should be available with scripting disabled or the gallery script offline');
       await rail.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
       await images.first().evaluate(image => image.decode());
       assert(await images.first().isVisible());
